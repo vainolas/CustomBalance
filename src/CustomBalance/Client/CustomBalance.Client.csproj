@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <AssemblyName>CustomBalance.Client</AssemblyName>
+    <Nullable>enable</Nullable>
+    <DefineConstants>$(DefineConstants);CUSTOMBALANCE_CLIENT</DefineConstants>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../BalanceData.cs" Link="BalanceData.cs" />
+    <Reference Include="LocalExile.Client.Sdk" Condition="'$(ClientSdkPath)' != ''">
+      <HintPath>$(ClientSdkPath)</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <PackageReference Include="LocalExile.Client.Sdk" Version="1.7.2" Condition="'$(ClientSdkPath)' == ''" />
+  </ItemGroup>
+</Project>

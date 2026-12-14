@@ -1,0 +1,21 @@
+{
+    "id":  "CustomBalance",
+    "name":  "Custom Balance",
+    "description":  "Independent balance components for scarabs, gems, monster loot and encounter rewards.",
+    "version":  "1.0.0",
+    "kind":  "script",
+    "depends":  [
+                    "Game",
+                    "Atlas",
+                    "Breach"
+                ],
+    "nativeClient":  {
+                         "required":  false,
+                         "sdkVersionRange":  "\u003e=1.7.2 \u003c2.0.0",
+                         "supportedBuilds":  [
+                                                 "3.29.3d"
+                                             ],
+                         "assembly":  "CustomBalance.Client.dll",
+                         "rawAccess":  false
+                     }
+}

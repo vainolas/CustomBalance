@@ -1,0 +1,16 @@
+**/bin/
+**/obj/
+dist/
+.deps/
+.vs/
+.idea/
+*.user
+*.bak
+*.zip
+*.db
+*.db-shm
+*.db-wal
+data/
+logs/
+Client/Bundles2/
+Client/Content.ggpk

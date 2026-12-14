@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../src/CustomBalance/*.cs" />
+    <Using Include="GameServer.Modding" />
+    <Reference Include="$(LocalExileRoot)/app/GameServer.Core.dll;$(LocalExileRoot)/app/GameServer.Data.dll;$(LocalExileRoot)/app/GameServer.Gateway.dll;$(LocalExileRoot)/app/GameServer.Modding.dll" />
+    <Reference Include="$(LocalExileRoot)/Modules/Core/Game/bin/game.dll;$(LocalExileRoot)/Modules/Core/World/Atlas/bin/atlas.dll;$(LocalExileRoot)/Modules/Core/Content/Breach/bin/breach.dll" />
+  </ItemGroup>
+</Project>

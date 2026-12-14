@@ -1,0 +1,42 @@
+public sealed class CustomBalance : IMod
+{
+    public void Load(IModContext mod)
+    {
+        var settings = mod.Settings<CustomBalanceSettings>();
+        if (settings.Scarabs)
+        {
+            BreachScarab.Register(mod);
+            AnarchyScarab.Register(mod);
+        }
+        if (settings.MapChisels) AvariceScaling.Register(mod);
+        if (settings.Scarabs) RiskScarab.Register(mod, settings.MapChisels);
+
+        if (settings.PantheonTouched)
+        {
+            PantheonLoot.EnableLevelingTouches(mod.Manifest.Id);
+            GameEvents.MapOpening.Add(mod.Manifest.Id, PantheonLoot.AddTouchedMonster);
+        }
+        MapAndMonsterLoot.Register(mod, settings);
+        EncounterLoot.Register(mod, settings);
+
+        if (settings.Gems)
+            GameEvents.GemLevelStats.Add(mod.Manifest.Id, (effect, _, stats) =>
+            {
+                if (effect == BalanceData.PenanceBrandEffectId)
+                    foreach (var (stat, value) in BalanceData.PenanceBrandStats)
+                        stats[stat] = value;
+            });
+    }
+}
+
+public sealed class CustomBalanceSettings
+{
+    public bool Gems { get; set; }
+    public bool Scarabs { get; set; }
+    public bool MapChisels { get; set; }
+    public bool AffixLoot { get; set; }
+    public bool MapLoot { get; set; }
+    public bool ItemDropOverrides { get; set; }
+    public bool EncounterRewards { get; set; }
+    public bool PantheonTouched { get; set; }
+}

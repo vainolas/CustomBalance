@@ -1,0 +1,59 @@
+name: Validate Custom Balance
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+      - name: Fetch pinned build references
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $deps = Join-Path $env:RUNNER_TEMP 'custombalance-references'
+          New-Item -ItemType Directory -Force $deps | Out-Null
+          $downloads = @(
+            @{
+              Name = 'localexile'
+              Url = 'https://github.com/LocalExile/LocalExile/releases/download/v0.8.0-beta/LocalExile-v0.8.0-beta-win-x64.zip'
+              SHA256 = 'beab7947c4f479f3de91e92861416d0e0f2c3c5d7a791d1b38063af98555b57c'
+            },
+            @{
+              Name = 'lece'
+              Url = 'https://github.com/LocalExile/LocalExile-ClientExtender/releases/download/1.7.2/LECE-win-x64-v1.7.2.zip'
+              SHA256 = '26c1d4c24e20cc786792bb76bc7d48cfb1ee4e8d6146eb3ebc1bff2a2b2be5f9'
+            }
+          )
+          foreach ($download in $downloads) {
+            $archive = Join-Path $deps "$($download.Name).zip"
+            curl.exe --fail --silent --show-error --location --retry 2 --max-time 300 $download.Url --output $archive
+            if ($LASTEXITCODE -ne 0) { throw "Download failed: $($download.Name)" }
+            if ((Get-FileHash -LiteralPath $archive).Hash -ne $download.SHA256) { throw "Checksum mismatch: $($download.Name)" }
+            Expand-Archive -LiteralPath $archive -DestinationPath (Join-Path $deps $download.Name)
+          }
+          $release = Get-ChildItem (Join-Path $deps 'localexile') -Filter release.json -File -Recurse | Select-Object -First 1
+          $sdk = Get-ChildItem (Join-Path $deps 'lece') -Filter LocalExile.Client.Sdk.dll -File -Recurse | Select-Object -First 1
+          if (-not $release -or -not $sdk) { throw 'Build references are missing.' }
+          "LOCAL_EXILE_ROOT=$($release.DirectoryName)" >> $env:GITHUB_ENV
+          "CLIENT_SDK_PATH=$($sdk.FullName)" >> $env:GITHUB_ENV
+      - name: Validate and package
+        shell: pwsh
+        run: ./scripts/Build.ps1 -LocalExileRoot $env:LOCAL_EXILE_ROOT -ClientSdkPath $env:CLIENT_SDK_PATH
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CustomBalance-package
+          path: |
+            dist/CustomBalance-v*.zip
+            dist/CustomBalance-v*.zip.sha256
+          if-no-files-found: error

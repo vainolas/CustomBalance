@@ -1,0 +1,182 @@
+using GameServer.Core.Protocol.Instance;
+
+static class BreachScarab
+{
+    internal static void Register(IModContext mod)
+    {
+        GameEvents.MapOpening.Add(mod.Manifest.Id, request =>
+        {
+            if (request.Campaign || request.Opening is not { } opening)
+                return;
+            var slots = request.ConsumeSlots is { } consumed
+                ? consumed.Where(index => (uint)index < (uint)request.Slots.Count).Select(index => request.Slots[index])
+                : request.Slots;
+            var deviceSlots = slots.ToArray();
+            var scarabs = deviceSlots.Where(slot => slot.BaseId == BalanceData.InstabilityScarabId).ToArray();
+            if (scarabs.Length == 0)
+                return;
+            const uint stat = Stat.MapContainsAdditionalUnstableBreaches;
+            var mapDevice = global::Game.MapDevices;
+            var catalog = Program.Items.Mods;
+            int catalogValue = mapDevice.ModsOf(scarabs, catalog).Fragments.GetValueOrDefault(stat);
+            var otherSlots = deviceSlots.Where(slot => !slot.IsMap && slot.BaseId != BalanceData.InstabilityScarabId).ToArray();
+            int otherFragments = mapDevice.ModsOf(otherSlots, catalog).Fragments.GetValueOrDefault(stat);
+            int current = opening.Mods.Fragments.GetValueOrDefault(stat);
+            // Replace the amount still present after the preceding map-opening handlers.
+            int native = Math.Clamp(current - otherFragments, 0, Math.Max(0, catalogValue));
+            int configured = BalanceData.InstabilityBreaches * scarabs.Length;
+            int total = current - native + configured;
+            opening = opening with { Mods = opening.Mods.WithFragmentStats(new Dictionary<uint, int> { [stat] = total }) };
+            request.Opening = opening;
+            mod.Log($"Breach Scarab of Instability: {scarabs.Length} scarab(s), catalog scarab {catalogValue}, replaced scarab {native}, configured scarab {configured}, fragments {current} -> {total}");
+        });
+    }
+}
+
+static class AnarchyScarab
+{
+    const string ScarabId = "Metadata/Items/Scarabs/ScarabAnarchy1";
+
+    internal static void Register(IModContext mod) => GameEvents.MapOpening.Add(mod.Manifest.Id, AddExiles);
+
+    static void AddExiles(MapOpening request)
+    {
+        if (request.Campaign || request.Opening is not { } opening) return;
+
+        int scarabs = request.ConsumeSlots is { } consumed
+            ? consumed.Count(index => (uint)index < (uint)request.Slots.Count && request.Slots[index].BaseId == ScarabId)
+            : request.Slots.Count(slot => slot.BaseId == ScarabId);
+        if (scarabs == 0) return;
+
+        const uint stat = Stat.MapSpawnExtraExiles;
+        var mods = opening.Mods;
+        int fragmentExiles = mods.Fragments.GetValueOrDefault(stat) + scarabs * BalanceData.AnarchyExtraExiles;
+        request.Opening = opening with { Mods = mods.WithFragmentStat(stat, fragmentExiles) };
+    }
+}
+
+static class RiskScarab
+{
+    const string ScarabId = "Metadata/Items/Scarabs/ScarabMapsNew2";
+
+    internal static void Register(IModContext mod, bool scaleWithChisels) => GameEvents.MapOpening.Add(mod.Manifest.Id, request => AddModifiers(request, scaleWithChisels));
+
+    static void AddModifiers(MapOpening request, bool scaleWithChisels)
+    {
+        if (request.Campaign || request.Opening is not { } opening) return;
+        var slots = request.ConsumeSlots is { } consumed
+            ? consumed.Where(index => (uint)index < (uint)request.Slots.Count).Select(index => request.Slots[index])
+            : request.Slots;
+        int scarabs = slots.Count(slot => slot.BaseId == ScarabId);
+        if (scarabs == 0 || slots.FirstOrDefault(slot => slot.IsMap).SourceItem is not { } map
+            || Program.Items.ByHash(map.TypeHash) is not { } type)
+            return;
+
+        var added = RollModifiers(Program.Items.Mods, Program.Rolls, type, map, opening.Area.Level,
+            scarabs * BalanceData.RiskModifiersPerScarab, Random.Shared);
+        // These are scarab effects, so Atlas bonuses to explicit map modifiers do not scale them.
+        var contributions = ItemModStats.Sum([new Item(0, [], 0) { Mods = added }], Program.Items.Mods);
+        if (scaleWithChisels) AvariceScaling.ScaleRiskAffixes(map, opening.Mods, contributions);
+        foreach (uint stat in contributions.Keys.ToArray())
+            contributions[stat] += opening.Mods.Fragments.GetValueOrDefault(stat);
+
+        const uint countStat = Stat.MapNumberOfAdditionalMods;
+        contributions[countStat] = contributions.GetValueOrDefault(countStat, opening.Mods.Fragments.GetValueOrDefault(countStat))
+            - scarabs * BalanceData.NativeRiskModifiers + added.Count;
+        var affixFlags = added.Select(affix => BalanceData.RiskAffixPrefix
+            + affix.Hash.ToString(System.Globalization.CultureInfo.InvariantCulture));
+        request.Opening = opening with
+        {
+            Mods = opening.Mods.WithFragmentStats(contributions).WithContentFlags(affixFlags),
+        };
+    }
+
+    static List<ItemMod> RollModifiers(ModCatalog mods, ItemRolls rolls, ItemCatalog.BaseType type,
+        Item map, int areaLevel, int count, Random random)
+    {
+        var used = map.Mods.Select(mod => mod.Hash).ToHashSet();
+        var families = used.Select(hash => mods.ByHash(hash)).OfType<ModCatalog.Mod>()
+            .SelectMany(mod => mod.Families).ToHashSet();
+        var pool = rolls.Pool(type, map with { ItemLevel = (byte)Math.Clamp(Math.Max(map.ItemLevel, areaLevel), 1, 100) })
+            .Where(entry => !used.Contains(entry.Mod.Hash) && !entry.Mod.Families.Any(families.Contains)).ToList();
+        var added = new List<ItemMod>();
+        while (added.Count < count && pool.Count > 0)
+        {
+            long pick = random.NextInt64(pool.Sum(entry => (long)entry.Weight));
+            var chosen = pool.First(entry => (pick -= entry.Weight) < 0).Mod;
+            added.Add(chosen.With(ModSection.Explicit, [], random));
+            pool.RemoveAll(entry => entry.Mod.Hash == chosen.Hash || entry.Mod.Families.Any(chosen.Families.Contains));
+        }
+        return added;
+    }
+}
+
+static class OtherScarabEffects
+{
+    const string ScarabPath = "Metadata/Items/Scarabs/";
+
+    internal static void ApplyMapOpening(MapOpening request)
+    {
+        if (request.Campaign || request.Opening is not { } opening) return;
+
+        var slots = request.ConsumeSlots is { } consumed
+            ? consumed.Where(index => (uint)index < (uint)request.Slots.Count).Select(index => request.Slots[index])
+            : request.Slots;
+        var scarabs = slots.Where(slot => slot.BaseId?.StartsWith(ScarabPath, StringComparison.Ordinal) == true)
+            .GroupBy(slot => slot.BaseId![ScarabPath.Length..], StringComparer.Ordinal)
+            .ToDictionary(group => group.Key, group => group.Count(), StringComparer.Ordinal);
+        int Count(string id) => scarabs.GetValueOrDefault(id);
+
+        var additions = new Dictionary<uint, int>();
+        void Add(uint stat, int amount)
+        {
+            if (amount > 0) additions[stat] = opening.Mods.Fragments.GetValueOrDefault(stat) + amount;
+        }
+
+        foreach (var (scarab, stat, bonus) in BalanceData.ScarabFragmentBonuses)
+            Add(stat, bonus * Count(scarab));
+
+        // Restore the missing 0.3 percentage points of Emblematic on scarab maps,
+        // and give those Legion encounters a bonus to both chest and monster splinters.
+        if (scarabs.Keys.Any(id => id.StartsWith("ScarabLegion", StringComparison.Ordinal)))
+        {
+            Add(Stat.MapReplaceLegionSplinterWithLegionFragmentChancePermyriad, BalanceData.LegionEmblemChanceBonus);
+            Add(Stat.MapLegionMonsterChestSplinterDropsDuplicatedChancePct, BalanceData.LegionSplinterDuplicationBonus);
+        }
+
+        // Two additional wisp rolls per scarab alongside the current native roll.
+        Add(Stat.MapMonstersCanBeEmpoweredByXWildwoodWisps, BalanceData.ExtraWildwoodWisps * Count("ScarabMisc8"));
+
+        if (additions.Count == 0) return;
+        request.Opening = opening with { Mods = opening.Mods.WithFragmentStats(additions) };
+    }
+
+    internal static void ApplyDrops(DropRoll roll, MapMods mods, SpawnedMonster? monster)
+    {
+        if (mods.Get(Stat.MapPlayersHaveDecayQuantRarityBuff) > 0) roll.Quantity *= BalanceData.GlitteringQuantityFactor;
+
+        if (roll.Monster.Rarity == MonsterRarity.Unique)
+        {
+            int titanic = mods.Get(Stat.MapUniqueMonsterItemQuantityPlusPctPermyriadPerPackSize);
+            double factor = 1 + Math.Max(0, mods.PackSize) * titanic / BalanceData.TitanicPackSizeDivisor;
+            roll.Quantity *= factor;
+            roll.Rarity *= factor;
+            roll.Quantity *= 1 + Math.Max(0, mods.Get(Stat.MapUniqueMonsterXSpecialRewards)) * BalanceData.TitanicSpecialRewardQuantity;
+        }
+
+        if (monster is null) return;
+        if (monster.TemporaryStats.ContainsKey("blight_invigoration"))
+        {
+            roll.Quantity *= BalanceData.BlightInvigorationTargetFactor / BalanceData.BlightInvigorationNativeFactor;
+            roll.Rarity *= BalanceData.BlightInvigorationTargetFactor / BalanceData.BlightInvigorationNativeFactor;
+        }
+
+        if (mods.Get(Stat.MapEnragingSulphite) > 0 &&
+            monster.EncounterStats?.GetValueOrDefault(Stat.FromLeagueItemQuantityPlusPctPermyriad) == BalanceData.NativeSulphiteQuantityStat)
+            roll.Quantity *= BalanceData.SulphiteQuantityFactor;
+
+        if (monster.Effects[Stat.HasXAzmeriDustBuffWarden] > 0) roll.Quantity *= BalanceData.WardenQuantityFactor;
+        if (monster.Effects[Stat.HasXAzmeriDustBuffVoodoo] > 0) roll.Rarity *= BalanceData.VoodooRarityFactor;
+        if (monster.Effects[Stat.HasXAzmeriDustBuffPrimal] > 0) roll.Weights.Currency *= BalanceData.PrimalCurrencyFactor;
+    }
+}
