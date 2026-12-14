@@ -162,7 +162,7 @@ static class AvariceScaling
 
     static decimal AffixMultiplier(BigInteger count)
     {
-        // Even a magnitude of 1 reaches the largest cap (100,000) within 64 applications.
+        // The step limit lets a magnitude of 1 reach the largest affix cap.
         decimal multiplier = 1;
         int scalingSteps = AffixSteps(count);
         for (int step = 0; step < scalingSteps; step++)
