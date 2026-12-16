@@ -76,3 +76,15 @@ Map tooltips show how much Currency, Scarab, and item rarity bonus comes from ch
 - Campaign kills can convert eligible equipment into currency and grant a minimum Chaos Orb reward based on monster level.
 - In maps, eligible drops convert into Chaos and Divine Orbs. The reward responds to quantity, rarity, and More Currency. Protected uniques, quest items, and gold are kept.
 - This category works independently of scarab, gem, and general loot changes.
+
+## Currency Crafting
+
+Adds five ranks each of Chaos, Alteration, Augmentation, Regal, Exalted, and Alchemy Orbs. Custom orbs stack to 100. Chaos Orb ranks I–V roll Transcendent, Ascendant, Exalted, Mythic, and Eternal modifiers respectively for supported affix families. Each series has eight tiers, with T1 the rarest.
+
+Both crafting categories require the client tables from the included `Client/Mods/CustomBalance/patches/advanced-crafting.datpatch.json`. Merge the patch with ClientExtender 1.7.2's `nativemods merge --stock <clean-client-tables> --out <merged-output> <patch-file>`. Use 3.29.3d source tables and install the generated tables under `Client/Mods/CustomBalance/files/Data`. Clients with localized table overrides also need matching localized tables. Keep generated tables local.
+
+## Legendary Crafting
+
+The Orb of Legendary Imprinting stacks to 100 and applies Everlasting Spark to eligible rare gear. The equipped implicit grants Spark and its variants 10 additional seconds of projectile duration. ClientExtender displays the effect as a single red line. The setting requires a Gateway and game module that implement the skill effect duration hook. The stock LocalExile 0.8.0-beta build skips legendary registration and logs the missing hook.
+
+See [Legendary Implicit Catalog](docs/legendary-implicits.md) for the effects awaiting gameplay implementation.

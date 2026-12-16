@@ -1,0 +1,573 @@
+#if !CUSTOMBALANCE_CLIENT
+using GameServer.Core.Protocol.Instance;
+#endif
+using System;
+
+static class CurrencyCrafting
+{
+    internal const string CurrencyPath = "Metadata/Items/Currency/";
+    internal static readonly string[] RankNames = ["I", "II", "III", "IV", "V"];
+    internal sealed record CurrencyFamily(string Key, string StockId, string Name);
+    internal static readonly CurrencyFamily[] Families =
+    [
+        new("ChaosOrb", "CurrencyRerollRare", "Chaos Orb"),
+        new("AlterationOrb", "CurrencyRerollMagic", "Orb of Alteration"),
+        new("AugmentationOrb", "CurrencyAddModToMagic", "Orb of Augmentation"),
+        new("RegalOrb", "CurrencyUpgradeMagicToRare", "Regal Orb"),
+        new("ExaltedOrb", "CurrencyAddModToRare", "Exalted Orb"),
+        new("AlchemyOrb", "CurrencyUpgradeToRare", "Orb of Alchemy"),
+    ];
+
+    internal static string VariantId(CurrencyFamily family, int rank) => $"{CurrencyPath}CustomBalance{family.Key}{rank}";
+
+    sealed record ExtendedTier(string Id, ushort Hash, string Name, int Min, int Max, int Weight, params (int Min, int Max)[] AdditionalRanges)
+    {
+        internal (int Min, int Max) Range(int index) => index == 0 ? (Min, Max) : AdditionalRanges[index - 1];
+    }
+    sealed record AffixFamily(string StockPrefix, string StockTopId, ExtendedTier[] Tiers)
+    {
+        internal int StockTier(string id) =>
+            id.StartsWith(StockPrefix, StringComparison.Ordinal) &&
+            int.TryParse(id.AsSpan(StockPrefix.Length).TrimEnd('_'), out int tier) ? tier : -1;
+    }
+
+    static readonly AffixFamily[] AffixFamilies =
+    [
+        new("IncreasedLife", "IncreasedLife12",
+        [
+            new("CustomBalanceIncreasedLife13", 17128, "Enduring - Transcendent", 190, 204, 25),
+            new("CustomBalanceIncreasedLife14", 49258, "Unfading - Transcendent", 205, 219, 21),
+            new("CustomBalanceIncreasedLife15", 27945, "Evergrowing - Transcendent", 220, 234, 17),
+            new("CustomBalanceIncreasedLife16", 49756, "Indomitable - Transcendent", 235, 249, 13),
+            new("CustomBalanceIncreasedLife17", 47456, "Imperishable - Transcendent", 250, 264, 10),
+            new("CustomBalanceIncreasedLife18", 63338, "Deathless - Transcendent", 265, 279, 7),
+            new("CustomBalanceIncreasedLife19", 3069, "Everlasting - Transcendent", 280, 294, 5),
+            new("CustomBalanceIncreasedLife20", 48434, "Undying - Transcendent", 295, 309, 3),
+        ]),
+        new("FireResist", "FireResist8",
+        [
+            new("CustomBalanceFireResist9", 58837, "of Emberward - Transcendent", 49, 51, 25),
+            new("CustomBalanceFireResist10", 65534, "of Cinderwall - Transcendent", 52, 54, 21),
+            new("CustomBalanceFireResist11", 43728, "of Flameguard - Transcendent", 55, 57, 17),
+            new("CustomBalanceFireResist12", 20846, "of Ashen Bulwark - Transcendent", 58, 60, 13),
+            new("CustomBalanceFireResist13", 41856, "of Pyreproof - Transcendent", 61, 63, 10),
+            new("CustomBalanceFireResist14", 52534, "of Sunward - Transcendent", 64, 66, 7),
+            new("CustomBalanceFireResist15", 18912, "of Inferno Aegis - Transcendent", 67, 69, 5),
+            new("CustomBalanceFireResist16", 8716, "of Solar Bastion - Transcendent", 70, 72, 3),
+        ]),
+        new("ColdResist", "ColdResist8",
+        [
+            new("CustomBalanceColdResist9", 3480, "of Rimeward - Transcendent", 49, 51, 25),
+            new("CustomBalanceColdResist10", 39506, "of Snowmantle - Transcendent", 52, 54, 21),
+            new("CustomBalanceColdResist11", 33188, "of Iceguard - Transcendent", 55, 57, 17),
+            new("CustomBalanceColdResist12", 22490, "of Winterwall - Transcendent", 58, 60, 13),
+            new("CustomBalanceColdResist13", 1010, "of Frostproof - Transcendent", 61, 63, 10),
+            new("CustomBalanceColdResist14", 64773, "of Glacierhide - Transcendent", 64, 66, 7),
+            new("CustomBalanceColdResist15", 21327, "of Boreal Aegis - Transcendent", 67, 69, 5),
+            new("CustomBalanceColdResist16", 55363, "of Polar Bastion - Transcendent", 70, 72, 3),
+        ]),
+        new("LightningResist", "LightningResist8",
+        [
+            new("CustomBalanceLightningResist9", 30134, "of Sparkward - Transcendent", 49, 51, 25),
+            new("CustomBalanceLightningResist10", 57535, "of Flashguard - Transcendent", 52, 54, 21),
+            new("CustomBalanceLightningResist11", 10001, "of Stormwall - Transcendent", 55, 57, 17),
+            new("CustomBalanceLightningResist12", 63752, "of Thunderhide - Transcendent", 58, 60, 13),
+            new("CustomBalanceLightningResist13", 19640, "of Boltproof - Transcendent", 61, 63, 10),
+            new("CustomBalanceLightningResist14", 60935, "of Tempestward - Transcendent", 64, 66, 7),
+            new("CustomBalanceLightningResist15", 28014, "of Tempest Aegis - Transcendent", 67, 69, 5),
+            new("CustomBalanceLightningResist16", 40517, "of Thunder Bastion - Transcendent", 70, 72, 3),
+        ]),
+        new("LocalIncreasedPhysicalDamagePercent", "LocalIncreasedPhysicalDamagePercent8",
+        [
+            new("CustomBalanceLocalIncreasedPhysicalDamagePercent9", 2298, "Honed - Transcendent", 180, 189, 25),
+            new("CustomBalanceLocalIncreasedPhysicalDamagePercent10", 53534, "Rending - Transcendent", 190, 199, 21),
+            new("CustomBalanceLocalIncreasedPhysicalDamagePercent11", 1648, "Sundering - Transcendent", 200, 209, 17),
+            new("CustomBalanceLocalIncreasedPhysicalDamagePercent12", 29439, "Skullbreaking - Transcendent", 210, 219, 13),
+            new("CustomBalanceLocalIncreasedPhysicalDamagePercent13", 30598, "Ruinous - Transcendent", 220, 229, 10),
+            new("CustomBalanceLocalIncreasedPhysicalDamagePercent14", 36705, "Cataclysmic - Transcendent", 230, 239, 7),
+            new("CustomBalanceLocalIncreasedPhysicalDamagePercent15", 23885, "Worldcleaving - Transcendent", 240, 249, 5),
+            new("CustomBalanceLocalIncreasedPhysicalDamagePercent16", 36447, "Irresistible - Transcendent", 250, 259, 3),
+        ]),
+        new("LocalBaseArmourAndLife", "LocalBaseArmourAndLife4",
+        [
+            new("CustomBalanceLocalBaseArmourAndLife5", 12873, "Resolute Ironheart - Transcendent", 145, 152, 25, (39, 40)),
+            new("CustomBalanceLocalBaseArmourAndLife6", 57623, "Rugged Ironheart - Transcendent", 153, 160, 21, (41, 42)),
+            new("CustomBalanceLocalBaseArmourAndLife7", 13814, "Tempered Ironheart - Transcendent", 161, 168, 17, (43, 44)),
+            new("CustomBalanceLocalBaseArmourAndLife8", 53910, "Stalwart Ironheart - Transcendent", 169, 176, 13, (45, 46)),
+            new("CustomBalanceLocalBaseArmourAndLife9", 55527, "Hardened Ironheart - Transcendent", 177, 184, 10, (47, 48)),
+            new("CustomBalanceLocalBaseArmourAndLife10", 29080, "Dauntless Ironheart - Transcendent", 185, 192, 7, (49, 50)),
+            new("CustomBalanceLocalBaseArmourAndLife11", 23019, "Unyielding Ironheart - Transcendent", 193, 200, 5, (51, 52)),
+            new("CustomBalanceLocalBaseArmourAndLife12", 58094, "Invincible Ironheart - Transcendent", 201, 208, 3, (53, 54)),
+        ]),
+        new("LocalBaseEnergyShieldAndLife", "LocalBaseEnergyShieldAndLife4_",
+        [
+            new("CustomBalanceLocalBaseEnergyShieldAndLife5", 26003, "Resolute Aetherheart - Transcendent", 31, 32, 25, (39, 40)),
+            new("CustomBalanceLocalBaseEnergyShieldAndLife6", 35037, "Rugged Aetherheart - Transcendent", 33, 34, 21, (41, 42)),
+            new("CustomBalanceLocalBaseEnergyShieldAndLife7", 54918, "Tempered Aetherheart - Transcendent", 35, 36, 17, (43, 44)),
+            new("CustomBalanceLocalBaseEnergyShieldAndLife8", 52652, "Stalwart Aetherheart - Transcendent", 37, 38, 13, (45, 46)),
+            new("CustomBalanceLocalBaseEnergyShieldAndLife9", 63353, "Hardened Aetherheart - Transcendent", 39, 40, 10, (47, 48)),
+            new("CustomBalanceLocalBaseEnergyShieldAndLife10", 3671, "Dauntless Aetherheart - Transcendent", 41, 42, 7, (49, 50)),
+            new("CustomBalanceLocalBaseEnergyShieldAndLife11", 27170, "Unyielding Aetherheart - Transcendent", 43, 44, 5, (51, 52)),
+            new("CustomBalanceLocalBaseEnergyShieldAndLife12", 33895, "Invincible Aetherheart - Transcendent", 45, 46, 3, (53, 54)),
+        ]),
+        new("LocalBaseEnergyShieldAndMana", "LocalBaseEnergyShieldAndMana4",
+        [
+            new("CustomBalanceLocalBaseEnergyShieldAndMana5", 12138, "Resolute Aetherwell - Transcendent", 31, 32, 25, (26, 27)),
+            new("CustomBalanceLocalBaseEnergyShieldAndMana6", 43776, "Rugged Aetherwell - Transcendent", 33, 34, 21, (28, 29)),
+            new("CustomBalanceLocalBaseEnergyShieldAndMana7", 18273, "Tempered Aetherwell - Transcendent", 35, 36, 17, (30, 31)),
+            new("CustomBalanceLocalBaseEnergyShieldAndMana8", 12154, "Stalwart Aetherwell - Transcendent", 37, 38, 13, (32, 33)),
+            new("CustomBalanceLocalBaseEnergyShieldAndMana9", 45692, "Hardened Aetherwell - Transcendent", 39, 40, 10, (34, 35)),
+            new("CustomBalanceLocalBaseEnergyShieldAndMana10", 35452, "Dauntless Aetherwell - Transcendent", 41, 42, 7, (36, 37)),
+            new("CustomBalanceLocalBaseEnergyShieldAndMana11", 2426, "Unyielding Aetherwell - Transcendent", 43, 44, 5, (38, 39)),
+            new("CustomBalanceLocalBaseEnergyShieldAndMana12", 4767, "Invincible Aetherwell - Transcendent", 45, 46, 3, (40, 41)),
+        ]),
+        new("LocalBaseEvasionRatingAndLife", "LocalBaseEvasionRatingAndLife4",
+        [
+            new("CustomBalanceLocalBaseEvasionRatingAndLife5", 6214, "Resolute Swiftheart - Transcendent", 121, 126, 25, (39, 40)),
+            new("CustomBalanceLocalBaseEvasionRatingAndLife6", 56558, "Rugged Swiftheart - Transcendent", 127, 132, 21, (41, 42)),
+            new("CustomBalanceLocalBaseEvasionRatingAndLife7", 63606, "Tempered Swiftheart - Transcendent", 133, 138, 17, (43, 44)),
+            new("CustomBalanceLocalBaseEvasionRatingAndLife8", 17415, "Stalwart Swiftheart - Transcendent", 139, 144, 13, (45, 46)),
+            new("CustomBalanceLocalBaseEvasionRatingAndLife9", 687, "Hardened Swiftheart - Transcendent", 145, 150, 10, (47, 48)),
+            new("CustomBalanceLocalBaseEvasionRatingAndLife10", 48433, "Dauntless Swiftheart - Transcendent", 151, 156, 7, (49, 50)),
+            new("CustomBalanceLocalBaseEvasionRatingAndLife11", 64602, "Unyielding Swiftheart - Transcendent", 157, 162, 5, (51, 52)),
+            new("CustomBalanceLocalBaseEvasionRatingAndLife12", 9618, "Invincible Swiftheart - Transcendent", 163, 168, 3, (53, 54)),
+        ]),
+        new("LocalBaseWardAndLife", "LocalBaseWardAndLife4_",
+        [
+            new("CustomBalanceLocalBaseWardAndLife5", 32352, "Resolute Wardheart - Transcendent", 51, 53, 25, (39, 40)),
+            new("CustomBalanceLocalBaseWardAndLife6", 29284, "Rugged Wardheart - Transcendent", 54, 56, 21, (41, 42)),
+            new("CustomBalanceLocalBaseWardAndLife7", 21037, "Tempered Wardheart - Transcendent", 57, 59, 17, (43, 44)),
+            new("CustomBalanceLocalBaseWardAndLife8", 46295, "Stalwart Wardheart - Transcendent", 60, 62, 13, (45, 46)),
+            new("CustomBalanceLocalBaseWardAndLife9", 13684, "Hardened Wardheart - Transcendent", 63, 65, 10, (47, 48)),
+            new("CustomBalanceLocalBaseWardAndLife10", 51558, "Dauntless Wardheart - Transcendent", 66, 68, 7, (49, 50)),
+            new("CustomBalanceLocalBaseWardAndLife11", 51713, "Unyielding Wardheart - Transcendent", 69, 71, 5, (51, 52)),
+            new("CustomBalanceLocalBaseWardAndLife12", 20279, "Invincible Wardheart - Transcendent", 72, 74, 3, (53, 54)),
+        ]),
+        new("LocalIncreasedArmourAndEnergyShieldAndStunRecovery", "LocalIncreasedArmourAndEnergyShieldAndStunRecovery6",
+        [
+            new("CustomBalanceLocalIncreasedArmourAndEnergyShieldAndStunRecovery7", 5680, "Resolute Runeguard - Transcendent", 43, 45, 25, (18, 18)),
+            new("CustomBalanceLocalIncreasedArmourAndEnergyShieldAndStunRecovery8", 12712, "Rugged Runeguard - Transcendent", 46, 48, 21, (19, 19)),
+            new("CustomBalanceLocalIncreasedArmourAndEnergyShieldAndStunRecovery9", 10002, "Tempered Runeguard - Transcendent", 49, 51, 17, (20, 20)),
+            new("CustomBalanceLocalIncreasedArmourAndEnergyShieldAndStunRecovery10", 7271, "Stalwart Runeguard - Transcendent", 52, 54, 13, (21, 21)),
+            new("CustomBalanceLocalIncreasedArmourAndEnergyShieldAndStunRecovery11", 53566, "Hardened Runeguard - Transcendent", 55, 57, 10, (22, 22)),
+            new("CustomBalanceLocalIncreasedArmourAndEnergyShieldAndStunRecovery12", 2646, "Dauntless Runeguard - Transcendent", 58, 60, 7, (23, 23)),
+            new("CustomBalanceLocalIncreasedArmourAndEnergyShieldAndStunRecovery13", 28746, "Unyielding Runeguard - Transcendent", 61, 63, 5, (24, 24)),
+            new("CustomBalanceLocalIncreasedArmourAndEnergyShieldAndStunRecovery14", 11294, "Invincible Runeguard - Transcendent", 64, 66, 3, (25, 25)),
+        ]),
+        new("LocalIncreasedArmourAndEvasionAndStunRecovery", "LocalIncreasedArmourAndEvasionAndStunRecovery6",
+        [
+            new("CustomBalanceLocalIncreasedArmourAndEvasionAndStunRecovery7", 1757, "Resolute Fleetguard - Transcendent", 43, 45, 25, (18, 18)),
+            new("CustomBalanceLocalIncreasedArmourAndEvasionAndStunRecovery8", 38175, "Rugged Fleetguard - Transcendent", 46, 48, 21, (19, 19)),
+            new("CustomBalanceLocalIncreasedArmourAndEvasionAndStunRecovery9", 45181, "Tempered Fleetguard - Transcendent", 49, 51, 17, (20, 20)),
+            new("CustomBalanceLocalIncreasedArmourAndEvasionAndStunRecovery10", 3747, "Stalwart Fleetguard - Transcendent", 52, 54, 13, (21, 21)),
+            new("CustomBalanceLocalIncreasedArmourAndEvasionAndStunRecovery11", 28104, "Hardened Fleetguard - Transcendent", 55, 57, 10, (22, 22)),
+            new("CustomBalanceLocalIncreasedArmourAndEvasionAndStunRecovery12", 22163, "Dauntless Fleetguard - Transcendent", 58, 60, 7, (23, 23)),
+            new("CustomBalanceLocalIncreasedArmourAndEvasionAndStunRecovery13", 11552, "Unyielding Fleetguard - Transcendent", 61, 63, 5, (24, 24)),
+            new("CustomBalanceLocalIncreasedArmourAndEvasionAndStunRecovery14", 11018, "Invincible Fleetguard - Transcendent", 64, 66, 3, (25, 25)),
+        ]),
+        new("LocalIncreasedArmourEvasionEnergyShieldStunRecovery", "LocalIncreasedArmourEvasionEnergyShieldStunRecovery6",
+        [
+            new("CustomBalanceLocalIncreasedArmourEvasionEnergyShieldStunRecovery7", 39269, "Resolute Triune Guard - Transcendent", 43, 45, 25, (18, 18)),
+            new("CustomBalanceLocalIncreasedArmourEvasionEnergyShieldStunRecovery8", 35177, "Rugged Triune Guard - Transcendent", 46, 48, 21, (19, 19)),
+            new("CustomBalanceLocalIncreasedArmourEvasionEnergyShieldStunRecovery9", 30931, "Tempered Triune Guard - Transcendent", 49, 51, 17, (20, 20)),
+            new("CustomBalanceLocalIncreasedArmourEvasionEnergyShieldStunRecovery10", 7901, "Stalwart Triune Guard - Transcendent", 52, 54, 13, (21, 21)),
+            new("CustomBalanceLocalIncreasedArmourEvasionEnergyShieldStunRecovery11", 53859, "Hardened Triune Guard - Transcendent", 55, 57, 10, (22, 22)),
+            new("CustomBalanceLocalIncreasedArmourEvasionEnergyShieldStunRecovery12", 61335, "Dauntless Triune Guard - Transcendent", 58, 60, 7, (23, 23)),
+            new("CustomBalanceLocalIncreasedArmourEvasionEnergyShieldStunRecovery13", 52056, "Unyielding Triune Guard - Transcendent", 61, 63, 5, (24, 24)),
+            new("CustomBalanceLocalIncreasedArmourEvasionEnergyShieldStunRecovery14", 34169, "Invincible Triune Guard - Transcendent", 64, 66, 3, (25, 25)),
+        ]),
+        new("LocalIncreasedEnergyShieldPercentAndStunRecovery", "LocalIncreasedEnergyShieldPercentAndStunRecovery6",
+        [
+            new("CustomBalanceLocalIncreasedEnergyShieldPercentAndStunRecovery7", 8642, "Resolute Spellguard - Transcendent", 43, 45, 25, (18, 18)),
+            new("CustomBalanceLocalIncreasedEnergyShieldPercentAndStunRecovery8", 33320, "Rugged Spellguard - Transcendent", 46, 48, 21, (19, 19)),
+            new("CustomBalanceLocalIncreasedEnergyShieldPercentAndStunRecovery9", 6498, "Tempered Spellguard - Transcendent", 49, 51, 17, (20, 20)),
+            new("CustomBalanceLocalIncreasedEnergyShieldPercentAndStunRecovery10", 10448, "Stalwart Spellguard - Transcendent", 52, 54, 13, (21, 21)),
+            new("CustomBalanceLocalIncreasedEnergyShieldPercentAndStunRecovery11", 43992, "Hardened Spellguard - Transcendent", 55, 57, 10, (22, 22)),
+            new("CustomBalanceLocalIncreasedEnergyShieldPercentAndStunRecovery12", 31986, "Dauntless Spellguard - Transcendent", 58, 60, 7, (23, 23)),
+            new("CustomBalanceLocalIncreasedEnergyShieldPercentAndStunRecovery13", 8528, "Unyielding Spellguard - Transcendent", 61, 63, 5, (24, 24)),
+            new("CustomBalanceLocalIncreasedEnergyShieldPercentAndStunRecovery14", 14913, "Invincible Spellguard - Transcendent", 64, 66, 3, (25, 25)),
+        ]),
+        new("LocalIncreasedEvasionAndEnergyShieldAndStunRecovery", "LocalIncreasedEvasionAndEnergyShieldAndStunRecovery6",
+        [
+            new("CustomBalanceLocalIncreasedEvasionAndEnergyShieldAndStunRecovery7", 3387, "Resolute Veilguard - Transcendent", 43, 45, 25, (18, 18)),
+            new("CustomBalanceLocalIncreasedEvasionAndEnergyShieldAndStunRecovery8", 40900, "Rugged Veilguard - Transcendent", 46, 48, 21, (19, 19)),
+            new("CustomBalanceLocalIncreasedEvasionAndEnergyShieldAndStunRecovery9", 53681, "Tempered Veilguard - Transcendent", 49, 51, 17, (20, 20)),
+            new("CustomBalanceLocalIncreasedEvasionAndEnergyShieldAndStunRecovery10", 46924, "Stalwart Veilguard - Transcendent", 52, 54, 13, (21, 21)),
+            new("CustomBalanceLocalIncreasedEvasionAndEnergyShieldAndStunRecovery11", 10151, "Hardened Veilguard - Transcendent", 55, 57, 10, (22, 22)),
+            new("CustomBalanceLocalIncreasedEvasionAndEnergyShieldAndStunRecovery12", 4864, "Dauntless Veilguard - Transcendent", 58, 60, 7, (23, 23)),
+            new("CustomBalanceLocalIncreasedEvasionAndEnergyShieldAndStunRecovery13", 50736, "Unyielding Veilguard - Transcendent", 61, 63, 5, (24, 24)),
+            new("CustomBalanceLocalIncreasedEvasionAndEnergyShieldAndStunRecovery14", 47959, "Invincible Veilguard - Transcendent", 64, 66, 3, (25, 25)),
+        ]),
+        new("LocalIncreasedEvasionRatingPercentAndStunRecovery", "LocalIncreasedEvasionRatingPercentAndStunRecovery6",
+        [
+            new("CustomBalanceLocalIncreasedEvasionRatingPercentAndStunRecovery7", 50409, "Resolute Windguard - Transcendent", 43, 45, 25, (18, 18)),
+            new("CustomBalanceLocalIncreasedEvasionRatingPercentAndStunRecovery8", 26311, "Rugged Windguard - Transcendent", 46, 48, 21, (19, 19)),
+            new("CustomBalanceLocalIncreasedEvasionRatingPercentAndStunRecovery9", 3751, "Tempered Windguard - Transcendent", 49, 51, 17, (20, 20)),
+            new("CustomBalanceLocalIncreasedEvasionRatingPercentAndStunRecovery10", 16203, "Stalwart Windguard - Transcendent", 52, 54, 13, (21, 21)),
+            new("CustomBalanceLocalIncreasedEvasionRatingPercentAndStunRecovery11", 19573, "Hardened Windguard - Transcendent", 55, 57, 10, (22, 22)),
+            new("CustomBalanceLocalIncreasedEvasionRatingPercentAndStunRecovery12", 35392, "Dauntless Windguard - Transcendent", 58, 60, 7, (23, 23)),
+            new("CustomBalanceLocalIncreasedEvasionRatingPercentAndStunRecovery13", 37318, "Unyielding Windguard - Transcendent", 61, 63, 5, (24, 24)),
+            new("CustomBalanceLocalIncreasedEvasionRatingPercentAndStunRecovery14", 36783, "Invincible Windguard - Transcendent", 64, 66, 3, (25, 25)),
+        ]),
+        new("LocalIncreasedPhysicalDamagePercentAndAccuracyRating", "LocalIncreasedPhysicalDamagePercentAndAccuracyRating8",
+        [
+            new("CustomBalanceLocalIncreasedPhysicalDamagePercentAndAccuracyRating9", 36917, "Resolute Edgecraft - Transcendent", 80, 83, 25, (201, 210)),
+            new("CustomBalanceLocalIncreasedPhysicalDamagePercentAndAccuracyRating10", 5629, "Rugged Edgecraft - Transcendent", 84, 87, 21, (211, 220)),
+            new("CustomBalanceLocalIncreasedPhysicalDamagePercentAndAccuracyRating11", 31990, "Tempered Edgecraft - Transcendent", 88, 91, 17, (221, 230)),
+            new("CustomBalanceLocalIncreasedPhysicalDamagePercentAndAccuracyRating12", 10999, "Stalwart Edgecraft - Transcendent", 92, 95, 13, (231, 240)),
+            new("CustomBalanceLocalIncreasedPhysicalDamagePercentAndAccuracyRating13", 37748, "Hardened Edgecraft - Transcendent", 96, 99, 10, (241, 250)),
+            new("CustomBalanceLocalIncreasedPhysicalDamagePercentAndAccuracyRating14", 13672, "Dauntless Edgecraft - Transcendent", 100, 103, 7, (251, 260)),
+            new("CustomBalanceLocalIncreasedPhysicalDamagePercentAndAccuracyRating15", 30789, "Unyielding Edgecraft - Transcendent", 104, 107, 5, (261, 270)),
+            new("CustomBalanceLocalIncreasedPhysicalDamagePercentAndAccuracyRating16", 5791, "Invincible Edgecraft - Transcendent", 108, 111, 3, (271, 280)),
+        ]),
+        new("LocalIncreasedPhysicalDamageReductionRatingPercentAndStunRecovery", "LocalIncreasedPhysicalDamageReductionRatingPercentAndStunRecovery6",
+        [
+            new("CustomBalanceLocalIncreasedPhysicalDamageReductionRatingPercentAndStunRecovery7", 3549, "Resolute Steelguard - Transcendent", 43, 45, 25, (18, 18)),
+            new("CustomBalanceLocalIncreasedPhysicalDamageReductionRatingPercentAndStunRecovery8", 11044, "Rugged Steelguard - Transcendent", 46, 48, 21, (19, 19)),
+            new("CustomBalanceLocalIncreasedPhysicalDamageReductionRatingPercentAndStunRecovery9", 58721, "Tempered Steelguard - Transcendent", 49, 51, 17, (20, 20)),
+            new("CustomBalanceLocalIncreasedPhysicalDamageReductionRatingPercentAndStunRecovery10", 24335, "Stalwart Steelguard - Transcendent", 52, 54, 13, (21, 21)),
+            new("CustomBalanceLocalIncreasedPhysicalDamageReductionRatingPercentAndStunRecovery11", 25672, "Hardened Steelguard - Transcendent", 55, 57, 10, (22, 22)),
+            new("CustomBalanceLocalIncreasedPhysicalDamageReductionRatingPercentAndStunRecovery12", 54548, "Dauntless Steelguard - Transcendent", 58, 60, 7, (23, 23)),
+            new("CustomBalanceLocalIncreasedPhysicalDamageReductionRatingPercentAndStunRecovery13", 36888, "Unyielding Steelguard - Transcendent", 61, 63, 5, (24, 24)),
+            new("CustomBalanceLocalIncreasedPhysicalDamageReductionRatingPercentAndStunRecovery14", 58410, "Invincible Steelguard - Transcendent", 64, 66, 3, (25, 25)),
+        ]),
+        new("LocalIncreasedWardPercentAndStunRecovery", "LocalIncreasedWardPercentAndStunRecovery6_",
+        [
+            new("CustomBalanceLocalIncreasedWardPercentAndStunRecovery7", 53316, "Resolute Glyphguard - Transcendent", 43, 45, 25, (18, 18)),
+            new("CustomBalanceLocalIncreasedWardPercentAndStunRecovery8", 32625, "Rugged Glyphguard - Transcendent", 46, 48, 21, (19, 19)),
+            new("CustomBalanceLocalIncreasedWardPercentAndStunRecovery9", 20582, "Tempered Glyphguard - Transcendent", 49, 51, 17, (20, 20)),
+            new("CustomBalanceLocalIncreasedWardPercentAndStunRecovery10", 47531, "Stalwart Glyphguard - Transcendent", 52, 54, 13, (21, 21)),
+            new("CustomBalanceLocalIncreasedWardPercentAndStunRecovery11", 33752, "Hardened Glyphguard - Transcendent", 55, 57, 10, (22, 22)),
+            new("CustomBalanceLocalIncreasedWardPercentAndStunRecovery12", 24752, "Dauntless Glyphguard - Transcendent", 58, 60, 7, (23, 23)),
+            new("CustomBalanceLocalIncreasedWardPercentAndStunRecovery13", 51288, "Unyielding Glyphguard - Transcendent", 61, 63, 5, (24, 24)),
+            new("CustomBalanceLocalIncreasedWardPercentAndStunRecovery14", 56137, "Invincible Glyphguard - Transcendent", 64, 66, 3, (25, 25)),
+        ]),
+        new("Strength", "Strength9",
+        [
+            new("CustomBalanceStrength10", 14432, "of Resolute Titan - Transcendent", 56, 58, 25),
+            new("CustomBalanceStrength11", 32178, "of Rugged Titan - Transcendent", 59, 61, 21),
+            new("CustomBalanceStrength12", 51013, "of Tempered Titan - Transcendent", 62, 64, 17),
+            new("CustomBalanceStrength13", 25279, "of Stalwart Titan - Transcendent", 65, 67, 13),
+            new("CustomBalanceStrength14", 40163, "of Hardened Titan - Transcendent", 68, 70, 10),
+            new("CustomBalanceStrength15", 13670, "of Dauntless Titan - Transcendent", 71, 73, 7),
+            new("CustomBalanceStrength16", 32734, "of Unyielding Titan - Transcendent", 74, 76, 5),
+            new("CustomBalanceStrength17", 40622, "of Invincible Titan - Transcendent", 77, 79, 3),
+        ]),
+        new("LocalIncreasedPhysicalDamageReductionRatingPercent", "LocalIncreasedPhysicalDamageReductionRatingPercent8_",
+        [
+            new("CustomBalanceLocalIncreasedPhysicalDamageReductionRatingPercent9", 59260, "Resolute Ironwall - Transcendent", 111, 116, 25),
+            new("CustomBalanceLocalIncreasedPhysicalDamageReductionRatingPercent10", 14259, "Rugged Ironwall - Transcendent", 117, 122, 21),
+            new("CustomBalanceLocalIncreasedPhysicalDamageReductionRatingPercent11", 63451, "Tempered Ironwall - Transcendent", 123, 128, 17),
+            new("CustomBalanceLocalIncreasedPhysicalDamageReductionRatingPercent12", 36662, "Stalwart Ironwall - Transcendent", 129, 134, 13),
+            new("CustomBalanceLocalIncreasedPhysicalDamageReductionRatingPercent13", 25693, "Hardened Ironwall - Transcendent", 135, 140, 10),
+            new("CustomBalanceLocalIncreasedPhysicalDamageReductionRatingPercent14", 64086, "Dauntless Ironwall - Transcendent", 141, 146, 7),
+            new("CustomBalanceLocalIncreasedPhysicalDamageReductionRatingPercent15", 56114, "Unyielding Ironwall - Transcendent", 147, 152, 5),
+            new("CustomBalanceLocalIncreasedPhysicalDamageReductionRatingPercent16", 50196, "Invincible Ironwall - Transcendent", 153, 158, 3),
+        ]),
+        new("LocalIncreasedPhysicalDamageReductionRating", "LocalIncreasedPhysicalDamageReductionRating11",
+        [
+            new("CustomBalanceLocalIncreasedPhysicalDamageReductionRating12", 42628, "Resolute Steelplate - Transcendent", 501, 525, 25),
+            new("CustomBalanceLocalIncreasedPhysicalDamageReductionRating13", 35580, "Rugged Steelplate - Transcendent", 526, 550, 21),
+            new("CustomBalanceLocalIncreasedPhysicalDamageReductionRating14", 28142, "Tempered Steelplate - Transcendent", 551, 575, 17),
+            new("CustomBalanceLocalIncreasedPhysicalDamageReductionRating15", 54994, "Stalwart Steelplate - Transcendent", 576, 600, 13),
+            new("CustomBalanceLocalIncreasedPhysicalDamageReductionRating16", 35618, "Hardened Steelplate - Transcendent", 601, 625, 10),
+            new("CustomBalanceLocalIncreasedPhysicalDamageReductionRating17", 64691, "Dauntless Steelplate - Transcendent", 626, 650, 7),
+            new("CustomBalanceLocalIncreasedPhysicalDamageReductionRating18", 14205, "Unyielding Steelplate - Transcendent", 651, 675, 5),
+            new("CustomBalanceLocalIncreasedPhysicalDamageReductionRating19", 35256, "Invincible Steelplate - Transcendent", 676, 700, 3),
+        ]),
+        new("LifeRegeneration", "LifeRegeneration11____",
+        [
+            new("CustomBalanceLifeRegeneration12", 61921, "of Resolute Renewal - Transcendent", 10561, 11088, 25),
+            new("CustomBalanceLifeRegeneration13", 56033, "of Rugged Renewal - Transcendent", 11089, 11616, 21),
+            new("CustomBalanceLifeRegeneration14", 14268, "of Tempered Renewal - Transcendent", 11617, 12144, 17),
+            new("CustomBalanceLifeRegeneration15", 5024, "of Stalwart Renewal - Transcendent", 12145, 12672, 13),
+            new("CustomBalanceLifeRegeneration16", 62184, "of Hardened Renewal - Transcendent", 12673, 13200, 10),
+            new("CustomBalanceLifeRegeneration17", 48148, "of Dauntless Renewal - Transcendent", 13201, 13728, 7),
+            new("CustomBalanceLifeRegeneration18", 22003, "of Unyielding Renewal - Transcendent", 13729, 14256, 5),
+            new("CustomBalanceLifeRegeneration19", 30465, "of Invincible Renewal - Transcendent", 14257, 14784, 3),
+        ]),
+        new("ChaosResist", "ChaosResist6",
+        [
+            new("CustomBalanceChaosResist7", 50016, "of Resolute Voidward - Transcendent", 36, 37, 25),
+            new("CustomBalanceChaosResist8", 46205, "of Rugged Voidward - Transcendent", 38, 39, 21),
+            new("CustomBalanceChaosResist9", 51063, "of Tempered Voidward - Transcendent", 40, 41, 17),
+            new("CustomBalanceChaosResist10", 15208, "of Stalwart Voidward - Transcendent", 42, 43, 13),
+            new("CustomBalanceChaosResist11", 31057, "of Hardened Voidward - Transcendent", 44, 45, 10),
+            new("CustomBalanceChaosResist12", 50124, "of Dauntless Voidward - Transcendent", 46, 47, 7),
+            new("CustomBalanceChaosResist13", 44725, "of Unyielding Voidward - Transcendent", 48, 49, 5),
+            new("CustomBalanceChaosResist14", 32227, "of Invincible Voidward - Transcendent", 50, 51, 3),
+        ]),
+        new("StunRecovery", "StunRecovery6",
+        [
+            new("CustomBalanceStunRecovery7", 11725, "of Resolute Resolve - Transcendent", 29, 30, 25),
+            new("CustomBalanceStunRecovery8", 31555, "of Rugged Resolve - Transcendent", 31, 32, 21),
+            new("CustomBalanceStunRecovery9", 18153, "of Tempered Resolve - Transcendent", 33, 34, 17),
+            new("CustomBalanceStunRecovery10", 6563, "of Stalwart Resolve - Transcendent", 35, 36, 13),
+            new("CustomBalanceStunRecovery11", 43762, "of Hardened Resolve - Transcendent", 37, 38, 10),
+            new("CustomBalanceStunRecovery12", 36593, "of Dauntless Resolve - Transcendent", 39, 40, 7),
+            new("CustomBalanceStunRecovery13", 41966, "of Unyielding Resolve - Transcendent", 41, 42, 5),
+            new("CustomBalanceStunRecovery14", 18443, "of Invincible Resolve - Transcendent", 43, 44, 3),
+        ]),
+        new("AttackerTakesDamage", "AttackerTakesDamage4",
+        [
+            new("CustomBalanceAttackerTakesDamage5", 33903, "Resolute Briar - Transcendent", 51, 53, 25, (0, 0)),
+            new("CustomBalanceAttackerTakesDamage6", 2682, "Rugged Briar - Transcendent", 54, 56, 21, (0, 0)),
+            new("CustomBalanceAttackerTakesDamage7", 47704, "Tempered Briar - Transcendent", 57, 59, 17, (0, 0)),
+            new("CustomBalanceAttackerTakesDamage8", 42811, "Stalwart Briar - Transcendent", 60, 62, 13, (0, 0)),
+            new("CustomBalanceAttackerTakesDamage9", 5302, "Hardened Briar - Transcendent", 63, 65, 10, (0, 0)),
+            new("CustomBalanceAttackerTakesDamage10", 5218, "Dauntless Briar - Transcendent", 66, 68, 7, (0, 0)),
+            new("CustomBalanceAttackerTakesDamage11", 1686, "Unyielding Briar - Transcendent", 69, 71, 5, (0, 0)),
+            new("CustomBalanceAttackerTakesDamage12", 8534, "Invincible Briar - Transcendent", 72, 74, 3, (0, 0)),
+        ]),
+        new("ReducedLocalAttributeRequirements", "ReducedLocalAttributeRequirements2",
+        [
+            new("CustomBalanceReducedLocalAttributeRequirements3", 45794, "of Resolute Ease - Transcendent", -34, -34, 25),
+            new("CustomBalanceReducedLocalAttributeRequirements4", 44927, "of Rugged Ease - Transcendent", -36, -36, 21),
+            new("CustomBalanceReducedLocalAttributeRequirements5", 29176, "of Tempered Ease - Transcendent", -38, -38, 17),
+            new("CustomBalanceReducedLocalAttributeRequirements6", 51546, "of Stalwart Ease - Transcendent", -40, -40, 13),
+            new("CustomBalanceReducedLocalAttributeRequirements7", 16540, "of Hardened Ease - Transcendent", -42, -42, 10),
+            new("CustomBalanceReducedLocalAttributeRequirements8", 39053, "of Dauntless Ease - Transcendent", -44, -44, 7),
+            new("CustomBalanceReducedLocalAttributeRequirements9", 53660, "of Unyielding Ease - Transcendent", -46, -46, 5),
+            new("CustomBalanceReducedLocalAttributeRequirements10", 13484, "of Invincible Ease - Transcendent", -48, -48, 3),
+        ]),
+        new("AdditionalPhysicalDamageReduction", "AdditionalPhysicalDamageReduction5_",
+        [
+            new("CustomBalanceAdditionalPhysicalDamageReduction6", 64287, "of Resolute Fortification - Transcendent", 9, 9, 25),
+            new("CustomBalanceAdditionalPhysicalDamageReduction7", 13970, "of Rugged Fortification - Transcendent", 10, 10, 21),
+            new("CustomBalanceAdditionalPhysicalDamageReduction8", 46425, "of Tempered Fortification - Transcendent", 11, 11, 17),
+            new("CustomBalanceAdditionalPhysicalDamageReduction9", 47591, "of Stalwart Fortification - Transcendent", 12, 12, 13),
+            new("CustomBalanceAdditionalPhysicalDamageReduction10", 20309, "of Hardened Fortification - Transcendent", 13, 13, 10),
+            new("CustomBalanceAdditionalPhysicalDamageReduction11", 23573, "of Dauntless Fortification - Transcendent", 14, 14, 7),
+            new("CustomBalanceAdditionalPhysicalDamageReduction12", 29282, "of Unyielding Fortification - Transcendent", 15, 15, 5),
+            new("CustomBalanceAdditionalPhysicalDamageReduction13", 63707, "of Invincible Fortification - Transcendent", 16, 16, 3),
+        ]),
+    ];
+
+    static readonly (string Series, string Adjective, ushort[] Hashes)[] HigherSeries =
+    [
+        ("Ascendant", "Ascended",
+        [
+            26598, 21676, 21250, 33441, 64841, 50353, 22766, 7255, 9902, 63066, 11605, 47724, 14139, 58428, 8260, 864,
+            63933, 62259, 51992, 41552, 33659, 39673, 40151, 37737, 1651, 14751, 28826, 35484, 62643, 23298, 35923, 39490,
+            63188, 23179, 23710, 35736, 24269, 47960, 51137, 56034, 44961, 55820, 42029, 39670, 48319, 21653, 53535, 20011,
+            3502, 55140, 5002, 33281, 52589, 26277, 47891, 19905, 13215, 3354, 49439, 59321, 42753, 33009, 33458, 12613,
+            38203, 7801, 42501, 29869, 34992, 1298, 31186, 31290, 39777, 35730, 52261, 38374, 304, 12651, 50197, 15776,
+            46488, 41595, 26995, 20404, 46387, 6485, 42837, 60886, 60944, 20442, 56345, 32426, 34611, 15301, 38431, 16883,
+            9212, 1883, 48266, 16230, 47452, 1655, 59668, 3830, 25910, 32871, 55086, 24645, 29438, 4334, 17511, 51746,
+            16338, 2147, 516, 3818, 48779, 59982, 39098, 31827, 34057, 39507, 44863, 5404, 39073, 11589, 13982, 38019,
+            42026, 26059, 4730, 17388, 12938, 24058, 36151, 61266, 40574, 32108, 9410, 7459, 9113, 50462, 7400, 45268,
+            52856, 17013, 49326, 45546, 13865, 1257, 4143, 16740, 44395, 30916, 47948, 15311, 6621, 19580, 28325, 43459,
+            46136, 23460, 33107, 60418, 53146, 31414, 53369, 42730, 58429, 52804, 55806, 17757, 57624, 48884, 13344, 18547,
+            63232, 8039, 888, 41312, 1452, 43421, 23590, 40422, 50641, 29490, 21331, 20850, 35958, 53464, 54033, 1906,
+            50050, 5875, 25717, 5368, 2164, 26278, 6736, 60316, 53066, 18626, 51875, 42777, 46443, 27132, 51662, 50767,
+            38247, 51112, 57679, 10421, 57852, 23056, 48706, 47064, 51311, 42070, 60574, 32437, 45531, 50570, 48247, 49456,
+        ]),
+        ("Exalted", "Exalted",
+        [
+            35308, 44985, 22333, 31245, 61665, 42389, 42701, 42578, 60469, 10434, 30094, 47918, 39568, 15944, 31849, 1281,
+            46650, 39154, 53571, 29954, 28208, 2919, 55617, 6151, 16290, 54568, 9100, 33064, 1869, 7160, 6917, 26111,
+            22671, 49066, 42778, 38732, 5681, 59007, 58493, 30053, 52290, 63128, 11021, 4319, 24864, 42768, 52818, 21576,
+            20441, 46347, 38793, 417, 44727, 17200, 57774, 56252, 29833, 63737, 29708, 37700, 17856, 11941, 50808, 6614,
+            33610, 23690, 39004, 63649, 33409, 57279, 49492, 46492, 13178, 28875, 20646, 53737, 55255, 29078, 37849, 45522,
+            53588, 37052, 10881, 51683, 10969, 21772, 55043, 1247, 13524, 64046, 46737, 8471, 59445, 31032, 35033, 63086,
+            53856, 27301, 43567, 5913, 62615, 52816, 61826, 51000, 56832, 31533, 40296, 44373, 35294, 13012, 19602, 45480,
+            15373, 55071, 15509, 47237, 19880, 27845, 11542, 23257, 1115, 56562, 16263, 45659, 30400, 63335, 10659, 54750,
+            16933, 35785, 43393, 965, 16709, 30085, 37239, 29644, 64095, 16481, 37015, 63798, 18628, 12868, 21014, 54809,
+            54361, 37809, 40623, 8233, 49673, 65117, 25624, 33693, 44850, 16309, 778, 24717, 54499, 16913, 31346, 27765,
+            26297, 22913, 37146, 43623, 50737, 64999, 31699, 51106, 41420, 9619, 12817, 52397, 44491, 7964, 23841, 44078,
+            4915, 20852, 46940, 56332, 22347, 28680, 33071, 37941, 57415, 27632, 54677, 48039, 28965, 59923, 33268, 7326,
+            37679, 59646, 53636, 28232, 55077, 55982, 8417, 19092, 23912, 46854, 26810, 54375, 18931, 22800, 13855, 6227,
+            47229, 41226, 5383, 44490, 58268, 58107, 8845, 32626, 33145, 46619, 40873, 19607, 51225, 6157, 19870, 14355,
+        ]),
+        ("Mythic", "Mythic",
+        [
+            14322, 6688, 24153, 13838, 17091, 52562, 44574, 39383, 54557, 35586, 11288, 8888, 43958, 48320, 17472, 45762,
+            36677, 45215, 9160, 22689, 20134, 61868, 50709, 48885, 15248, 37901, 28546, 48782, 46720, 52236, 39003, 51261,
+            18155, 27034, 23120, 48841, 21105, 3497, 4989, 39880, 6534, 22860, 46433, 45969, 7902, 30356, 15187, 19428,
+            51588, 23312, 15400, 53283, 63634, 49473, 62381, 23117, 25491, 34853, 38881, 43614, 14402, 32901, 52230, 24891,
+            45185, 26398, 28537, 27354, 59983, 55991, 19974, 45909, 39996, 18250, 36688, 19186, 33169, 27880, 60128, 40291,
+            40119, 38345, 63044, 27080, 42077, 42353, 32821, 9237, 41175, 12762, 48248, 32548, 54729, 33587, 4726, 22117,
+            18932, 23240, 44268, 40931, 37685, 17695, 61785, 29233, 40464, 28850, 41508, 54347, 62932, 11035, 57008, 1721,
+            48155, 12945, 14498, 9040, 10422, 32689, 7445, 12321, 5937, 29335, 12493, 44686, 757, 64257, 21225, 17594,
+            49582, 16275, 39286, 62390, 17316, 13624, 20018, 19461, 3678, 6591, 28292, 39246, 18739, 20177, 21607, 29782,
+            14296, 16938, 25140, 47955, 54680, 59483, 6106, 15146, 43055, 41947, 38711, 1414, 12229, 8031, 13064, 12018,
+            39062, 17698, 10609, 47195, 33589, 38983, 62435, 19334, 15527, 57080, 11847, 34300, 1266, 52702, 1369, 13272,
+            64484, 13074, 55651, 13817, 30426, 34871, 22964, 60310, 5308, 18621, 44075, 14992, 27551, 46476, 51087, 50815,
+            10690, 16282, 13795, 9963, 16125, 48886, 15562, 33511, 13662, 61636, 45675, 28035, 6914, 11162, 53198, 53872,
+            16434, 45324, 53767, 23226, 6209, 61915, 47934, 60269, 6069, 9799, 41554, 1016, 9704, 59220, 64294, 20628,
+        ]),
+        ("Eternal", "Eternal",
+        [
+            52079, 43925, 60239, 29537, 32832, 36872, 57745, 42267, 53290, 36257, 41678, 60244, 27910, 28943, 42920, 32688,
+            14691, 52733, 22070, 24351, 3398, 11343, 3894, 57164, 32925, 25127, 56545, 19726, 43362, 54470, 35738, 16884,
+            22089, 43276, 18488, 39222, 41043, 7189, 51612, 36484, 23132, 12954, 55641, 25596, 21909, 15639, 16400, 37775,
+            1748, 15732, 12193, 7116, 33363, 2996, 30990, 25430, 10922, 52435, 30387, 28386, 28063, 36657, 9447, 5683,
+            6182, 42714, 26168, 33557, 43432, 13989, 42048, 12126, 53516, 42859, 32132, 54932, 37031, 37066, 7033, 21425,
+            27865, 54394, 64180, 24159, 25421, 1032, 14919, 1137, 18663, 23867, 5151, 7178, 62283, 15999, 28105, 4435,
+            36526, 28045, 65235, 7674, 49374, 12445, 37570, 53873, 14036, 34112, 9425, 22637, 29504, 12214, 21689, 13619,
+            50069, 14881, 53994, 32008, 48253, 40499, 37688, 18376, 16495, 57577, 56663, 24349, 61846, 30716, 13681, 17786,
+            39198, 55692, 19437, 56999, 8807, 42357, 35866, 34821, 36922, 49322, 23851, 7236, 12694, 64702, 33512, 32214,
+            55118, 11690, 45005, 47893, 37117, 27046, 24575, 31383, 59368, 8631, 33021, 55248, 15485, 22755, 17708, 62956,
+            41077, 59116, 12429, 45372, 42066, 46087, 29211, 24908, 5055, 46856, 32613, 31881, 37527, 26399, 19390, 60079,
+            13920, 2346, 7968, 17114, 12819, 12820, 46198, 57796, 10540, 54486, 33989, 59263, 46113, 17971, 8138, 19107,
+            27054, 38623, 31231, 12735, 8290, 5263, 46951, 61667, 50751, 4557, 61761, 36460, 50961, 8717, 27466, 3641,
+            62290, 24359, 5022, 24732, 12606, 63670, 28258, 49474, 48713, 43512, 30288, 46822, 53878, 54235, 23461, 12738,
+        ]),
+    ];
+
+#if CUSTOMBALANCE_CLIENT
+    internal static System.Collections.Generic.Dictionary<ushort, int> TooltipTiers()
+    {
+        var ranks = new System.Collections.Generic.Dictionary<ushort, int>();
+        int offset = 0;
+        foreach (var family in AffixFamilies)
+        {
+            for (int i = 0; i < family.Tiers.Length; i++)
+            {
+                int tier = family.Tiers.Length - i;
+                ranks.Add(family.Tiers[i].Hash, tier);
+                foreach (var series in HigherSeries) ranks.Add(series.Hashes[offset + i], tier);
+            }
+            offset += family.Tiers.Length;
+        }
+        return ranks;
+    }
+#else
+    const int TierWeightMultiplier = 1;
+
+    internal static void Register(IModContext mod)
+    {
+        var catalog = Program.Items;
+        var affixes = AffixFamilies.Select(family => (
+            Family: family,
+            Template: catalog.Mods.ById(family.StockTopId)
+                ?? throw new InvalidOperationException($"Missing affix template: {family.StockTopId}.")
+        )).ToArray();
+        var rankedAffixes = new Dictionary<string, ModCatalog.Mod[][]>(StringComparer.Ordinal);
+        int tierOffset = 0;
+        foreach (var (family, template) in affixes)
+        {
+            var series = new ModCatalog.Mod[RankNames.Length][];
+            for (int rank = 1; rank <= series.Length; rank++)
+            {
+                series[rank - 1] = family.Tiers.Select((tier, i) =>
+                    CreateRankedMod(template, tier, tierOffset + i, rank)).ToArray();
+            }
+            rankedAffixes.Add(family.StockTopId, series);
+            tierOffset += family.Tiers.Length;
+        }
+        var rankedMods = rankedAffixes.Values.SelectMany(series => series).SelectMany(mods => mods).ToArray();
+        if (rankedMods.Select(tier => tier.Hash).Distinct().Count() != rankedMods.Length ||
+            rankedMods.Any(tier => catalog.Mods.ByHash(tier.Hash) is not null))
+            throw new InvalidOperationException("Currency Crafting requires free modifier identifiers.");
+
+        var variants = new Dictionary<uint, (CurrencyFamily Family, int Rank)>();
+        foreach (var family in Families)
+        {
+            var stock = catalog.Find(CurrencyPath + family.StockId)
+                ?? throw new InvalidOperationException($"Missing base currency: {family.Name}.");
+            for (int rank = 1; rank <= RankNames.Length; rank++)
+            {
+                string id = VariantId(family, rank);
+                uint hash = ItemCatalog.ComputeHash32(id);
+                if (catalog.ByHash(hash) is not null || !variants.TryAdd(hash, (family, rank)))
+                    throw new InvalidOperationException($"Currency identifier already in use: {id}.");
+                ItemCatalog.RegisterOverlay(mod.Manifest.Id, stock with
+                {
+                    Row = -1,
+                    Id = id,
+                    Hash = hash,
+                    MaxStack = 100,
+                    Name = $"{family.Name} {RankNames[rank - 1]}",
+                });
+            }
+        }
+        foreach (var affix in rankedMods)
+            ModCatalog.RegisterOverlay(mod.Manifest.Id, affix);
+        GameEvents.ItemCurrencyEffect.Add(mod.Manifest.Id, (player, currency) =>
+        {
+            if (!variants.TryGetValue(currency.Hash, out var variant)) return null;
+
+            var mods = Game.ItemsFor(player).Mods;
+            var rolls = Game.RollsFor(player);
+            IEnumerable<(ModCatalog.Mod Mod, int Weight)> Adjust(IReadOnlyList<(ModCatalog.Mod Mod, int Weight)> pool) =>
+                AdjustPool(pool, mods, variant.Rank, variant.Family.Key == "ChaosOrb", rankedAffixes);
+            Func<Item, Random, Item?>? apply = variant.Family.Key switch
+            {
+                "ChaosOrb" => rolls.Chaos,
+                "AlterationOrb" => rolls.Alter,
+                "AugmentationOrb" => rolls.Augment,
+                "RegalOrb" => rolls.Regal,
+                "ExaltedOrb" => rolls.Exalted,
+                "AlchemyOrb" => rolls.Alchemy,
+                _ => null,
+            };
+            if (apply is null) return null;
+            return (target, random) => ItemRolls.WithAffixFilter(
+                pool => Adjust(pool).ToArray(), () => apply(target, random));
+        });
+    }
+
+    static ModCatalog.Mod CreateRankedMod(ModCatalog.Mod template, ExtendedTier tier, int index, int rank)
+    {
+        ushort hash = tier.Hash;
+        string id = tier.Id;
+        string name = tier.Name;
+        if (rank > 1)
+        {
+            var (series, adjective, hashes) = HigherSeries[rank - 2];
+            hash = hashes[index];
+            id = $"{id}Rank{rank}";
+            var baseName = name[..^" - Transcendent".Length];
+            name = baseName.StartsWith("of ", StringComparison.Ordinal)
+                ? $"of {adjective} {baseName[3..]} - {series}"
+                : $"{adjective} {baseName} - {series}";
+        }
+        return template with
+        {
+            Row = -hash,
+            Id = id,
+            Hash = hash,
+            Name = name,
+            SpawnWeights = [],
+            Stats = [.. template.Stats.Select((stat, statIndex) =>
+            {
+                var (min, max) = tier.Range(statIndex);
+                int stride = min == 0 && max == 0 ? 0 : min < 0 ? -16 : (max - min + 1) * 8;
+                int offset = stride * (rank - 1);
+                return stat with { Min = min + offset, Max = max + offset };
+            })],
+        };
+    }
+
+    static IEnumerable<(ModCatalog.Mod Mod, int Weight)> AdjustPool(
+        IReadOnlyList<(ModCatalog.Mod Mod, int Weight)> pool, ModCatalog catalog, int rank,
+        bool exclusive, IReadOnlyDictionary<string, ModCatalog.Mod[][]> rankedAffixes)
+    {
+        var stockIds = pool.Select(entry => entry.Mod.Id).ToHashSet(StringComparer.Ordinal);
+        var minimumTiers = exclusive ? [] : AffixFamilies.Select(family => Math.Min(rank * 2,
+            pool.Select(entry => family.StockTier(entry.Mod.Id)).DefaultIfEmpty(-1).Max())).ToArray();
+        foreach (var entry in pool)
+        {
+            bool keep = true;
+            for (int i = 0; i < AffixFamilies.Length; i++)
+            {
+                var family = AffixFamilies[i];
+                int stockTier = family.StockTier(entry.Mod.Id);
+                if (stockTier < 0) continue;
+
+                keep = exclusive ? !stockIds.Contains(family.StockTopId) : stockTier >= minimumTiers[i];
+                if (entry.Mod.Id == family.StockTopId)
+                {
+                    var series = rankedAffixes[family.StockTopId][exclusive ? rank - 1 : 0];
+                    for (int tier = 0; tier < series.Length; tier++)
+                        if (catalog.ByHash(series[tier].Hash) is { } extended)
+                            yield return (extended, family.Tiers[tier].Weight * TierWeightMultiplier * (exclusive ? 1 : rank));
+                }
+                break;
+            }
+            if (keep) yield return entry;
+        }
+    }
+#endif
+}

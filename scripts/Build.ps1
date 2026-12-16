@@ -50,6 +50,7 @@ if ($LASTEXITCODE -ne 0) { throw 'Client build failed.' }
 Get-ChildItem -LiteralPath $source -File -Filter '*.cs' | Copy-Item -Destination $server
 Copy-Item -LiteralPath (Join-Path $source 'mod.json'), (Join-Path $source 'settings.json'), (Join-Path $repository 'README.md') -Destination $server
 Copy-Item -LiteralPath (Join-Path $source 'Client/mod.json') -Destination $client
+Copy-Item -LiteralPath (Join-Path $source 'Client/patches') -Destination $client -Recurse
 foreach ($name in 'CustomBalance.Client.dll', 'CustomBalance.Client.deps.json') {
     Copy-Item -LiteralPath (Join-Path $clientBuild $name) -Destination $client
 }
