@@ -23,13 +23,13 @@ The script uses the SDK DLL from the installed ClientExtender by default. You ca
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for pull requests and [LICENSE](LICENSE) for licensing.
 
-Open **Mods → Custom Balance → Settings** in Waypoint to choose which categories apply, then select **Save**. Map-opening changes apply to new maps. Return to this **Overview** tab for the details below.
+Open **Mods â†’ Custom Balance â†’ Settings** in Waypoint to choose which categories apply, then select **Save**. Map-opening changes apply to new maps. Return to this **Overview** tab for the details below.
 
 To play with Pantheon-touched as your only custom mechanic, enable **Pantheon-Touched Monsters** and turn off the other categories.
 
 ## Gem Changes
 
-- Restores the Mercenaries-era activation interval and per-energy hit and ailment damage scaling for **Penance Brand of Dissipation**.
+- Restores the Mercenaries-era activation interval and per-energy hit and ailment damage scaling for **Penance Brand of Dissipation**. Both tooltip views show the configured 0.75-second activation interval and 30% more hit and ailment damage per additional energy.
 - The profile applies at every gem level. It does not change gem quality.
 
 ## Scarab Changes

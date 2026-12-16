@@ -18,10 +18,11 @@ public sealed class CustomBalanceClient : IClientMod
         var installation = new DirectoryInfo(context.ModDirectory).Parent?.Parent?.Parent;
         if (installation is null) return;
         var settings = new LocalSettings(installation.FullName);
+        PenanceBrandTooltip.Register(context, () => settings.Enabled("gems", "penanceBrand"));
         context.TrackDisposable(context.Game.Tooltips.RegisterItemTooltipAugmenter(tooltip =>
         {
             if (!string.Equals(tooltip.Item.MetadataPath, BalanceData.InstabilityScarabId, StringComparison.OrdinalIgnoreCase) ||
-                !settings.BreachEnabled() ||
+                !settings.Enabled("scarabs", "breachScarab") ||
                 context.Game.Ui.WrapControl(tooltip.PopupHandle) is not { } popup)
                 return [];
 
@@ -53,7 +54,7 @@ public sealed class CustomBalanceClient : IClientMod
         private readonly string savedSettings = Path.Combine(root, "data", "mods", "CustomBalance.json");
         private readonly string declarations = Path.Combine(root, "Mods", "Binaries", "CustomBalance", "settings.json");
 
-        internal bool BreachEnabled()
+        internal bool Enabled(string key, string legacyKey)
         {
             try
             {
@@ -70,12 +71,12 @@ public sealed class CustomBalanceClient : IClientMod
                 if (File.Exists(savedSettings))
                 {
                     using var saved = JsonDocument.Parse(File.ReadAllText(savedSettings));
-                    bool? current = ReadSwitch(saved.RootElement, "scarabs")
-                        ?? ReadSwitch(saved.RootElement, "breachScarab");
+                    bool? current = ReadSwitch(saved.RootElement, key)
+                        ?? ReadSwitch(saved.RootElement, legacyKey);
                     if (current is { } enabled) return enabled;
                 }
                 using var defaults = JsonDocument.Parse(File.ReadAllText(declarations));
-                return defaults.RootElement.GetProperty("settings").GetProperty("scarabs")
+                return defaults.RootElement.GetProperty("settings").GetProperty(key)
                     .GetProperty("default").GetBoolean();
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException or InvalidOperationException or KeyNotFoundException)
