@@ -8,6 +8,8 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../BalanceData.cs" Link="BalanceData.cs" />
+    <Compile Include="../CurrencyCrafting.cs" Link="CurrencyCrafting.cs" />
+    <Compile Include="../LegendaryCrafting.cs" Link="LegendaryCrafting.cs" />
     <Reference Include="LocalExile.Client.Sdk" Condition="'$(ClientSdkPath)' != ''">
       <HintPath>$(ClientSdkPath)</HintPath>
       <Private>false</Private>
