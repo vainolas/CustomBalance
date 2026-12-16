@@ -59,11 +59,6 @@ Map tooltips show how much Currency, Scarab, and item rarity bonus comes from ch
 - Currency, divination cards, and scarabs have separate adjustments. Rare currency weights are reduced more in easier maps and approach their reference weights as difficulty rises.
 - Enables the additional scarab rules listed under **Scarab Changes** when both categories are on.
 
-## Item Drop Overrides
-
-- Suppresses regular map drops from monster kills.
-- Filters these currencies from monster loot: Blacksmith's Whetstone, Chromatic Orb, Jeweller's Orb, Orb of Fusing, Orb of Scouring, Regal Orb, and Vaal Orb.
-
 ## Encounter Rewards
 
 - Supported chests and encounters can grant extra currency or equipment. Compatible rewards such as Essences, Oils, Expedition artifacts, and splinters can drop in larger stacks. Eligible rewards can also upgrade to a higher tier.

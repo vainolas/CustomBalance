@@ -40,7 +40,6 @@ public sealed class CustomBalanceSettings
     public bool MapChisels { get; set; }
     public bool AffixLoot { get; set; }
     public bool MapLoot { get; set; }
-    public bool ItemDropOverrides { get; set; }
     public bool EncounterRewards { get; set; }
     public bool PantheonTouched { get; set; }
 }

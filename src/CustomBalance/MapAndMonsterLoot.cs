@@ -7,21 +7,12 @@ static class MapAndMonsterLoot
     {
         if (settings.Scarabs && settings.MapLoot)
             GameEvents.MapOpening.Add(mod.Manifest.Id, OtherScarabEffects.ApplyMapOpening);
-        if (settings.PantheonTouched || settings.AffixLoot || settings.MapLoot || settings.ItemDropOverrides)
+        if (settings.PantheonTouched || settings.AffixLoot || settings.MapLoot)
             GameEvents.Drops.Add(mod.Manifest.Id, roll => ImproveMonsterDrops(roll, settings));
     }
 
     static void ImproveMonsterDrops(DropRoll roll, CustomBalanceSettings settings)
     {
-        if (settings.ItemDropOverrides)
-        {
-            roll.MapRelated *= BalanceData.MapDropChance;
-            foreach (var (id, factor) in BalanceData.ItemWeightOverrides)
-                roll.Weights.Items[id] = roll.Weights.Item(id) * factor;
-            roll.Changes.Add(static (drop, _) => BalanceData.ItemWeightOverrides.GetValueOrDefault(drop.Type.Id, 1) == 0
-                ? [] : [drop]);
-        }
-
         if (!(settings.PantheonTouched || settings.AffixLoot || settings.MapLoot)) return;
 
         var player = roll.Player;
