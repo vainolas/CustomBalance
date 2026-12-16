@@ -4,6 +4,8 @@ static class BalanceData
 
     internal const string InstabilityScarabId = "Metadata/Items/Scarabs/ScarabBreachNew3";
     internal const int InstabilityBreaches = 10;
+    internal const int PenanceBrandIntervalMs = 750;
+    internal const int PenanceBrandMoreDamagePerEnergy = 30;
 
 #endregion
 
@@ -13,9 +15,9 @@ static class BalanceData
     internal const string PenanceBrandEffectId = "PenanceBrandAltX";
     internal static readonly IReadOnlyDictionary<uint, int> PenanceBrandStats = new Dictionary<uint, int>
     {
-        [8583] = 750,
-        [12055] = 30,
-        [12363] = 30,
+        [8583] = PenanceBrandIntervalMs,
+        [12055] = PenanceBrandMoreDamagePerEnergy,
+        [12363] = PenanceBrandMoreDamagePerEnergy,
     };
 
 #endregion
