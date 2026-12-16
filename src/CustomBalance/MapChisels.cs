@@ -35,6 +35,56 @@ static class AvariceScaling
         GameEvents.CurrencyUse.Add(mod.Manifest.Id, UseChisel);
         GameEvents.MapOpening.Add(mod.Manifest.Id, ScaleMap);
         GameEvents.Drops.Add(mod.Manifest.Id, AddOverflowScarabs);
+        GameEvents.ItemExtraMods.Add(mod.Manifest.Id, ChiselTooltipMods);
+        // The display projection is optional on unpatched Gateways.
+        if (typeof(GameEvents).GetField("ItemDisplayMods")?.GetValue(null)
+            is GameEvent<Func<Item, IReadOnlyList<ItemMod>?>> displayMods)
+            displayMods.Add(mod.Manifest.Id, ScaleDisplayedAffixes);
+    }
+
+    static IReadOnlyList<ItemMod>? ScaleDisplayedAffixes(Item item)
+    {
+        if (item.ContentData is null ||
+            !item.Components.Contains("Map") && !item.Components.Contains("MapKey")) return null;
+        var count = Applications(item, CurrencyApplications) + Applications(item, RarityApplications)
+            + Applications(item, ScarabApplications);
+        if (count.IsZero) return null;
+
+        decimal multiplier = AffixMultiplier(count);
+        var catalog = Program.Items.Mods;
+        var totals = new Dictionary<uint, long>();
+        return [.. item.Mods.Select(mod =>
+        {
+            if (mod.Section != ModSection.Explicit || catalog.ByHash(mod.Hash) is not { } row) return mod;
+            var values = mod.Values.ToArray();
+            for (int i = 0; i < Math.Min(values.Length, row.Stats.Count); i++)
+            {
+                uint stat = row.Stats[i].Id;
+                long before = totals.GetValueOrDefault(stat);
+                long after = totals[stat] = before + values[i];
+                values[i] = (int)Math.Clamp(ScaleAffix(stat, after, multiplier) - ScaleAffix(stat, before, multiplier),
+                    int.MinValue, int.MaxValue);
+            }
+            return mod with { Values = values };
+        })];
+    }
+
+    static IReadOnlyList<ItemMod>? ChiselTooltipMods(Item item)
+    {
+        if (item.ContentData is null ||
+            !item.Components.Contains("Map") && !item.Components.Contains("MapKey")) return null;
+
+        List<ItemMod> display = [];
+        Add(CurrencyApplications, BalanceData.CurrencyChiselDisplayHash);
+        Add(RarityApplications, BalanceData.RarityChiselDisplayHash);
+        Add(ScarabApplications, BalanceData.ScarabChiselDisplayHash);
+        return display.Count > 0 ? display : null;
+
+        void Add(string key, ushort hash)
+        {
+            int bonus = (int)BigInteger.Min(Applications(item, key) * BalanceData.RewardPerChisel, BalanceData.MaxRewardBonus);
+            if (bonus > 0) display.Add(new ItemMod(ModSection.Hidden, hash, [bonus]));
+        }
     }
 
     static Task UseChisel(CurrencyUseContext context)

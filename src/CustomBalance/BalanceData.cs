@@ -6,6 +6,9 @@ static class BalanceData
     internal const int InstabilityBreaches = 10;
     internal const int PenanceBrandIntervalMs = 750;
     internal const int PenanceBrandMoreDamagePerEnergy = 30;
+    internal const ushort CurrencyChiselDisplayHash = 50763;
+    internal const ushort ScarabChiselDisplayHash = 35948;
+    internal const ushort RarityChiselDisplayHash = 60326;
 
 #endregion
 
