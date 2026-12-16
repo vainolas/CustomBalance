@@ -96,7 +96,6 @@ static class BalanceData
     internal const double MapCardAndScarabWeight = 2;
     internal const double MapCurrencyWeight = 2;
     internal const double RareAndUniqueMapCurrencyWeight = 3;
-    internal const double MapDropChance = 0;
 
     internal const double OrdinaryCurrencyDifficulty = 1.464;
     internal const double RiskCurrencyDifficulty = 2.167;
@@ -105,18 +104,6 @@ static class BalanceData
     internal const double RiskCurrencyPenaltyReduction = 0.79;
     internal const double RiskCurrencyPenalty = 0.16;
     internal const double RareCurrencyWeightCutoff = 12;
-
-    internal static readonly IReadOnlyDictionary<string, double> ItemWeightOverrides =
-        new Dictionary<string, double>(StringComparer.Ordinal)
-        {
-            ["Metadata/Items/Currency/CurrencyRerollSocketColours"] = 0,
-            ["Metadata/Items/Currency/CurrencyRerollSocketNumbers"] = 0,
-            ["Metadata/Items/Currency/CurrencyRerollSocketLinks"] = 0,
-            ["Metadata/Items/Currency/CurrencyWeaponQuality"] = 0,
-            ["Metadata/Items/Currency/CurrencyUpgradeMagicToRare"] = 0,
-            ["Metadata/Items/Currency/CurrencyCorrupt"] = 0,
-            ["Metadata/Items/Currency/CurrencyConvertToNormal"] = 0,
-        };
 
     // LocalExile 0.8 world currency weights used as references for custom weighting curves.
     // The engine still supplies the available drop pool and applies its own level and league rules.

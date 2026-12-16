@@ -4,8 +4,7 @@
     "penanceBrand": "gems",
     "breachScarab": "scarabs",
     "monsterAffixLoot": "affixLoot",
-    "mapLootProgression": "mapLoot",
-    "itemWeightOverrides": "itemDropOverrides"
+    "mapLootProgression": "mapLoot"
   },
   "settings": {
     "gems": {
@@ -37,12 +36,6 @@
       "default": false,
       "label": "Map Loot Progression",
       "description": "Scales map loot with progression and investment."
-    },
-    "itemDropOverrides": {
-      "type": "bool",
-      "default": true,
-      "label": "Item Drop Overrides",
-      "description": "Applies custom rules to selected item drops."
     },
     "encounterRewards": {
       "type": "bool",
