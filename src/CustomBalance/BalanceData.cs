@@ -58,8 +58,8 @@ static class BalanceData
     internal const int RewardPerChisel = 100;
     internal const int PackSizePerChisel = 5;
     internal const int DefaultAffixCap = 10_000;
-    internal const int MaxChiselScalingSteps = 64;
-    internal const decimal MonsterAffixMultiplierPerChisel = 1.20m;
+    internal const int MaxChiselScalingSteps = 121;
+    internal const decimal MonsterAffixMultiplierPerChisel = 1.10m;
 
     internal static int ChiselAffixCap(uint stat) => stat switch
     {
