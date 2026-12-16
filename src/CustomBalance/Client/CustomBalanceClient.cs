@@ -18,7 +18,7 @@ public sealed class CustomBalanceClient : IClientMod
         var installation = new DirectoryInfo(context.ModDirectory).Parent?.Parent?.Parent;
         if (installation is null) return;
         var settings = new LocalSettings(installation.FullName);
-        PenanceBrandTooltip.Register(context, () => settings.Enabled("gems", "penanceBrand"));
+        BalanceTooltips.Register(context, () => settings.Enabled("gems", "penanceBrand"));
         context.TrackDisposable(context.Game.Tooltips.RegisterItemTooltipAugmenter(tooltip =>
         {
             if (!string.Equals(tooltip.Item.MetadataPath, BalanceData.InstabilityScarabId, StringComparison.OrdinalIgnoreCase) ||

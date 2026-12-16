@@ -5,7 +5,7 @@ using System.Text.RegularExpressions;
 using LocalExile.Client.Sdk;
 using LocalExile.Client.Sdk.Engine;
 
-internal static class PenanceBrandTooltip
+internal static class BalanceTooltips
 {
     private const string PenanceBrandPath = "Metadata/Items/Gems/SkillGemPenanceBrand";
     private const string DissipationName = "Penance Brand of Dissipation";
@@ -38,12 +38,20 @@ internal static class PenanceBrandTooltip
                 ScheduleRefresh();
                 return AdjustDissipation(context, tooltip);
             }
+            if (tooltip.Item.MetadataPath.StartsWith("Metadata/Items/Maps/", StringComparison.OrdinalIgnoreCase))
+            {
+                current = tooltip;
+                ScheduleRefresh();
+                return MapChiselBonuses(context, tooltip);
+            }
             current = null;
             return [];
         }));
         context.TrackDisposable(context.Game.Input.OnKey(key =>
         {
             if (key.IsRepeat || key.VirtualKey is not (0x12 or 0xA4 or 0xA5)) return;
+            if (current?.Item.MetadataPath.StartsWith("Metadata/Items/Maps/", StringComparison.OrdinalIgnoreCase) == true)
+                ScheduleRefresh();
             if (!gemsEnabled()) return;
 
             // Alt can open a separate comparison popup that never enters the regular item-tooltip callback.
@@ -58,7 +66,10 @@ internal static class PenanceBrandTooltip
                 if (current is not { } tooltip || context.Game.Hover.RefreshHoveredItem() is not { } hovered ||
                     hovered.EntityHandle != tooltip.Item.EntityHandle)
                     return;
-                AdjustDissipation(context, tooltip);
+                if (string.Equals(hovered.MetadataPath, PenanceBrandPath, StringComparison.OrdinalIgnoreCase))
+                    AdjustDissipation(context, tooltip);
+                else
+                    MapChiselBonuses(context, tooltip);
             });
         }
     }
@@ -134,6 +145,42 @@ internal static class PenanceBrandTooltip
         if (!replacedHits) extra.Add(new TooltipLine($"{percent}% more Damage with Hits per additional Energy"));
         if (!replacedAilments) extra.Add(new TooltipLine($"{percent}% more Damage with Ailments per additional Energy"));
         return extra.Count == 0 ? [] : [new TooltipSection(extra)];
+    }
+
+    private static IReadOnlyList<TooltipSection> MapChiselBonuses(IClientContext context, ItemTooltipContext tooltip)
+    {
+        var lines = new List<TooltipLine>();
+        var controls = context.Game.Ui.WrapControl(tooltip.PopupHandle) is { } popup
+            ? TooltipControls(popup) : [];
+        foreach (var mod in context.Game.Inventory.GetItemMods(tooltip.Item.EntityHandle, ItemModKindMask.Hidden))
+        {
+            if (mod.Values is not [> 0 and var bonus]) continue;
+            var (heading, effect) = mod.Hash16 switch
+            {
+                BalanceData.CurrencyChiselDisplayHash => ("More Currency", "more Currency Items found"),
+                BalanceData.ScarabChiselDisplayHash => ("More Scarabs", "more Scarabs found"),
+                BalanceData.RarityChiselDisplayHash => ("Item Rarity", "increased Rarity of Items found"),
+                _ => ("", ""),
+            };
+            if (heading.Length == 0) continue;
+
+            string value = bonus.ToString(CultureInfo.InvariantCulture);
+            var label = new Regex($@"(?<value>\b{Regex.Escape(heading)}\s*:\s*\+?[\d,.]+%)(?:\s*\(Chisels: \+\d+%\))?",
+                RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+            bool found = false;
+            foreach (var control in controls)
+            {
+                string text = control.Text;
+                string revised = label.Replace(text, match =>
+                {
+                    found = true;
+                    return $"{match.Groups["value"].Value} (Chisels: +{value}%)";
+                });
+                if (revised != text) control.Text = revised;
+            }
+            if (!found) lines.Add(new TooltipLine($"{value}% {effect} from Chisels"));
+        }
+        return lines.Count == 0 ? [] : [new TooltipSection(lines)];
     }
 
     private static List<IUiControl> TooltipControls(IUiControl popup)
