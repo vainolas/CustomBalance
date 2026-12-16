@@ -66,7 +66,7 @@
                                                "type":  "bool",
                                                "default":  false,
                                                "label":  "Legendary Crafting",
-                                               "description":  "Enables the Orb of Legendary Imprinting and its Spark implicit."
+                                               "description":  "Enables the Orb of Legendary Imprinting. Legendary affixes are pending."
                                            }
                  }
 }

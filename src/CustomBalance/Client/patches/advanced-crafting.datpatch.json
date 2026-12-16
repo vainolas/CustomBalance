@@ -531,7 +531,7 @@
                                                             "cloneFromId":  "Metadata/Items/Currency/CurrencyRerollRare",
                                                             "fields":  {
                                                                            "BaseItemTypesKey":  "$ref:BaseItemTypes:legendary_imprinting_orb",
-                                                                           "Description":  "Adds the Everlasting Spark legendary implicit to a rare item",
+                                                                           "Description":  "Reserved for legendary crafting",
                                                                            "StackSize":  100
                                                                        }
                                                         }
@@ -20777,24 +20777,6 @@
                                                                   "Id":  "CustomBalanceAdditionalPhysicalDamageReduction13Rank5",
                                                                   "Name":  "of Eternal Invincible Fortification - Eternal",
                                                                   "HASH16":  12738
-                                                              }
-                                               },
-                                               {
-                                                   "key":  "everlasting_spark_implicit",
-                                                   "cloneFromId":  "IncreasedLifeImplicitRing1",
-                                                   "fields":  {
-                                                                  "Id":  "CustomBalanceEverlastingSpark",
-                                                                  "Name":  "Everlasting Spark",
-                                                                  "StatsKey1":  null,
-                                                                  "Stat1Min":  0,
-                                                                  "Stat1Max":  0,
-                                                                  "SpawnWeight_TagsKeys":  [
-
-                                                                                           ],
-                                                                  "SpawnWeight_Values":  [
-
-                                                                                         ],
-                                                                  "HASH16":  11055
                                                               }
                                                }
                                            ]

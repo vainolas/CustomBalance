@@ -85,6 +85,6 @@ Both crafting categories require the client tables from the included `Client/Mod
 
 ## Legendary Crafting
 
-The Orb of Legendary Imprinting stacks to 100 and applies Everlasting Spark to eligible rare gear. The equipped implicit grants Spark and its variants 10 additional seconds of projectile duration. ClientExtender displays the effect as a single red line. The setting requires a Gateway and game module that implement the skill effect duration hook. The stock LocalExile 0.8.0-beta build skips legendary registration and logs the missing hook.
+The Orb of Legendary Imprinting stacks to 100. Its crafting effects will be enabled once the family-based implicits are implemented.
 
 See [Legendary Implicit Catalog](docs/legendary-implicits.md) for the effects awaiting gameplay implementation.

@@ -1,10 +1,9 @@
-﻿# Legendary Implicit Catalog
+# Legendary Implicit Catalog
 
-Everlasting Spark is playable on the test Gateway. The remaining entries are design candidates for the searchable Legendary Implicits bench. The planned price is 400 Divine Orbs per selected implicit. Numbers and skill eligibility will be tuned in playtests.
+These entries are design candidates for the searchable Legendary Implicits bench. The planned price is 400 Divine Orbs per selected implicit. Numbers and skill eligibility will be tuned in playtests.
 
 | Family | Implicit | Proposed effect |
 | --- | --- | --- |
-| Spark | Everlasting Spark | Spark projectiles last 10 additional seconds. |
 | Minions | Echoing Legion | Minion attacks periodically repeat against their current target. |
 | Melee strikes | Riftbreaker | Strike hits send a fissure through nearby enemies. Double Strike is an initial eligibility case. |
 | Pulsing attacks | Rolling Thunder | Periodic pulses send a wider follow-up pulse. Static Strike is an initial eligibility case. |
