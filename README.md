@@ -45,8 +45,7 @@ To play with Pantheon-touched as your only custom mechanic, enable **Pantheon-To
 - The special chisels for currency, rarity, and scarabs add their respective reward bonuses and pack size. Applications stack on the same map.
 - Each application strengthens eligible monster modifiers up to their individual limits. With **Scarab Changes** enabled, eligible modifiers added by Risk follow the same scaling.
 - A Scarab Chisel can add extra scarab rolls when the scarab bonus exceeds one guaranteed roll.
-
-Map tooltips show how much Currency, Scarab, and item rarity bonus comes from chisels. A Gateway with the optional `ItemDisplayMods` event also shows the chisel-scaled values on eligible combat modifiers. Atlas and scarab effects apply when the map opens.
+- With ClientExtender installed, recognized affix lines on identified maps show their chisel-scaled values directly. Atlas and scarab effects are applied when the map opens.
 
 ## Map and Monster Affix Loot
 
