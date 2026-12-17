@@ -22,10 +22,10 @@ static class PantheonLoot
         monster.Rarity == MonsterRarity.Rare && monster.Mods.Affixes.Any(affix =>
             Game.MonsterModRolls.Mods.ByHash(affix.Hash) is { } mod && BalanceData.PantheonAffixes.Contains(mod.Id));
 
-    internal static void ApplyConversion(DropRoll roll, MapMods? map)
+    internal static void ApplyConversion(DropRoll roll, MapMods? map, double conversionCorrection = 1)
     {
         if (map is not null)
-            MapPantheonConversion.Register(roll, map, BalanceData.MoreCurrencyFactor(map));
+            MapPantheonConversion.Register(roll, map, BalanceData.MoreCurrencyFactor(map), conversionCorrection);
         else if (Game.IsCampaignCombatArea(roll.Player.Layout.Id))
             CampaignPantheonLoot.Register(roll);
     }
@@ -142,7 +142,7 @@ static class CampaignPantheonLoot
 
 static class MapPantheonConversion
 {
-    internal static void Register(DropRoll roll, MapMods map, double currencyFactor)
+    internal static void Register(DropRoll roll, MapMods map, double currencyFactor, double conversionCorrection)
     {
         var player = roll.Player;
         var catalog = Game.ItemsFor(player);
@@ -163,7 +163,7 @@ static class MapPantheonConversion
         {
             if (roll.Cancel) return;
             // LocalExile 0.8 already applies party currency scaling to the source drops.
-            double multiplier = Math.Sqrt(roll.Quantity * roll.Rarity * areaQuantity * areaRarity * currencyFactor) * rarityFactor;
+            double multiplier = Math.Sqrt(roll.Quantity * roll.Rarity * conversionCorrection * areaQuantity * areaRarity * currencyFactor) * rarityFactor;
             Convert(drops, catalog, uniques, pool, multiplier, Random.Shared);
         });
     }
