@@ -62,26 +62,6 @@ static class BalanceData
     internal const int MaxRewardBonus = 10_000;
     internal const int RewardPerChisel = 100;
     internal const int PackSizePerChisel = 5;
-    internal const int DefaultAffixCap = 10_000;
-    internal const int MaxChiselScalingSteps = 121;
-    internal const decimal MonsterAffixMultiplierPerChisel = 1.10m;
-
-    internal static int ChiselAffixCap(uint stat) => stat switch
-    {
-        Stat.MapMonstersMovementSpeedPlusPct or Stat.MapMonstersAttackSpeedPlusPct
-            or Stat.MapMonstersCastSpeedPlusPct => 300,
-        Stat.MapMonstersPctPhysicalDamageToAddAsFire or Stat.MapMonstersPctPhysicalDamageToAddAsCold
-            or Stat.MapMonstersPctPhysicalDamageToAddAsLightning or Stat.MapMonstersPctPhysicalDamageToAddAsChaos
-            or Stat.MapMonstersPhysicalDamagePctToAddAsRandomElement => 1_000,
-        Stat.MapMonstersPenetrateElementalResistancesPct => 75,
-        Stat.MapMonstersBaseBlockPct or Stat.MapMonstersBaseSpellBlockPct
-            or Stat.MapMonstersAvoidFreezeAndChillPct or Stat.MapMonstersAvoidIgnitePct
-            or Stat.MapMonstersAvoidShockPct or Stat.MapMonstersAvoidElementalAilmentsPct
-            or Stat.MapMonstersAvoidPoisonBleedImpalePct or Stat.MapMonstersAvoidAilmentsPct => 90,
-        Stat.MapMonstersReflectPctPhysicalDamage or Stat.MapMonstersReflectPctElementalDamage => 100,
-        Stat.MapRareMonstersPhysicalThornsForXDamage or Stat.MapRareMonstersElementalThornsForXDamage => 100_000,
-        _ => DefaultAffixCap,
-    };
 
 #endregion
 
