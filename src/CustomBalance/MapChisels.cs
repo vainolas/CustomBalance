@@ -1,6 +1,5 @@
 using System.Globalization;
 using System.Numerics;
-using System.Text.RegularExpressions;
 using GameServer.Core;
 using GameServer.Core.Protocol.Instance;
 
@@ -13,60 +12,12 @@ static class AvariceScaling
     const string AffixStepsFlag = "avarice-scaling:affix-steps:";
     const string ScarabChiselFlag = "avarice-scaling:scarab-chiselled";
 
-    static readonly Regex MonsterStatName = new(
-        @"^map_(?:(?:normal|magic|rare|unique|non_unique)_)?(?:monsters?|boss)_",
-        RegexOptions.CultureInvariant);
-    static readonly Regex RewardOrMetadata = new(
-        @"_(?:drop|drops|reward|rewards|experience|quantity|rarity|hash|index|id)(?:_|$)",
-        RegexOptions.CultureInvariant);
-
-    static bool IsNumericMonsterAffix(uint stat)
-    {
-        if (ClientTables.TableOrEmpty("Stats").Row((int)stat - 1) is not { } row
-            || row.Int("Semantics") is not (1 or 3 or 6 or 7)
-            || row.Text("Id") is not { } id
-            || !MonsterStatName.IsMatch(id) || RewardOrMetadata.IsMatch(id))
-            return false;
-        return row.BoolOrNull("IsScalable") == true;
-    }
-
     internal static void Register(IModContext mod)
     {
         GameEvents.CurrencyUse.Add(mod.Manifest.Id, UseChisel);
         GameEvents.MapOpening.Add(mod.Manifest.Id, ScaleMap);
         GameEvents.Drops.Add(mod.Manifest.Id, AddOverflowScarabs);
         GameEvents.ItemExtraMods.Add(mod.Manifest.Id, ChiselTooltipMods);
-        // The display projection is optional on unpatched Gateways.
-        if (typeof(GameEvents).GetField("ItemDisplayMods")?.GetValue(null)
-            is GameEvent<Func<Item, IReadOnlyList<ItemMod>?>> displayMods)
-            displayMods.Add(mod.Manifest.Id, ScaleDisplayedAffixes);
-    }
-
-    static IReadOnlyList<ItemMod>? ScaleDisplayedAffixes(Item item)
-    {
-        if (item.ContentData is null ||
-            !item.Components.Contains("Map") && !item.Components.Contains("MapKey")) return null;
-        var count = Applications(item, CurrencyApplications) + Applications(item, RarityApplications)
-            + Applications(item, ScarabApplications);
-        if (count.IsZero) return null;
-
-        decimal multiplier = AffixMultiplier(count);
-        var catalog = Program.Items.Mods;
-        var totals = new Dictionary<uint, long>();
-        return [.. item.Mods.Select(mod =>
-        {
-            if (mod.Section != ModSection.Explicit || catalog.ByHash(mod.Hash) is not { } row) return mod;
-            var values = mod.Values.ToArray();
-            for (int i = 0; i < Math.Min(values.Length, row.Stats.Count); i++)
-            {
-                uint stat = row.Stats[i].Id;
-                long before = totals.GetValueOrDefault(stat);
-                long after = totals[stat] = before + values[i];
-                values[i] = (int)Math.Clamp(ScaleAffix(stat, after, multiplier) - ScaleAffix(stat, before, multiplier),
-                    int.MinValue, int.MaxValue);
-            }
-            return mod with { Values = values };
-        })];
     }
 
     static IReadOnlyList<ItemMod>? ChiselTooltipMods(Item item)
@@ -78,6 +29,11 @@ static class AvariceScaling
         Add(CurrencyApplications, BalanceData.CurrencyChiselDisplayHash);
         Add(RarityApplications, BalanceData.RarityChiselDisplayHash);
         Add(ScarabApplications, BalanceData.ScarabChiselDisplayHash);
+        int steps = AffixSteps(Applications(item, CurrencyApplications)
+            + Applications(item, RarityApplications) + Applications(item, ScarabApplications));
+        if (steps > 0)
+            display.Add(new ItemMod(ModSection.Hidden, MapChiselScaling.PreviewHash,
+                [MapChiselScaling.PreviewMarker - steps]));
         return display.Count > 0 ? display : null;
 
         void Add(string key, ushort hash)
@@ -210,23 +166,16 @@ static class AvariceScaling
         return totals;
     }
 
-    static decimal AffixMultiplier(BigInteger count)
-    {
-        // The step limit lets a magnitude of 1 reach the largest affix cap.
-        decimal multiplier = 1;
-        int scalingSteps = AffixSteps(count);
-        for (int step = 0; step < scalingSteps; step++)
-            multiplier *= BalanceData.MonsterAffixMultiplierPerChisel;
-        return multiplier;
-    }
+    static decimal AffixMultiplier(BigInteger count) => MapChiselScaling.Multiplier(AffixSteps(count));
 
-    static int AffixSteps(BigInteger count) => (int)BigInteger.Min(count, BalanceData.MaxChiselScalingSteps);
+    static int AffixSteps(BigInteger count) => (int)BigInteger.Min(count, MapChiselScaling.MaxChiselScalingSteps);
 
     static long ScaleAffix(uint stat, long value, decimal multiplier)
     {
-        long magnitude = Math.Abs(value);
-        int cap = BalanceData.ChiselAffixCap(stat);
-        if (magnitude == 0 || magnitude >= cap || !IsNumericMonsterAffix(stat)) return value;
-        return (long)Math.Min(magnitude * multiplier, cap) * Math.Sign(value);
+        if (ClientTables.TableOrEmpty("Stats").Row((int)stat - 1) is not { } row ||
+            row.Text("Id") is not { } id ||
+            !MapChiselScaling.IsEligible(id, row.Int("Semantics"), row.BoolOrNull("IsScalable") == true))
+            return value;
+        return MapChiselScaling.Scale(id, value, multiplier);
     }
 }
