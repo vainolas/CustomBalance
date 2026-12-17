@@ -1,65 +1,71 @@
 {
-    "version":  2,
-    "renamed":  {
-                    "penanceBrand":  "gems",
-                    "breachScarab":  "scarabs",
-                    "monsterAffixLoot":  "affixLoot",
-                    "mapLootProgression":  "mapLoot"
-                },
-    "settings":  {
-                     "gems":  {
-                                  "type":  "bool",
-                                  "default":  false,
-                                  "label":  "Gem Changes",
-                                  "description":  "Applies custom gem balance."
-                              },
-                     "scarabs":  {
-                                     "type":  "bool",
-                                     "default":  true,
-                                     "label":  "Scarab Changes",
-                                     "description":  "Changes supported scarab effects."
-                                 },
-                     "mapChisels":  {
-                                        "type":  "bool",
-                                        "default":  true,
-                                        "label":  "Map Chisel Changes",
-                                        "description":  "Changes how special chisels affect maps."
-                                    },
-                     "affixLoot":  {
-                                       "type":  "bool",
-                                       "default":  false,
-                                       "label":  "Map and Monster Affix Loot",
-                                       "description":  "Scales loot with map and monster modifiers."
-                                   },
-                     "mapLoot":  {
-                                     "type":  "bool",
-                                     "default":  false,
-                                     "label":  "Map Loot Progression",
-                                     "description":  "Scales map loot with progression and investment."
-                                 },
-                     "encounterRewards":  {
-                                              "type":  "bool",
-                                              "default":  false,
-                                              "label":  "Encounter Rewards",
-                                              "description":  "Adjusts loot from supported encounters."
-                                          },
-                     "pantheonTouched":  {
-                                             "type":  "bool",
-                                             "default":  false,
-                                             "label":  "Pantheon-Touched Monsters",
-                                             "description":  "Enables Pantheon-touched spawns and loot conversion."
-                                         },
-                     "advancedCrafting":  {
-                                              "type":  "bool",
-                                              "default":  false,
-                                              "label":  "Currency Crafting",
-                                              "description":  "Enables ranked crafting orbs I-V. Chaos ranks roll Transcendent, Ascendant, Exalted, Mythic, and Eternal affixes respectively."
-                                          },
-                     "legendaryCrafting":  {
-                                               "type":  "bool",
-                                               "default":  false,
-                                               "label":  "Legendary Crafting",
-                                               "description":  "Enables the Orb of Legendary Imprinting. Legendary affixes are pending."
-                                           }
-                 }
+  "version": 2,
+  "renamed": {
+    "penanceBrand": "gems",
+    "breachScarab": "scarabs",
+    "monsterAffixLoot": "affixLoot",
+    "mapLootProgression": "mapLoot"
+  },
+  "settings": {
+    "gems": {
+      "type": "bool",
+      "default": false,
+      "label": "Gem Changes",
+      "description": "Applies custom gem balance."
+    },
+    "scarabs": {
+      "type": "bool",
+      "default": true,
+      "label": "Scarab Changes",
+      "description": "Changes supported scarab effects."
+    },
+    "mapChisels": {
+      "type": "bool",
+      "default": true,
+      "label": "Map Chisel Changes",
+      "description": "Changes how special chisels affect maps."
+    },
+    "affixLoot": {
+      "type": "bool",
+      "default": false,
+      "label": "Map and Monster Affix Loot",
+      "description": "Scales loot with map and monster modifiers."
+    },
+    "mapLoot": {
+      "type": "bool",
+      "default": false,
+      "label": "Map Loot Progression",
+      "description": "Scales map loot with progression and investment."
+    },
+    "encounterRewards": {
+      "type": "bool",
+      "default": false,
+      "label": "Encounter Rewards",
+      "description": "Adjusts loot from supported encounters."
+    },
+    "pantheonTouched": {
+      "type": "bool",
+      "default": false,
+      "label": "Pantheon-Touched Monsters",
+      "description": "Enables Pantheon-touched spawns and loot conversion."
+    },
+    "advancedCrafting": {
+      "type": "bool",
+      "default": false,
+      "label": "Currency Crafting",
+      "description": "Enables ranked crafting orbs I-V. Chaos ranks roll Transcendent, Ascendant, Exalted, Mythic, and Eternal affixes respectively."
+    },
+    "legendaryCrafting": {
+      "type": "bool",
+      "default": false,
+      "label": "Legendary Crafting",
+      "description": "Enables testing of legendary implicits on rare shields, bows, and wands."
+    },
+    "legendaryShieldEnergyShieldTest": {
+      "type": "bool",
+      "default": false,
+      "label": "Legendary Shield Test: Energy Shield",
+      "description": "Applies Aegis Renewal during shield imprint testing. Turn this off to test Vital Guard."
+    }
+  }
 }

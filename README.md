@@ -1,13 +1,13 @@
 # Custom Balance
 
-Custom Balance is an unofficial mod for [LocalExile 0.9.1-beta](https://github.com/LocalExile/LocalExile/releases/tag/v0.9.1-beta). It adds independent balance categories to Waypoint. The server effects work with the supported LocalExile client. The English Breach scarab tooltip update uses [ClientExtender 1.7.2](https://github.com/LocalExile/LocalExile-ClientExtender/releases/tag/1.7.2) on client 3.29.3d.
+Custom Balance is an unofficial mod for [LocalExile 0.9.1-beta](https://github.com/LocalExile/LocalExile/releases/tag/v0.9.1-beta). It adds independent balance categories to Waypoint. The server effects work with the supported LocalExile client. Client-side features (tooltips, the Legendary Implicits bench panel and the crafting tables) use [ClientExtender 1.7.2](https://github.com/LocalExile/LocalExile-ClientExtender/releases/tag/1.7.2) on client 3.29.3d.
 
 ### Installation
 
 1. Close LocalExile and its game client.
 2. Download a Custom Balance release ZIP, or build it from source using the command below.
 3. Extract the ZIP into the LocalExile installation so its `Mods` and `Client` folders line up with the existing folders. The package contains only the mod's files and its license.
-4. Open Waypoint and enable **Custom Balance** under **Mods**. Install ClientExtender through Waypoint if you want the updated scarab tooltip.
+4. Open Waypoint and enable **Custom Balance** under **Mods**. Install ClientExtender through Waypoint for the client-side features.
 
 If you already use standalone versions of these changes, disable the overlapping Breach, Anarchy, Risk, special chisel, tooltip, and loot weight mods before enabling their Custom Balance counterparts. Waypoint keeps your selected categories in the LocalExile settings folder.
 
@@ -23,7 +23,7 @@ The script uses the SDK DLL from the installed ClientExtender by default. You ca
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for pull requests and [LICENSE](LICENSE) for licensing.
 
-Open **Mods → Custom Balance â†’ Settings** in Waypoint to choose which categories apply, then select **Save**. Map-opening changes apply to new maps. Return to this **Overview** tab for the details below.
+Open **Mods → Custom Balance → Settings** in Waypoint to choose which categories apply, then select **Save**. Map-opening changes apply to new maps. Return to this **Overview** tab for the details below.
 
 To play with Pantheon-touched as your only custom mechanic, enable **Pantheon-Touched Monsters** and turn off the other categories.
 
@@ -80,6 +80,13 @@ Both crafting categories need the client tables described by the included `Clien
 
 ## Legendary Crafting
 
-The Orb of Legendary Imprinting stacks like a Chaos Orb. Its crafting effects will be enabled once the family-based implicits are implemented.
+- Adds a **Legendary Implicits** button beside the crafting bench. It opens a panel for the item in the bench slot.
+- Pick a compatible legendary implicit, preview it (including the one it would replace), and apply it for **400 Divine Orbs**, paid from your inventory and personal stash. Other implicits are kept.
+- Available effects: **Vital Guard** and **Aegis Renewal** on shields (recover 35% of maximum Life or Energy Shield when you block), **Returning Volley** on bows (attack projectiles return), and **Wand Ricochet** on wands (attack projectiles chain one additional time).
+- Energy Shield recovered on block still respects keystones such as Ghost Dance.
 
-See [Legendary Implicit Catalog](docs/legendary-implicits.md) for the effects awaiting gameplay implementation.
+See [Legendary Implicit Catalog](docs/legendary-implicits.md) for the effects planned next.
+
+## Legendary Shield Test: Energy Shield
+
+- Testing switch for the Orb of Legendary Imprinting on shields: when on, the orb applies **Aegis Renewal**; when off, it applies **Vital Guard**. The bench panel is not affected.

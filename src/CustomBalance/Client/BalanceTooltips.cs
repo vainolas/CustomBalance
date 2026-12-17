@@ -19,7 +19,7 @@ internal static class BalanceTooltips
         @"\d+(?:[.,]\d+)?%\s+(?:more|increased)\s+(?:Damage with Hits(?: and Ailments)?|Damage with Ailments|Hit Damage|Ailment Damage|Damage)(?=[^\r\n]*(?:per|for each)[^\r\n]*Energy)",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
 
-    private enum Rewrite { None, Dissipation, MapChisels }
+    private enum Rewrite { None, Dissipation, MapChisels, Legendary }
 
     // Alt (Advanced Mod Descriptions) and cached popups can be rebuilt without the tooltip callback. Every rewrite
     // below is idempotent, so after an Alt press or release the hovered item's rewrite runs at once and again on each
@@ -40,13 +40,14 @@ internal static class BalanceTooltips
                 return gemsEnabled() ? Rewrite.Dissipation : Rewrite.None;
             if (metadataPath.StartsWith("Metadata/Items/Maps/", StringComparison.OrdinalIgnoreCase))
                 return Rewrite.MapChisels;
-            return Rewrite.None;
+            return HasLegendaryImplicit(context, entity) ? Rewrite.Legendary : Rewrite.None;
         }
 
         IReadOnlyList<TooltipSection> Apply(bool scanVisible) => tracked switch
         {
             Rewrite.Dissipation => AdjustDissipation(context, trackedPopup, trackedBase, scanVisible),
             Rewrite.MapChisels => MapChiselBonuses(context, trackedEntity, trackedPopup),
+            Rewrite.Legendary => ColorLegendaryLines(context, trackedEntity, trackedPopup, scanVisible),
             _ => [],
         };
 
@@ -197,6 +198,108 @@ internal static class BalanceTooltips
             if (!found) lines.Add(new TooltipLine($"{value}% {effect} from Chisels"));
         }
         return lines.Count == 0 ? [] : [new TooltipSection(lines)];
+    }
+
+    // Legendary implicits are drawn in red so they stand apart from native and Synthesis implicits.
+    private const uint LegendaryRgba = 0xE63C3CFFu;
+    private static readonly (ushort Hash, Regex Line)[] LegendaryLines =
+    [
+        (LegendaryCrafting.VitalGuardHash, new(@"\bLife\b.*\bBlock", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)),
+        (LegendaryCrafting.AegisRenewalHash, new(@"\bEnergy Shield\b.*\bBlock", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)),
+        (LegendaryCrafting.ReturningVolleyHash, new(@"\bProjectiles\b.*\bReturn", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)),
+        (LegendaryCrafting.WandRicochetHash, new(@"\bChain", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)),
+    ];
+
+    // Tooltip lines carry PoE markup such as <augmented>{text}; that colour overrides the label's own colour.
+    private static readonly Regex MarkupSpan = new(@"<(?<tag>[A-Za-z_]+(?:\([^)]*\))?)>\{(?<body>[^{}]*)\}",
+        RegexOptions.CultureInvariant);
+    private static bool HasLegendaryImplicit(IClientContext context, nint entity)
+    {
+        if (entity == 0) return false;
+        foreach (var mod in context.Game.Inventory.GetItemMods(entity, ItemModKindMask.Implicit))
+            foreach (var (hash, _) in LegendaryLines)
+                if (mod.Hash16 == hash) return true;
+        return false;
+    }
+
+    private static IReadOnlyList<TooltipSection> ColorLegendaryLines(IClientContext context, nint entity, nint popupHandle,
+        bool scanVisible = false)
+    {
+        var controls = popupHandle != 0 && context.Game.Ui.WrapControl(popupHandle) is { } popup
+            ? TooltipControls(popup, 1024) : [];
+        if (scanVisible) controls.AddRange(VisibleLabels(context));
+        foreach (var mod in context.Game.Inventory.GetItemMods(entity, ItemModKindMask.Implicit))
+        {
+            foreach (var (hash, line) in LegendaryLines)
+            {
+                if (mod.Hash16 != hash) continue;
+                // Implicits are drawn above explicits, so the first matching line of a popup is the implicit one.
+                // The visible scan also covers the separate Alt popup, so it recolors every line not yet red.
+                foreach (var control in controls)
+                {
+                    string text = control.Text;
+                    if (!line.IsMatch(text)) continue;
+                    string revised = RedMarkup(text, line);
+                    if (revised != text)
+                    {
+                        control.Text = revised;
+                        if (control is ILabel label) label.SetForegroundColorRgba(LegendaryRgba);
+                    }
+                    if (!scanVisible) break;
+                }
+            }
+        }
+        return [];
+    }
+
+    private static List<IUiControl> VisibleLabels(IClientContext context)
+    {
+        var labels = new List<IUiControl>();
+        if (context.Game.Ui.GetRootControl() is not { } root) return labels;
+        var visible = new Queue<IUiControl>();
+        visible.Enqueue(root);
+        for (int inspected = 0; visible.Count > 0 && inspected < 4096; inspected++)
+        {
+            var control = visible.Dequeue();
+            if (!control.Visible) continue;
+            if (control is ILabel) labels.Add(control);
+            foreach (var child in control.Children) visible.Enqueue(child);
+        }
+        return labels;
+    }
+
+    // A label can hold several tooltip lines: without Alt, "<augmented>{...}" per modifier; with Alt, a grey header line
+    // followed by the plain effect text and a grey "<italic>{ — Unscalable Value}" suffix. Only the effect line turns red.
+    private static string RedMarkup(string text, Regex line)
+    {
+        var rows = text.Split('\n');
+        for (int i = 0; i < rows.Length; i++)
+        {
+            string row = rows[i];
+            if (!line.IsMatch(row) || row.Contains("<red>{", StringComparison.Ordinal)) continue;
+            string revised = RedRow(row, line);
+            if (revised == row) continue;
+            rows[i] = revised;
+            return string.Join('\n', rows);
+        }
+        return text;
+    }
+
+    private static string RedRow(string row, Regex line)
+    {
+        // Recolor the markup span that holds the effect text; keep the others (such as the grey "Unscalable Value").
+        foreach (Match span in MarkupSpan.Matches(row))
+        {
+            if (!line.IsMatch(span.Groups["body"].Value)) continue;
+            var tag = span.Groups["tag"];
+            return row[..tag.Index] + "red" + row[(tag.Index + tag.Length)..];
+        }
+        // Plain effect text: wrap the part before any trailing markup.
+        int markup = row.IndexOf('<');
+        string plain = (markup < 0 ? row : row[..markup]).TrimEnd('\r');
+        if (!line.IsMatch(plain) || plain.Contains('{') || plain.Contains('}')) return row;
+        string trimmed = plain.TrimEnd();
+        return $"<red>{{{trimmed}}}" + row[trimmed.Length..];
     }
 
     private static List<IUiControl> TooltipControls(IUiControl popup, int limit = 128)
