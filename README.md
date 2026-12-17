@@ -74,12 +74,12 @@ Map tooltips show how much Currency, Scarab, and item rarity bonus comes from ch
 
 ## Currency Crafting
 
-Adds five ranks each of Chaos, Alteration, Augmentation, Regal, Exalted, and Alchemy Orbs. Custom orbs stack to 100. Chaos Orb ranks I–V roll Transcendent, Ascendant, Exalted, Mythic, and Eternal modifiers respectively for supported affix families. Each series has eight tiers, with T1 the rarest.
+Adds five ranks each of Chaos, Alteration, Augmentation, Regal, Exalted, and Alchemy Orbs. Custom orbs stack like their stock templates. Chaos Orb ranks I–V roll Transcendent, Ascendant, Exalted, Mythic, and Eternal modifiers respectively for supported affix families. Each series has eight tiers, with T1 the rarest.
 
 Both crafting categories need the client tables described by the included `Client/Mods/CustomBalance/patches/advanced-crafting.datpatch.json`. ClientExtender merges this patch automatically when Waypoint installs the mod; no manual table step is needed.
 
 ## Legendary Crafting
 
-The Orb of Legendary Imprinting stacks to 100. Its crafting effects will be enabled once the family-based implicits are implemented.
+The Orb of Legendary Imprinting stacks like a Chaos Orb. Its crafting effects will be enabled once the family-based implicits are implemented.
 
 See [Legendary Implicit Catalog](docs/legendary-implicits.md) for the effects awaiting gameplay implementation.

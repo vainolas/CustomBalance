@@ -23,7 +23,6 @@ internal static class LegendaryCrafting
             Id = CurrencyId,
             Hash = currencyHash,
             Name = CurrencyName,
-            MaxStack = 100,
         });
     }
 #endif
