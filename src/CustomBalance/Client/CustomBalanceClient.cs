@@ -78,8 +78,9 @@ public sealed class CustomBalanceClient : IClientMod
                     if (current is { } enabled) return enabled;
                 }
                 using var defaults = JsonDocument.Parse(File.ReadAllText(declarations));
-                return defaults.RootElement.GetProperty("settings").GetProperty(key)
-                    .GetProperty("default").GetBoolean();
+                return defaults.RootElement.TryGetProperty("settings", out var settings) &&
+                    settings.TryGetProperty(key, out var declaration) &&
+                    ReadSwitch(declaration, "default") == true;
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException or InvalidOperationException or KeyNotFoundException)
             {
