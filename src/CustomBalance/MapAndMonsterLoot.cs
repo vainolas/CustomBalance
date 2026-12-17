@@ -19,21 +19,10 @@ static class MapAndMonsterLoot
         var monster = player.Area.Monsters.GetValueOrDefault(roll.Monster.ObjectId)
             ?? player.Area.DormantMonsters.GetValueOrDefault(roll.Monster.ObjectId);
         bool touched = settings.PantheonTouched && monster is not null && PantheonLoot.IsTouched(monster);
-        if (settings.AffixLoot && monster is not null)
-        {
-            double quantity = 1, rarity = 1;
-            foreach (var affix in monster.Mods.Affixes)
-            {
-                var bonus = MonsterAffixLoot.For(affix.Hash);
-                quantity += bonus.Quantity;
-                rarity += bonus.Rarity;
-            }
-            roll.Quantity *= quantity;
-            roll.Rarity *= rarity;
-        }
-
         if (player.Instance?.Map is not { } map || map.Area.Hash16 != player.Layout.Hash)
         {
+            if (settings.AffixLoot && monster is not null)
+                MonsterAffixLoot.Apply(roll, monster);
             if (touched) PantheonLoot.ApplyConversion(roll, null);
             return;
         }
@@ -63,8 +52,10 @@ static class MapAndMonsterLoot
         }
         if (settings.Scarabs && settings.MapLoot)
             OtherScarabEffects.ApplyDrops(roll, map.Mods, monster);
+        double conversionCorrection = settings.AffixLoot && monster is not null
+            ? MonsterAffixLoot.Apply(roll, monster) : 1;
         if (touched)
-            PantheonLoot.ApplyConversion(roll, effective);
+            PantheonLoot.ApplyConversion(roll, effective, conversionCorrection);
     }
 }
 
@@ -133,16 +124,6 @@ static class MapAffixDifficulty
         }
         return weight;
     }
-}
-
-static class MonsterAffixLoot
-{
-    internal readonly record struct Bonus(double Quantity, double Rarity);
-
-    internal static Bonus For(ushort hash) =>
-        Game.MonsterModRolls.Mods.ByHash(hash) is { } mod && BalanceData.MonsterAffixes.TryGetValue(mod.Id, out var bonus)
-            ? bonus
-            : BalanceData.DefaultMonsterAffixBonus;
 }
 
 static class MapLootProgression

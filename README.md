@@ -49,7 +49,7 @@ To play with Pantheon-touched as your only custom mechanic, enable **Pantheon-To
 
 ## Map and Monster Affix Loot
 
-- Monster affixes grant item quantity and rarity bonuses. Monsters with multiple affixes combine those bonuses.
+- Monster affixes grant item quantity and rarity bonuses based on their individual weights. On supported stock LocalExile 0.9.1-beta, the mod offsets the generic rare affix-count bonus before applying its weighted affix rewards. Gold has its own correction for the native caps and rarity curve.
 - Dangerous map modifiers and modifiers added by Risk increase map monster loot further.
 - When **Encounter Rewards** is enabled, map difficulty also contributes to supported encounter rewards.
 
