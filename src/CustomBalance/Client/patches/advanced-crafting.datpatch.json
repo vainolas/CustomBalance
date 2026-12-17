@@ -261,8 +261,7 @@
                                                             "cloneFromId":  "Metadata/Items/Currency/CurrencyRerollRare",
                                                             "fields":  {
                                                                            "BaseItemTypesKey":  "$ref:BaseItemTypes:chaos_orb_i",
-                                                                           "Description":  "Applies Chaos Orb crafting with an improved pool of modifiers",
-                                                                           "StackSize":  100
+                                                                           "Description":  "Applies Chaos Orb crafting with an improved pool of modifiers"
                                                                        }
                                                         },
                                                         {
@@ -270,8 +269,7 @@
                                                             "cloneFromId":  "Metadata/Items/Currency/CurrencyRerollRare",
                                                             "fields":  {
                                                                            "BaseItemTypesKey":  "$ref:BaseItemTypes:ChaosOrb_2",
-                                                                           "Description":  "Applies Chaos Orb crafting with an improved pool of modifiers",
-                                                                           "StackSize":  100
+                                                                           "Description":  "Applies Chaos Orb crafting with an improved pool of modifiers"
                                                                        }
                                                         },
                                                         {
@@ -279,8 +277,7 @@
                                                             "cloneFromId":  "Metadata/Items/Currency/CurrencyRerollRare",
                                                             "fields":  {
                                                                            "BaseItemTypesKey":  "$ref:BaseItemTypes:ChaosOrb_3",
-                                                                           "Description":  "Applies Chaos Orb crafting with an improved pool of modifiers",
-                                                                           "StackSize":  100
+                                                                           "Description":  "Applies Chaos Orb crafting with an improved pool of modifiers"
                                                                        }
                                                         },
                                                         {
@@ -288,8 +285,7 @@
                                                             "cloneFromId":  "Metadata/Items/Currency/CurrencyRerollRare",
                                                             "fields":  {
                                                                            "BaseItemTypesKey":  "$ref:BaseItemTypes:ChaosOrb_4",
-                                                                           "Description":  "Applies Chaos Orb crafting with an improved pool of modifiers",
-                                                                           "StackSize":  100
+                                                                           "Description":  "Applies Chaos Orb crafting with an improved pool of modifiers"
                                                                        }
                                                         },
                                                         {
@@ -297,8 +293,7 @@
                                                             "cloneFromId":  "Metadata/Items/Currency/CurrencyRerollRare",
                                                             "fields":  {
                                                                            "BaseItemTypesKey":  "$ref:BaseItemTypes:ChaosOrb_5",
-                                                                           "Description":  "Applies Chaos Orb crafting with an improved pool of modifiers",
-                                                                           "StackSize":  100
+                                                                           "Description":  "Applies Chaos Orb crafting with an improved pool of modifiers"
                                                                        }
                                                         },
                                                         {
@@ -306,8 +301,7 @@
                                                             "cloneFromId":  "Metadata/Items/Currency/CurrencyRerollMagic",
                                                             "fields":  {
                                                                            "BaseItemTypesKey":  "$ref:BaseItemTypes:AlterationOrb_1",
-                                                                           "Description":  "Applies Orb of Alteration crafting with an improved pool of modifiers",
-                                                                           "StackSize":  100
+                                                                           "Description":  "Applies Orb of Alteration crafting with an improved pool of modifiers"
                                                                        }
                                                         },
                                                         {
@@ -315,8 +309,7 @@
                                                             "cloneFromId":  "Metadata/Items/Currency/CurrencyRerollMagic",
                                                             "fields":  {
                                                                            "BaseItemTypesKey":  "$ref:BaseItemTypes:AlterationOrb_2",
-                                                                           "Description":  "Applies Orb of Alteration crafting with an improved pool of modifiers",
-                                                                           "StackSize":  100
+                                                                           "Description":  "Applies Orb of Alteration crafting with an improved pool of modifiers"
                                                                        }
                                                         },
                                                         {
@@ -324,8 +317,7 @@
                                                             "cloneFromId":  "Metadata/Items/Currency/CurrencyRerollMagic",
                                                             "fields":  {
                                                                            "BaseItemTypesKey":  "$ref:BaseItemTypes:AlterationOrb_3",
-                                                                           "Description":  "Applies Orb of Alteration crafting with an improved pool of modifiers",
-                                                                           "StackSize":  100
+                                                                           "Description":  "Applies Orb of Alteration crafting with an improved pool of modifiers"
                                                                        }
                                                         },
                                                         {
@@ -333,8 +325,7 @@
                                                             "cloneFromId":  "Metadata/Items/Currency/CurrencyRerollMagic",
                                                             "fields":  {
                                                                            "BaseItemTypesKey":  "$ref:BaseItemTypes:AlterationOrb_4",
-                                                                           "Description":  "Applies Orb of Alteration crafting with an improved pool of modifiers",
-                                                                           "StackSize":  100
+                                                                           "Description":  "Applies Orb of Alteration crafting with an improved pool of modifiers"
                                                                        }
                                                         },
                                                         {
@@ -342,8 +333,7 @@
                                                             "cloneFromId":  "Metadata/Items/Currency/CurrencyRerollMagic",
                                                             "fields":  {
                                                                            "BaseItemTypesKey":  "$ref:BaseItemTypes:AlterationOrb_5",
-                                                                           "Description":  "Applies Orb of Alteration crafting with an improved pool of modifiers",
-                                                                           "StackSize":  100
+                                                                           "Description":  "Applies Orb of Alteration crafting with an improved pool of modifiers"
                                                                        }
                                                         },
                                                         {
@@ -351,8 +341,7 @@
                                                             "cloneFromId":  "Metadata/Items/Currency/CurrencyAddModToMagic",
                                                             "fields":  {
                                                                            "BaseItemTypesKey":  "$ref:BaseItemTypes:AugmentationOrb_1",
-                                                                           "Description":  "Applies Orb of Augmentation crafting with an improved pool of modifiers",
-                                                                           "StackSize":  100
+                                                                           "Description":  "Applies Orb of Augmentation crafting with an improved pool of modifiers"
                                                                        }
                                                         },
                                                         {
@@ -360,8 +349,7 @@
                                                             "cloneFromId":  "Metadata/Items/Currency/CurrencyAddModToMagic",
                                                             "fields":  {
                                                                            "BaseItemTypesKey":  "$ref:BaseItemTypes:AugmentationOrb_2",
-                                                                           "Description":  "Applies Orb of Augmentation crafting with an improved pool of modifiers",
-                                                                           "StackSize":  100
+                                                                           "Description":  "Applies Orb of Augmentation crafting with an improved pool of modifiers"
                                                                        }
                                                         },
                                                         {
@@ -369,8 +357,7 @@
                                                             "cloneFromId":  "Metadata/Items/Currency/CurrencyAddModToMagic",
                                                             "fields":  {
                                                                            "BaseItemTypesKey":  "$ref:BaseItemTypes:AugmentationOrb_3",
-                                                                           "Description":  "Applies Orb of Augmentation crafting with an improved pool of modifiers",
-                                                                           "StackSize":  100
+                                                                           "Description":  "Applies Orb of Augmentation crafting with an improved pool of modifiers"
                                                                        }
                                                         },
                                                         {
@@ -378,8 +365,7 @@
                                                             "cloneFromId":  "Metadata/Items/Currency/CurrencyAddModToMagic",
                                                             "fields":  {
                                                                            "BaseItemTypesKey":  "$ref:BaseItemTypes:AugmentationOrb_4",
-                                                                           "Description":  "Applies Orb of Augmentation crafting with an improved pool of modifiers",
-                                                                           "StackSize":  100
+                                                                           "Description":  "Applies Orb of Augmentation crafting with an improved pool of modifiers"
                                                                        }
                                                         },
                                                         {
@@ -387,8 +373,7 @@
                                                             "cloneFromId":  "Metadata/Items/Currency/CurrencyAddModToMagic",
                                                             "fields":  {
                                                                            "BaseItemTypesKey":  "$ref:BaseItemTypes:AugmentationOrb_5",
-                                                                           "Description":  "Applies Orb of Augmentation crafting with an improved pool of modifiers",
-                                                                           "StackSize":  100
+                                                                           "Description":  "Applies Orb of Augmentation crafting with an improved pool of modifiers"
                                                                        }
                                                         },
                                                         {
@@ -396,8 +381,7 @@
                                                             "cloneFromId":  "Metadata/Items/Currency/CurrencyUpgradeMagicToRare",
                                                             "fields":  {
                                                                            "BaseItemTypesKey":  "$ref:BaseItemTypes:RegalOrb_1",
-                                                                           "Description":  "Applies Regal Orb crafting with an improved pool of modifiers",
-                                                                           "StackSize":  100
+                                                                           "Description":  "Applies Regal Orb crafting with an improved pool of modifiers"
                                                                        }
                                                         },
                                                         {
@@ -405,8 +389,7 @@
                                                             "cloneFromId":  "Metadata/Items/Currency/CurrencyUpgradeMagicToRare",
                                                             "fields":  {
                                                                            "BaseItemTypesKey":  "$ref:BaseItemTypes:RegalOrb_2",
-                                                                           "Description":  "Applies Regal Orb crafting with an improved pool of modifiers",
-                                                                           "StackSize":  100
+                                                                           "Description":  "Applies Regal Orb crafting with an improved pool of modifiers"
                                                                        }
                                                         },
                                                         {
@@ -414,8 +397,7 @@
                                                             "cloneFromId":  "Metadata/Items/Currency/CurrencyUpgradeMagicToRare",
                                                             "fields":  {
                                                                            "BaseItemTypesKey":  "$ref:BaseItemTypes:RegalOrb_3",
-                                                                           "Description":  "Applies Regal Orb crafting with an improved pool of modifiers",
-                                                                           "StackSize":  100
+                                                                           "Description":  "Applies Regal Orb crafting with an improved pool of modifiers"
                                                                        }
                                                         },
                                                         {
@@ -423,8 +405,7 @@
                                                             "cloneFromId":  "Metadata/Items/Currency/CurrencyUpgradeMagicToRare",
                                                             "fields":  {
                                                                            "BaseItemTypesKey":  "$ref:BaseItemTypes:RegalOrb_4",
-                                                                           "Description":  "Applies Regal Orb crafting with an improved pool of modifiers",
-                                                                           "StackSize":  100
+                                                                           "Description":  "Applies Regal Orb crafting with an improved pool of modifiers"
                                                                        }
                                                         },
                                                         {
@@ -432,8 +413,7 @@
                                                             "cloneFromId":  "Metadata/Items/Currency/CurrencyUpgradeMagicToRare",
                                                             "fields":  {
                                                                            "BaseItemTypesKey":  "$ref:BaseItemTypes:RegalOrb_5",
-                                                                           "Description":  "Applies Regal Orb crafting with an improved pool of modifiers",
-                                                                           "StackSize":  100
+                                                                           "Description":  "Applies Regal Orb crafting with an improved pool of modifiers"
                                                                        }
                                                         },
                                                         {
@@ -441,8 +421,7 @@
                                                             "cloneFromId":  "Metadata/Items/Currency/CurrencyAddModToRare",
                                                             "fields":  {
                                                                            "BaseItemTypesKey":  "$ref:BaseItemTypes:ExaltedOrb_1",
-                                                                           "Description":  "Applies Exalted Orb crafting with an improved pool of modifiers",
-                                                                           "StackSize":  100
+                                                                           "Description":  "Applies Exalted Orb crafting with an improved pool of modifiers"
                                                                        }
                                                         },
                                                         {
@@ -450,8 +429,7 @@
                                                             "cloneFromId":  "Metadata/Items/Currency/CurrencyAddModToRare",
                                                             "fields":  {
                                                                            "BaseItemTypesKey":  "$ref:BaseItemTypes:ExaltedOrb_2",
-                                                                           "Description":  "Applies Exalted Orb crafting with an improved pool of modifiers",
-                                                                           "StackSize":  100
+                                                                           "Description":  "Applies Exalted Orb crafting with an improved pool of modifiers"
                                                                        }
                                                         },
                                                         {
@@ -459,8 +437,7 @@
                                                             "cloneFromId":  "Metadata/Items/Currency/CurrencyAddModToRare",
                                                             "fields":  {
                                                                            "BaseItemTypesKey":  "$ref:BaseItemTypes:ExaltedOrb_3",
-                                                                           "Description":  "Applies Exalted Orb crafting with an improved pool of modifiers",
-                                                                           "StackSize":  100
+                                                                           "Description":  "Applies Exalted Orb crafting with an improved pool of modifiers"
                                                                        }
                                                         },
                                                         {
@@ -468,8 +445,7 @@
                                                             "cloneFromId":  "Metadata/Items/Currency/CurrencyAddModToRare",
                                                             "fields":  {
                                                                            "BaseItemTypesKey":  "$ref:BaseItemTypes:ExaltedOrb_4",
-                                                                           "Description":  "Applies Exalted Orb crafting with an improved pool of modifiers",
-                                                                           "StackSize":  100
+                                                                           "Description":  "Applies Exalted Orb crafting with an improved pool of modifiers"
                                                                        }
                                                         },
                                                         {
@@ -477,8 +453,7 @@
                                                             "cloneFromId":  "Metadata/Items/Currency/CurrencyAddModToRare",
                                                             "fields":  {
                                                                            "BaseItemTypesKey":  "$ref:BaseItemTypes:ExaltedOrb_5",
-                                                                           "Description":  "Applies Exalted Orb crafting with an improved pool of modifiers",
-                                                                           "StackSize":  100
+                                                                           "Description":  "Applies Exalted Orb crafting with an improved pool of modifiers"
                                                                        }
                                                         },
                                                         {
@@ -486,8 +461,7 @@
                                                             "cloneFromId":  "Metadata/Items/Currency/CurrencyUpgradeToRare",
                                                             "fields":  {
                                                                            "BaseItemTypesKey":  "$ref:BaseItemTypes:AlchemyOrb_1",
-                                                                           "Description":  "Applies Orb of Alchemy crafting with an improved pool of modifiers",
-                                                                           "StackSize":  100
+                                                                           "Description":  "Applies Orb of Alchemy crafting with an improved pool of modifiers"
                                                                        }
                                                         },
                                                         {
@@ -495,8 +469,7 @@
                                                             "cloneFromId":  "Metadata/Items/Currency/CurrencyUpgradeToRare",
                                                             "fields":  {
                                                                            "BaseItemTypesKey":  "$ref:BaseItemTypes:AlchemyOrb_2",
-                                                                           "Description":  "Applies Orb of Alchemy crafting with an improved pool of modifiers",
-                                                                           "StackSize":  100
+                                                                           "Description":  "Applies Orb of Alchemy crafting with an improved pool of modifiers"
                                                                        }
                                                         },
                                                         {
@@ -504,8 +477,7 @@
                                                             "cloneFromId":  "Metadata/Items/Currency/CurrencyUpgradeToRare",
                                                             "fields":  {
                                                                            "BaseItemTypesKey":  "$ref:BaseItemTypes:AlchemyOrb_3",
-                                                                           "Description":  "Applies Orb of Alchemy crafting with an improved pool of modifiers",
-                                                                           "StackSize":  100
+                                                                           "Description":  "Applies Orb of Alchemy crafting with an improved pool of modifiers"
                                                                        }
                                                         },
                                                         {
@@ -513,8 +485,7 @@
                                                             "cloneFromId":  "Metadata/Items/Currency/CurrencyUpgradeToRare",
                                                             "fields":  {
                                                                            "BaseItemTypesKey":  "$ref:BaseItemTypes:AlchemyOrb_4",
-                                                                           "Description":  "Applies Orb of Alchemy crafting with an improved pool of modifiers",
-                                                                           "StackSize":  100
+                                                                           "Description":  "Applies Orb of Alchemy crafting with an improved pool of modifiers"
                                                                        }
                                                         },
                                                         {
@@ -522,8 +493,7 @@
                                                             "cloneFromId":  "Metadata/Items/Currency/CurrencyUpgradeToRare",
                                                             "fields":  {
                                                                            "BaseItemTypesKey":  "$ref:BaseItemTypes:AlchemyOrb_5",
-                                                                           "Description":  "Applies Orb of Alchemy crafting with an improved pool of modifiers",
-                                                                           "StackSize":  100
+                                                                           "Description":  "Applies Orb of Alchemy crafting with an improved pool of modifiers"
                                                                        }
                                                         },
                                                         {
@@ -531,8 +501,7 @@
                                                             "cloneFromId":  "Metadata/Items/Currency/CurrencyRerollRare",
                                                             "fields":  {
                                                                            "BaseItemTypesKey":  "$ref:BaseItemTypes:legendary_imprinting_orb",
-                                                                           "Description":  "Reserved for legendary crafting",
-                                                                           "StackSize":  100
+                                                                           "Description":  "Reserved for legendary crafting"
                                                                        }
                                                         }
                                                     ]
