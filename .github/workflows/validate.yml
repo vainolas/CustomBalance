@@ -26,8 +26,8 @@ jobs:
           $downloads = @(
             @{
               Name = 'localexile'
-              Url = 'https://github.com/LocalExile/LocalExile/releases/download/v0.8.0-beta/LocalExile-v0.8.0-beta-win-x64.zip'
-              SHA256 = 'beab7947c4f479f3de91e92861416d0e0f2c3c5d7a791d1b38063af98555b57c'
+              Url = 'https://github.com/LocalExile/LocalExile/releases/download/v0.9.1-beta/LocalExile-v0.9.1-beta-win-x64.zip'
+              SHA256 = '621f12cf7e0aa3afae706661314d13be8cf91d5cfcebcc3482d3344c30fc425b'
             },
             @{
               Name = 'lece'

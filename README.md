@@ -1,6 +1,6 @@
 # Custom Balance
 
-Custom Balance is an unofficial mod for [LocalExile 0.8.0-beta](https://github.com/LocalExile/LocalExile/releases/tag/v0.8.0-beta). It adds independent balance categories to Waypoint. The server effects work with the supported LocalExile client. The English Breach scarab tooltip update uses [ClientExtender 1.7.2](https://github.com/LocalExile/LocalExile-ClientExtender/releases/tag/1.7.2) on client 3.29.3d.
+Custom Balance is an unofficial mod for [LocalExile 0.9.1-beta](https://github.com/LocalExile/LocalExile/releases/tag/v0.9.1-beta). It adds independent balance categories to Waypoint. The server effects work with the supported LocalExile client. The English Breach scarab tooltip update uses [ClientExtender 1.7.2](https://github.com/LocalExile/LocalExile-ClientExtender/releases/tag/1.7.2) on client 3.29.3d.
 
 ### Installation
 
@@ -23,7 +23,7 @@ The script uses the SDK DLL from the installed ClientExtender by default. You ca
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for pull requests and [LICENSE](LICENSE) for licensing.
 
-Open **Mods â†’ Custom Balance â†’ Settings** in Waypoint to choose which categories apply, then select **Save**. Map-opening changes apply to new maps. Return to this **Overview** tab for the details below.
+Open **Mods → Custom Balance â†’ Settings** in Waypoint to choose which categories apply, then select **Save**. Map-opening changes apply to new maps. Return to this **Overview** tab for the details below.
 
 To play with Pantheon-touched as your only custom mechanic, enable **Pantheon-Touched Monsters** and turn off the other categories.
 
@@ -76,7 +76,7 @@ Map tooltips show how much Currency, Scarab, and item rarity bonus comes from ch
 
 Adds five ranks each of Chaos, Alteration, Augmentation, Regal, Exalted, and Alchemy Orbs. Custom orbs stack to 100. Chaos Orb ranks I–V roll Transcendent, Ascendant, Exalted, Mythic, and Eternal modifiers respectively for supported affix families. Each series has eight tiers, with T1 the rarest.
 
-Both crafting categories require the client tables from the included `Client/Mods/CustomBalance/patches/advanced-crafting.datpatch.json`. Merge the patch with ClientExtender 1.7.2's `nativemods merge --stock <clean-client-tables> --out <merged-output> <patch-file>`. Use 3.29.3d source tables and install the generated tables under `Client/Mods/CustomBalance/files/Data`. Clients with localized table overrides also need matching localized tables. Keep generated tables local.
+Both crafting categories need the client tables described by the included `Client/Mods/CustomBalance/patches/advanced-crafting.datpatch.json`. ClientExtender merges this patch automatically when Waypoint installs the mod; no manual table step is needed.
 
 ## Legendary Crafting
 
