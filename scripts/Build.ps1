@@ -13,8 +13,8 @@ if (-not $ClientSdkPath) {
 $ClientSdkPath = (Resolve-Path -LiteralPath $ClientSdkPath).Path
 
 $release = Get-Content -LiteralPath (Join-Path $LocalExileRoot 'release.json') -Raw | ConvertFrom-Json
-if ($release.commit -ne '4006b96bc407e27e02e4e3f38cd18b81ac80270b') {
-    throw 'Build against the supported LocalExile 0.8.0-beta release.'
+if ($release.commit -ne '4069a1d2c9633117458759676ef5ed8f7b8a3d65') {
+    throw 'Build against the supported LocalExile 0.9.1-beta release.'
 }
 $manifest = Get-Content -LiteralPath (Join-Path $source 'mod.json') -Raw | ConvertFrom-Json
 $clientManifest = Get-Content -LiteralPath (Join-Path $source 'Client/mod.json') -Raw | ConvertFrom-Json

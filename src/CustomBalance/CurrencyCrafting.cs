@@ -477,7 +477,6 @@ static class CurrencyCrafting
                     Row = -1,
                     Id = id,
                     Hash = hash,
-                    MaxStack = 100,
                     Name = $"{family.Name} {RankNames[rank - 1]}",
                 });
             }
