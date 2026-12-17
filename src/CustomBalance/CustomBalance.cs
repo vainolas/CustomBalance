@@ -16,10 +16,10 @@ public sealed class CustomBalance : IMod
             PantheonLoot.EnableLevelingTouches(mod.Manifest.Id);
             GameEvents.MapOpening.Add(mod.Manifest.Id, PantheonLoot.AddTouchedMonster);
         }
-        if (settings.AdvancedCrafting) CurrencyCrafting.Register(mod);
-        if (settings.LegendaryCrafting) LegendaryCrafting.Register(mod);
         MapAndMonsterLoot.Register(mod, settings);
         EncounterLoot.Register(mod, settings);
+        if (settings.AdvancedCrafting) CurrencyCrafting.Register(mod);
+        if (settings.LegendaryCrafting) LegendaryCrafting.Register(mod, settings.LegendaryShieldEnergyShieldTest);
 
         if (settings.Gems)
             GameEvents.GemLevelStats.Add(mod.Manifest.Id, (effect, _, stats) =>
@@ -33,8 +33,6 @@ public sealed class CustomBalance : IMod
 
 public sealed class CustomBalanceSettings
 {
-    public bool AdvancedCrafting { get; set; }
-    public bool LegendaryCrafting { get; set; }
     public bool Gems { get; set; }
     public bool Scarabs { get; set; }
     public bool MapChisels { get; set; }
@@ -42,4 +40,7 @@ public sealed class CustomBalanceSettings
     public bool MapLoot { get; set; }
     public bool EncounterRewards { get; set; }
     public bool PantheonTouched { get; set; }
+    public bool AdvancedCrafting { get; set; }
+    public bool LegendaryCrafting { get; set; }
+    public bool LegendaryShieldEnergyShieldTest { get; set; }
 }

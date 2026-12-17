@@ -20,6 +20,7 @@ public sealed class CustomBalanceClient : IClientMod
         var installation = new DirectoryInfo(context.ModDirectory).Parent?.Parent?.Parent;
         if (installation is null) return;
         var settings = new LocalSettings(installation.FullName);
+        LegendaryBenchClient.Register(context, () => settings.Enabled("legendaryCrafting", "legendaryCrafting"));
         MapChiselPreview.Register(context);
         BalanceTooltips.Register(context, () => settings.Enabled("gems", "penanceBrand"));
         context.TrackDisposable(context.Game.Tooltips.RegisterItemTooltipAugmenter(tooltip =>

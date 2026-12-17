@@ -501,7 +501,7 @@
           "cloneFromId": "Metadata/Items/Currency/CurrencyRerollRare",
           "fields": {
             "BaseItemTypesKey": "$ref:BaseItemTypes:legendary_imprinting_orb",
-            "Description": "Reserved for legendary crafting"
+            "Description": "Applies a legendary implicit to a rare shield, bow, or wand"
           }
         }
       ]
@@ -16266,6 +16266,60 @@
             "Id": "CustomBalanceAdditionalPhysicalDamageReduction13Rank5",
             "Name": "of Eternal Invincible Fortification - Eternal",
             "HASH16": 12738
+          }
+        },
+        {
+          "key": "VitalGuard",
+          "cloneFromId": "SynthesisImplicitLifeOnBlock1_",
+          "fields": {
+            "Id": "CustomBalanceVitalGuard",
+            "Name": "Vital Guard",
+            "HASH16": 61001,
+            "Stat1Min": 35,
+            "Stat1Max": 35,
+            "SpawnWeight_TagsKeys": [],
+            "SpawnWeight_Values": []
+          }
+        },
+        {
+          "key": "AegisRenewal",
+          "cloneFromId": "SynthesisImplicitEnergyShieldOnBlock1",
+          "fields": {
+            "Id": "CustomBalanceAegisRenewal",
+            "Name": "Aegis Renewal",
+            "HASH16": 61005,
+            "Stat1Min": 35,
+            "Stat1Max": 35,
+            "SpawnWeight_TagsKeys": [],
+            "SpawnWeight_Values": []
+          }
+        },
+        {
+          "key": "ReturningVolley",
+          "cloneFromId": "VillageReturningProjectiles",
+          "fields": {
+            "Id": "CustomBalanceReturningVolley",
+            "Name": "Returning Volley",
+            "HASH16": 61015,
+            "StatsKey1": 2495,
+            "Stat1Min": 1,
+            "Stat1Max": 1,
+            "SpawnWeight_TagsKeys": [],
+            "SpawnWeight_Values": []
+          }
+        },
+        {
+          "key": "WandRicochet",
+          "cloneFromId": "VillageReturningProjectiles",
+          "fields": {
+            "Id": "CustomBalanceWandRicochet",
+            "Name": "Wand Ricochet",
+            "HASH16": 61016,
+            "StatsKey1": 4605,
+            "Stat1Min": 1,
+            "Stat1Max": 1,
+            "SpawnWeight_TagsKeys": [],
+            "SpawnWeight_Values": []
           }
         }
       ]
