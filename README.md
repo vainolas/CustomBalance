@@ -29,8 +29,9 @@ To play with Pantheon-touched as your only custom mechanic, enable **Pantheon-To
 
 ## Gem Changes
 
-- Restores the Mercenaries-era activation interval and per-energy hit and ailment damage scaling for **Penance Brand of Dissipation**. Both tooltip views show the configured 0.75-second activation interval and 30% more hit and ailment damage per additional energy.
+- Restores the Mercenaries-era activation interval and per-energy hit and ailment damage scaling for **Penance Brand of Dissipation**.
 - The profile applies at every gem level. It does not change gem quality.
+- With ClientExtender, the gem tooltip shows the 0.75-second activation interval and 30% more hit and ailment damage per additional energy, with or without Alt. These values come from the mod's client data, so the tooltip shows them even when this category is off.
 
 ## Scarab Changes
 

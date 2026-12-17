@@ -9,6 +9,9 @@ internal static class BalanceTooltips
 {
     private const string PenanceBrandPath = "Metadata/Items/Gems/SkillGemPenanceBrand";
     private const string DissipationName = "Penance Brand of Dissipation";
+    // The mod's GrantedEffectStatSets overlay (patches/advanced-crafting.datpatch.json) already gives the client these
+    // values, so the gem text is native and needs no rewrite. The rewrite below is only a fallback for a client
+    // without that table: on an Alt press the game resets the gem text after the frame callback, so it can flicker.
     private static readonly Regex Activation = new(
         @"(Activates every\s+)(?:[\d.,]+\s+)?seconds?\b",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
@@ -16,62 +19,74 @@ internal static class BalanceTooltips
         @"\d+(?:[.,]\d+)?%\s+(?:more|increased)\s+(?:Damage with Hits(?: and Ailments)?|Damage with Ailments|Hit Damage|Ailment Damage|Damage)(?=[^\r\n]*(?:per|for each)[^\r\n]*Energy)",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
 
+    private enum Rewrite { None, Dissipation, MapChisels }
+
+    // Alt (Advanced Mod Descriptions) and cached popups can be rebuilt without the tooltip callback. Every rewrite
+    // below is idempotent, so after an Alt press or release the hovered item's rewrite runs at once and again on each
+    // of the next frames: a stock line is corrected on the frame after it reappears instead of after a delay.
+    private const int AltRefreshFrames = 30;
+
     internal static void Register(IClientContext context, Func<bool> gemsEnabled)
     {
-        ItemTooltipContext? current = null;
-        IDisposable? refresh = null;
-        int advancedRefreshFrames = 0;
-        void RefreshAdvancedTooltip(float _)
+        var tracked = Rewrite.None;
+        nint trackedEntity = 0;
+        nint trackedPopup = 0;
+        string trackedBase = "";
+        int refreshFrames = 0;
+
+        Rewrite Classify(nint entity, string metadataPath)
         {
-            if (advancedRefreshFrames == 0) return;
-            advancedRefreshFrames--;
-            AdjustVisibleDissipationPopups(context);
+            if (string.Equals(metadataPath, PenanceBrandPath, StringComparison.OrdinalIgnoreCase))
+                return gemsEnabled() ? Rewrite.Dissipation : Rewrite.None;
+            if (metadataPath.StartsWith("Metadata/Items/Maps/", StringComparison.OrdinalIgnoreCase))
+                return Rewrite.MapChisels;
+            return Rewrite.None;
         }
-        context.Game.Lifecycle.Frame += RefreshAdvancedTooltip;
-        context.TrackDisposable(new FrameSubscription(() =>
-            context.Game.Lifecycle.Frame -= RefreshAdvancedTooltip));
+
+        IReadOnlyList<TooltipSection> Apply(bool scanVisible) => tracked switch
+        {
+            Rewrite.Dissipation => AdjustDissipation(context, trackedPopup, trackedBase, scanVisible),
+            Rewrite.MapChisels => MapChiselBonuses(context, trackedEntity, trackedPopup),
+            _ => [],
+        };
+
+        void RefreshFrame(float _)
+        {
+            if (refreshFrames == 0) return;
+            refreshFrames--;
+            if (tracked != Rewrite.None) Apply(scanVisible: true);
+        }
+        context.Game.Lifecycle.Frame += RefreshFrame;
+        context.TrackDisposable(new FrameSubscription(() => context.Game.Lifecycle.Frame -= RefreshFrame));
+
         context.TrackDisposable(context.Game.Tooltips.RegisterItemTooltipAugmenter(tooltip =>
         {
-            if (string.Equals(tooltip.Item.MetadataPath, PenanceBrandPath, StringComparison.OrdinalIgnoreCase) && gemsEnabled())
-            {
-                current = tooltip;
-                ScheduleRefresh();
-                return AdjustDissipation(context, tooltip);
-            }
-            if (tooltip.Item.MetadataPath.StartsWith("Metadata/Items/Maps/", StringComparison.OrdinalIgnoreCase))
-            {
-                current = tooltip;
-                ScheduleRefresh();
-                return MapChiselBonuses(context, tooltip);
-            }
-            current = null;
-            return [];
+            tracked = Classify(tooltip.Item.EntityHandle, tooltip.Item.MetadataPath);
+            trackedEntity = tooltip.Item.EntityHandle;
+            trackedPopup = tooltip.PopupHandle;
+            trackedBase = tooltip.Item.BaseName;
+            if (tracked == Rewrite.None) return [];
+            // Text set later in the same rebuild may overwrite a line, so check again over the next few frames.
+            refreshFrames = Math.Max(refreshFrames, 3);
+            return Apply(scanVisible: false);
         }));
+
         context.TrackDisposable(context.Game.Input.OnKey(key =>
         {
             if (key.IsRepeat || key.VirtualKey is not (0x12 or 0xA4 or 0xA5)) return;
-            if (current?.Item.MetadataPath.StartsWith("Metadata/Items/Maps/", StringComparison.OrdinalIgnoreCase) == true)
-                ScheduleRefresh();
-            if (!gemsEnabled()) return;
-
-            // Alt can open a separate comparison popup that never enters the regular item-tooltip callback.
-            advancedRefreshFrames = 3;
-        }));
-
-        void ScheduleRefresh()
-        {
-            refresh?.Dispose();
-            refresh = context.Scheduler.RunAfter(TimeSpan.FromMilliseconds(60), () =>
+            // PoE reuses a cached popup when the pointer returns to an item, without the tooltip callback, so the
+            // tracked item can be the previous one: ask which item is hovered right now.
+            if (context.Game.Hover.RefreshHoveredItem() is { } hovered && hovered.EntityHandle != trackedEntity)
             {
-                if (current is not { } tooltip || context.Game.Hover.RefreshHoveredItem() is not { } hovered ||
-                    hovered.EntityHandle != tooltip.Item.EntityHandle)
-                    return;
-                if (string.Equals(hovered.MetadataPath, PenanceBrandPath, StringComparison.OrdinalIgnoreCase))
-                    AdjustDissipation(context, tooltip);
-                else
-                    MapChiselBonuses(context, tooltip);
-            });
-        }
+                tracked = Classify(hovered.EntityHandle, hovered.MetadataPath);
+                trackedEntity = hovered.EntityHandle;
+                trackedPopup = 0;
+                trackedBase = hovered.BaseName;
+            }
+            if (tracked == Rewrite.None) return;
+            Apply(scanVisible: true);
+            refreshFrames = AltRefreshFrames;
+        }));
     }
 
     private sealed class FrameSubscription(Action unsubscribe) : IDisposable
@@ -79,11 +94,13 @@ internal static class BalanceTooltips
         public void Dispose() => unsubscribe();
     }
 
-    private static IReadOnlyList<TooltipSection> AdjustDissipation(IClientContext context, ItemTooltipContext tooltip)
+    private static IReadOnlyList<TooltipSection> AdjustDissipation(IClientContext context, nint popupHandle, string baseName,
+        bool scanVisible)
     {
-        if (context.Game.Ui.WrapControl(tooltip.PopupHandle) is not { } popup) return [];
+        if (scanVisible) AdjustVisibleDissipationPopups(context);
+        if (popupHandle == 0 || context.Game.Ui.WrapControl(popupHandle) is not { } popup) return [];
         var controls = TooltipControls(popup);
-        bool dissipation = string.Equals(tooltip.Item.BaseName, DissipationName, StringComparison.OrdinalIgnoreCase);
+        bool dissipation = string.Equals(baseName, DissipationName, StringComparison.OrdinalIgnoreCase);
         foreach (var control in controls)
             dissipation |= control.Text.Contains(DissipationName, StringComparison.OrdinalIgnoreCase);
         if (!dissipation) return [];
@@ -147,17 +164,16 @@ internal static class BalanceTooltips
         return extra.Count == 0 ? [] : [new TooltipSection(extra)];
     }
 
-    private static IReadOnlyList<TooltipSection> MapChiselBonuses(IClientContext context, ItemTooltipContext tooltip)
+    private static IReadOnlyList<TooltipSection> MapChiselBonuses(IClientContext context, nint entity, nint popupHandle)
     {
         var lines = new List<TooltipLine>();
-        var controls = context.Game.Ui.WrapControl(tooltip.PopupHandle) is { } popup
+        var controls = popupHandle != 0 && context.Game.Ui.WrapControl(popupHandle) is { } popup
             ? TooltipControls(popup) : [];
-        foreach (var mod in context.Game.Inventory.GetItemMods(tooltip.Item.EntityHandle, ItemModKindMask.Hidden))
+        foreach (var mod in context.Game.Inventory.GetItemMods(entity, ItemModKindMask.Hidden))
         {
             if (mod.Values is not [> 0 and var bonus]) continue;
             var (heading, effect) = mod.Hash16 switch
             {
-                BalanceData.CurrencyChiselDisplayHash => ("More Currency", "more Currency Items found"),
                 BalanceData.ScarabChiselDisplayHash => ("More Scarabs", "more Scarabs found"),
                 BalanceData.RarityChiselDisplayHash => ("Item Rarity", "increased Rarity of Items found"),
                 _ => ("", ""),
@@ -183,12 +199,12 @@ internal static class BalanceTooltips
         return lines.Count == 0 ? [] : [new TooltipSection(lines)];
     }
 
-    private static List<IUiControl> TooltipControls(IUiControl popup)
+    private static List<IUiControl> TooltipControls(IUiControl popup, int limit = 128)
     {
         var controls = new List<IUiControl>();
         var pending = new Queue<IUiControl>();
         pending.Enqueue(popup);
-        while (pending.Count > 0 && controls.Count < 128)
+        while (pending.Count > 0 && controls.Count < limit)
         {
             var control = pending.Dequeue();
             controls.Add(control);

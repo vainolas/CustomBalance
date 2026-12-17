@@ -20749,6 +20749,22 @@
                                                               }
                                                }
                                            ]
-                            }
+                            },
+                "GrantedEffectStatSets":  {
+                                              "modify":  [
+                                                             {
+                                                                 "id":  "PenanceBrandAltX",
+                                                                 "arrayOps":  {
+                                                                                  "ConstantStatsValues":  {
+                                                                                                              "setIndex":  {
+                                                                                                                                 "3":  30,
+                                                                                                                                 "4":  30,
+                                                                                                                                 "6":  750
+                                                                                                                             }
+                                                                                                          }
+                                                                              }
+                                                             }
+                                                         ]
+                                          }
                }
 }
