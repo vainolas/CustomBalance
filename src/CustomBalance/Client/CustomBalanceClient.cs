@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -20,6 +20,8 @@ public sealed class CustomBalanceClient : IClientMod
         var installation = new DirectoryInfo(context.ModDirectory).Parent?.Parent?.Parent;
         if (installation is null) return;
         var settings = new LocalSettings(installation.FullName);
+        LegendaryBenchClient.Register(context, () => settings.Enabled("legendaryCrafting", "legendaryCrafting"));
+        MapChiselPreview.Register(context);
         BalanceTooltips.Register(context, () => settings.Enabled("gems", "penanceBrand"));
         context.TrackDisposable(context.Game.Tooltips.RegisterItemTooltipAugmenter(tooltip =>
         {
@@ -78,8 +80,9 @@ public sealed class CustomBalanceClient : IClientMod
                     if (current is { } enabled) return enabled;
                 }
                 using var defaults = JsonDocument.Parse(File.ReadAllText(declarations));
-                return defaults.RootElement.GetProperty("settings").GetProperty(key)
-                    .GetProperty("default").GetBoolean();
+                return defaults.RootElement.TryGetProperty("settings", out var settings) &&
+                    settings.TryGetProperty(key, out var declaration) &&
+                    ReadSwitch(declaration, "default") == true;
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException or InvalidOperationException or KeyNotFoundException)
             {

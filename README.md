@@ -1,13 +1,13 @@
 # Custom Balance
 
-Custom Balance is an unofficial mod for [LocalExile 0.8.0-beta](https://github.com/LocalExile/LocalExile/releases/tag/v0.8.0-beta). It adds independent balance categories to Waypoint. The server effects work with the supported LocalExile client. The English Breach scarab tooltip update uses [ClientExtender 1.7.2](https://github.com/LocalExile/LocalExile-ClientExtender/releases/tag/1.7.2) on client 3.29.3d.
+Custom Balance is an unofficial mod for [LocalExile 0.9.1-beta](https://github.com/LocalExile/LocalExile/releases/tag/v0.9.1-beta). It adds independent balance categories to Waypoint. The server effects work with the supported LocalExile client. Client-side features (tooltips, the Legendary Implicits bench panel and the crafting tables) use [ClientExtender 1.7.2](https://github.com/LocalExile/LocalExile-ClientExtender/releases/tag/1.7.2) on client 3.29.3d.
 
 ### Installation
 
 1. Close LocalExile and its game client.
 2. Download a Custom Balance release ZIP, or build it from source using the command below.
 3. Extract the ZIP into the LocalExile installation so its `Mods` and `Client` folders line up with the existing folders. The package contains only the mod's files and its license.
-4. Open Waypoint and enable **Custom Balance** under **Mods**. Install ClientExtender through Waypoint if you want the updated scarab tooltip.
+4. Open Waypoint and enable **Custom Balance** under **Mods**. Install ClientExtender through Waypoint for the client-side features.
 
 If you already use standalone versions of these changes, disable the overlapping Breach, Anarchy, Risk, special chisel, tooltip, and loot weight mods before enabling their Custom Balance counterparts. Waypoint keeps your selected categories in the LocalExile settings folder.
 
@@ -23,14 +23,15 @@ The script uses the SDK DLL from the installed ClientExtender by default. You ca
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for pull requests and [LICENSE](LICENSE) for licensing.
 
-Open **Mods â†’ Custom Balance â†’ Settings** in Waypoint to choose which categories apply, then select **Save**. Map-opening changes apply to new maps. Return to this **Overview** tab for the details below.
+Open **Mods → Custom Balance → Settings** in Waypoint to choose which categories apply, then select **Save**. Map-opening changes apply to new maps. Return to this **Overview** tab for the details below.
 
 To play with Pantheon-touched as your only custom mechanic, enable **Pantheon-Touched Monsters** and turn off the other categories.
 
 ## Gem Changes
 
-- Restores the Mercenaries-era activation interval and per-energy hit and ailment damage scaling for **Penance Brand of Dissipation**. Both tooltip views show the configured 0.75-second activation interval and 30% more hit and ailment damage per additional energy.
+- Restores the Mercenaries-era activation interval and per-energy hit and ailment damage scaling for **Penance Brand of Dissipation**.
 - The profile applies at every gem level. It does not change gem quality.
+- With ClientExtender, the gem tooltip shows the 0.75-second activation interval and 30% more hit and ailment damage per additional energy. These values come from the mod's client data, so the tooltip shows them even when this category is off.
 
 ## Scarab Changes
 
@@ -44,12 +45,11 @@ To play with Pantheon-touched as your only custom mechanic, enable **Pantheon-To
 - The special chisels for currency, rarity, and scarabs add their respective reward bonuses and pack size. Applications stack on the same map.
 - Each application strengthens eligible monster modifiers up to their individual limits. With **Scarab Changes** enabled, eligible modifiers added by Risk follow the same scaling.
 - A Scarab Chisel can add extra scarab rolls when the scarab bonus exceeds one guaranteed roll.
-
-Map tooltips show how much Currency, Scarab, and item rarity bonus comes from chisels. A Gateway with the optional `ItemDisplayMods` event also shows the chisel-scaled values on eligible combat modifiers. Atlas and scarab effects apply when the map opens.
+- With ClientExtender installed, recognized affix lines on identified maps show their chisel-scaled values directly. Atlas and scarab effects are applied when the map opens.
 
 ## Map and Monster Affix Loot
 
-- Monster affixes grant item quantity and rarity bonuses. Monsters with multiple affixes combine those bonuses.
+- Monster affixes grant item quantity and rarity bonuses based on their individual weights. On supported stock LocalExile 0.9.1-beta, the mod offsets the generic rare affix-count bonus before applying its weighted affix rewards. Gold has its own correction for the native caps and rarity curve.
 - Dangerous map modifiers and modifiers added by Risk increase map monster loot further.
 - When **Encounter Rewards** is enabled, map difficulty also contributes to supported encounter rewards.
 
@@ -74,12 +74,19 @@ Map tooltips show how much Currency, Scarab, and item rarity bonus comes from ch
 
 ## Currency Crafting
 
-Adds five ranks each of Chaos, Alteration, Augmentation, Regal, Exalted, and Alchemy Orbs. Custom orbs stack to 100. Chaos Orb ranks I–V roll Transcendent, Ascendant, Exalted, Mythic, and Eternal modifiers respectively for supported affix families. Each series has eight tiers, with T1 the rarest.
+Adds five ranks each of Chaos, Alteration, Augmentation, Regal, Exalted, and Alchemy Orbs. Custom orbs stack like their stock templates. Chaos Orb ranks I–V roll Transcendent, Ascendant, Exalted, Mythic, and Eternal modifiers respectively for supported affix families. Each series has eight tiers, with T1 the rarest.
 
-Both crafting categories require the client tables from the included `Client/Mods/CustomBalance/patches/advanced-crafting.datpatch.json`. Merge the patch with ClientExtender 1.7.2's `nativemods merge --stock <clean-client-tables> --out <merged-output> <patch-file>`. Use 3.29.3d source tables and install the generated tables under `Client/Mods/CustomBalance/files/Data`. Clients with localized table overrides also need matching localized tables. Keep generated tables local.
+The crafting categories and the Penance Brand of Dissipation tooltip need the client tables described by the included `Client/Mods/CustomBalance/patches/advanced-crafting.datpatch.json`. ClientExtender merges this patch automatically when Waypoint installs the mod; no manual table step is needed.
 
 ## Legendary Crafting
 
-The Orb of Legendary Imprinting stacks to 100. Its crafting effects will be enabled once the family-based implicits are implemented.
+- Adds a **Legendary Implicits** button beside the crafting bench. It opens a panel for the item in the bench slot.
+- Pick a compatible legendary implicit, preview it (including the one it would replace), and apply it for **400 Divine Orbs**, paid from your inventory and personal stash. Other implicits are kept.
+- Available effects: **Vital Guard** and **Aegis Renewal** on shields (recover 35% of maximum Life or Energy Shield when you block), **Returning Volley** on bows (attack projectiles return), and **Wand Ricochet** on wands (attack projectiles chain one additional time).
+- Energy Shield recovered on block still respects keystones such as Ghost Dance.
 
-See [Legendary Implicit Catalog](docs/legendary-implicits.md) for the effects awaiting gameplay implementation.
+See [Legendary Implicit Catalog](docs/legendary-implicits.md) for the effects planned next.
+
+## Legendary Shield Test: Energy Shield
+
+- Testing switch for the Orb of Legendary Imprinting on shields: when on, the orb applies **Aegis Renewal**; when off, it applies **Vital Guard**. The bench panel is not affected.
