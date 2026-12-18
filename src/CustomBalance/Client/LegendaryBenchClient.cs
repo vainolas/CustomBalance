@@ -72,7 +72,6 @@ internal sealed class LegendaryBenchClient(IClientContext context, Func<bool> en
         panel.Closed += () => window = null;
         panel.Require<IButton>("close").Clicked += panel.Close;
         panel.Require<IButton>("apply").Clicked += Apply;
-        panel.Require<ITextBox>("search").TextChanged += _ => Render();
         for (int i = 0; i < rowEffect.Length; i++)
         {
             int row = i;
@@ -185,16 +184,13 @@ internal sealed class LegendaryBenchClient(IClientContext context, Func<bool> en
     private void Render()
     {
         if (window is not { IsOpen: true } panel) return;
-        string search = panel.Require<ITextBox>("search").Text.Trim();
         // Rows keep their layout positions (SetPosition offsets from the layout location instead of replacing it);
         // shown effects fill them from the top.
         int slot = 0;
         Array.Fill(rowEffect, -1);
         for (int i = 0; i < Effects.Length; i++)
         {
-            var (_, name, description) = Effects[i];
-            bool shown = (available & (1 << i)) != 0 &&
-                (name.Contains(search, StringComparison.OrdinalIgnoreCase) || description.Contains(search, StringComparison.OrdinalIgnoreCase));
+            bool shown = (available & (1 << i)) != 0;
             if (shown && slot < rowEffect.Length) rowEffect[slot++] = i;
             else if (selection == i) selection = -1;
         }
@@ -210,8 +206,7 @@ internal sealed class LegendaryBenchClient(IClientContext context, Func<bool> en
             bool isCurrent = hash == current;
             var state = isCurrent || paying ? CbUiControls.RowState.Disabled
                 : selection == index ? CbUiControls.RowState.Selected : CbUiControls.RowState.Normal;
-            string tag = isCurrent ? "Current" : selection == index ? "Selected" : "";
-            CbUiControls.SetRow(panel, "effect" + row, true, name, tag, state);
+            CbUiControls.SetRow(panel, "effect" + row, true, isCurrent ? name + "  -  current" : name, "", state);
         }
 
         string currentName = "";
@@ -221,8 +216,8 @@ internal sealed class LegendaryBenchClient(IClientContext context, Func<bool> en
             : lowLevel ? $"Item level too low (minimum {LegendaryCrafting.MinimumItemLevel})."
             : available == 0 ? "This item has no compatible legendary implicit."
             : currentName.Length > 0 ? "Current legendary implicit: " + currentName
-            : slot == 0 ? "No implicit matches the search." : "Choose a legendary implicit for this item.";
-        CbUiControls.SetText(panel, "item_hint", hint);
+            : "Choose a legendary implicit for this item.";
+        CbUiControls.SetText(panel, "subtitle", hint);
 
         if (selection >= 0)
         {
@@ -239,9 +234,11 @@ internal sealed class LegendaryBenchClient(IClientContext context, Func<bool> en
         }
 
         bool funded = balance >= LegendaryCrafting.BenchPrice;
-        CbUiControls.SetText(panel, "balance",
-            FormattableString.Invariant($"Divine Orbs: {balance} / {LegendaryCrafting.BenchPrice}"),
+        CbUiControls.SetText(panel, "owned_value", balance.ToString(CultureInfo.InvariantCulture),
             funded ? CbUi.Positive : CbUi.Negative);
+        CbUiControls.SetText(panel, "owned_name", "OWNED");
+        CbUiControls.SetText(panel, "price_value", LegendaryCrafting.BenchPrice.ToString(CultureInfo.InvariantCulture), CbUi.Gold);
+        CbUiControls.SetText(panel, "price_name", "COST");
         CbUiControls.SetText(panel, "status", status);
         panel.Require<IButton>("apply").Enabled = CanApply();
     }
@@ -252,5 +249,5 @@ internal sealed class LegendaryBenchClient(IClientContext context, Func<bool> en
         window?.Close();
     }
 
-    private static readonly string Layout = LegendaryBenchLayout.Build(LegendaryCrafting.BenchPrice, LegendaryBenchLayout.Shipped);
+    private static readonly string Layout = LegendaryBenchLayout.Build(LegendaryCrafting.BenchPrice);
 }
