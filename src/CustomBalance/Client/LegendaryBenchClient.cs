@@ -30,6 +30,7 @@ internal sealed class LegendaryBenchClient(IClientContext context, Func<bool> en
     // crafting bench slot (server row 16) is client inventory 17.
     private const uint BenchInventoryId = 17;
     private string status = "";
+    private bool lowLevel;
 
     internal static void Register(IClientContext context, Func<bool> enabled)
     {
@@ -152,12 +153,14 @@ internal sealed class LegendaryBenchClient(IClientContext context, Func<bool> en
         if (changed) selection = -1;
         (itemId, revision, current, available, balance) = (id, version, existing, mask, funds);
         paying = false;
+        lowLevel = code == 5;
         status = code switch
         {
             1 => "Legendary implicit applied.",
             2 => "Not enough Divine Orbs.",
             3 => "The item changed or the implicit could not be applied.",
             4 => "Open the Crafting Bench.",
+            5 => "", // the item hint already says "Item level too low"; a long status overlapped the balance line
             _ => changed || status == "Reading Crafting Bench..." ? "" : status,
         };
         Render();
@@ -215,6 +218,7 @@ internal sealed class LegendaryBenchClient(IClientContext context, Func<bool> en
         foreach (var effect in Effects)
             if (effect.Hash == current) currentName = effect.Name;
         string hint = itemId == 0 ? "Place a rare or unique weapon, shield, or ring in the bench."
+            : lowLevel ? $"Item level too low (minimum {LegendaryCrafting.MinimumItemLevel})."
             : available == 0 ? "This item has no compatible legendary implicit."
             : currentName.Length > 0 ? "Current legendary implicit: " + currentName
             : slot == 0 ? "No implicit matches the search." : "Choose a legendary implicit for this item.";

@@ -1,6 +1,6 @@
 # Legendary Implicit Catalog
 
-The Legendary Implicits bench applies one of these effects to a rare or unique item for 400 Divine Orbs. Each effect is
+The Legendary Implicits bench applies one of these effects to a rare or unique item of item level 84 or higher for 400 Divine Orbs. Each effect is
 a stock stat carried by a custom implicit, so it works with every skill the stock stat already supports. Values may be
 tuned in playtests.
 

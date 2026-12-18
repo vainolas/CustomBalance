@@ -7,6 +7,8 @@ internal static class LegendaryCrafting
 {
     internal const int ShieldRecoveryPercent = 10;
     internal const int BenchPrice = 400;
+    /// <summary>Lowest item level the bench accepts (owner, December 18); below it the bench reports code 5.</summary>
+    internal const int MinimumItemLevel = 84;
     internal const string BenchMessagePrefix = "CBLEG1|";
     internal const string BenchCommand = "/nm legendary";
     internal const ushort VitalGuardHash = 61001;
@@ -262,6 +264,12 @@ internal static class LegendaryCrafting
             return true;
         }
 
+        if (target is not null && target.Item.ItemLevel < MinimumItemLevel)
+        {
+            await Refuse(5, $"The item level is too low: Legendary Implicits need item level {MinimumItemLevel}.");
+            return true;
+        }
+
         if (target is null || target.Id != itemId || !Compatible(target.Item, hash) ||
             commit && (!uint.TryParse(words[4], out uint revision) || revision != preview.Revision ||
                 !ReferenceEquals(target.Item, preview.Item) || target.Id != preview.Id))
@@ -290,8 +298,8 @@ internal static class LegendaryCrafting
         return true;
 
         bool Compatible(Item item, ushort effect) =>
-            item.Rarity is ItemRarity.Rare or ItemRarity.Unique && Game.RollsFor(player).Modifiable(item) &&
-            IsCompatible(catalog.ByHash(item.TypeHash)?.Class, effect);
+            item.Rarity is ItemRarity.Rare or ItemRarity.Unique && item.ItemLevel >= MinimumItemLevel &&
+            Game.RollsFor(player).Modifiable(item) && IsCompatible(catalog.ByHash(item.TypeHash)?.Class, effect);
 
         Task Refuse(int code, string message) => ui ? ReplyState(code) : channel.SendChat(message);
         Task InsufficientFunds() => Refuse(2,
@@ -310,6 +318,7 @@ internal static class LegendaryCrafting
 
             int mask = 0;
             ushort existing = 0;
+            if (code == 0 && current is not null && current.Item.ItemLevel < MinimumItemLevel) code = 5;
             if (current is not null)
             {
                 for (int i = 0; i < Offers.Length; i++)
