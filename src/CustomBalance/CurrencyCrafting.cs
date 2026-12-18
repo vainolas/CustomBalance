@@ -7,6 +7,8 @@ static class CurrencyCrafting
 {
     internal const string CurrencyPath = "Metadata/Items/Currency/";
     internal static readonly string[] RankNames = ["I", "II", "III", "IV", "V"];
+    /// <summary>Lowest item level a ranked orb accepts.</summary>
+    internal const int MinimumItemLevel = 84;
     internal sealed record CurrencyFamily(string Key, string StockId, string Name);
     internal static readonly CurrencyFamily[] Families =
     [
@@ -526,6 +528,15 @@ static class CurrencyCrafting
             // family, the orb is refused (null: nothing is consumed) rather than rolling an item without explicits.
             return (target, random) =>
             {
+                // Ranked orbs refuse items below the minimum item level: nothing is consumed.
+                if (target.ItemLevel < MinimumItemLevel)
+                {
+                    // Tell the player why nothing happened (the stock refusal is silent).
+                    _ = Program.Send(player, InstanceChat.ChatLine(
+                        $"{variant.Family.Name} {RankNames[variant.Rank - 1]}: the item level is too low " +
+                        $"({target.ItemLevel}; minimum {MinimumItemLevel})."), "0x0017 ranked orb refused: item level");
+                    return null;
+                }
                 bool offered = false;
                 var result = ItemRolls.WithAffixFilter(pool =>
                 {

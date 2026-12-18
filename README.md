@@ -77,7 +77,7 @@ To play with Pantheon-touched as your only custom mechanic, enable **Pantheon-To
 - Adds five ranks (I–V) each of Chaos, Alteration, Augmentation, Regal, Exalted, and Alchemy Orbs. Custom orbs stack like their stock templates.
 - Each orb keeps its stock action (Chaos rerolls a rare, Augmentation adds a modifier to a magic item, and so on). Only the affix pool changes: rank I rolls **Transcendent** modifiers, rank II **Ascendant**, rank III **Exalted**, rank IV **Mythic**, and rank V **Eternal**. A rank never rolls another rank's modifiers or stock modifiers.
 - Each series has eight tiers, T8 to T1, with T1 the rarest. Values start above the stock T1 and grow with rank and tier.
-- Every multi-tier base prefix and suffix family is covered. Jewels, flasks, and influenced modifiers are not. A family is offered only when the item level reaches the stock T1's required level. If the item offers no family, the orb is refused and not consumed.
+- Every multi-tier base prefix and suffix family is covered. Jewels, flasks, and influenced modifiers are not. A family is offered only when the item level reaches the stock T1's required level. If the item offers no family, the orb is refused and not consumed. Ranked orbs also refuse items below item level 84; the chat says why and the orb is not consumed.
 - Ranked chance to Freeze, Shock, or Ignite can pass 100%; the tooltip shows the rolled percentage instead of "Always Freeze".
 - Each rank has its own icon: the stock orb with a halo and the Roman rank numeral in the rank colour (I white, II blue, III yellow, IV orange, V red). The client add-on draws these icons at load from the game's own orb art, so the mod ships no game art.
 
