@@ -89,7 +89,7 @@ internal static class LegendaryCrafting
     ];
 
     internal static bool IsCompatible(string? itemClass, ushort hash) =>
-        itemClass is not null && Array.Exists(Offers, offer => offer.Hash == hash && Array.IndexOf(offer.Classes, itemClass) >= 0);
+        itemClass is not null && System.Array.Exists(Offers, offer => offer.Hash == hash && System.Array.IndexOf(offer.Classes, itemClass) >= 0);
 
 #if !CUSTOMBALANCE_CLIENT
     // An optional second stat (StatId2, Value2) follows the first in the mod row, in the same order as the client's Mods row.
