@@ -19,7 +19,17 @@ internal static class BalanceTooltips
         @"\d+(?:[.,]\d+)?%\s+(?:more|increased)\s+(?:Damage with Hits(?: and Ailments)?|Damage with Ailments|Hit Damage|Ailment Damage|Damage)(?=[^\r\n]*(?:per|for each)[^\r\n]*Energy)",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
 
-    private enum Rewrite { None, Dissipation, MapChisels, Legendary }
+    [Flags]
+    private enum Rewrite { None = 0, Dissipation = 1, MapChisels = 2, Legendary = 4, AilmentChance = 8 }
+
+    // Ranked series push chance to Freeze, Shock and Ignite past 100%, where the client's stat description switches to
+    // "Always Freeze". Only a hit with enough elemental damage applies the ailment, so show the rolled percentage instead.
+    private static readonly (string Marker, string Verb, Regex Always)[] AilmentChances =
+    [
+        ("ChanceToFreeze", "Freeze", new(@"\bAlways Freeze\b(?!s)", RegexOptions.CultureInvariant)),
+        ("ChanceToShock", "Shock", new(@"\bAlways Shock\b(?!s)", RegexOptions.CultureInvariant)),
+        ("ChanceToIgnite", "Ignite", new(@"\bAlways Ignite\b(?!s)", RegexOptions.CultureInvariant)),
+    ];
 
     // Alt (Advanced Mod Descriptions) and cached popups can be rebuilt without the tooltip callback. Every rewrite
     // below is idempotent, so after an Alt press or release the hovered item's rewrite runs at once and again on each
@@ -40,16 +50,18 @@ internal static class BalanceTooltips
                 return gemsEnabled() ? Rewrite.Dissipation : Rewrite.None;
             if (metadataPath.StartsWith("Metadata/Items/Maps/", StringComparison.OrdinalIgnoreCase))
                 return Rewrite.MapChisels;
-            return HasLegendaryImplicit(context, entity) ? Rewrite.Legendary : Rewrite.None;
+            return (HasLegendaryImplicit(context, entity) ? Rewrite.Legendary : Rewrite.None)
+                | (HasRankedAilmentChance(context, entity) ? Rewrite.AilmentChance : Rewrite.None);
         }
 
-        IReadOnlyList<TooltipSection> Apply(bool scanVisible) => tracked switch
+        IReadOnlyList<TooltipSection> Apply(bool scanVisible)
         {
-            Rewrite.Dissipation => AdjustDissipation(context, trackedPopup, trackedBase, scanVisible),
-            Rewrite.MapChisels => MapChiselBonuses(context, trackedEntity, trackedPopup),
-            Rewrite.Legendary => ColorLegendaryLines(context, trackedEntity, trackedPopup, scanVisible),
-            _ => [],
-        };
+            if (tracked.HasFlag(Rewrite.Dissipation)) return AdjustDissipation(context, trackedPopup, trackedBase, scanVisible);
+            if (tracked.HasFlag(Rewrite.MapChisels)) return MapChiselBonuses(context, trackedEntity, trackedPopup);
+            if (tracked.HasFlag(Rewrite.AilmentChance)) ShowAilmentChances(context, trackedEntity, trackedPopup, scanVisible);
+            if (tracked.HasFlag(Rewrite.Legendary)) return ColorLegendaryLines(context, trackedEntity, trackedPopup, scanVisible);
+            return [];
+        }
 
         void RefreshFrame(float _)
         {
@@ -308,6 +320,42 @@ internal static class BalanceTooltips
             }
         }
         return [];
+    }
+
+    private static IEnumerable<(Regex Always, string Text)> RankedAilmentChances(IClientContext context, nint entity)
+    {
+        if (entity == 0) yield break;
+        foreach (var mod in context.Game.Inventory.GetItemMods(entity, ItemModKindMask.Explicit))
+        {
+            if (!mod.Id.StartsWith("CustomBalance", StringComparison.Ordinal) || mod.Values is not [>= 100 and var value, ..])
+                continue;
+            foreach (var (marker, verb, always) in AilmentChances)
+                if (mod.Id.Contains(marker, StringComparison.Ordinal))
+                    yield return (always, $"{value.ToString(CultureInfo.InvariantCulture)}% chance to {verb}");
+        }
+    }
+
+    private static bool HasRankedAilmentChance(IClientContext context, nint entity)
+    {
+        foreach (var _ in RankedAilmentChances(context, entity)) return true;
+        return false;
+    }
+
+    private static void ShowAilmentChances(IClientContext context, nint entity, nint popupHandle, bool scanVisible)
+    {
+        var chances = new List<(Regex Always, string Text)>(RankedAilmentChances(context, entity));
+        if (chances.Count == 0) return;
+        var controls = popupHandle != 0 && context.Game.Ui.WrapControl(popupHandle) is { } popup
+            ? TooltipControls(popup, 1024) : [];
+        // The visible scan also covers the separate Alt popup.
+        if (scanVisible) controls.AddRange(VisibleLabels(context));
+        foreach (var control in controls)
+        {
+            string text = control.Text;
+            string revised = text;
+            foreach (var (always, replacement) in chances) revised = always.Replace(revised, replacement);
+            if (revised != text) control.Text = revised;
+        }
     }
 
     private static List<IUiControl> VisibleLabels(IClientContext context)
