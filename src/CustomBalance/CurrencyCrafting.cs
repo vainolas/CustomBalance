@@ -449,6 +449,10 @@ static class CurrencyCrafting
         60030, 60031, 60033, 60034, 60035,
     ];
 
+    /// <summary>The stock pool turned into rank <c>rank</c>'s affixes, as the ranked orbs roll them (null until
+    /// <see cref="Register"/> ran). Ranked Harvest crafts use it too.</summary>
+    internal static Func<IReadOnlyList<(ModCatalog.Mod Mod, int Weight)>, ModCatalog, int, int, (ModCatalog.Mod Mod, int Weight)[]>? RankedPool;
+
     internal static void Register(IModContext mod)
     {
         var catalog = Program.Items;
@@ -476,6 +480,7 @@ static class CurrencyCrafting
         if (rankedMods.Select(tier => tier.Hash).Distinct().Count() != rankedMods.Length ||
             rankedMods.Any(tier => catalog.Mods.ByHash(tier.Hash) is not null))
             throw new InvalidOperationException("Currency Crafting requires free modifier identifiers.");
+        RankedPool = (pool, catalog, rank, itemLevel) => AdjustPool(pool, catalog, rank, itemLevel, families, generatedMembers);
 
         var variants = new Dictionary<uint, (CurrencyFamily Family, int Rank)>();
         foreach (var family in Families)
