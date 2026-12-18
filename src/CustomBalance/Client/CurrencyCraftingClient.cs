@@ -21,6 +21,8 @@ internal static class CurrencyCraftingClient
                 priority: 50));
         }
 
+        CurrencyIcons.Register(context);
+
         var tiers = CurrencyCrafting.TooltipTiers();
         context.TrackDisposable(context.Game.Tooltips.RegisterItemTooltipAugmenter(tooltip =>
         {

@@ -22,7 +22,8 @@
           "cloneFromId": "Metadata/Items/Currency/CurrencyRerollRare",
           "fields": {
             "Id": "Metadata/Items/Currency/CustomBalanceChaosOrb1",
-            "Name": "Chaos Orb I"
+            "Name": "Chaos Orb I",
+            "ItemVisualIdentity": "$ref:ItemVisualIdentity:ivi_CustomBalanceChaosOrb1"
           }
         },
         {
@@ -30,7 +31,8 @@
           "cloneFromId": "Metadata/Items/Currency/CurrencyRerollRare",
           "fields": {
             "Id": "Metadata/Items/Currency/CustomBalanceChaosOrb2",
-            "Name": "Chaos Orb II"
+            "Name": "Chaos Orb II",
+            "ItemVisualIdentity": "$ref:ItemVisualIdentity:ivi_CustomBalanceChaosOrb2"
           }
         },
         {
@@ -38,7 +40,8 @@
           "cloneFromId": "Metadata/Items/Currency/CurrencyRerollRare",
           "fields": {
             "Id": "Metadata/Items/Currency/CustomBalanceChaosOrb3",
-            "Name": "Chaos Orb III"
+            "Name": "Chaos Orb III",
+            "ItemVisualIdentity": "$ref:ItemVisualIdentity:ivi_CustomBalanceChaosOrb3"
           }
         },
         {
@@ -46,7 +49,8 @@
           "cloneFromId": "Metadata/Items/Currency/CurrencyRerollRare",
           "fields": {
             "Id": "Metadata/Items/Currency/CustomBalanceChaosOrb4",
-            "Name": "Chaos Orb IV"
+            "Name": "Chaos Orb IV",
+            "ItemVisualIdentity": "$ref:ItemVisualIdentity:ivi_CustomBalanceChaosOrb4"
           }
         },
         {
@@ -54,7 +58,8 @@
           "cloneFromId": "Metadata/Items/Currency/CurrencyRerollRare",
           "fields": {
             "Id": "Metadata/Items/Currency/CustomBalanceChaosOrb5",
-            "Name": "Chaos Orb V"
+            "Name": "Chaos Orb V",
+            "ItemVisualIdentity": "$ref:ItemVisualIdentity:ivi_CustomBalanceChaosOrb5"
           }
         },
         {
@@ -62,7 +67,8 @@
           "cloneFromId": "Metadata/Items/Currency/CurrencyRerollMagic",
           "fields": {
             "Id": "Metadata/Items/Currency/CustomBalanceAlterationOrb1",
-            "Name": "Orb of Alteration I"
+            "Name": "Orb of Alteration I",
+            "ItemVisualIdentity": "$ref:ItemVisualIdentity:ivi_CustomBalanceAlterationOrb1"
           }
         },
         {
@@ -70,7 +76,8 @@
           "cloneFromId": "Metadata/Items/Currency/CurrencyRerollMagic",
           "fields": {
             "Id": "Metadata/Items/Currency/CustomBalanceAlterationOrb2",
-            "Name": "Orb of Alteration II"
+            "Name": "Orb of Alteration II",
+            "ItemVisualIdentity": "$ref:ItemVisualIdentity:ivi_CustomBalanceAlterationOrb2"
           }
         },
         {
@@ -78,7 +85,8 @@
           "cloneFromId": "Metadata/Items/Currency/CurrencyRerollMagic",
           "fields": {
             "Id": "Metadata/Items/Currency/CustomBalanceAlterationOrb3",
-            "Name": "Orb of Alteration III"
+            "Name": "Orb of Alteration III",
+            "ItemVisualIdentity": "$ref:ItemVisualIdentity:ivi_CustomBalanceAlterationOrb3"
           }
         },
         {
@@ -86,7 +94,8 @@
           "cloneFromId": "Metadata/Items/Currency/CurrencyRerollMagic",
           "fields": {
             "Id": "Metadata/Items/Currency/CustomBalanceAlterationOrb4",
-            "Name": "Orb of Alteration IV"
+            "Name": "Orb of Alteration IV",
+            "ItemVisualIdentity": "$ref:ItemVisualIdentity:ivi_CustomBalanceAlterationOrb4"
           }
         },
         {
@@ -94,7 +103,8 @@
           "cloneFromId": "Metadata/Items/Currency/CurrencyRerollMagic",
           "fields": {
             "Id": "Metadata/Items/Currency/CustomBalanceAlterationOrb5",
-            "Name": "Orb of Alteration V"
+            "Name": "Orb of Alteration V",
+            "ItemVisualIdentity": "$ref:ItemVisualIdentity:ivi_CustomBalanceAlterationOrb5"
           }
         },
         {
@@ -102,7 +112,8 @@
           "cloneFromId": "Metadata/Items/Currency/CurrencyAddModToMagic",
           "fields": {
             "Id": "Metadata/Items/Currency/CustomBalanceAugmentationOrb1",
-            "Name": "Orb of Augmentation I"
+            "Name": "Orb of Augmentation I",
+            "ItemVisualIdentity": "$ref:ItemVisualIdentity:ivi_CustomBalanceAugmentationOrb1"
           }
         },
         {
@@ -110,7 +121,8 @@
           "cloneFromId": "Metadata/Items/Currency/CurrencyAddModToMagic",
           "fields": {
             "Id": "Metadata/Items/Currency/CustomBalanceAugmentationOrb2",
-            "Name": "Orb of Augmentation II"
+            "Name": "Orb of Augmentation II",
+            "ItemVisualIdentity": "$ref:ItemVisualIdentity:ivi_CustomBalanceAugmentationOrb2"
           }
         },
         {
@@ -118,7 +130,8 @@
           "cloneFromId": "Metadata/Items/Currency/CurrencyAddModToMagic",
           "fields": {
             "Id": "Metadata/Items/Currency/CustomBalanceAugmentationOrb3",
-            "Name": "Orb of Augmentation III"
+            "Name": "Orb of Augmentation III",
+            "ItemVisualIdentity": "$ref:ItemVisualIdentity:ivi_CustomBalanceAugmentationOrb3"
           }
         },
         {
@@ -126,7 +139,8 @@
           "cloneFromId": "Metadata/Items/Currency/CurrencyAddModToMagic",
           "fields": {
             "Id": "Metadata/Items/Currency/CustomBalanceAugmentationOrb4",
-            "Name": "Orb of Augmentation IV"
+            "Name": "Orb of Augmentation IV",
+            "ItemVisualIdentity": "$ref:ItemVisualIdentity:ivi_CustomBalanceAugmentationOrb4"
           }
         },
         {
@@ -134,7 +148,8 @@
           "cloneFromId": "Metadata/Items/Currency/CurrencyAddModToMagic",
           "fields": {
             "Id": "Metadata/Items/Currency/CustomBalanceAugmentationOrb5",
-            "Name": "Orb of Augmentation V"
+            "Name": "Orb of Augmentation V",
+            "ItemVisualIdentity": "$ref:ItemVisualIdentity:ivi_CustomBalanceAugmentationOrb5"
           }
         },
         {
@@ -142,7 +157,8 @@
           "cloneFromId": "Metadata/Items/Currency/CurrencyUpgradeMagicToRare",
           "fields": {
             "Id": "Metadata/Items/Currency/CustomBalanceRegalOrb1",
-            "Name": "Regal Orb I"
+            "Name": "Regal Orb I",
+            "ItemVisualIdentity": "$ref:ItemVisualIdentity:ivi_CustomBalanceRegalOrb1"
           }
         },
         {
@@ -150,7 +166,8 @@
           "cloneFromId": "Metadata/Items/Currency/CurrencyUpgradeMagicToRare",
           "fields": {
             "Id": "Metadata/Items/Currency/CustomBalanceRegalOrb2",
-            "Name": "Regal Orb II"
+            "Name": "Regal Orb II",
+            "ItemVisualIdentity": "$ref:ItemVisualIdentity:ivi_CustomBalanceRegalOrb2"
           }
         },
         {
@@ -158,7 +175,8 @@
           "cloneFromId": "Metadata/Items/Currency/CurrencyUpgradeMagicToRare",
           "fields": {
             "Id": "Metadata/Items/Currency/CustomBalanceRegalOrb3",
-            "Name": "Regal Orb III"
+            "Name": "Regal Orb III",
+            "ItemVisualIdentity": "$ref:ItemVisualIdentity:ivi_CustomBalanceRegalOrb3"
           }
         },
         {
@@ -166,7 +184,8 @@
           "cloneFromId": "Metadata/Items/Currency/CurrencyUpgradeMagicToRare",
           "fields": {
             "Id": "Metadata/Items/Currency/CustomBalanceRegalOrb4",
-            "Name": "Regal Orb IV"
+            "Name": "Regal Orb IV",
+            "ItemVisualIdentity": "$ref:ItemVisualIdentity:ivi_CustomBalanceRegalOrb4"
           }
         },
         {
@@ -174,7 +193,8 @@
           "cloneFromId": "Metadata/Items/Currency/CurrencyUpgradeMagicToRare",
           "fields": {
             "Id": "Metadata/Items/Currency/CustomBalanceRegalOrb5",
-            "Name": "Regal Orb V"
+            "Name": "Regal Orb V",
+            "ItemVisualIdentity": "$ref:ItemVisualIdentity:ivi_CustomBalanceRegalOrb5"
           }
         },
         {
@@ -182,7 +202,8 @@
           "cloneFromId": "Metadata/Items/Currency/CurrencyAddModToRare",
           "fields": {
             "Id": "Metadata/Items/Currency/CustomBalanceExaltedOrb1",
-            "Name": "Exalted Orb I"
+            "Name": "Exalted Orb I",
+            "ItemVisualIdentity": "$ref:ItemVisualIdentity:ivi_CustomBalanceExaltedOrb1"
           }
         },
         {
@@ -190,7 +211,8 @@
           "cloneFromId": "Metadata/Items/Currency/CurrencyAddModToRare",
           "fields": {
             "Id": "Metadata/Items/Currency/CustomBalanceExaltedOrb2",
-            "Name": "Exalted Orb II"
+            "Name": "Exalted Orb II",
+            "ItemVisualIdentity": "$ref:ItemVisualIdentity:ivi_CustomBalanceExaltedOrb2"
           }
         },
         {
@@ -198,7 +220,8 @@
           "cloneFromId": "Metadata/Items/Currency/CurrencyAddModToRare",
           "fields": {
             "Id": "Metadata/Items/Currency/CustomBalanceExaltedOrb3",
-            "Name": "Exalted Orb III"
+            "Name": "Exalted Orb III",
+            "ItemVisualIdentity": "$ref:ItemVisualIdentity:ivi_CustomBalanceExaltedOrb3"
           }
         },
         {
@@ -206,7 +229,8 @@
           "cloneFromId": "Metadata/Items/Currency/CurrencyAddModToRare",
           "fields": {
             "Id": "Metadata/Items/Currency/CustomBalanceExaltedOrb4",
-            "Name": "Exalted Orb IV"
+            "Name": "Exalted Orb IV",
+            "ItemVisualIdentity": "$ref:ItemVisualIdentity:ivi_CustomBalanceExaltedOrb4"
           }
         },
         {
@@ -214,7 +238,8 @@
           "cloneFromId": "Metadata/Items/Currency/CurrencyAddModToRare",
           "fields": {
             "Id": "Metadata/Items/Currency/CustomBalanceExaltedOrb5",
-            "Name": "Exalted Orb V"
+            "Name": "Exalted Orb V",
+            "ItemVisualIdentity": "$ref:ItemVisualIdentity:ivi_CustomBalanceExaltedOrb5"
           }
         },
         {
@@ -222,7 +247,8 @@
           "cloneFromId": "Metadata/Items/Currency/CurrencyUpgradeToRare",
           "fields": {
             "Id": "Metadata/Items/Currency/CustomBalanceAlchemyOrb1",
-            "Name": "Orb of Alchemy I"
+            "Name": "Orb of Alchemy I",
+            "ItemVisualIdentity": "$ref:ItemVisualIdentity:ivi_CustomBalanceAlchemyOrb1"
           }
         },
         {
@@ -230,7 +256,8 @@
           "cloneFromId": "Metadata/Items/Currency/CurrencyUpgradeToRare",
           "fields": {
             "Id": "Metadata/Items/Currency/CustomBalanceAlchemyOrb2",
-            "Name": "Orb of Alchemy II"
+            "Name": "Orb of Alchemy II",
+            "ItemVisualIdentity": "$ref:ItemVisualIdentity:ivi_CustomBalanceAlchemyOrb2"
           }
         },
         {
@@ -238,7 +265,8 @@
           "cloneFromId": "Metadata/Items/Currency/CurrencyUpgradeToRare",
           "fields": {
             "Id": "Metadata/Items/Currency/CustomBalanceAlchemyOrb3",
-            "Name": "Orb of Alchemy III"
+            "Name": "Orb of Alchemy III",
+            "ItemVisualIdentity": "$ref:ItemVisualIdentity:ivi_CustomBalanceAlchemyOrb3"
           }
         },
         {
@@ -246,7 +274,8 @@
           "cloneFromId": "Metadata/Items/Currency/CurrencyUpgradeToRare",
           "fields": {
             "Id": "Metadata/Items/Currency/CustomBalanceAlchemyOrb4",
-            "Name": "Orb of Alchemy IV"
+            "Name": "Orb of Alchemy IV",
+            "ItemVisualIdentity": "$ref:ItemVisualIdentity:ivi_CustomBalanceAlchemyOrb4"
           }
         },
         {
@@ -254,7 +283,8 @@
           "cloneFromId": "Metadata/Items/Currency/CurrencyUpgradeToRare",
           "fields": {
             "Id": "Metadata/Items/Currency/CustomBalanceAlchemyOrb5",
-            "Name": "Orb of Alchemy V"
+            "Name": "Orb of Alchemy V",
+            "ItemVisualIdentity": "$ref:ItemVisualIdentity:ivi_CustomBalanceAlchemyOrb5"
           }
         }
       ]
@@ -105087,6 +105117,280 @@
           "cloneFromRow": 10148,
           "fields": {
             "Name": "CustomBalanceDamageWithBowSkillsEternal"
+          }
+        }
+      ]
+    },
+    "ItemVisualIdentity": {
+      "append": [
+        {
+          "key": "ivi_CustomBalanceChaosOrb1",
+          "cloneFromId": "CurrencyRerollRare",
+          "fields": {
+            "Id": "CustomBalanceChaosOrb1",
+            "DDSFile": "Art/2DItems/Currency/CustomBalance/CustomBalanceChaosOrb1.dds",
+            "HASH16": 60000
+          }
+        },
+        {
+          "key": "ivi_CustomBalanceChaosOrb2",
+          "cloneFromId": "CurrencyRerollRare",
+          "fields": {
+            "Id": "CustomBalanceChaosOrb2",
+            "DDSFile": "Art/2DItems/Currency/CustomBalance/CustomBalanceChaosOrb2.dds",
+            "HASH16": 60001
+          }
+        },
+        {
+          "key": "ivi_CustomBalanceChaosOrb3",
+          "cloneFromId": "CurrencyRerollRare",
+          "fields": {
+            "Id": "CustomBalanceChaosOrb3",
+            "DDSFile": "Art/2DItems/Currency/CustomBalance/CustomBalanceChaosOrb3.dds",
+            "HASH16": 60003
+          }
+        },
+        {
+          "key": "ivi_CustomBalanceChaosOrb4",
+          "cloneFromId": "CurrencyRerollRare",
+          "fields": {
+            "Id": "CustomBalanceChaosOrb4",
+            "DDSFile": "Art/2DItems/Currency/CustomBalance/CustomBalanceChaosOrb4.dds",
+            "HASH16": 60004
+          }
+        },
+        {
+          "key": "ivi_CustomBalanceChaosOrb5",
+          "cloneFromId": "CurrencyRerollRare",
+          "fields": {
+            "Id": "CustomBalanceChaosOrb5",
+            "DDSFile": "Art/2DItems/Currency/CustomBalance/CustomBalanceChaosOrb5.dds",
+            "HASH16": 60005
+          }
+        },
+        {
+          "key": "ivi_CustomBalanceAlterationOrb1",
+          "cloneFromId": "CurrencyRerollMagic",
+          "fields": {
+            "Id": "CustomBalanceAlterationOrb1",
+            "DDSFile": "Art/2DItems/Currency/CustomBalance/CustomBalanceAlterationOrb1.dds",
+            "HASH16": 60006
+          }
+        },
+        {
+          "key": "ivi_CustomBalanceAlterationOrb2",
+          "cloneFromId": "CurrencyRerollMagic",
+          "fields": {
+            "Id": "CustomBalanceAlterationOrb2",
+            "DDSFile": "Art/2DItems/Currency/CustomBalance/CustomBalanceAlterationOrb2.dds",
+            "HASH16": 60007
+          }
+        },
+        {
+          "key": "ivi_CustomBalanceAlterationOrb3",
+          "cloneFromId": "CurrencyRerollMagic",
+          "fields": {
+            "Id": "CustomBalanceAlterationOrb3",
+            "DDSFile": "Art/2DItems/Currency/CustomBalance/CustomBalanceAlterationOrb3.dds",
+            "HASH16": 60009
+          }
+        },
+        {
+          "key": "ivi_CustomBalanceAlterationOrb4",
+          "cloneFromId": "CurrencyRerollMagic",
+          "fields": {
+            "Id": "CustomBalanceAlterationOrb4",
+            "DDSFile": "Art/2DItems/Currency/CustomBalance/CustomBalanceAlterationOrb4.dds",
+            "HASH16": 60010
+          }
+        },
+        {
+          "key": "ivi_CustomBalanceAlterationOrb5",
+          "cloneFromId": "CurrencyRerollMagic",
+          "fields": {
+            "Id": "CustomBalanceAlterationOrb5",
+            "DDSFile": "Art/2DItems/Currency/CustomBalance/CustomBalanceAlterationOrb5.dds",
+            "HASH16": 60011
+          }
+        },
+        {
+          "key": "ivi_CustomBalanceAugmentationOrb1",
+          "cloneFromId": "CurrencyAddModToMagic",
+          "fields": {
+            "Id": "CustomBalanceAugmentationOrb1",
+            "DDSFile": "Art/2DItems/Currency/CustomBalance/CustomBalanceAugmentationOrb1.dds",
+            "HASH16": 60012
+          }
+        },
+        {
+          "key": "ivi_CustomBalanceAugmentationOrb2",
+          "cloneFromId": "CurrencyAddModToMagic",
+          "fields": {
+            "Id": "CustomBalanceAugmentationOrb2",
+            "DDSFile": "Art/2DItems/Currency/CustomBalance/CustomBalanceAugmentationOrb2.dds",
+            "HASH16": 60014
+          }
+        },
+        {
+          "key": "ivi_CustomBalanceAugmentationOrb3",
+          "cloneFromId": "CurrencyAddModToMagic",
+          "fields": {
+            "Id": "CustomBalanceAugmentationOrb3",
+            "DDSFile": "Art/2DItems/Currency/CustomBalance/CustomBalanceAugmentationOrb3.dds",
+            "HASH16": 60015
+          }
+        },
+        {
+          "key": "ivi_CustomBalanceAugmentationOrb4",
+          "cloneFromId": "CurrencyAddModToMagic",
+          "fields": {
+            "Id": "CustomBalanceAugmentationOrb4",
+            "DDSFile": "Art/2DItems/Currency/CustomBalance/CustomBalanceAugmentationOrb4.dds",
+            "HASH16": 60017
+          }
+        },
+        {
+          "key": "ivi_CustomBalanceAugmentationOrb5",
+          "cloneFromId": "CurrencyAddModToMagic",
+          "fields": {
+            "Id": "CustomBalanceAugmentationOrb5",
+            "DDSFile": "Art/2DItems/Currency/CustomBalance/CustomBalanceAugmentationOrb5.dds",
+            "HASH16": 60018
+          }
+        },
+        {
+          "key": "ivi_CustomBalanceRegalOrb1",
+          "cloneFromId": "CurrencyUpgradeMagicToRare",
+          "fields": {
+            "Id": "CustomBalanceRegalOrb1",
+            "DDSFile": "Art/2DItems/Currency/CustomBalance/CustomBalanceRegalOrb1.dds",
+            "HASH16": 60019
+          }
+        },
+        {
+          "key": "ivi_CustomBalanceRegalOrb2",
+          "cloneFromId": "CurrencyUpgradeMagicToRare",
+          "fields": {
+            "Id": "CustomBalanceRegalOrb2",
+            "DDSFile": "Art/2DItems/Currency/CustomBalance/CustomBalanceRegalOrb2.dds",
+            "HASH16": 60020
+          }
+        },
+        {
+          "key": "ivi_CustomBalanceRegalOrb3",
+          "cloneFromId": "CurrencyUpgradeMagicToRare",
+          "fields": {
+            "Id": "CustomBalanceRegalOrb3",
+            "DDSFile": "Art/2DItems/Currency/CustomBalance/CustomBalanceRegalOrb3.dds",
+            "HASH16": 60021
+          }
+        },
+        {
+          "key": "ivi_CustomBalanceRegalOrb4",
+          "cloneFromId": "CurrencyUpgradeMagicToRare",
+          "fields": {
+            "Id": "CustomBalanceRegalOrb4",
+            "DDSFile": "Art/2DItems/Currency/CustomBalance/CustomBalanceRegalOrb4.dds",
+            "HASH16": 60022
+          }
+        },
+        {
+          "key": "ivi_CustomBalanceRegalOrb5",
+          "cloneFromId": "CurrencyUpgradeMagicToRare",
+          "fields": {
+            "Id": "CustomBalanceRegalOrb5",
+            "DDSFile": "Art/2DItems/Currency/CustomBalance/CustomBalanceRegalOrb5.dds",
+            "HASH16": 60023
+          }
+        },
+        {
+          "key": "ivi_CustomBalanceExaltedOrb1",
+          "cloneFromId": "CurrencyAddModToRare",
+          "fields": {
+            "Id": "CustomBalanceExaltedOrb1",
+            "DDSFile": "Art/2DItems/Currency/CustomBalance/CustomBalanceExaltedOrb1.dds",
+            "HASH16": 60025
+          }
+        },
+        {
+          "key": "ivi_CustomBalanceExaltedOrb2",
+          "cloneFromId": "CurrencyAddModToRare",
+          "fields": {
+            "Id": "CustomBalanceExaltedOrb2",
+            "DDSFile": "Art/2DItems/Currency/CustomBalance/CustomBalanceExaltedOrb2.dds",
+            "HASH16": 60026
+          }
+        },
+        {
+          "key": "ivi_CustomBalanceExaltedOrb3",
+          "cloneFromId": "CurrencyAddModToRare",
+          "fields": {
+            "Id": "CustomBalanceExaltedOrb3",
+            "DDSFile": "Art/2DItems/Currency/CustomBalance/CustomBalanceExaltedOrb3.dds",
+            "HASH16": 60027
+          }
+        },
+        {
+          "key": "ivi_CustomBalanceExaltedOrb4",
+          "cloneFromId": "CurrencyAddModToRare",
+          "fields": {
+            "Id": "CustomBalanceExaltedOrb4",
+            "DDSFile": "Art/2DItems/Currency/CustomBalance/CustomBalanceExaltedOrb4.dds",
+            "HASH16": 60028
+          }
+        },
+        {
+          "key": "ivi_CustomBalanceExaltedOrb5",
+          "cloneFromId": "CurrencyAddModToRare",
+          "fields": {
+            "Id": "CustomBalanceExaltedOrb5",
+            "DDSFile": "Art/2DItems/Currency/CustomBalance/CustomBalanceExaltedOrb5.dds",
+            "HASH16": 60029
+          }
+        },
+        {
+          "key": "ivi_CustomBalanceAlchemyOrb1",
+          "cloneFromId": "CurrencyUpgradeToRare",
+          "fields": {
+            "Id": "CustomBalanceAlchemyOrb1",
+            "DDSFile": "Art/2DItems/Currency/CustomBalance/CustomBalanceAlchemyOrb1.dds",
+            "HASH16": 60030
+          }
+        },
+        {
+          "key": "ivi_CustomBalanceAlchemyOrb2",
+          "cloneFromId": "CurrencyUpgradeToRare",
+          "fields": {
+            "Id": "CustomBalanceAlchemyOrb2",
+            "DDSFile": "Art/2DItems/Currency/CustomBalance/CustomBalanceAlchemyOrb2.dds",
+            "HASH16": 60031
+          }
+        },
+        {
+          "key": "ivi_CustomBalanceAlchemyOrb3",
+          "cloneFromId": "CurrencyUpgradeToRare",
+          "fields": {
+            "Id": "CustomBalanceAlchemyOrb3",
+            "DDSFile": "Art/2DItems/Currency/CustomBalance/CustomBalanceAlchemyOrb3.dds",
+            "HASH16": 60033
+          }
+        },
+        {
+          "key": "ivi_CustomBalanceAlchemyOrb4",
+          "cloneFromId": "CurrencyUpgradeToRare",
+          "fields": {
+            "Id": "CustomBalanceAlchemyOrb4",
+            "DDSFile": "Art/2DItems/Currency/CustomBalance/CustomBalanceAlchemyOrb4.dds",
+            "HASH16": 60034
+          }
+        },
+        {
+          "key": "ivi_CustomBalanceAlchemyOrb5",
+          "cloneFromId": "CurrencyUpgradeToRare",
+          "fields": {
+            "Id": "CustomBalanceAlchemyOrb5",
+            "DDSFile": "Art/2DItems/Currency/CustomBalance/CustomBalanceAlchemyOrb5.dds",
+            "HASH16": 60035
           }
         }
       ]
