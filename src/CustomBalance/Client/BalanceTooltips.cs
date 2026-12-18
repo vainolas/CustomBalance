@@ -208,7 +208,54 @@ internal static class BalanceTooltips
         (LegendaryCrafting.AegisRenewalHash, new(@"\bEnergy Shield\b.*\bBlock", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)),
         (LegendaryCrafting.ReturningVolleyHash, new(@"\bProjectiles\b.*\bReturn", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)),
         (LegendaryCrafting.WandRicochetHash, new(@"\bChain", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)),
+        (LegendaryCrafting.BarrageBeaconHash, new(@"\bBow Hits on the same Rare or Unique Enemy\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)),
+        (LegendaryCrafting.SovereignPresenceHash, new(@"\bNon-Curse Auras from your Skills\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)),
+        (LegendaryCrafting.SovereignPresenceHash, new(@"\bMana Reservation Efficiency of Skills\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)),
+        (LegendaryCrafting.EndlessQuiverHash, new(@"\bSkills fire \d+ additional Projectiles\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)),
+        (LegendaryCrafting.ArcaneBarrageHash, new(@"\bSkills fire \d+ additional Projectiles\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)),
+        (LegendaryCrafting.WindborneHasteHash, new(@"\bincreased Action Speed\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)),
+        (LegendaryCrafting.BlightedArrowsHash, new(@"\bPhysical Damage as Extra Chaos Damage\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)),
+        (LegendaryCrafting.ArcingConduitHash, new(@"\bProjectiles Chain\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)),
+        (LegendaryCrafting.ElementalBreachHash, new(@"\bPenetrates \d+% Elemental Resistances\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)),
+        (LegendaryCrafting.LongReachHash, new(@"\bto Melee Strike Range\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)),
+        (LegendaryCrafting.TitansReachHash, new(@"\bto Melee Strike Range\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)),
+        (LegendaryCrafting.FlurryHash, new(@"\bincreased Attack Speed\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)),
+        (LegendaryCrafting.ExecutionerHash, new(@"\bCulling Strike\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)),
+        (LegendaryCrafting.EarthshakerHash, new(@"\bincreased Area of Effect\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)),
+        (LegendaryCrafting.BrutalFortuneHash, new(@"\bchance to deal Double Damage\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)),
+        (LegendaryCrafting.ArchmagesFocusHash, new(@"\bLevel of all Spell Skill Gems\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)),
+        (LegendaryCrafting.QuickenedIncantationHash, new(@"\bincreased Cast Speed\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)),
+        (LegendaryCrafting.RelentlessOnslaughtHash, new(@"\bOnslaught\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)),
+        (LegendaryCrafting.ArmourBreakerHash, new(@"\bignore Enemy Physical Damage Reduction\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)),
+        (LegendaryCrafting.CleavingFuryHash, new(@"\bSplash Damage\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)),
+        (LegendaryCrafting.StormOfBoltsHash, new(@"\bSkills fire \d+ additional Projectiles\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)),
+        (LegendaryCrafting.ElementalRuinHash, new(@"\bExposure on Hit\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)),
+        (LegendaryCrafting.AscendantMasteryHash, new(@"\bLevel of all Skill Gems\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)),
+        (LegendaryCrafting.CataclysmHash, new(@"\bchance to Explode\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)),
+        (LegendaryCrafting.RampagingReachHash, new(@"\bArea of Effect per Enemy killed recently\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)),
+        (LegendaryCrafting.SpiritStrikesHash, new(@"\bStrike Skills target \d+ additional nearby Enem", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)),
+        (LegendaryCrafting.EchoingArcanaHash, new(@"\bRepeat an additional Time\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)),
+        (LegendaryCrafting.WindborneHasteOneHandHash, new(@"\bincreased Action Speed\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)),
+        (LegendaryCrafting.SpiritStrikesTwoHandHash, new(@"\bStrike Skills target \d+ additional nearby Enem", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)),
     ];
+
+    // Custom mechanics borrow a dead stock stat (the client does not load the mod's own stat descriptions), so the
+    // client draws that stat's stock text. No current item can roll these stats, so their text is replaced outright.
+    private static readonly (ushort Hash, Regex Stock, string Text)[] LegendaryTexts =
+    [
+        (LegendaryCrafting.BarrageBeaconHash,
+            new(@"[\d.,]+% of Physical Attack Damage Leeched as Mana per Blue Socket", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant),
+            $"Every {LegendaryCrafting.BarrageBeaconHits} Bow Hits on the same Rare or Unique Enemy fire 6 Arrows at it"),
+        // Rampaging Reach: the stock text names the item's value and the stock cap; the server applies the current
+        // per-kill value up to the raised cap (RampagingReach.cs), so show those. Markup between the parts is kept.
+        (LegendaryCrafting.RampagingReachHash,
+            new(@"\d+(?<mid>%[^\n]*?\bArea of Effect per Enemy killed recently, up to )50(?=%)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant),
+            FormattableString.Invariant($"{LegendaryCrafting.RampagingReachPerKill}${{mid}}{LegendaryCrafting.RampagingReachCap}")),
+        // Echoing Arcana carries skill_repeat_count ("Skills Repeat…"); the server repeats spells only.
+        (LegendaryCrafting.EchoingArcanaHash, new(@"\bSkills(?= Repeat an additional Time\b)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant), "Spells"),
+    ];
+    // The stock stat's reminder text, shown with Alt, describes Mana Leech: drop it.
+    private static readonly Regex LeechReminder = new(@"\n?[^\n]*\bMana Leech\b[^\n]*", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
 
     // Tooltip lines carry PoE markup such as <augmented>{text}; that colour overrides the label's own colour.
     private static readonly Regex MarkupSpan = new(@"<(?<tag>[A-Za-z_]+(?:\([^)]*\))?)>\{(?<body>[^{}]*)\}",
@@ -230,6 +277,17 @@ internal static class BalanceTooltips
         if (scanVisible) controls.AddRange(VisibleLabels(context));
         foreach (var mod in context.Game.Inventory.GetItemMods(entity, ItemModKindMask.Implicit))
         {
+            foreach (var (hash, stock, replacement) in LegendaryTexts)
+            {
+                if (mod.Hash16 != hash) continue;
+                foreach (var control in controls)
+                {
+                    string text = control.Text;
+                    if (!stock.IsMatch(text)) continue;
+                    string revised = LeechReminder.Replace(stock.Replace(text, replacement), "");
+                    if (revised != text) control.Text = revised;
+                }
+            }
             foreach (var (hash, line) in LegendaryLines)
             {
                 if (mod.Hash16 != hash) continue;

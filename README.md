@@ -80,13 +80,14 @@ Both crafting categories need the client tables described by the included `Clien
 
 ## Legendary Crafting
 
-- Adds a **Legendary Implicits** button beside the crafting bench. It opens a panel for the item in the bench slot.
-- Pick a compatible legendary implicit, preview it (including the one it would replace), and apply it for **400 Divine Orbs**, paid from your inventory and personal stash. Other implicits are kept.
-- Available effects: **Vital Guard** and **Aegis Renewal** on shields (recover 35% of maximum Life or Energy Shield when you block), **Returning Volley** on bows (attack projectiles return), and **Wand Ricochet** on wands (attack projectiles chain one additional time).
-- Energy Shield recovered on block still respects keystones such as Ghost Dance.
+- Adds a **Legendary Implicits** button beside the crafting bench. It opens a panel listing the effects compatible with the rare or unique item in the bench slot (not corrupted or mirrored).
+- Pick an effect, preview it (including the legendary implicit it would replace), and apply it for **400 Divine Orbs**, paid from your inventory and personal stash. An item carries one legendary implicit at a time; other implicits are kept.
+- Each effect is a stock stat, with no custom combat mechanic:
+  - Shields: **Vital Guard** or **Aegis Renewal** (recover 10% of maximum Life or Energy Shield when you block).
+  - Rings: **Sovereign Presence** (50% increased effect of Non-Curse Auras and 24% increased Mana Reservation Efficiency).
+  - Bows: **Endless Quiver** (+5 projectiles), **Windborne Haste** (25% increased Action Speed) or **Blighted Might** (gain 50% of Physical Damage as Extra Chaos Damage).
+  - One- and two-handed melee weapons and Warstaves: **Rampaging Reach** (20% increased Area of Effect per enemy killed recently, up to 300%), **Windborne Haste** or **Spirit Strikes** (non-Vaal strike skills target 3 additional nearby enemies).
+  - Wands, Staves, Sceptres and Rune Daggers: **Cataclysm** (enemies you kill have a 35% chance to explode for a quarter of their Life as Chaos damage), **Windborne Haste** or **Echoing Arcana** (spells repeat an additional time).
+- Effects on two dual-wielded weapons stack. Energy Shield recovered on block still respects keystones such as Ghost Dance.
 
-See [Legendary Implicit Catalog](docs/legendary-implicits.md) for the effects planned next.
-
-## Legendary Shield Test: Energy Shield
-
-- Testing switch for the Orb of Legendary Imprinting on shields: when on, the orb applies **Aegis Renewal**; when off, it applies **Vital Guard**. The bench panel is not affected.
+See [Legendary Implicit Catalog](docs/legendary-implicits.md) for details.

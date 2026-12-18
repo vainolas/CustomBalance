@@ -1,6 +1,19 @@
 {
   "schemaVersion": 1,
   "modId": "CustomBalance",
+  "allocateDeadStat": [
+    {
+      "key": "cb_barrage_beacon_hits",
+      "preferredSlot": 1767,
+      "isPublic": true,
+      "isLocal": false,
+      "isWeaponLocal": false,
+      "semantics": 1,
+      "description": {
+        "template": "Every {0} Bow Hits on the same Rare or Unique Enemy fire 6 Arrows at it"
+      }
+    }
+  ],
   "tables": {
     "BaseItemTypes": {
       "append": [
@@ -242,14 +255,6 @@
           "fields": {
             "Id": "Metadata/Items/Currency/CustomBalanceAlchemyOrb5",
             "Name": "Orb of Alchemy V"
-          }
-        },
-        {
-          "key": "legendary_imprinting_orb",
-          "cloneFromId": "Metadata/Items/Currency/CurrencyRerollRare",
-          "fields": {
-            "Id": "Metadata/Items/Currency/CustomBalanceLegendaryOrb",
-            "Name": "Orb of Legendary Imprinting"
           }
         }
       ]
@@ -494,14 +499,6 @@
           "fields": {
             "BaseItemTypesKey": "$ref:BaseItemTypes:AlchemyOrb_5",
             "Description": "Applies Orb of Alchemy crafting with an improved pool of modifiers"
-          }
-        },
-        {
-          "key": "legendary_imprinting_currency",
-          "cloneFromId": "Metadata/Items/Currency/CurrencyRerollRare",
-          "fields": {
-            "BaseItemTypesKey": "$ref:BaseItemTypes:legendary_imprinting_orb",
-            "Description": "Applies a legendary implicit to a rare shield, bow, or wand"
           }
         }
       ]
@@ -16275,8 +16272,8 @@
             "Id": "CustomBalanceVitalGuard",
             "Name": "Vital Guard",
             "HASH16": 61001,
-            "Stat1Min": 35,
-            "Stat1Max": 35,
+            "Stat1Min": 10,
+            "Stat1Max": 10,
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": []
           }
@@ -16288,8 +16285,8 @@
             "Id": "CustomBalanceAegisRenewal",
             "Name": "Aegis Renewal",
             "HASH16": 61005,
-            "Stat1Min": 35,
-            "Stat1Max": 35,
+            "Stat1Min": 10,
+            "Stat1Max": 10,
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": []
           }
@@ -16318,6 +16315,391 @@
             "StatsKey1": 4605,
             "Stat1Min": 1,
             "Stat1Max": 1,
+            "SpawnWeight_TagsKeys": [],
+            "SpawnWeight_Values": []
+          }
+        },
+        {
+          "key": "BarrageBeacon",
+          "cloneFromId": "VillageReturningProjectiles",
+          "fields": {
+            "Id": "CustomBalanceBarrageBeacon",
+            "Name": "Barrage Beacon",
+            "HASH16": 61020,
+            "StatsKey1": "$ref:Stats:cb_barrage_beacon_hits",
+            "Stat1Min": 8,
+            "Stat1Max": 8,
+            "SpawnWeight_TagsKeys": [],
+            "SpawnWeight_Values": []
+          }
+        },
+        {
+          "key": "SovereignPresence",
+          "cloneFromId": "SynthesisImplicitSelfAuraEffect1_",
+          "fields": {
+            "Id": "CustomBalanceSovereignPresence",
+            "Name": "Sovereign Presence",
+            "HASH16": 61018,
+            "Stat1Min": 50,
+            "Stat1Max": 50,
+            "StatsKey2": 14925,
+            "Stat2Min": 24,
+            "Stat2Max": 24,
+            "SpawnWeight_TagsKeys": [],
+            "SpawnWeight_Values": []
+          }
+        },
+        {
+          "key": "EndlessQuiver",
+          "cloneFromId": "AdditionalProjectilesUnique__1__",
+          "fields": {
+            "Id": "CustomBalanceEndlessQuiver",
+            "Name": "Endless Quiver",
+            "HASH16": 61031,
+            "Stat1Min": 5,
+            "Stat1Max": 5,
+            "SpawnWeight_TagsKeys": [],
+            "SpawnWeight_Values": []
+          }
+        },
+        {
+          "key": "WindborneHaste",
+          "cloneFromId": "TalismanEnchantActionSpeedReduction",
+          "fields": {
+            "Id": "CustomBalanceWindborneHaste",
+            "Name": "Windborne Haste",
+            "HASH16": 61037,
+            "Stat1Min": -25,
+            "Stat1Max": -25,
+            "SpawnWeight_TagsKeys": [],
+            "SpawnWeight_Values": []
+          }
+        },
+        {
+          "key": "BlightedArrows",
+          "cloneFromId": "PhysicalDamageAddedAsChaosImplicitQuiver11New",
+          "fields": {
+            "Id": "CustomBalanceBlightedArrows",
+            "Name": "Blighted Might",
+            "HASH16": 61039,
+            "Stat1Min": 50,
+            "Stat1Max": 50,
+            "SpawnWeight_TagsKeys": [],
+            "SpawnWeight_Values": []
+          }
+        },
+        {
+          "key": "ArcaneBarrage",
+          "cloneFromId": "AdditionalProjectilesUnique__1__",
+          "fields": {
+            "Id": "CustomBalanceArcaneBarrage",
+            "Name": "Arcane Barrage",
+            "HASH16": 61040,
+            "Stat1Min": 2,
+            "Stat1Max": 2,
+            "SpawnWeight_TagsKeys": [],
+            "SpawnWeight_Values": []
+          }
+        },
+        {
+          "key": "ArcingConduit",
+          "cloneFromId": "VillageReturningProjectiles",
+          "fields": {
+            "Id": "CustomBalanceArcingConduit",
+            "Name": "Arcing Conduit",
+            "HASH16": 61041,
+            "StatsKey1": 22363,
+            "Stat1Min": 2,
+            "Stat1Max": 2,
+            "SpawnWeight_TagsKeys": [],
+            "SpawnWeight_Values": []
+          }
+        },
+        {
+          "key": "ElementalBreach",
+          "cloneFromId": "SynthesisImplicitElementalPenetration1",
+          "fields": {
+            "Id": "CustomBalanceElementalBreach",
+            "Name": "Elemental Breach",
+            "HASH16": 61043,
+            "Stat1Min": 10,
+            "Stat1Max": 10,
+            "SpawnWeight_TagsKeys": [],
+            "SpawnWeight_Values": []
+          }
+        },
+        {
+          "key": "LongReach",
+          "cloneFromId": "SynthesisImplicitWeaponRange1",
+          "fields": {
+            "Id": "CustomBalanceLongReach",
+            "Name": "Long Reach",
+            "HASH16": 61045,
+            "Stat1Min": 2,
+            "Stat1Max": 2,
+            "SpawnWeight_TagsKeys": [],
+            "SpawnWeight_Values": []
+          }
+        },
+        {
+          "key": "Flurry",
+          "cloneFromId": "IncreasedAttackSpeedImplicitShield1",
+          "fields": {
+            "Id": "CustomBalanceFlurry",
+            "Name": "Flurry",
+            "HASH16": 61048,
+            "Stat1Min": 20,
+            "Stat1Max": 20,
+            "SpawnWeight_TagsKeys": [],
+            "SpawnWeight_Values": []
+          }
+        },
+        {
+          "key": "Executioner",
+          "cloneFromId": "CullingStrike",
+          "fields": {
+            "Id": "CustomBalanceExecutioner",
+            "Name": "Executioner",
+            "HASH16": 61050,
+            "Stat1Min": 1,
+            "Stat1Max": 1,
+            "SpawnWeight_TagsKeys": [],
+            "SpawnWeight_Values": []
+          }
+        },
+        {
+          "key": "TitansReach",
+          "cloneFromId": "SynthesisImplicitWeaponRange1",
+          "fields": {
+            "Id": "CustomBalanceTitansReach",
+            "Name": "Titan's Reach",
+            "HASH16": 61055,
+            "Stat1Min": 3,
+            "Stat1Max": 3,
+            "SpawnWeight_TagsKeys": [],
+            "SpawnWeight_Values": []
+          }
+        },
+        {
+          "key": "Earthshaker",
+          "cloneFromId": "AreaOfEffectImplicitMarakethTwoHandMace1",
+          "fields": {
+            "Id": "CustomBalanceEarthshaker",
+            "Name": "Earthshaker",
+            "HASH16": 61059,
+            "Stat1Min": 40,
+            "Stat1Max": 40,
+            "SpawnWeight_TagsKeys": [],
+            "SpawnWeight_Values": []
+          }
+        },
+        {
+          "key": "BrutalFortune",
+          "cloneFromId": "DoubleDamageChanceImplicitMace1",
+          "fields": {
+            "Id": "CustomBalanceBrutalFortune",
+            "Name": "Brutal Fortune",
+            "HASH16": 61062,
+            "Stat1Min": 15,
+            "Stat1Max": 15,
+            "SpawnWeight_TagsKeys": [],
+            "SpawnWeight_Values": []
+          }
+        },
+        {
+          "key": "ArchmagesFocus",
+          "cloneFromId": "GlobalSpellGemsLevelUnique__1",
+          "fields": {
+            "Id": "CustomBalanceArchmagesFocus",
+            "Name": "Archmage's Focus",
+            "HASH16": 61065,
+            "Stat1Min": 2,
+            "Stat1Max": 2,
+            "SpawnWeight_TagsKeys": [],
+            "SpawnWeight_Values": []
+          }
+        },
+        {
+          "key": "QuickenedIncantation",
+          "cloneFromId": "IncreasedCastSpeedImplicitMarakethWand1",
+          "fields": {
+            "Id": "CustomBalanceQuickenedIncantation",
+            "Name": "Quickened Incantation",
+            "HASH16": 61068,
+            "Stat1Min": 20,
+            "Stat1Max": 20,
+            "SpawnWeight_TagsKeys": [],
+            "SpawnWeight_Values": []
+          }
+        },
+        {
+          "key": "RelentlessOnslaught",
+          "cloneFromId": "SynthesisImplicitOnslaught1",
+          "fields": {
+            "Id": "CustomBalanceRelentlessOnslaught",
+            "Name": "Relentless Onslaught",
+            "HASH16": 61077,
+            "Stat1Min": 1,
+            "Stat1Max": 1,
+            "SpawnWeight_TagsKeys": [],
+            "SpawnWeight_Values": []
+          }
+        },
+        {
+          "key": "ArmourBreaker",
+          "cloneFromId": "TalismanEnchantIgnoreEnemyArmour",
+          "fields": {
+            "Id": "CustomBalanceArmourBreaker",
+            "Name": "Armour Breaker",
+            "HASH16": 61089,
+            "Stat1Min": 1,
+            "Stat1Max": 1,
+            "SpawnWeight_TagsKeys": [],
+            "SpawnWeight_Values": []
+          }
+        },
+        {
+          "key": "CleavingFury",
+          "cloneFromId": "VillageMeleeSplash",
+          "fields": {
+            "Id": "CustomBalanceCleavingFury",
+            "Name": "Cleaving Fury",
+            "HASH16": 61090,
+            "Stat1Min": 1,
+            "Stat1Max": 1,
+            "SpawnWeight_TagsKeys": [],
+            "SpawnWeight_Values": []
+          }
+        },
+        {
+          "key": "StormOfBolts",
+          "cloneFromId": "AdditionalProjectilesUnique__1__",
+          "fields": {
+            "Id": "CustomBalanceStormOfBolts",
+            "Name": "Storm of Bolts",
+            "HASH16": 61096,
+            "Stat1Min": 4,
+            "Stat1Max": 4,
+            "SpawnWeight_TagsKeys": [],
+            "SpawnWeight_Values": []
+          }
+        },
+        {
+          "key": "ElementalRuin",
+          "cloneFromId": "VillageReturningProjectiles",
+          "fields": {
+            "Id": "CustomBalanceElementalRuin",
+            "Name": "Elemental Ruin",
+            "HASH16": 61101,
+            "StatsKey1": 14430,
+            "Stat1Min": 1,
+            "Stat1Max": 1,
+            "SpawnWeight_TagsKeys": [],
+            "SpawnWeight_Values": []
+          }
+        },
+        {
+          "key": "AscendantMastery",
+          "cloneFromId": "TalismanEnchantGlobalSkillGemLevel",
+          "fields": {
+            "Id": "CustomBalanceAscendantMastery",
+            "Name": "Ascendant Mastery",
+            "HASH16": 61105,
+            "Stat1Min": 1,
+            "Stat1Max": 1,
+            "SpawnWeight_TagsKeys": [],
+            "SpawnWeight_Values": []
+          }
+        },
+        {
+          "key": "Cataclysm",
+          "cloneFromId": "ExplodeOnKillChaosUnique__1",
+          "fields": {
+            "Id": "CustomBalanceCataclysm",
+            "Name": "Cataclysm",
+            "HASH16": 61108,
+            "Stat1Min": 35,
+            "Stat1Max": 35,
+            "SpawnWeight_TagsKeys": [],
+            "SpawnWeight_Values": []
+          }
+        },
+        {
+          "key": "RampagingReach",
+          "cloneFromId": "AreaOfEffectPerEnemyKilledRecentlyUnique__1",
+          "fields": {
+            "Id": "CustomBalanceRampagingReach",
+            "Name": "Rampaging Reach",
+            "HASH16": 61112,
+            "StatsKey1": 9889,
+            "Stat1Min": 20,
+            "Stat1Max": 20,
+            "SpawnWeight_TagsKeys": [],
+            "SpawnWeight_Values": []
+          }
+        },
+        {
+          "key": "SpiritStrikes",
+          "cloneFromId": "StrikeSkillsAdditionalTargetInfluence1",
+          "fields": {
+            "Id": "CustomBalanceSpiritStrikes",
+            "Name": "Spirit Strikes",
+            "HASH16": 61116,
+            "Stat1Min": 3,
+            "Stat1Max": 3,
+            "SpawnWeight_TagsKeys": [],
+            "SpawnWeight_Values": []
+          }
+        },
+        {
+          "key": "EchoingArcana",
+          "cloneFromId": "VillageReturningProjectiles",
+          "fields": {
+            "Id": "CustomBalanceEchoingArcana",
+            "Name": "Echoing Arcana",
+            "HASH16": 61117,
+            "StatsKey1": 216,
+            "Stat1Min": 1,
+            "Stat1Max": 1,
+            "SpawnWeight_TagsKeys": [],
+            "SpawnWeight_Values": []
+          }
+        },
+        {
+          "key": "WindborneHasteOneHand",
+          "cloneFromId": "TalismanEnchantActionSpeedReduction",
+          "fields": {
+            "Id": "CustomBalanceWindborneHasteOneHand",
+            "Name": "Windborne Haste",
+            "HASH16": 61120,
+            "Stat1Min": -25,
+            "Stat1Max": -25,
+            "SpawnWeight_TagsKeys": [],
+            "SpawnWeight_Values": []
+          }
+        },
+        {
+          "key": "SpiritStrikesTwoHand",
+          "cloneFromId": "StrikeSkillsAdditionalTargetInfluence1",
+          "fields": {
+            "Id": "CustomBalanceSpiritStrikesTwoHand",
+            "Name": "Spirit Strikes",
+            "HASH16": 61122,
+            "Stat1Min": 5,
+            "Stat1Max": 5,
+            "SpawnWeight_TagsKeys": [],
+            "SpawnWeight_Values": []
+          }
+        },
+        {
+          "key": "ArcaneDiscipline",
+          "cloneFromId": "SynthesisImplicitManaReservationEfficiency1",
+          "fields": {
+            "Id": "CustomBalanceArcaneDiscipline",
+            "Name": "Arcane Discipline",
+            "HASH16": 61019,
+            "Stat1Min": 24,
+            "Stat1Max": 24,
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": []
           }

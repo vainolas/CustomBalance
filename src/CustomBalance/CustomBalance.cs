@@ -19,7 +19,7 @@ public sealed class CustomBalance : IMod
         MapAndMonsterLoot.Register(mod, settings);
         EncounterLoot.Register(mod, settings);
         if (settings.AdvancedCrafting) CurrencyCrafting.Register(mod);
-        if (settings.LegendaryCrafting) LegendaryCrafting.Register(mod, settings.LegendaryShieldEnergyShieldTest);
+        if (settings.LegendaryCrafting) LegendaryCrafting.Register(mod);
 
         if (settings.Gems)
             GameEvents.GemLevelStats.Add(mod.Manifest.Id, (effect, _, stats) =>
@@ -42,5 +42,4 @@ public sealed class CustomBalanceSettings
     public bool PantheonTouched { get; set; }
     public bool AdvancedCrafting { get; set; }
     public bool LegendaryCrafting { get; set; }
-    public bool LegendaryShieldEnergyShieldTest { get; set; }
 }
