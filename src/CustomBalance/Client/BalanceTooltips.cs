@@ -63,11 +63,29 @@ internal static class BalanceTooltips
             return [];
         }
 
+        // A popup or item entity can be freed at any time (item put down, picked up, tooltip closed). Native memory
+        // read through a stale handle crashed the client (December 18), so every deferred pass first checks that the
+        // tracked item is still the hovered one and stops otherwise. An Alt press drops the popup handle (Alt rebuilds the
+        // popup), so only the visible-label scan runs after it.
+        void Forget()
+        {
+            tracked = Rewrite.None;
+            trackedEntity = 0;
+            trackedPopup = 0;
+            refreshFrames = 0;
+        }
+
         void RefreshFrame(float _)
         {
             if (refreshFrames == 0) return;
             refreshFrames--;
-            if (tracked != Rewrite.None) Apply(scanVisible: true);
+            if (tracked == Rewrite.None) return;
+            if (context.Game.Hover.RefreshHoveredItem() is not { } hovered || hovered.EntityHandle != trackedEntity)
+            {
+                Forget();
+                return;
+            }
+            Apply(scanVisible: true);
         }
         context.Game.Lifecycle.Frame += RefreshFrame;
         context.TrackDisposable(new FrameSubscription(() => context.Game.Lifecycle.Frame -= RefreshFrame));
@@ -89,13 +107,16 @@ internal static class BalanceTooltips
             if (key.IsRepeat || key.VirtualKey is not (0x12 or 0xA4 or 0xA5)) return;
             // PoE reuses a cached popup when the pointer returns to an item, without the tooltip callback, so the
             // tracked item can be the previous one: ask which item is hovered right now.
-            if (context.Game.Hover.RefreshHoveredItem() is { } hovered && hovered.EntityHandle != trackedEntity)
+            if (context.Game.Hover.RefreshHoveredItem() is not { } hovered)
             {
-                tracked = Classify(hovered.EntityHandle, hovered.MetadataPath);
-                trackedEntity = hovered.EntityHandle;
-                trackedPopup = 0;
-                trackedBase = hovered.BaseName;
+                Forget();
+                return;
             }
+            // Always classify again: the same entity handle can come back after the item was put down and picked up.
+            tracked = Classify(hovered.EntityHandle, hovered.MetadataPath);
+            trackedEntity = hovered.EntityHandle;
+            trackedPopup = 0;
+            trackedBase = hovered.BaseName;
             if (tracked == Rewrite.None) return;
             Apply(scanVisible: true);
             refreshFrames = AltRefreshFrames;
