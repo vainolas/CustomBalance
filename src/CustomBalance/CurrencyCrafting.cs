@@ -443,7 +443,8 @@ static class CurrencyCrafting
             Template: catalog.Mods.ById(family.StockTopId)
                 ?? throw new InvalidOperationException($"Missing affix template: {family.StockTopId}.")
         )).ToArray();
-        var rankedAffixes = new Dictionary<string, ModCatalog.Mod[][]>(StringComparer.Ordinal);
+        // Hand-made families first (index = AffixFamilies index), then the generated ones from ranked-affixes.json.
+        var families = new List<RankedFamily>();
         int tierOffset = 0;
         foreach (var (family, template) in affixes)
         {
@@ -453,10 +454,11 @@ static class CurrencyCrafting
                 series[rank - 1] = family.Tiers.Select((tier, i) =>
                     CreateRankedMod(template, tier, tierOffset + i, rank)).ToArray();
             }
-            rankedAffixes.Add(family.StockTopId, series);
+            families.Add(new(series, [.. family.Tiers.Select(tier => tier.Weight)]));
             tierOffset += family.Tiers.Length;
         }
-        var rankedMods = rankedAffixes.Values.SelectMany(series => series).SelectMany(mods => mods).ToArray();
+        var generatedMembers = LoadGeneratedFamilies(mod, catalog, families);
+        var rankedMods = families.SelectMany(family => family.Series).SelectMany(mods => mods).ToArray();
         if (rankedMods.Select(tier => tier.Hash).Distinct().Count() != rankedMods.Length ||
             rankedMods.Any(tier => catalog.Mods.ByHash(tier.Hash) is not null))
             throw new InvalidOperationException("Currency Crafting requires free modifier identifiers.");
@@ -489,8 +491,6 @@ static class CurrencyCrafting
 
             var mods = Game.ItemsFor(player).Mods;
             var rolls = Game.RollsFor(player);
-            IEnumerable<(ModCatalog.Mod Mod, int Weight)> Adjust(IReadOnlyList<(ModCatalog.Mod Mod, int Weight)> pool) =>
-                AdjustPool(pool, mods, variant.Rank, variant.Family.Key == "ChaosOrb", rankedAffixes);
             Func<Item, Random, Item?>? apply = variant.Family.Key switch
             {
                 "ChaosOrb" => rolls.Chaos,
@@ -502,9 +502,67 @@ static class CurrencyCrafting
                 _ => null,
             };
             if (apply is null) return null;
-            return (target, random) => ItemRolls.WithAffixFilter(
-                pool => Adjust(pool).ToArray(), () => apply(target, random));
+            // The orb keeps its stock action (Chaos rerolls a rare, Alteration rerolls a magic item, Augmentation adds
+            // to a magic item ...); only the affix pool changes, to its own series. When the item offers no ranked
+            // family, the orb is refused (null: nothing is consumed) rather than rolling an item without explicits.
+            return (target, random) =>
+            {
+                bool offered = false;
+                var result = ItemRolls.WithAffixFilter(pool =>
+                {
+                    var adjusted = AdjustPool(pool, mods, variant.Rank, target.ItemLevel, families, generatedMembers);
+                    offered |= adjusted.Length > 0;
+                    return adjusted;
+                }, () => apply(target, random));
+                return offered ? result : null;
+            };
         });
+    }
+
+    /// <summary>One ranked family: <c>Series[rank - 1]</c> holds that rank's tiers, T8 first, and their weights.</summary>
+    sealed record RankedFamily(ModCatalog.Mod[][] Series, int[] Weights);
+
+    /// <summary>Adds the generated families (tools/generate-ranked-affixes.py in the repository): every multi-tier base affix family
+    /// without a hand-made series, with values and HASH16 matching the client datpatch. Returns stock Id to family index.</summary>
+    static Dictionary<string, int> LoadGeneratedFamilies(IModContext mod, ItemCatalog catalog, List<RankedFamily> families)
+    {
+        var members = new Dictionary<string, int>(StringComparer.Ordinal);
+        string path = System.IO.Path.Combine(mod.Folder, "ranked-affixes.json");
+        if (!System.IO.File.Exists(path)) return members;
+        using var document = System.Text.Json.JsonDocument.Parse(System.IO.File.ReadAllBytes(path));
+        int loaded = 0;
+        foreach (var family in document.RootElement.GetProperty("families").EnumerateArray())
+        {
+            string top = family.GetProperty("stockTop").GetString()!;
+            if (catalog.Mods.ById(top) is not { } template)
+            {
+                mod.Log($"Currency Crafting: skipped generated family {top}, no such affix.");
+                continue;
+            }
+            var series = family.GetProperty("ranks").EnumerateArray().Select(rank => rank.EnumerateArray().Select(tier =>
+            {
+                ushort hash = (ushort)tier.GetProperty("hash").GetInt32();
+                var ranges = tier.GetProperty("ranges").EnumerateArray()
+                    .Select(range => (Min: range[0].GetInt32(), Max: range[1].GetInt32())).ToArray();
+                return template with
+                {
+                    Row = -hash,
+                    Id = tier.GetProperty("id").GetString()!,
+                    Hash = hash,
+                    Name = tier.GetProperty("name").GetString()!,
+                    SpawnWeights = [],
+                    Stats = [.. template.Stats.Select((stat, i) =>
+                        i < ranges.Length ? stat with { Min = ranges[i].Min, Max = ranges[i].Max } : stat)],
+                };
+            }).ToArray()).ToArray();
+            int index = families.Count;
+            families.Add(new(series, [.. family.GetProperty("weights").EnumerateArray().Select(w => w.GetInt32())]));
+            foreach (var member in family.GetProperty("members").EnumerateArray())
+                members[member.GetString()!] = index;
+            loaded++;
+        }
+        mod.Log($"Currency Crafting: {loaded} generated affix families.");
+        return members;
     }
 
     static ModCatalog.Mod CreateRankedMod(ModCatalog.Mod template, ExtendedTier tier, int index, int rank)
@@ -539,34 +597,44 @@ static class CurrencyCrafting
         };
     }
 
-    static IEnumerable<(ModCatalog.Mod Mod, int Weight)> AdjustPool(
-        IReadOnlyList<(ModCatalog.Mod Mod, int Weight)> pool, ModCatalog catalog, int rank,
-        bool exclusive, IReadOnlyDictionary<string, ModCatalog.Mod[][]> rankedAffixes)
+    /// <summary>The pool of a rank. A covered family the base can roll, on an item at or above its stock T1's required
+    /// level, is offered with only that rank's eight tiers, T8 to T1, never another rank's. It keeps the summed weight
+    /// of its stock tiers (about 1000 each), split by the ranked tier weights. Every stock affix is removed, including
+    /// families without a ranked series (owner rule: no base affixes from a ranked orb).</summary>
+    static (ModCatalog.Mod Mod, int Weight)[] AdjustPool(
+        IReadOnlyList<(ModCatalog.Mod Mod, int Weight)> pool, ModCatalog catalog, int rank, int itemLevel,
+        IReadOnlyList<RankedFamily> families, IReadOnlyDictionary<string, int> generatedMembers)
     {
-        var stockIds = pool.Select(entry => entry.Mod.Id).ToHashSet(StringComparer.Ordinal);
-        var minimumTiers = exclusive ? [] : AffixFamilies.Select(family => Math.Min(rank * 2,
-            pool.Select(entry => family.StockTier(entry.Mod.Id)).DefaultIfEmpty(-1).Max())).ToArray();
+        var familyWeights = new long[families.Count];
+        var adjusted = new List<(ModCatalog.Mod Mod, int Weight)>(pool.Count);
         foreach (var entry in pool)
         {
-            bool keep = true;
-            for (int i = 0; i < AffixFamilies.Length; i++)
+            if (generatedMembers.TryGetValue(entry.Mod.Id, out int generated))
             {
-                var family = AffixFamilies[i];
-                int stockTier = family.StockTier(entry.Mod.Id);
-                if (stockTier < 0) continue;
-
-                keep = exclusive ? !stockIds.Contains(family.StockTopId) : stockTier >= minimumTiers[i];
-                if (entry.Mod.Id == family.StockTopId)
-                {
-                    var series = rankedAffixes[family.StockTopId][exclusive ? rank - 1 : 0];
-                    for (int tier = 0; tier < series.Length; tier++)
-                        if (catalog.ByHash(series[tier].Hash) is { } extended)
-                            yield return (extended, family.Tiers[tier].Weight * TierWeightMultiplier * (exclusive ? 1 : rank));
-                }
-                break;
+                familyWeights[generated] += entry.Weight;
+                continue;
             }
-            if (keep) yield return entry;
+            for (int i = 0; i < AffixFamilies.Length; i++)
+                if (AffixFamilies[i].StockTier(entry.Mod.Id) >= 0)
+                {
+                    familyWeights[i] += entry.Weight;
+                    break;
+                }
         }
+        for (int i = 0; i < families.Count; i++)
+        {
+            var series = families[i].Series[rank - 1];
+            if (familyWeights[i] <= 0 || itemLevel < series[0].Level) continue;
+            var weights = families[i].Weights;
+            long tierTotal = weights.Sum(w => (long)w);
+            for (int tier = 0; tier < series.Length; tier++)
+                if (catalog.ByHash(series[tier].Hash) is { } extended)
+                {
+                    long weight = familyWeights[i] * weights[tier] / tierTotal * TierWeightMultiplier;
+                    adjusted.Add((extended, (int)Math.Clamp(weight, 1, int.MaxValue)));
+                }
+        }
+        return [.. adjusted];
     }
 #endif
 }
