@@ -59,13 +59,7 @@
       "type": "bool",
       "default": false,
       "label": "Legendary Crafting",
-      "description": "Enables testing of legendary implicits on rare shields, bows, and wands."
-    },
-    "legendaryShieldEnergyShieldTest": {
-      "type": "bool",
-      "default": false,
-      "label": "Legendary Shield Test: Energy Shield",
-      "description": "Applies Aegis Renewal during shield imprint testing. Turn this off to test Vital Guard."
+      "description": "Enables the Legendary Implicits crafting bench for rare and unique weapons, shields, and rings."
     }
   }
 }

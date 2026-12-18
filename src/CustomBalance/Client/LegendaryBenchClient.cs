@@ -7,13 +7,9 @@ using LocalExile.Client.Sdk.Engine;
 internal sealed class LegendaryBenchClient(IClientContext context, Func<bool> enabled) : IDisposable
 {
     private const string LayoutPath = "Metadata/UI/Mods/CustomBalance/LegendaryBench.ui";
+    // The server's bench state mask sets bit i for LegendaryCrafting.Offers[i]; this list is that array.
     private static readonly (ushort Hash, string Name, string Description)[] Effects =
-    [
-        (LegendaryCrafting.VitalGuardHash, "Vital Guard", "Recover 35% of maximum Life when you Block"),
-        (LegendaryCrafting.AegisRenewalHash, "Aegis Renewal", "Recover 35% of maximum Energy Shield when you Block"),
-        (LegendaryCrafting.ReturningVolleyHash, "Returning Volley", "Attack projectiles Return"),
-        (LegendaryCrafting.WandRicochetHash, "Wand Ricochet", "Attack projectiles Chain +1 time"),
-    ];
+        LegendaryCrafting.Offers.Select(offer => (offer.Hash, offer.Name, offer.Description)).ToArray();
 
     private readonly int[] rowEffect = new int[LegendaryBenchLayout.Rows];
     private IUiWindow? window;
@@ -218,7 +214,7 @@ internal sealed class LegendaryBenchClient(IClientContext context, Func<bool> en
         string currentName = "";
         foreach (var effect in Effects)
             if (effect.Hash == current) currentName = effect.Name;
-        string hint = itemId == 0 ? "Place a rare shield, bow, or wand in the bench."
+        string hint = itemId == 0 ? "Place a rare or unique weapon, shield, or ring in the bench."
             : available == 0 ? "This item has no compatible legendary implicit."
             : currentName.Length > 0 ? "Current legendary implicit: " + currentName
             : slot == 0 ? "No implicit matches the search." : "Choose a legendary implicit for this item.";

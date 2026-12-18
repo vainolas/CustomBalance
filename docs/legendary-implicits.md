@@ -1,20 +1,29 @@
 # Legendary Implicit Catalog
 
-These entries are design candidates for the searchable Legendary Implicits bench. The planned price is 400 Divine Orbs per selected implicit. Numbers and skill eligibility will be tuned in playtests.
+The Legendary Implicits bench applies one of these effects to a rare or unique item for 400 Divine Orbs. Each effect is
+a stock stat carried by a custom implicit, so it works with every skill the stock stat already supports. Values may be
+tuned in playtests.
 
-| Family | Implicit | Proposed effect |
+| Item classes | Implicit | Effect |
 | --- | --- | --- |
-| Minions | Echoing Legion | Minion attacks periodically repeat against their current target. |
-| Melee strikes | Riftbreaker | Strike hits send a fissure through nearby enemies. Double Strike is an initial eligibility case. |
-| Pulsing attacks | Rolling Thunder | Periodic pulses send a wider follow-up pulse. Static Strike is an initial eligibility case. |
-| Bow attacks | Barrage Beacon | Repeated hits against the same rare or unique enemy release a focused volley. |
-| Slams | Worldbreaker | Slams produce a larger delayed aftershock for clearing packs. |
-| Direct spells | Spell Echo Chamber | Direct spell hits build toward an extra cast at the target. |
-| Damage over time | Persistent Ruin | Sustained damage against the same enemy extends and strengthens the effect. |
-| Channelling | Pressure Release | Sustained channelling builds a charge that empowers the next release. |
-| Shield | Vital Guard | Recover a percentage of maximum Life when you block. |
-| Shield | Aegis Renewal | Recover a percentage of maximum Energy Shield when you block. |
-| Wand projectiles | Kinetic Convergence | Kinetic Blast gains a focused follow-up hit against rare and unique enemies. |
-| Melee projectiles | Storm Convergence | Lightning Strike projectiles send a secondary arc toward nearby enemies. |
+| Shields | Vital Guard | Recover 10% of maximum Life when you block. |
+| Shields | Aegis Renewal | Recover 10% of maximum Energy Shield when you block. |
+| Rings | Sovereign Presence | 50% increased effect of Non-Curse Auras from your skills and 24% increased Mana Reservation Efficiency of skills. |
+| Bows | Endless Quiver | Skills fire 5 additional projectiles. |
+| Bows | Blighted Might | Gain 50% of Physical Damage as Extra Chaos Damage. |
+| Bows, melee weapons, casters | Windborne Haste | 25% increased Action Speed. |
+| Melee weapons | Rampaging Reach | 20% increased Area of Effect per enemy killed recently, up to 300%. |
+| Melee weapons | Spirit Strikes | Non-Vaal strike skills target 3 additional nearby enemies. |
+| Casters | Cataclysm | Enemies you kill have a 35% chance to explode, dealing a quarter of their maximum Life as Chaos Damage. |
+| Casters | Echoing Arcana | Spells repeat an additional time. |
 
-Audit each family against base skills and their variants before enabling it. On-kill explosions are reserved for synthesised weapon implicits, with a proposed 10–20% chance for one-handed weapons and 20–40% for two-handed weapons.
+Melee weapons are Claws, Daggers, one- and two-handed Swords, Axes and Maces, and Warstaves. Casters are Wands, Staves,
+Sceptres and Rune Daggers.
+
+## Notes
+
+- Rampaging Reach uses the stock per-kill Area of Effect stat, whose stock cap is 50%. The server adds the difference up
+  to 300% while you have recent kills, and the tooltip shows the raised values.
+- Effects on two dual-wielded weapons stack.
+- Earlier test implicits (Returning Volley, Wand Ricochet, Barrage Beacon, Arcane Discipline and the first weapon
+  effects) are no longer offered. Items that already carry one keep it.
