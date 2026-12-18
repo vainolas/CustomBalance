@@ -435,6 +435,18 @@ static class CurrencyCrafting
 #else
     const int TierWeightMultiplier = 1;
 
+    /// <summary>HASH16 of each variant's ItemVisualIdentity row in the client datpatch (rank icons), family by family in
+    /// <see cref="Families"/> order, ranks I–V. Must match <c>advanced-crafting.datpatch.json</c>.</summary>
+    static readonly ushort[] IconHashes =
+    [
+        60000, 60001, 60003, 60004, 60005,
+        60006, 60007, 60009, 60010, 60011,
+        60012, 60014, 60015, 60017, 60018,
+        60019, 60020, 60021, 60022, 60023,
+        60025, 60026, 60027, 60028, 60029,
+        60030, 60031, 60033, 60034, 60035,
+    ];
+
     internal static void Register(IModContext mod)
     {
         var catalog = Program.Items;
@@ -474,12 +486,19 @@ static class CurrencyCrafting
                 uint hash = ItemCatalog.ComputeHash32(id);
                 if (catalog.ByHash(hash) is not null || !variants.TryAdd(hash, (family, rank)))
                     throw new InvalidOperationException($"Currency identifier already in use: {id}.");
+                // The server sends each item's ItemVisualIdentity HASH16 and the client draws that icon, so the
+                // variant needs its own visual (the datpatch's ItemVisualIdentity row), not the stock orb's.
+                int familyIndex = Array.IndexOf(Families, family);
+                ushort visual = IconHashes[familyIndex * RankNames.Length + rank - 1];
+                string visualId = id[CurrencyPath.Length..];
+                ItemCatalog.RegisterVisualOverlay(mod.Manifest.Id, visualId, visual);
                 ItemCatalog.RegisterOverlay(mod.Manifest.Id, stock with
                 {
                     Row = -1,
                     Id = id,
                     Hash = hash,
                     Name = $"{family.Name} {RankNames[rank - 1]}",
+                    VisualIdentity = visual,
                 });
             }
         }
