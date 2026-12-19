@@ -437,11 +437,11 @@ static class CurrencyCrafting
 #else
     const int TierWeightMultiplier = 1;
 
-    /// <summary>World drop weight of ranks I–V, in the units of the world currency table (Chaos 42, Exalted 2.8,
-    /// Divine 0.85). Rank I is five times rarer than an Exalted Orb (0.56) and rank V as rare as a Sacred Orb (0.28),
-    /// with the same ratio (2^(1/4), about 1.19) between neighbouring ranks. No drop level: a lucky drop can happen
-    /// anywhere in the game.</summary>
-    internal static readonly double[] RankDropWeights = [0.56, 0.4709, 0.396, 0.333, 0.28];
+    /// <summary>World drop weight of ranks I–V for each family, in the units of the world currency table (Chaos 42,
+    /// Divine 0.85, Sacred 0.28). Rank I is about 7 times rarer than a Divine Orb and rank V 100 times rarer, with the
+    /// same ratio (about 1.95) between neighbouring ranks. The six families add up: a rank V of any family is about as
+    /// rare as a Fracturing Orb. No drop level: a lucky drop can happen anywhere in the game.</summary>
+    internal static readonly double[] RankDropWeights = [0.1223, 0.0628, 0.0322, 0.01655, 0.0085];
 
     /// <summary>Every ranked orb with its world drop weight.</summary>
     internal static IEnumerable<(string Id, double Weight)> DropWeights() =>
