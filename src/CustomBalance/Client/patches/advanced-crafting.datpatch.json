@@ -359853,6 +359853,19 @@
             "Stat2Min": 6,
             "Stat2Max": 6
           }
+        },
+        {
+          "key": "LuckyGuard",
+          "cloneFromId": "BlockIsLuckyUnique__1",
+          "fields": {
+            "Id": "CustomBalanceLuckyGuard",
+            "Name": "Lucky Guard",
+            "HASH16": 61174,
+            "Stat1Min": 1,
+            "Stat1Max": 1,
+            "SpawnWeight_TagsKeys": [],
+            "SpawnWeight_Values": []
+          }
         }
       ]
     },
