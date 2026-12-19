@@ -239,6 +239,7 @@ internal static class BalanceTooltips
     [
         (LegendaryCrafting.VitalGuardHash, new(@"\bLife\b.*\bBlock", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)),
         (LegendaryCrafting.AegisRenewalHash, new(@"\bEnergy Shield\b.*\bBlock", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)),
+        (LegendaryCrafting.LuckyGuardHash, new(@"\bChance to Block is Lucky\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)),
         (LegendaryCrafting.ReturningVolleyHash, new(@"\bProjectiles\b.*\bReturn", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)),
         (LegendaryCrafting.WandRicochetHash, new(@"\bChain", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)),
         (LegendaryCrafting.BarrageBeaconHash, new(@"\bBow Hits on the same Rare or Unique Enemy\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)),

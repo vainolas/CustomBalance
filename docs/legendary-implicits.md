@@ -8,6 +8,7 @@ tuned in playtests.
 | --- | --- | --- |
 | Shields | Vital Guard | Recover 10% of maximum Life when you block. |
 | Shields | Aegis Renewal | Recover 10% of maximum Energy Shield when you block. |
+| Shields | Lucky Guard | Chance to Block is Lucky (the Svalin stat): block chance is rolled twice, keeping the better result. |
 | Rings | Sovereign Presence | 50% increased effect of Non-Curse Auras from your skills and 24% increased Mana Reservation Efficiency of skills. |
 | Bows | Endless Quiver | Skills fire 5 additional projectiles. |
 | Bows | Blighted Might | Gain 50% of Physical Damage as Extra Chaos Damage. |

@@ -13,6 +13,8 @@ internal static class LegendaryCrafting
     internal const string BenchCommand = "/nm legendary";
     internal const ushort VitalGuardHash = 61001;
     internal const ushort AegisRenewalHash = 61005;
+    /// <summary>Lucky Guard: Svalin's "Chance to Block is Lucky" (base_block_luck) on shields.</summary>
+    internal const ushort LuckyGuardHash = 61174;
     internal const ushort ReturningVolleyHash = 61015;
     internal const ushort WandRicochetHash = 61016;
     internal const ushort BarrageBeaconHash = 61020;
@@ -74,6 +76,7 @@ internal static class LegendaryCrafting
     [
         new(VitalGuardHash, "Vital Guard", $"Recover {ShieldRecoveryPercent}% of maximum Life when you Block", ["Shield"]),
         new(AegisRenewalHash, "Aegis Renewal", $"Recover {ShieldRecoveryPercent}% of maximum Energy Shield when you Block", ["Shield"]),
+        new(LuckyGuardHash, "Lucky Guard", "Chance to Block is Lucky", ["Shield"]),
         new(SovereignPresenceHash, "Sovereign Presence",
             $"{SovereignPresenceAuraEffect}% increased Non-Curse Aura effect, " +
             $"{SovereignPresenceReservationEfficiency}% increased Mana Reservation Efficiency", ["Ring"]),
@@ -112,6 +115,7 @@ internal static class LegendaryCrafting
             Stat.RecoverPctOfMaximumLifeOnBlock, ShieldRecoveryPercent),
         new("AegisRenewal", "Aegis Renewal", AegisRenewalHash, "SynthesisImplicitEnergyShieldOnBlock1",
             Stat.EnergyShieldPctGainedOnBlock, ShieldRecoveryPercent),
+        new("LuckyGuard", "Lucky Guard", LuckyGuardHash, "BlockIsLuckyUnique__1", Stat.BaseBlockLuck, 1),
         new("SovereignPresence", "Sovereign Presence", SovereignPresenceHash, "SynthesisImplicitSelfAuraEffect1_",
             Stat.NonCurseAuraEffectPlusPct, SovereignPresenceAuraEffect,
             Stat.BaseManaReservationEfficiencyPlusPct, SovereignPresenceReservationEfficiency),
