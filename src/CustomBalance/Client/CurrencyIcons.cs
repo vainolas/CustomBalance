@@ -4,7 +4,7 @@ using LocalExile.Client.Sdk;
 using LocalExile.Client.Sdk.Engine;
 
 /// <summary>
-/// Rank icons for the ranked currencies (owner choice, December 18): the stock orb art with a halo and the Roman rank
+/// Rank icons for the ranked currencies (December 18): the stock orb art with a halo and the Roman rank
 /// numeral in the rank colour. The icons are drawn at load from the player's own client art, so the mod ships no game
 /// art. Each one is served at the <c>DDSFile</c> of its <c>ItemVisualIdentity</c> row in the datpatch; the server sends
 /// that row's HASH16 with the item (<c>CurrencyCrafting.IconHashes</c>).
@@ -31,7 +31,7 @@ internal static class CurrencyIcons
         var files = context.Game.Files;
         foreach (var family in CurrencyCrafting.Families)
         {
-            string stockPath = $"Art/2DItems/Currency/{family.StockId}.dds";
+            string stockPath = $"Art/2DItems/Currency/{family.IconFile ?? family.StockId}.dds";
             byte[]? stock;
             try { stock = files.ReadStockGameFile(stockPath); }
             catch (Exception e)
