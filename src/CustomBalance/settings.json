@@ -60,6 +60,12 @@
       "default": false,
       "label": "Legendary Crafting",
       "description": "Enables the Legendary Implicits crafting bench for rare and unique weapons, shields, and rings."
+    },
+    "rankedHarvest": {
+      "type": "bool",
+      "default": true,
+      "label": "Ranked Harvest Crafts",
+      "description": "With Currency Crafting on, adds a Ranked Harvest panel to the Horticrafting Station: augments that only add a rank I-V modifier and tagged reforges with rank I-V modifiers, at 2, 3, 4, 6 or 10 times the Harvest cost, and removals of a modifier type for 2 Hinekora's Locks."
     }
   }
 }
