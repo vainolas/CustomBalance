@@ -66,6 +66,12 @@
       "default": true,
       "label": "Ranked Harvest Crafts",
       "description": "With Currency Crafting on, adds a Ranked Harvest panel to the Horticrafting Station: augments that only add a rank I-V modifier and tagged reforges with rank I-V modifiers, at 2, 3, 4, 6 or 10 times the Harvest cost, and removals of a modifier type for 2 Hinekora's Locks."
+    },
+    "groundStacking": {
+      "type": "bool",
+      "default": true,
+      "label": "Ground Currency Stacking",
+      "description": "A stackable currency that drops within 5 metres of an identical stack on the ground joins that stack, up to its max stack size, instead of lying beside it. Loot is unchanged: only fewer piles."
     }
   }
 }
