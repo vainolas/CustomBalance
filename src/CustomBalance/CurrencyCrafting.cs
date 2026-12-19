@@ -437,6 +437,16 @@ static class CurrencyCrafting
 #else
     const int TierWeightMultiplier = 1;
 
+    /// <summary>World drop weight of ranks I–V, in the units of the world currency table (Chaos 42, Exalted 2.8,
+    /// Divine 0.85). Rank I is five times rarer than an Exalted Orb (0.56) and rank V as rare as a Sacred Orb (0.28),
+    /// with the same ratio (2^(1/4), about 1.19) between neighbouring ranks. No drop level: a lucky drop can happen
+    /// anywhere in the game.</summary>
+    internal static readonly double[] RankDropWeights = [0.56, 0.4709, 0.396, 0.333, 0.28];
+
+    /// <summary>Every ranked orb with its world drop weight.</summary>
+    internal static IEnumerable<(string Id, double Weight)> DropWeights() =>
+        Families.SelectMany(family => RankDropWeights.Select((weight, i) => (VariantId(family, i + 1), weight)));
+
     /// <summary>HASH16 of each variant's ItemVisualIdentity row in the client datpatch (rank icons), family by family in
     /// <see cref="Families"/> order, ranks I–V. Must match <c>advanced-crafting.datpatch.json</c>.</summary>
     static readonly ushort[] IconHashes =
@@ -506,11 +516,15 @@ static class CurrencyCrafting
                     Hash = hash,
                     Name = $"{family.Name} {RankNames[rank - 1]}",
                     VisualIdentity = visual,
+                    DropLevel = 1,
                 });
             }
         }
         foreach (var affix in rankedMods)
             ModCatalog.RegisterOverlay(mod.Manifest.Id, affix);
+        // Ranked orbs join every currency drop roll with their own world weights.
+        DropPoolOverlays.RegisterRange(mod.Manifest.Id,
+            DropWeights().Select(drop => new DropPoolEntry(DropPoolCategory.Currency, drop.Id, drop.Weight)));
         GameEvents.ItemCurrencyEffect.Add(mod.Manifest.Id, (player, currency) =>
         {
             if (!variants.TryGetValue(currency.Hash, out var variant)) return null;
