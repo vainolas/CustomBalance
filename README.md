@@ -99,6 +99,12 @@ Requires **Currency Crafting**. On by default.
 - Types the item cannot have are dimmed, and the panel says why (wrong item type, no room, nothing to remove, item level or rarity, not enough lifeforce or locks). Corrupted, mirrored and unique items are refused.
 - `/rh` in the chat opens the panel; `/rh augment|reforge|remove <type> <I-V>` crafts from the chat.
 
+## Custom Balance Shop
+
+- Needs **Currency Crafting**. A **Custom Balance Shop** button appears under Faustus's Currency Exchange window while it is open. `/cbshop` in the chat opens the panel too.
+- The panel sells every ranked orb (I–V) with unlimited stock: **15, 25, 40, 60 or 100 Divine Orbs** for ranks I to V, in quantities of 1, 5, 10 or 25.
+- Payment comes from the inventory, then the stash. If the Divine Orbs are missing or the orbs do not fit in the inventory, the purchase is refused and nothing is spent.
+
 ## Ground Currency Stacking
 
 - A stackable currency (orbs, ranked orbs, shards and the like) that drops within 5 metres of an identical stack already on the ground joins that stack, up to its max stack size. Eight Chaos Orbs from eight nearby kills make one stack of 8.

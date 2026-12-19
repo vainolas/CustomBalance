@@ -22,6 +22,8 @@ public sealed class CustomBalanceClient : IClientMod
         LegendaryBenchClient.Register(context, () => settings.Enabled("legendaryCrafting", "legendaryCrafting"));
         HarvestRankedClient.Register(context, () =>
             settings.Enabled("advancedCrafting", "advancedCrafting") && settings.Enabled("rankedHarvest", "rankedHarvest"));
+        RankedShopClient.Register(context, () =>
+            settings.Enabled("advancedCrafting", "advancedCrafting") && settings.Enabled("rankedShop", "rankedShop"));
         MapChiselPreview.Register(context);
         BalanceTooltips.Register(context, () => settings.Enabled("gems", "penanceBrand"));
         context.TrackDisposable(context.Game.Tooltips.RegisterItemTooltipAugmenter(tooltip =>
