@@ -14,7 +14,7 @@ public sealed class CustomBalance : IMod
         if (settings.PantheonTouched)
         {
             PantheonLoot.EnableLevelingTouches(mod.Manifest.Id);
-            GameEvents.MapOpening.Add(mod.Manifest.Id, PantheonLoot.AddTouchedMonster);
+            GameEvents.MapOpening.Add(mod.Manifest.Id, PantheonLoot.BlockAddedTouchedMonsters);
         }
         MapAndMonsterLoot.Register(mod, settings);
         EncounterLoot.Register(mod, settings);

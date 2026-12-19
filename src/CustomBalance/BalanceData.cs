@@ -412,7 +412,6 @@ static class BalanceData
 
 #region Pantheon-touched spawns and conversion
 
-    internal const int PantheonMapChancePercent = 5;
     internal const int PantheonFirstMonsterLevel = 20;
     internal const double PantheonReferenceWeight = 400;
     internal const double PantheonCommonWeight = 80;
