@@ -35,7 +35,7 @@
       "type": "bool",
       "default": false,
       "label": "Map Loot Progression",
-      "description": "Scales map loot with progression and investment."
+      "description": "Turns on the extra scarab rules (with Scarab Changes). Map drops use no artificial multipliers."
     },
     "encounterRewards": {
       "type": "bool",

@@ -28,27 +28,12 @@ static class MapAndMonsterLoot
         }
 
         var effective = Game.MapModsOf(player) ?? map.Mods;
-        if (settings.MapLoot)
-        {
-            roll.Quantity *= BalanceData.MapQuantityAndRarity * MapLootProgression.OrdinaryFactor(
-                map.Area.Tier, map.Mods.ExplicitMods.Count, BalanceData.MoreCurrencyFactor(effective));
-            roll.Rarity *= BalanceData.MapQuantityAndRarity;
-        }
         if (settings.AffixLoot)
         {
             var (difficulty, risk) = MapAffixDifficulty.Factors(map.Mods, effective);
             double challenge = difficulty * risk;
             roll.Quantity *= challenge;
             roll.Rarity *= 1 + (challenge - 1) * BalanceData.MapDifficultyRarityShare;
-        }
-        if (settings.MapLoot)
-        {
-            roll.Weights.Scarabs *= BalanceData.MapCardAndScarabWeight;
-            roll.Weights.Cards *= BalanceData.MapCardAndScarabWeight;
-            MapCurrencyLoot.ApplyWeights(roll.Weights, map.Mods, effective);
-            if (!touched && !BreachRewardLoot.IsBreachMonster(roll))
-                roll.Weights.Currency *= roll.Monster.Rarity is MonsterRarity.Rare or MonsterRarity.Unique
-                    ? BalanceData.RareAndUniqueMapCurrencyWeight : BalanceData.MapCurrencyWeight;
         }
         if (settings.Scarabs && settings.MapLoot)
             OtherScarabEffects.ApplyDrops(roll, map.Mods, monster);
@@ -126,49 +111,10 @@ static class MapAffixDifficulty
     }
 }
 
-static class MapLootProgression
-{
-    internal static double OrdinaryFactor(int tier, int explicitAffixes, double moreCurrency)
-    {
-        if (tier <= 0) return 1;
-        double tierBonus = BalanceData.FirstTierLootBonus + BalanceData.LootBonusPerTier * (Math.Min(tier, BalanceData.LastLootTier) - 1);
-        // Keep the main benefit on low-investment maps. More Currency has its own roll budget.
-        double tierFactor = 1 + tierBonus / Math.Sqrt(Math.Max(1, moreCurrency));
-        double affixFactor = 1 + BalanceData.LootBonusPerAdditionalAffix * Math.Max(0, explicitAffixes - BalanceData.BaseMapAffixCount);
-        return tierFactor * affixFactor;
-    }
-}
-
-static class MapCurrencyLoot
-{
-    sealed record Profile(IReadOnlyDictionary<string, double> Factors);
-
-    static readonly ConditionalWeakTable<MapMods, ConditionalWeakTable<MapMods, Profile>> Profiles = new();
-
-    internal static void ApplyWeights(DropWeights weights, MapMods source, MapMods effective)
-    {
-        foreach (var (id, factor) in Profiles.GetOrCreateValue(source)
-            .GetValue(effective, map => BuildProfile(source, map)).Factors)
-            weights.Items[id] = weights.Item(id) * factor;
-    }
-
-    static Profile BuildProfile(MapMods source, MapMods effective)
-    {
-        var (map, risk) = MapAffixDifficulty.Factors(source, effective);
-        double challenge = map * risk;
-        double exponent = challenge <= BalanceData.RiskCurrencyDifficulty
-            ? BalanceData.OrdinaryCurrencyPenalty - BalanceData.RiskCurrencyPenaltyReduction * Math.Clamp((challenge - BalanceData.OrdinaryCurrencyDifficulty) / (BalanceData.RiskCurrencyDifficulty - BalanceData.OrdinaryCurrencyDifficulty), 0, 1)
-            : BalanceData.RiskCurrencyPenalty * Math.Clamp((BalanceData.FullCurrencyWeightDifficulty - challenge) / (BalanceData.FullCurrencyWeightDifficulty - BalanceData.RiskCurrencyDifficulty), 0, 1);
-
-        return new(CurrencyWeights.NativeWeights
-            .Where(entry => exponent > 0 && entry.Value < BalanceData.RareCurrencyWeightCutoff)
-            .ToDictionary(entry => entry.Key, entry => Math.Pow(entry.Value / BalanceData.RareCurrencyWeightCutoff, exponent), StringComparer.Ordinal));
-    }
-}
-
 static class CurrencyWeights
 {
     internal static IReadOnlyDictionary<string, double> NativeWeights => BalanceData.NativeCurrencyWeights;
+
 
     internal static bool IsNative(ItemCatalog.BaseType type) => NativeWeights.ContainsKey(type.Id);
 

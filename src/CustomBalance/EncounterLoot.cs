@@ -272,7 +272,7 @@ static class BreachRewardLoot
         var difficulty = MapAffixDifficulty.Factors(run.Mods, map);
         double challenge = settings.AffixLoot ? difficulty.Map * difficulty.Risk : 1;
         var budget = Budget(map, run.Area.Tier, run.Mods.ExplicitMods.Count,
-            altarQuantity, completion ? KillLootFactor(id, settings.AffixLoot) : 1, challenge, settings.MapLoot);
+            altarQuantity, completion ? KillLootFactor(id, settings.AffixLoot) : 1, challenge);
         var pool = Game.DropsFor(player);
         var league = Program.LeagueFor(player);
         var context = DropContext.Container(areaId: player.Layout.Id, leagueId: league.Id, hardMode: league.HardMode);
@@ -294,9 +294,7 @@ static class BreachRewardLoot
             return;
         }
 
-        var weights = settings.MapLoot ? new DropWeights() : null;
-        if (weights is not null) MapCurrencyLoot.ApplyWeights(weights, run.Mods, map);
-        AddCompletionCurrency(pool, level, context, rng, weights, budget.CurrencyRolls, drops);
+        AddCompletionCurrency(pool, level, context, rng, null, budget.CurrencyRolls, drops);
     }
 
     static double EffectiveRarity(int mapRarity, double playerRarity, int altarRarity, double challenge) =>
@@ -337,13 +335,13 @@ static class BreachRewardLoot
     }
 
     internal static (double ChestRolls, double CurrencyRolls) Budget(MapMods map, int tier, int explicitAffixes,
-        int altarQuantity, double killFactor, double challenge, bool mapLootProgression = true)
+        int altarQuantity, double killFactor, double challenge)
     {
         double quantity = Math.Max(0, 1 + map.Quantity / 100.0) * Math.Max(BalanceData.MinimumAltarFactor, 1 + altarQuantity / 100.0);
         double currency = BalanceData.MoreCurrencyFactor(map);
 
-        double ordinary = mapLootProgression ? MapLootProgression.OrdinaryFactor(tier, explicitAffixes, currency) : 1;
-        double currencyBudget = Math.Max(0, currency + ordinary - 1);
+        // No map-progression bonus: only More Currency scales the budget.
+        double currencyBudget = Math.Max(0, currency);
         return (Math.Min(BalanceData.BreachChestRollCap, quantity * BalanceData.BreachChestBaseRolls * challenge), Math.Min(BalanceData.BreachCurrencyRollCap, BalanceData.BreachCurrencyBaseRolls * quantity * currencyBudget * killFactor * challenge));
     }
 
