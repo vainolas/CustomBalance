@@ -217,7 +217,8 @@ internal static class CbUi
     /// <summary>Clickable crafting-bench list row with a name on the left and a tag on the right. Child ids:
     /// <c>{id}_selected</c>, <c>{id}_dimmed</c>, <c>{id}_name</c>, <c>{id}_tag</c>. Drive it with
     /// <see cref="CbUiControls.SetRow"/>.</summary>
-    internal static string ListRow(string id, int x, int y, int width, int height = RowHeight) => $$"""
+    /// <remarks>Compact rows (narrow grid cells) centre the name over the whole row and keep an empty, zero-width tag.</remarks>
+    internal static string ListRow(string id, int x, int y, int width, int height = RowHeight, bool compact = false) => $$"""
         begin BasicButton
             id = {{id}};
             location = {{x}}, {{y}};
@@ -241,7 +242,10 @@ internal static class CbUi
                 visible = false;
                 background_colour = argb( 150, 8, 8, 10 );
             end
-        {{Indent(Label(id + "_name", 16, 0, width - 180, height, BodyFont, Gold))}}{{Indent(Label(id + "_tag", width - 164, 0, 150, height, TagFont, Muted, "MiddleRight"))}}end
+        {{Indent(compact ? Label(id + "_name", 6, 0, width - 12, height, BodyFont, Gold, "MiddleCentre")
+            : Label(id + "_name", 16, 0, width - 180, height, BodyFont, Gold))}}{{Indent(compact
+            ? Label(id + "_tag", width - 6, 0, 1, height, TagFont, Muted, "MiddleRight")
+            : Label(id + "_tag", width - 164, 0, 150, height, TagFont, Muted, "MiddleRight"))}}end
 
         """;
 
@@ -340,6 +344,154 @@ internal static class CbUi
             background = "{{Art}}Common/SearchLine", stretch;
         end
         {{Input(id, x + 20, y + 5, width - 40)}}
+        """;
+
+    // ---- Modern components (Ranked Harvest, December 19): flat fills and hairline borders inside the stock frame. ----
+
+    internal const string Hairline = "argb( 140, 137, 100, 64 )";
+    internal const string GoldLine = "rgb( 227, 194, 146 )";
+    /// <summary>Window title colour of the modern header: a warm orange, drawn twice 1 px apart for weight.</summary>
+    internal const string TitleOrange = "rgb( 255, 158, 56 )";
+
+    /// <summary>The stock Kingsmarch frame with a modern header: centred bold orange title (drawn twice 1 px apart over a
+    /// shadow), a centred subtitle label (<c>subtitle</c>, two lines) under it, the close button on the right and a
+    /// hairline below. Content starts at
+    /// <see cref="ModernContentTop"/>.</summary>
+    internal static string ModernWindow(string id, int width, int height, string title, string content)
+    {
+        int inner = width - 2 * Padding;
+        return $$"""
+            // Custom Balance UI - {{title}}.
+            <DEFINITIONS>
+
+            begin Frame
+                id = {{id}};
+                size = {{width}}, {{height}};
+                mouse_enabled = true;
+                propagate_properties = false;
+                border = normal,
+                    "{{Craft}}VillageCraftTopLeft", "{{Craft}}VillageCraftTop", "{{Craft}}VillageCraftTopRight",
+                    "{{Craft}}VillageCraftLeft", "{{Craft}}VillageCraftRight",
+                    "{{Craft}}VillageCraftBottomLeft", "{{Craft}}VillageCraftBottom", "{{Craft}}VillageCraftBottomRight";
+                border_position = outside;
+                background = "{{Craft}}VillageCraftingBorderCentre", tile;
+            {{Indent(Label("title_shadow", Padding + 62, 32, inner - 120, 46, TitleFont, Outline, "MiddleCentre", title))}}{{Indent(Label("title", Padding + 60, 30, inner - 120, 46, TitleFont, TitleOrange, "MiddleCentre", title))}}{{Indent(Label("title_bold", Padding + 61, 30, inner - 120, 46, TitleFont, TitleOrange, "MiddleCentre", title))}}{{Indent(Label("subtitle", Padding + 20, 78, inner - 40, 40, SmallFont, Muted, "MiddleCentre"))}}    begin BasicButton
+                    id = close;
+                    location = {{width - Padding - 41}}, 32;
+                    size = 41, 41;
+                    mouse_enabled = true;
+                    background = "{{Art}}Common/ButtonCloseNormal", stretch;
+                end
+            {{Indent(Rule("title_rule", Padding + 40, 124, inner - 80))}}{{Indent(content)}}end
+
+            """;
+    }
+
+    internal const int ModernContentTop = 138;
+
+    /// <summary>One-pixel bronze rule.</summary>
+    internal static string Rule(string id, int x, int y, int width) => $$"""
+        begin Frame
+            id = {{id}};
+            location = {{x}}, {{y}};
+            size = {{width}}, 1;
+            mouse_enabled = false;
+            background_colour = {{Hairline}};
+        end
+
+        """;
+
+    /// <summary>Small-caps muted caption above a group, such as "MODIFIER TYPE".</summary>
+    internal static string Caption(string id, int x, int y, int width, string text) =>
+        Label(id, x, y, width, 22, TagFont, Muted, "MiddleLeft", text);
+
+    /// <summary>Flat selectable chip: dark fill, hairline border, centred name. Selected: warm fill, gold border and,
+    /// with <paramref name="underline"/>, a gold bar along the bottom (segmented tabs). An optional
+    /// <paramref name="accent"/> colour draws a thin bar under the name (rank colours). Same child ids as
+    /// <see cref="ListRow"/>, so <see cref="CbUiControls.SetRow"/> drives it.</summary>
+    internal static string Chip(string id, int x, int y, int width, int height, bool underline = false, string? accent = null)
+    {
+        string accentBar = accent is null ? "" : $$"""
+                begin Frame
+                    id = {{id}}_accent;
+                    location = {{width / 2 - 18}}, {{height - 7}};
+                    size = 36, 3;
+                    mouse_enabled = false;
+                    background_colour = {{accent}};
+                end
+
+            """;
+        string underlineBar = underline ? $$"""
+                    begin Frame
+                        id = {{id}}_bar;
+                        location = 0, {{height - 3}};
+                        size = {{width}}, 3;
+                        mouse_enabled = false;
+                        background_colour = {{GoldLine}};
+                    end
+
+            """ : "";
+        return $$"""
+            begin BasicButton
+                id = {{id}};
+                location = {{x}}, {{y}};
+                size = {{width}}, {{height}};
+                mouse_enabled = true;
+                background_colour = argb( 210, 16, 15, 14 );
+                pixel_border_colour = {{Hairline}};
+                begin Frame
+                    id = {{id}}_selected;
+                    location = 0, 0;
+                    size = {{width}}, {{height}};
+                    mouse_enabled = false;
+                    visible = false;
+                    background_colour = argb( 60, 227, 194, 146 );
+                    pixel_border_colour = {{GoldLine}};
+            {{underlineBar}}        end
+                begin Frame
+                    id = {{id}}_dimmed;
+                    location = 0, 0;
+                    size = {{width}}, {{height}};
+                    mouse_enabled = false;
+                    visible = false;
+                    background_colour = argb( 150, 8, 8, 10 );
+                end
+            {{accentBar}}{{Indent(Label(id + "_name", 4, 0, width - 8, height - (accent is null ? 0 : 4), BodyFont, Gold, "MiddleCentre"))}}{{Indent(Label(id + "_tag", width - 2, 0, 1, height, TagFont, Muted, "MiddleRight"))}}end
+
+            """;
+    }
+
+    /// <summary>Summary card: dark body, hairline border and a gold accent bar on the left.</summary>
+    internal static string AccentCard(string id, int x, int y, int width, int height, string content) => $$"""
+        begin Frame
+            id = {{id}};
+            location = {{x}}, {{y}};
+            size = {{width}}, {{height}};
+            mouse_enabled = false;
+            background_colour = argb( 225, 8, 8, 10 );
+            pixel_border_colour = {{Hairline}};
+            begin Frame
+                id = {{id}}_accent;
+                location = 0, 0;
+                size = 4, {{height}};
+                mouse_enabled = false;
+                background_colour = {{GoldLine}};
+            end
+        {{Indent(content)}}end
+
+        """;
+
+    /// <summary>Small value tile: a value (<c>{id}_value</c>) over a muted name (<c>{id}_name</c>).</summary>
+    internal static string Tile(string id, int x, int y, int width, int height) => $$"""
+        begin Frame
+            id = {{id}};
+            location = {{x}}, {{y}};
+            size = {{width}}, {{height}};
+            mouse_enabled = false;
+            background_colour = argb( 200, 16, 15, 14 );
+            pixel_border_colour = {{Hairline}};
+        {{Indent(Label(id + "_value", 4, 4, width - 8, height / 2, BodyFont, Text, "MiddleCentre"))}}{{Indent(Label(id + "_name", 4, height / 2, width - 8, height / 2 - 4, TagFont, Muted, "MiddleCentre"))}}end
+
         """;
 
     private static string Indent(string block)
