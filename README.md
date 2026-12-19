@@ -107,7 +107,7 @@ Requires **Currency Crafting**. On by default.
 
 ## Legendary Crafting
 
-- Adds a **Legendary Implicits** button beside the crafting bench. It opens a panel listing the effects compatible with the rare or unique item in the bench slot (item level 84 or higher, not corrupted or mirrored). A lower-level item is refused with "Item level too low".
+- Adds a **Legendary Implicits** button beside the crafting bench. It opens a panel listing the effects compatible with the rare or unique item in the bench slot (item level 84 or higher; corrupted, mirrored and split items are accepted). A lower-level item is refused with "Item level too low".
 - Pick an effect, preview it (including the legendary implicit it would replace), and apply it for **400 Divine Orbs**, paid from your inventory and personal stash. An item carries one legendary implicit at a time; other implicits are kept.
 - Each effect is a stock stat, with no custom combat mechanic:
   - Shields: **Vital Guard** or **Aegis Renewal** (recover 10% of maximum Life or Energy Shield when you block), or **Lucky Guard** (Chance to Block is Lucky, as on Svalin).
