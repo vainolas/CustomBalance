@@ -303,7 +303,9 @@ internal static class LegendaryCrafting
 
         bool Compatible(Item item, ushort effect) =>
             item.Rarity is ItemRarity.Rare or ItemRarity.Unique && item.ItemLevel >= MinimumItemLevel &&
-            Game.RollsFor(player).Modifiable(item) && IsCompatible(catalog.ByHash(item.TypeHash)?.Class, effect);
+            // Corrupted, mirrored and split items are accepted: only the base must take modifiers.
+            item.Components.Contains("Mods") && catalog.ByHash(item.TypeHash) is { Supported: true, Unmodifiable: false } type &&
+            type.Components.Contains("Mods") && IsCompatible(type.Class, effect);
 
         Task Refuse(int code, string message) => ui ? ReplyState(code) : channel.SendChat(message);
         Task InsufficientFunds() => Refuse(2,
