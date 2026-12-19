@@ -67,6 +67,12 @@
       "label": "Ranked Harvest Crafts",
       "description": "With Currency Crafting on, adds a Ranked Harvest panel to the Horticrafting Station: augments that only add a rank I-V modifier and tagged reforges with rank I-V modifiers, at 2, 3, 4, 6 or 10 times the Harvest cost, and removals of a modifier type for 2 Hinekora's Locks."
     },
+    "rankedShop": {
+      "type": "bool",
+      "default": true,
+      "label": "Custom Balance Shop",
+      "description": "With Currency Crafting on, adds a shop beside Faustus's Currency Exchange that sells ranked orbs I-V for 15, 25, 40, 60 or 100 Divine Orbs each, paid from the inventory, then the stash."
+    },
     "groundStacking": {
       "type": "bool",
       "default": true,

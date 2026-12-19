@@ -1,0 +1,149 @@
+#if !CUSTOMBALANCE_CLIENT
+using System.Runtime.CompilerServices;
+using System.Threading.Tasks;
+using GameServer.Core.Protocol.Instance;
+#endif
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+/// <summary>
+/// Custom Balance shop (December 19): the ranked orbs I–V for Divine Orbs, unlimited stock, from a panel that
+/// opens beside Faustus's Currency Exchange. Faustus's own window lists only the client's CurrencyExchange rows, so
+/// the shop is a CbUi panel (RankedShopClient) that talks to the server through hidden chat commands. The price is paid
+/// from the inventory, then the stash, and the orbs go into the inventory in the same transaction.
+/// </summary>
+internal static class RankedShop
+{
+    internal const string Command = "/nm cbshop";
+    internal const string MessagePrefix = "CBSHOP1|";
+    internal const string DivineId = "Metadata/Items/Currency/CurrencyModValues";
+
+    /// <summary>Price of one orb of ranks I–V in Divine Orbs (December 19): rank I at least 15 and rank V 100, for
+    /// the power they give, with about 1.6 between ranks, rounded. The drop weights follow these prices
+    /// (CurrencyCrafting.RankDropWeights = 0.85 / price).</summary>
+    internal static readonly int[] RankPrices = [15, 25, 40, 60, 100];
+
+    /// <summary>The quantity buttons, and the largest quantity one purchase may take.</summary>
+    internal static readonly int[] Quantities = [1, 5, 10, 25];
+    internal const int MaxQuantity = 100;
+
+    internal static int Slots => CurrencyCrafting.Families.Length * CurrencyCrafting.RankNames.Length;
+
+    internal static int Slot(int family, int rank) => family * CurrencyCrafting.RankNames.Length + rank - 1;
+
+#if !CUSTOMBALANCE_CLIENT
+    /// <summary>Faustus's Currency Exchange window owner (the CurrencyExchange module).</summary>
+    const string ExchangeWindow = "currency-exchange";
+
+    static readonly ConditionalWeakTable<Player, StrongBox<bool>> WindowSeen = new();
+
+    internal static void Register(IModContext mod)
+    {
+        GameEvents.Command(mod.Manifest.Id, "cbshop",
+            "/cbshop (opens the Custom Balance shop while Faustus's Currency Exchange is open)", Run);
+        Client.OnCommand(mod.Manifest.Id, HandlePanel);
+        // The client cannot tell which NPC window is open: tell it when the Currency Exchange opens or closes.
+        GameEvents.AreaTick.Add(mod.Manifest.Id, GameEvents.Always(async (player, _) =>
+        {
+            bool open = ExchangeOpen(player);
+            var seen = WindowSeen.GetOrCreateValue(player);
+            if (seen.Value == open) return;
+            seen.Value = open;
+            await Program.PlayerOf(player).Tell(State(player, 4, ""));
+        }));
+    }
+
+    static bool ExchangeOpen(Player player) => Program.WorldOf(player).OpenWindowOwner == ExchangeWindow;
+
+    /// <summary>open|divines|owned × <see cref="Slots"/>|code|message. Codes: 0 state, 1 bought, 2 refused, 3 open the
+    /// panel, 4 the Currency Exchange opened or closed. Counts are the inventory's plus the stash's.</summary>
+    static string State(Player player, int code, string message)
+    {
+        var catalog = Game.ItemsFor(player);
+        var items = Game.ItemsOf(player);
+        var stash = Game.PersonalStashOf(player);
+        long Held(string id) => catalog.Find(id) is { } type
+            ? (long)items.Count(PlayerInventories.MainInventory, type.Hash) + stash.CountOf(type.Hash) : 0;
+        var owned = CurrencyCrafting.Families.SelectMany(family => Enumerable.Range(1, CurrencyCrafting.RankNames.Length)
+            .Select(rank => Held(CurrencyCrafting.VariantId(family, rank))));
+        var fields = new long[] { ExchangeOpen(player) ? 1 : 0, Held(DivineId) }.Concat(owned)
+            .Select(value => value.ToString(System.Globalization.CultureInfo.InvariantCulture));
+        return $"{MessagePrefix}{string.Join('|', fields)}|{code}|{message.Replace('|', '/')}";
+    }
+
+    static async Task Run(Player player, string[] args)
+    {
+        var who = Program.PlayerOf(player);
+        if (!ExchangeOpen(player))
+        {
+            await who.Tell("Talk to Faustus and open the Currency Exchange first.");
+            return;
+        }
+        // The client add-on opens its panel on code 3.
+        await who.Tell(State(player, 3, ""));
+    }
+
+    static async Task<bool> HandlePanel(IClientChannel channel, string command)
+    {
+        var words = command.Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        if (words.Length > 0 && words[0].Equals(Client.CommandPrefix, StringComparison.OrdinalIgnoreCase))
+            words = words[1..];
+        if (words.Length < 2 || !words[0].Equals("cbshop", StringComparison.OrdinalIgnoreCase)) return false;
+        var player = channel.Player;
+        if (words is [_, "state"])
+        {
+            await channel.SendChat(State(player, 0, ""));
+            return true;
+        }
+        // buy <family index> <rank 1-5> <quantity>
+        if (words.Length == 5 && words[1] == "buy" && int.TryParse(words[2], out int family) &&
+            int.TryParse(words[3], out int rank) && int.TryParse(words[4], out int quantity))
+        {
+            var (done, message) = await Buy(player, family, rank, quantity);
+            await channel.SendChat(State(player, done ? 1 : 2, message));
+            return true;
+        }
+        return false;
+    }
+
+    static async Task<(bool Done, string Message)> Buy(Player player, int family, int rank, int quantity)
+    {
+        if ((uint)family >= CurrencyCrafting.Families.Length || rank is < 1 or > 5 || quantity is < 1 or > MaxQuantity)
+            return (false, "Unknown orb or quantity.");
+        if (!ExchangeOpen(player)) return (false, "Open Faustus's Currency Exchange.");
+        var catalog = Game.ItemsFor(player);
+        var orbFamily = CurrencyCrafting.Families[family];
+        string name = $"{orbFamily.Name} {CurrencyCrafting.RankNames[rank - 1]}";
+        if (catalog.Find(DivineId) is not { } divine || catalog.Find(CurrencyCrafting.VariantId(orbFamily, rank)) is not { } orb)
+            return (false, $"{name} is not available (Currency Crafting must be on).");
+        int price = RankPrices[rank - 1] * quantity;
+        var items = Game.ItemsOf(player);
+        IReadOnlyList<PlayerInventories.Stacking> stacks = [];
+        bool paid;
+        try
+        {
+            // Paid from the inventory, then the stash; the orbs go into the inventory inside the same transaction, so a
+            // purchase that does not fit throws and nothing is spent.
+            paid = await Program.WorldOf(player).PayCurrency(divine.Hash, price, 0, () =>
+            {
+                var (placed, added) = ItemMoves.ReceiveCurrency(items, ItemCatalog.Create(orb), quantity, Game.ShapeOf,
+                    count => count == quantity);
+                if (placed != quantity) throw new InvalidOperationException("The bought orbs do not fit in the inventory.");
+                stacks = added;
+                return true;
+            }, $"Custom Balance shop: {quantity} {name}");
+        }
+        catch (InvalidOperationException)
+        {
+            return (false, $"Not enough room in the inventory for {quantity} {name}. Nothing was spent.");
+        }
+        if (!paid) return (false, $"Not enough Divine Orbs: {price} needed for {quantity} {name}.");
+        foreach (var stack in stacks)
+            await Program.Send(player, InstanceItems.InventoryChange(PlayerInventories.InventoryId(PlayerInventories.MainInventory),
+                items.NextRevision(PlayerInventories.MainInventory), stack.RemovedIds, stack.AddedItems),
+                $"Custom Balance shop: {quantity} {name} into the inventory");
+        return (true, $"Bought {quantity} {name} for {price} Divine Orb{(price == 1 ? "" : "s")}.");
+    }
+#endif
+}

@@ -12,6 +12,7 @@
     <Compile Include="../CurrencyCrafting.cs" Link="CurrencyCrafting.cs" />
     <Compile Include="../LegendaryCrafting.cs" Link="LegendaryCrafting.cs" />
     <Compile Include="../HarvestRanked.cs" Link="HarvestRanked.cs" />
+    <Compile Include="../RankedShop.cs" Link="RankedShop.cs" />
     <Reference Include="LocalExile.Client.Sdk" Condition="'$(ClientSdkPath)' != ''">
       <HintPath>$(ClientSdkPath)</HintPath>
       <Private>false</Private>
