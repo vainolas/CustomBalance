@@ -74,13 +74,17 @@ To play with Pantheon-touched as your only custom mechanic, enable **Pantheon-To
 
 - Adds five ranks (I–V) each of Chaos, Alteration, Augmentation, Regal, Exalted, and Alchemy Orbs. Custom orbs stack like their stock templates.
 - Each orb keeps its stock action (Chaos rerolls a rare, Augmentation adds a modifier to a magic item, and so on). Only the affix pool changes: rank I rolls **Transcendent** modifiers, rank II **Ascendant**, rank III **Exalted**, rank IV **Mythic**, and rank V **Eternal**. A rank never rolls another rank's modifiers or stock modifiers.
-- Each series has eight tiers, T8 to T1, with T1 the rarest. Values start above the stock T1 and grow with rank and tier.
-- Every multi-tier base prefix and suffix family is covered. Jewels, flasks, and influenced modifiers are not. A family is offered only when the item level reaches the stock T1's required level. If the item offers no family, the orb is refused and not consumed. Ranked orbs also refuse items below item level 84; the chat says why and the orb is not consumed.
+- Every spawnable explicit prefix and suffix of equipment has a ranked family: the base families, single-tier families, Shaper, Elder and Conqueror families, and Jun's unveiled modifiers. Jewels and flasks are not covered.
+- The multi-tier base families have eight tiers per rank, T8 to T1, with T1 the rarest. The other families have four tiers per rank, each one stronger than the one before. Values start above the stock top tier and grow with rank and tier. A stat whose stock value is at most 5 gains 1 per rank instead; a stat that is only on or off (such as Culling Strike) keeps its value.
+- An influenced family rolls only on an item with that influence; an item with two influences rolls both influences' families.
+- When a modifier has an Elevated (Maven) version that only raises its numbers, its ranked family starts from the Elevated values. When the Elevated version adds or changes a line, it has its own ranked series: ranked orbs roll it on an item with the influence, four times rarer than the family's normal series.
+- Jun's unveiled ranked families are never rolled by the ranked orbs or the Ranked Harvest crafts.
+- A family is offered only when the item level reaches the stock top tier's required level, capped at 85 (so life, % armour, evasion and energy shield roll from item level 85). If the item offers no family, the orb is refused and not consumed. Ranked orbs also refuse items below item level 84; the chat says why and the orb is not consumed.
 - Ranked chance to Freeze, Shock, or Ignite can pass 100%; the tooltip shows the rolled percentage instead of "Always Freeze".
 - Each rank has its own icon: the stock orb with a halo and the Roman rank numeral in the rank colour (I white, II blue, III yellow, IV orange, V red). The client add-on draws these icons at load from the game's own orb art, so the mod ships no game art.
 - Ranked orbs drop in the world at any level, in every currency roll. Rank I is about 7 times rarer than a Divine Orb and rank V about 100 times rarer; each rank is about 1.95 times rarer than the one before. A rank V of any family is about as rare as a Fracturing Orb.
 
-Both crafting categories need the client tables described by the included `Client/Mods/CustomBalance/patches/advanced-crafting.datpatch.json`. ClientExtender merges this patch automatically when Waypoint installs the mod; no manual table step is needed. The generated families and their datpatch rows come from `tools/generate-ranked-affixes.py`.
+Both crafting categories need the client tables described by the included `Client/Mods/CustomBalance/patches/advanced-crafting.datpatch.json`. ClientExtender merges this patch automatically when Waypoint installs the mod; no manual table step is needed. The generated families and their datpatch rows come from `tools/generate-ranked-affixes.py` (the multi-tier base families) and `tools/generate-ranked-affixes-wave2.py` (every other family).
 
 ## Ranked Harvest Crafts
 
