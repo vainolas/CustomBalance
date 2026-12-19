@@ -90,7 +90,7 @@ Requires **Currency Crafting**. On by default.
   - **Augment** adds one rank I–V modifier of the chosen type (Fire, Cold, Lightning, Physical, Life, Defence, Chaos, Attack, Caster, Speed, Critical). It only adds: if the item has no room for that type, the craft is refused with a message and nothing is consumed. Magic or rare items.
   - **Reforge** rerolls a rare item with at least one modifier of the chosen type, using rank I–V modifiers (15 types, as the Harvest reforges).
   - **Remove** removes a random modifier of the chosen type from a magic or rare item for **2 Hinekora's Locks**. Fractured and metacraft-locked modifiers are kept.
-- Augment and Reforge cost the stock Harvest lifeforce (and Sacred or Rancour Lifeforce where the stock craft needs it) times **2, 3, 4, 6 or 10** for ranks I to V. Ranked crafts need item level 84, like the ranked orbs, and roll the same rank series with the same tier weights.
+- Augment costs the stock Harvest lifeforce (and Sacred Lifeforce) times **2, 3, 4, 6 or 10** for ranks I to V. Reforge costs **22,500, 33,750, 45,000, 67,500 or 112,500** lifeforce of the craft's colour for any type (75% of the Fire augment), plus the stock Rancour cost times the same multiplier. Ranked crafts need item level 84, like the ranked orbs, and roll the same rank series with the same tier weights.
 - Types the item cannot have are dimmed, and the panel says why (wrong item type, no room, nothing to remove, item level or rarity, not enough lifeforce or locks). Corrupted, mirrored and unique items are refused.
 - `/rh` in the chat opens the panel; `/rh augment|reforge|remove <type> <I-V>` crafts from the chat.
 

@@ -16,8 +16,9 @@ using System.Linq;
 /// Ranked affixes come from <c>CurrencyCrafting.RankedPool</c>, as the ranked orbs roll them. The native panel lists only
 /// the client's HarvestCraftOptions rows and the Harvest module takes every panel craft before mods see it, so the
 /// client add-on draws its own panel (HarvestRankedClient) and talks to the server through hidden chat commands;
-/// <c>/rh</c> opens that panel or crafts from the chat. Costs are the native rows' (HarvestCraftOptions, 3.29.3c) times
-/// the rank multiplier; Remove costs two Hinekora's Locks. Ranked crafts need item level 84.
+/// <c>/rh</c> opens that panel or crafts from the chat. Augments cost the native rows' (HarvestCraftOptions, 3.29.3c)
+/// times the rank multiplier, reforges a flat ReforgeLifeforce times it; Remove costs two Hinekora's Locks. Ranked
+/// crafts need item level 84.
 /// </summary>
 internal static class HarvestRanked
 {
@@ -74,17 +75,23 @@ internal static class HarvestRanked
         new("critical", "Critical", Primal, 20000, 1, 0),
     ];
 
-    // HarvestCraftOptions reroll_with_mod rows ("<tag> ON rare"); ReforgeDrop is left out (no ranked drop families).
+    /// <summary>Lifeforce of a ranked reforge before the rank multiplier, the same for every type:
+    /// 75% of the Fire augment (15,000), so a reforge always costs a little less than any augment of its rank (22,500 to
+    /// 112,500 for ranks I–V). The stock reforge costs (50–200) were far too cheap for ranked modifiers.</summary>
+    internal const int ReforgeLifeforce = 11250;
+
+    // HarvestCraftOptions reroll_with_mod rows ("<tag> ON rare"); ReforgeDrop is left out (no ranked drop families). The
+    // lifeforce colour and the Rancour cost are the stock ones; the amount is ReforgeLifeforce.
     internal static readonly Recipe[] Reforges =
     [
-        new("fire", "Fire", Wild, 50, 0, 0), new("cold", "Cold", Vivid, 50, 0, 0),
-        new("lightning", "Lightning", Primal, 50, 0, 0), new("physical", "Physical", Vivid, 50, 0, 0),
-        new("life", "Life", Wild, 75, 0, 0), new("defences", "Defence", Primal, 75, 0, 0),
-        new("chaos", "Chaos", Vivid, 100, 0, 0), new("attack", "Attack", Wild, 75, 0, 0),
-        new("caster", "Caster", Primal, 75, 0, 0), new("speed", "Speed", Vivid, 150, 0, 0),
-        new("critical", "Critical", Primal, 150, 0, 0), new("minion", "Minion", Primal, 200, 0, 3),
-        new("elemental", "Elemental", Wild, 200, 0, 1), new("attribute", "Attribute", Vivid, 200, 0, 2),
-        new("mana", "Mana", Primal, 200, 0, 2),
+        new("fire", "Fire", Wild, ReforgeLifeforce, 0, 0), new("cold", "Cold", Vivid, ReforgeLifeforce, 0, 0),
+        new("lightning", "Lightning", Primal, ReforgeLifeforce, 0, 0), new("physical", "Physical", Vivid, ReforgeLifeforce, 0, 0),
+        new("life", "Life", Wild, ReforgeLifeforce, 0, 0), new("defences", "Defence", Primal, ReforgeLifeforce, 0, 0),
+        new("chaos", "Chaos", Vivid, ReforgeLifeforce, 0, 0), new("attack", "Attack", Wild, ReforgeLifeforce, 0, 0),
+        new("caster", "Caster", Primal, ReforgeLifeforce, 0, 0), new("speed", "Speed", Vivid, ReforgeLifeforce, 0, 0),
+        new("critical", "Critical", Primal, ReforgeLifeforce, 0, 0), new("minion", "Minion", Primal, ReforgeLifeforce, 0, 3),
+        new("elemental", "Elemental", Wild, ReforgeLifeforce, 0, 1), new("attribute", "Attribute", Vivid, ReforgeLifeforce, 0, 2),
+        new("mana", "Mana", Primal, ReforgeLifeforce, 0, 2),
     ];
 
     internal static Recipe[] RecipesOf(Mode mode) => mode == Mode.Reforge ? Reforges : Augments;
@@ -112,7 +119,8 @@ internal static class HarvestRanked
         "/rh reforge <type> <I-V>: reforge a rare item with that rank's modifiers, including a <type> modifier. " +
         "Types: the augment types plus minion, elemental, attribute, mana.\n" +
         "/rh remove <type>: remove a random <type> modifier, for 2 Hinekora's Locks.\n" +
-        "Ranked crafts need item level 84 and cost the game's Harvest cost times 2, 3, 4, 6 or 10 for ranks I to V.";
+        "Ranked crafts need item level 84. Augments cost the game's Harvest cost times 2, 3, 4, 6 or 10 for ranks I to V; " +
+        "reforges cost 22,500 to 112,500 lifeforce (any type).";
 
     internal static void Register(IModContext mod)
     {
