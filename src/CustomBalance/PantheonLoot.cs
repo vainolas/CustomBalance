@@ -9,13 +9,14 @@ static class PantheonLoot
                 Game.MonsterModRolls.Mods.Register(owner, mod with { Level = BalanceData.PantheonFirstMonsterLevel });
     }
 
-    internal static void AddTouchedMonster(MapOpening request)
+    /// <summary>Pantheon-touched rares come only from the game's own rare monster modifiers: a player
+    /// must not be able to add them by hand, so the Scarab of Divinity's three (its MapFragmentMods stat) are removed.</summary>
+    internal static void BlockAddedTouchedMonsters(MapOpening request)
     {
         if (request.Campaign || request.Opening is not { } opening) return;
         const uint stat = Stat.MapRareMonstersPantheonTouchedNum;
-        if (opening.Area.Tier > 0 && opening.Mods.Get(stat) == 0 &&
-            Random.Shared.Next(100) < BalanceData.PantheonMapChancePercent)
-            request.Opening = opening with { Mods = opening.Mods.WithFragmentStat(stat, 1) };
+        if (opening.Mods.Fragments.GetValueOrDefault(stat) != 0)
+            request.Opening = opening with { Mods = opening.Mods.WithFragmentStat(stat, 0) };
     }
 
     internal static bool IsTouched(SpawnedMonster monster) =>

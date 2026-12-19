@@ -65,7 +65,7 @@ To play with Pantheon-touched as your only custom mechanic, enable **Pantheon-To
 
 ## Pantheon-Touched Monsters
 
-- Allows Pantheon-touched rares to appear earlier in the campaign and occasionally adds one to a map.
+- Allows Pantheon-touched rares to appear earlier in the campaign. In maps they come only from the game's own rare monster modifiers: the Scarab of Divinity no longer adds any.
 - Campaign kills can convert eligible equipment into currency and grant a minimum Chaos Orb reward based on monster level.
 - In maps, eligible drops convert into Chaos and Divine Orbs. The reward responds to quantity, rarity, and More Currency. Protected uniques, quest items, and gold are kept.
 - This category works independently of scarab, gem, and general loot changes.
