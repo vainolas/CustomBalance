@@ -7,8 +7,16 @@ static class CurrencyCrafting
 {
     internal const string CurrencyPath = "Metadata/Items/Currency/";
     internal static readonly string[] RankNames = ["I", "II", "III", "IV", "V"];
-    /// <summary>Lowest item level a ranked orb accepts.</summary>
+    /// <summary>Lowest item level a ranked orb accepts (December 18).</summary>
     internal const int MinimumItemLevel = 84;
+
+    /// <summary>A family's level gate is its stock top's required level, capped at 85 (December 19): life, % armour,
+    /// evasion, energy shield and their hybrids (stock 86) roll from item level 85.</summary>
+    internal const int MaximumFamilyLevel = 85;
+
+    /// <summary>An Elevated series rolls from a ranked orb at its normal family's weight divided by this (December 20:
+    /// Elevated on currencies; the divisor is a proposal).</summary>
+    const int ElevatedWeightDivisor = 4;
     internal sealed record CurrencyFamily(string Key, string StockId, string Name);
     internal static readonly CurrencyFamily[] Families =
     [
@@ -460,7 +468,15 @@ static class CurrencyCrafting
 
     /// <summary>The stock pool turned into rank <c>rank</c>'s affixes, as the ranked orbs roll them (null until
     /// <see cref="Register"/> ran). Ranked Harvest crafts use it too.</summary>
-    internal static Func<IReadOnlyList<(ModCatalog.Mod Mod, int Weight)>, ModCatalog, int, int, (ModCatalog.Mod Mod, int Weight)[]>? RankedPool;
+    internal static RankedPoolFunc? RankedPool;
+
+    /// <summary>Without <paramref name="craftTags"/> (Harvest) only the normal series roll: Jun's unveiled families are never
+    /// rolled by an orb and the Elevated series need the ranked orbs (December 19 and 20; the orbs call AdjustPool with
+    /// <c>elevated</c>). A caller that crafts a chosen item passes
+    /// the base's tags (<paramref name="craftTags"/>) and also gets the Elevated series of the families it can roll and
+    /// the unveiled families with a spawn weight for those tags.</summary>
+    internal delegate (ModCatalog.Mod Mod, int Weight)[] RankedPoolFunc(IReadOnlyList<(ModCatalog.Mod Mod, int Weight)> pool,
+        ModCatalog catalog, int rank, int itemLevel, IReadOnlySet<string>? craftTags = null);
 
     internal static void Register(IModContext mod)
     {
@@ -489,7 +505,8 @@ static class CurrencyCrafting
         if (rankedMods.Select(tier => tier.Hash).Distinct().Count() != rankedMods.Length ||
             rankedMods.Any(tier => catalog.Mods.ByHash(tier.Hash) is not null))
             throw new InvalidOperationException("Currency Crafting requires free modifier identifiers.");
-        RankedPool = (pool, catalog, rank, itemLevel) => AdjustPool(pool, catalog, rank, itemLevel, families, generatedMembers);
+        RankedPool = (pool, catalog, rank, itemLevel, craftTags) =>
+            AdjustPool(pool, catalog, rank, itemLevel, families, generatedMembers, craftTags);
 
         var variants = new Dictionary<uint, (CurrencyFamily Family, int Rank)>();
         foreach (var family in Families)
@@ -546,7 +563,7 @@ static class CurrencyCrafting
             // family, the orb is refused (null: nothing is consumed) rather than rolling an item without explicits.
             return (target, random) =>
             {
-                // Ranked orbs refuse items below the minimum item level: nothing is consumed.
+                // Ranked orbs refuse items below the minimum item level (December 18): nothing is consumed.
                 if (target.ItemLevel < MinimumItemLevel)
                 {
                     // Tell the player why nothing happened (the stock refusal is silent).
@@ -558,7 +575,7 @@ static class CurrencyCrafting
                 bool offered = false;
                 var result = ItemRolls.WithAffixFilter(pool =>
                 {
-                    var adjusted = AdjustPool(pool, mods, variant.Rank, target.ItemLevel, families, generatedMembers);
+                    var adjusted = AdjustPool(pool, mods, variant.Rank, target.ItemLevel, families, generatedMembers, elevated: true);
                     offered |= adjusted.Length > 0;
                     return adjusted;
                 }, () => apply(target, random));
@@ -567,8 +584,11 @@ static class CurrencyCrafting
         });
     }
 
-    /// <summary>One ranked family: <c>Series[rank - 1]</c> holds that rank's tiers, T8 first, and their weights.</summary>
-    sealed record RankedFamily(ModCatalog.Mod[][] Series, int[] Weights);
+    /// <summary>One ranked family: <c>Series[rank - 1]</c> holds that rank's tiers, T8 first, and their weights.
+    /// <c>Unveiled</c>: the Jun family's stock members. <c>ElevatedOf</c>: for an Elevated series, the stock
+    /// members whose presence in the pool offers it (Craft Item only).</summary>
+    sealed record RankedFamily(ModCatalog.Mod[][] Series, int[] Weights, ModCatalog.Mod[]? Unveiled = null,
+        IReadOnlySet<string>? ElevatedOf = null);
 
     /// <summary>Adds the generated families (tools/generate-ranked-affixes.py in the repository): every multi-tier base affix family
     /// without a hand-made series, with values and HASH16 matching the client datpatch. Returns stock Id to family index.</summary>
@@ -587,6 +607,10 @@ static class CurrencyCrafting
                 mod.Log($"Currency Crafting: skipped generated family {top}, no such affix.");
                 continue;
             }
+            // The stock top's level gates the family, also when an Elevated row (level up to 90) is the template.
+            int level = family.TryGetProperty("level", out var lv) ? lv.GetInt32() : template.Level;
+            bool unveiled = family.TryGetProperty("unveiled", out var uv) && uv.ValueKind == System.Text.Json.JsonValueKind.True;
+            bool elevated = family.TryGetProperty("elevated", out var ev) && ev.ValueKind == System.Text.Json.JsonValueKind.True;
             var series = family.GetProperty("ranks").EnumerateArray().Select(rank => rank.EnumerateArray().Select(tier =>
             {
                 ushort hash = (ushort)tier.GetProperty("hash").GetInt32();
@@ -595,6 +619,7 @@ static class CurrencyCrafting
                 return template with
                 {
                     Row = -hash,
+                    Level = level,
                     Id = tier.GetProperty("id").GetString()!,
                     Hash = hash,
                     Name = tier.GetProperty("name").GetString()!,
@@ -604,9 +629,13 @@ static class CurrencyCrafting
                 };
             }).ToArray()).ToArray();
             int index = families.Count;
-            families.Add(new(series, [.. family.GetProperty("weights").EnumerateArray().Select(w => w.GetInt32())]));
-            foreach (var member in family.GetProperty("members").EnumerateArray())
-                members[member.GetString()!] = index;
+            var memberIds = family.GetProperty("members").EnumerateArray().Select(m => m.GetString()!).ToArray();
+            families.Add(new(series, [.. family.GetProperty("weights").EnumerateArray().Select(w => w.GetInt32())],
+                unveiled ? [.. memberIds.Select(catalog.Mods.ById).OfType<ModCatalog.Mod>()] : null,
+                elevated ? memberIds.ToHashSet(StringComparer.Ordinal) : null));
+            if (!unveiled && !elevated)
+                foreach (string member in memberIds)
+                    members[member] = index;
             loaded++;
         }
         mod.Log($"Currency Crafting: {loaded} generated affix families.");
@@ -651,9 +680,32 @@ static class CurrencyCrafting
     /// families without a ranked series (owner rule: no base affixes from a ranked orb).</summary>
     static (ModCatalog.Mod Mod, int Weight)[] AdjustPool(
         IReadOnlyList<(ModCatalog.Mod Mod, int Weight)> pool, ModCatalog catalog, int rank, int itemLevel,
-        IReadOnlyList<RankedFamily> families, IReadOnlyDictionary<string, int> generatedMembers)
+        IReadOnlyList<RankedFamily> families, IReadOnlyDictionary<string, int> generatedMembers,
+        IReadOnlySet<string>? craftTags = null, bool elevated = false)
     {
         var familyWeights = new long[families.Count];
+        // Ranked orbs (December 20) also roll the Elevated series, on an item with the influence (its normal members
+        // are in the pool), at a quarter of the weight its normal members bring.
+        if (elevated && craftTags is null)
+        {
+            var poolWeights = new Dictionary<string, long>(StringComparer.Ordinal);
+            foreach (var entry in pool) poolWeights[entry.Mod.Id] = poolWeights.GetValueOrDefault(entry.Mod.Id) + entry.Weight;
+            for (int i = 0; i < families.Count; i++)
+                if (families[i].ElevatedOf is { } elevatedOf)
+                    familyWeights[i] = elevatedOf.Sum(id => poolWeights.GetValueOrDefault(id)) / ElevatedWeightDivisor;
+        }
+        if (craftTags is not null)
+        {
+            var poolIds = pool.Select(p => p.Mod.Id).ToHashSet(StringComparer.Ordinal);
+            var sides = pool.Select(p => p.Mod.GenerationType).ToHashSet();
+            for (int i = 0; i < families.Count; i++)
+            {
+                if (families[i].Unveiled is { } unveiledMembers && sides.Contains(families[i].Series[0][0].GenerationType))
+                    familyWeights[i] = unveiledMembers.Where(m => m.Level <= itemLevel).Sum(m => (long)m.WeightFor(craftTags));
+                else if (families[i].ElevatedOf is { } elevatedOf && elevatedOf.Any(poolIds.Contains))
+                    familyWeights[i] = 1000;
+            }
+        }
         var adjusted = new List<(ModCatalog.Mod Mod, int Weight)>(pool.Count);
         foreach (var entry in pool)
         {
@@ -672,7 +724,7 @@ static class CurrencyCrafting
         for (int i = 0; i < families.Count; i++)
         {
             var series = families[i].Series[rank - 1];
-            if (familyWeights[i] <= 0 || itemLevel < series[0].Level) continue;
+            if (familyWeights[i] <= 0 || itemLevel < Math.Min(series[0].Level, MaximumFamilyLevel)) continue;
             var weights = families[i].Weights;
             long tierTotal = weights.Sum(w => (long)w);
             for (int tier = 0; tier < series.Length; tier++)
