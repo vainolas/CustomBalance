@@ -94,6 +94,12 @@ Requires **Currency Crafting**. On by default.
 - Types the item cannot have are dimmed, and the panel says why (wrong item type, no room, nothing to remove, item level or rarity, not enough lifeforce or locks). Corrupted, mirrored and unique items are refused.
 - `/rh` in the chat opens the panel; `/rh augment|reforge|remove <type> <I-V>` crafts from the chat.
 
+## Ground Currency Stacking
+
+- A stackable currency (orbs, ranked orbs, shards and the like) that drops within 5 metres of an identical stack already on the ground joins that stack, up to its max stack size. Eight Chaos Orbs from eight nearby kills make one stack of 8.
+- Only identical items merge: never a ranked orb with its base orb, or two different currencies. Stacks held for another party member and items a player dropped are left alone.
+- Loot is unchanged: the same orbs drop, in fewer piles. Loot filter rules on stack size see the merged stack.
+
 ## Legendary Crafting
 
 - Adds a **Legendary Implicits** button beside the crafting bench. It opens a panel listing the effects compatible with the rare or unique item in the bench slot (item level 84 or higher, not corrupted or mirrored). A lower-level item is refused with "Item level too low".

@@ -21,6 +21,7 @@ public sealed class CustomBalance : IMod
         if (settings.AdvancedCrafting) CurrencyCrafting.Register(mod);
         if (settings.LegendaryCrafting) LegendaryCrafting.Register(mod);
         if (settings.AdvancedCrafting && settings.RankedHarvest) HarvestRanked.Register(mod);
+        if (settings.GroundStacking) GroundStacking.Register(mod);
 
         if (settings.Gems)
             GameEvents.GemLevelStats.Add(mod.Manifest.Id, (effect, _, stats) =>
@@ -44,4 +45,5 @@ public sealed class CustomBalanceSettings
     public bool AdvancedCrafting { get; set; }
     public bool LegendaryCrafting { get; set; }
     public bool RankedHarvest { get; set; }
+    public bool GroundStacking { get; set; }
 }
