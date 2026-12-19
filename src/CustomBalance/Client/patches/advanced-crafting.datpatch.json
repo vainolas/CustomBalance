@@ -286,6 +286,96 @@
             "Name": "Orb of Alchemy V",
             "ItemVisualIdentity": "$ref:ItemVisualIdentity:ivi_CustomBalanceAlchemyOrb5"
           }
+        },
+        {
+          "key": "VeiledChaosOrb_1",
+          "cloneFromId": "Metadata/Items/Currency/CurrencyRerollRareVeiledChaos",
+          "fields": {
+            "Id": "Metadata/Items/Currency/CustomBalanceVeiledChaosOrb1",
+            "Name": "Veiled Chaos Orb I",
+            "ItemVisualIdentity": "$ref:ItemVisualIdentity:ivi_CustomBalanceVeiledChaosOrb1"
+          }
+        },
+        {
+          "key": "VeiledChaosOrb_2",
+          "cloneFromId": "Metadata/Items/Currency/CurrencyRerollRareVeiledChaos",
+          "fields": {
+            "Id": "Metadata/Items/Currency/CustomBalanceVeiledChaosOrb2",
+            "Name": "Veiled Chaos Orb II",
+            "ItemVisualIdentity": "$ref:ItemVisualIdentity:ivi_CustomBalanceVeiledChaosOrb2"
+          }
+        },
+        {
+          "key": "VeiledChaosOrb_3",
+          "cloneFromId": "Metadata/Items/Currency/CurrencyRerollRareVeiledChaos",
+          "fields": {
+            "Id": "Metadata/Items/Currency/CustomBalanceVeiledChaosOrb3",
+            "Name": "Veiled Chaos Orb III",
+            "ItemVisualIdentity": "$ref:ItemVisualIdentity:ivi_CustomBalanceVeiledChaosOrb3"
+          }
+        },
+        {
+          "key": "VeiledChaosOrb_4",
+          "cloneFromId": "Metadata/Items/Currency/CurrencyRerollRareVeiledChaos",
+          "fields": {
+            "Id": "Metadata/Items/Currency/CustomBalanceVeiledChaosOrb4",
+            "Name": "Veiled Chaos Orb IV",
+            "ItemVisualIdentity": "$ref:ItemVisualIdentity:ivi_CustomBalanceVeiledChaosOrb4"
+          }
+        },
+        {
+          "key": "VeiledChaosOrb_5",
+          "cloneFromId": "Metadata/Items/Currency/CurrencyRerollRareVeiledChaos",
+          "fields": {
+            "Id": "Metadata/Items/Currency/CustomBalanceVeiledChaosOrb5",
+            "Name": "Veiled Chaos Orb V",
+            "ItemVisualIdentity": "$ref:ItemVisualIdentity:ivi_CustomBalanceVeiledChaosOrb5"
+          }
+        },
+        {
+          "key": "VeiledExaltedOrb_1",
+          "cloneFromId": "Metadata/Items/Currency/CurrencyRerollRareVeiled",
+          "fields": {
+            "Id": "Metadata/Items/Currency/CustomBalanceVeiledExaltedOrb1",
+            "Name": "Veiled Exalted Orb I",
+            "ItemVisualIdentity": "$ref:ItemVisualIdentity:ivi_CustomBalanceVeiledExaltedOrb1"
+          }
+        },
+        {
+          "key": "VeiledExaltedOrb_2",
+          "cloneFromId": "Metadata/Items/Currency/CurrencyRerollRareVeiled",
+          "fields": {
+            "Id": "Metadata/Items/Currency/CustomBalanceVeiledExaltedOrb2",
+            "Name": "Veiled Exalted Orb II",
+            "ItemVisualIdentity": "$ref:ItemVisualIdentity:ivi_CustomBalanceVeiledExaltedOrb2"
+          }
+        },
+        {
+          "key": "VeiledExaltedOrb_3",
+          "cloneFromId": "Metadata/Items/Currency/CurrencyRerollRareVeiled",
+          "fields": {
+            "Id": "Metadata/Items/Currency/CustomBalanceVeiledExaltedOrb3",
+            "Name": "Veiled Exalted Orb III",
+            "ItemVisualIdentity": "$ref:ItemVisualIdentity:ivi_CustomBalanceVeiledExaltedOrb3"
+          }
+        },
+        {
+          "key": "VeiledExaltedOrb_4",
+          "cloneFromId": "Metadata/Items/Currency/CurrencyRerollRareVeiled",
+          "fields": {
+            "Id": "Metadata/Items/Currency/CustomBalanceVeiledExaltedOrb4",
+            "Name": "Veiled Exalted Orb IV",
+            "ItemVisualIdentity": "$ref:ItemVisualIdentity:ivi_CustomBalanceVeiledExaltedOrb4"
+          }
+        },
+        {
+          "key": "VeiledExaltedOrb_5",
+          "cloneFromId": "Metadata/Items/Currency/CurrencyRerollRareVeiled",
+          "fields": {
+            "Id": "Metadata/Items/Currency/CustomBalanceVeiledExaltedOrb5",
+            "Name": "Veiled Exalted Orb V",
+            "ItemVisualIdentity": "$ref:ItemVisualIdentity:ivi_CustomBalanceVeiledExaltedOrb5"
+          }
         }
       ]
     },
@@ -529,6 +619,86 @@
           "fields": {
             "BaseItemTypesKey": "$ref:BaseItemTypes:AlchemyOrb_5",
             "Description": "Applies Orb of Alchemy crafting with an improved pool of modifiers"
+          }
+        },
+        {
+          "key": "VeiledChaosOrb_1_currency",
+          "cloneFromId": "Metadata/Items/Currency/CurrencyRerollRareVeiledChaos",
+          "fields": {
+            "BaseItemTypesKey": "$ref:BaseItemTypes:VeiledChaosOrb_1",
+            "Description": "Reforges a rare item with new ranked modifiers including a ranked Jun modifier"
+          }
+        },
+        {
+          "key": "VeiledChaosOrb_2_currency",
+          "cloneFromId": "Metadata/Items/Currency/CurrencyRerollRareVeiledChaos",
+          "fields": {
+            "BaseItemTypesKey": "$ref:BaseItemTypes:VeiledChaosOrb_2",
+            "Description": "Reforges a rare item with new ranked modifiers including a ranked Jun modifier"
+          }
+        },
+        {
+          "key": "VeiledChaosOrb_3_currency",
+          "cloneFromId": "Metadata/Items/Currency/CurrencyRerollRareVeiledChaos",
+          "fields": {
+            "BaseItemTypesKey": "$ref:BaseItemTypes:VeiledChaosOrb_3",
+            "Description": "Reforges a rare item with new ranked modifiers including a ranked Jun modifier"
+          }
+        },
+        {
+          "key": "VeiledChaosOrb_4_currency",
+          "cloneFromId": "Metadata/Items/Currency/CurrencyRerollRareVeiledChaos",
+          "fields": {
+            "BaseItemTypesKey": "$ref:BaseItemTypes:VeiledChaosOrb_4",
+            "Description": "Reforges a rare item with new ranked modifiers including a ranked Jun modifier"
+          }
+        },
+        {
+          "key": "VeiledChaosOrb_5_currency",
+          "cloneFromId": "Metadata/Items/Currency/CurrencyRerollRareVeiledChaos",
+          "fields": {
+            "BaseItemTypesKey": "$ref:BaseItemTypes:VeiledChaosOrb_5",
+            "Description": "Reforges a rare item with new ranked modifiers including a ranked Jun modifier"
+          }
+        },
+        {
+          "key": "VeiledExaltedOrb_1_currency",
+          "cloneFromId": "Metadata/Items/Currency/CurrencyRerollRareVeiled",
+          "fields": {
+            "BaseItemTypesKey": "$ref:BaseItemTypes:VeiledExaltedOrb_1",
+            "Description": "Removes a random modifier and adds a ranked Jun modifier to a rare item"
+          }
+        },
+        {
+          "key": "VeiledExaltedOrb_2_currency",
+          "cloneFromId": "Metadata/Items/Currency/CurrencyRerollRareVeiled",
+          "fields": {
+            "BaseItemTypesKey": "$ref:BaseItemTypes:VeiledExaltedOrb_2",
+            "Description": "Removes a random modifier and adds a ranked Jun modifier to a rare item"
+          }
+        },
+        {
+          "key": "VeiledExaltedOrb_3_currency",
+          "cloneFromId": "Metadata/Items/Currency/CurrencyRerollRareVeiled",
+          "fields": {
+            "BaseItemTypesKey": "$ref:BaseItemTypes:VeiledExaltedOrb_3",
+            "Description": "Removes a random modifier and adds a ranked Jun modifier to a rare item"
+          }
+        },
+        {
+          "key": "VeiledExaltedOrb_4_currency",
+          "cloneFromId": "Metadata/Items/Currency/CurrencyRerollRareVeiled",
+          "fields": {
+            "BaseItemTypesKey": "$ref:BaseItemTypes:VeiledExaltedOrb_4",
+            "Description": "Removes a random modifier and adds a ranked Jun modifier to a rare item"
+          }
+        },
+        {
+          "key": "VeiledExaltedOrb_5_currency",
+          "cloneFromId": "Metadata/Items/Currency/CurrencyRerollRareVeiled",
+          "fields": {
+            "BaseItemTypesKey": "$ref:BaseItemTypes:VeiledExaltedOrb_5",
+            "Description": "Removes a random modifier and adds a ranked Jun modifier to a rare item"
           }
         }
       ]
@@ -398581,6 +398751,96 @@
             "Id": "CustomBalanceAlchemyOrb5",
             "DDSFile": "Art/2DItems/Currency/CustomBalance/CustomBalanceAlchemyOrb5.dds",
             "HASH16": 60035
+          }
+        },
+        {
+          "key": "ivi_CustomBalanceVeiledChaosOrb1",
+          "cloneFromId": "CurrencyRerollRareVeiledChaos",
+          "fields": {
+            "Id": "CustomBalanceVeiledChaosOrb1",
+            "DDSFile": "Art/2DItems/Currency/CustomBalance/CustomBalanceVeiledChaosOrb1.dds",
+            "HASH16": 60036
+          }
+        },
+        {
+          "key": "ivi_CustomBalanceVeiledChaosOrb2",
+          "cloneFromId": "CurrencyRerollRareVeiledChaos",
+          "fields": {
+            "Id": "CustomBalanceVeiledChaosOrb2",
+            "DDSFile": "Art/2DItems/Currency/CustomBalance/CustomBalanceVeiledChaosOrb2.dds",
+            "HASH16": 60037
+          }
+        },
+        {
+          "key": "ivi_CustomBalanceVeiledChaosOrb3",
+          "cloneFromId": "CurrencyRerollRareVeiledChaos",
+          "fields": {
+            "Id": "CustomBalanceVeiledChaosOrb3",
+            "DDSFile": "Art/2DItems/Currency/CustomBalance/CustomBalanceVeiledChaosOrb3.dds",
+            "HASH16": 60038
+          }
+        },
+        {
+          "key": "ivi_CustomBalanceVeiledChaosOrb4",
+          "cloneFromId": "CurrencyRerollRareVeiledChaos",
+          "fields": {
+            "Id": "CustomBalanceVeiledChaosOrb4",
+            "DDSFile": "Art/2DItems/Currency/CustomBalance/CustomBalanceVeiledChaosOrb4.dds",
+            "HASH16": 60039
+          }
+        },
+        {
+          "key": "ivi_CustomBalanceVeiledChaosOrb5",
+          "cloneFromId": "CurrencyRerollRareVeiledChaos",
+          "fields": {
+            "Id": "CustomBalanceVeiledChaosOrb5",
+            "DDSFile": "Art/2DItems/Currency/CustomBalance/CustomBalanceVeiledChaosOrb5.dds",
+            "HASH16": 60040
+          }
+        },
+        {
+          "key": "ivi_CustomBalanceVeiledExaltedOrb1",
+          "cloneFromId": "CurrencyRerollRareVeiled",
+          "fields": {
+            "Id": "CustomBalanceVeiledExaltedOrb1",
+            "DDSFile": "Art/2DItems/Currency/CustomBalance/CustomBalanceVeiledExaltedOrb1.dds",
+            "HASH16": 60041
+          }
+        },
+        {
+          "key": "ivi_CustomBalanceVeiledExaltedOrb2",
+          "cloneFromId": "CurrencyRerollRareVeiled",
+          "fields": {
+            "Id": "CustomBalanceVeiledExaltedOrb2",
+            "DDSFile": "Art/2DItems/Currency/CustomBalance/CustomBalanceVeiledExaltedOrb2.dds",
+            "HASH16": 60042
+          }
+        },
+        {
+          "key": "ivi_CustomBalanceVeiledExaltedOrb3",
+          "cloneFromId": "CurrencyRerollRareVeiled",
+          "fields": {
+            "Id": "CustomBalanceVeiledExaltedOrb3",
+            "DDSFile": "Art/2DItems/Currency/CustomBalance/CustomBalanceVeiledExaltedOrb3.dds",
+            "HASH16": 60043
+          }
+        },
+        {
+          "key": "ivi_CustomBalanceVeiledExaltedOrb4",
+          "cloneFromId": "CurrencyRerollRareVeiled",
+          "fields": {
+            "Id": "CustomBalanceVeiledExaltedOrb4",
+            "DDSFile": "Art/2DItems/Currency/CustomBalance/CustomBalanceVeiledExaltedOrb4.dds",
+            "HASH16": 60044
+          }
+        },
+        {
+          "key": "ivi_CustomBalanceVeiledExaltedOrb5",
+          "cloneFromId": "CurrencyRerollRareVeiled",
+          "fields": {
+            "Id": "CustomBalanceVeiledExaltedOrb5",
+            "DDSFile": "Art/2DItems/Currency/CustomBalance/CustomBalanceVeiledExaltedOrb5.dds",
+            "HASH16": 60048
           }
         }
       ]

@@ -17,7 +17,9 @@ static class CurrencyCrafting
     /// <summary>An Elevated series rolls from a ranked orb at its normal family's weight divided by this (December 20:
     /// Elevated on currencies; the divisor is a proposal).</summary>
     const int ElevatedWeightDivisor = 4;
-    internal sealed record CurrencyFamily(string Key, string StockId, string Name);
+    /// <summary><paramref name="IconFile"/>: the stock icon's file name under <c>Art/2DItems/Currency/</c> when it is not
+    /// <paramref name="StockId"/> (the Veiled orbs).</summary>
+    internal sealed record CurrencyFamily(string Key, string StockId, string Name, string? IconFile = null);
     internal static readonly CurrencyFamily[] Families =
     [
         new("ChaosOrb", "CurrencyRerollRare", "Chaos Orb"),
@@ -26,6 +28,9 @@ static class CurrencyCrafting
         new("RegalOrb", "CurrencyUpgradeMagicToRare", "Regal Orb"),
         new("ExaltedOrb", "CurrencyAddModToRare", "Exalted Orb"),
         new("AlchemyOrb", "CurrencyUpgradeToRare", "Orb of Alchemy"),
+        // Veiled orbs (December 20): the only way an orb gives a ranked Jun (unveiled) affix.
+        new("VeiledChaosOrb", "CurrencyRerollRareVeiledChaos", "Veiled Chaos Orb", "VeiledChaosOrb"),
+        new("VeiledExaltedOrb", "CurrencyRerollRareVeiled", "Veiled Exalted Orb", "VeiledExaltedOrb"),
     ];
 
     internal static string VariantId(CurrencyFamily family, int rank) => $"{CurrencyPath}CustomBalance{family.Key}{rank}";
@@ -464,15 +469,17 @@ static class CurrencyCrafting
         60019, 60020, 60021, 60022, 60023,
         60025, 60026, 60027, 60028, 60029,
         60030, 60031, 60033, 60034, 60035,
+        60036, 60037, 60038, 60039, 60040,
+        60041, 60042, 60043, 60044, 60048,
     ];
 
     /// <summary>The stock pool turned into rank <c>rank</c>'s affixes, as the ranked orbs roll them (null until
     /// <see cref="Register"/> ran). Ranked Harvest crafts use it too.</summary>
     internal static RankedPoolFunc? RankedPool;
 
-    /// <summary>Without <paramref name="craftTags"/> (Harvest) only the normal series roll: Jun's unveiled families are never
-    /// rolled by an orb and the Elevated series need the ranked orbs (December 19 and 20; the orbs call AdjustPool with
-    /// <c>elevated</c>). A caller that crafts a chosen item passes
+    /// <summary>Without <paramref name="craftTags"/> (Harvest) only the normal series roll: Jun's unveiled families need the
+    /// Veiled orbs and the Elevated series the ranked orbs (December 19 and 20; the orbs call AdjustPool with
+    /// <c>elevated</c>). Craft Item passes
     /// the base's tags (<paramref name="craftTags"/>) and also gets the Elevated series of the families it can roll and
     /// the unveiled families with a spawn weight for those tags.</summary>
     internal delegate (ModCatalog.Mod Mod, int Weight)[] RankedPoolFunc(IReadOnlyList<(ModCatalog.Mod Mod, int Weight)> pool,
@@ -505,6 +512,8 @@ static class CurrencyCrafting
         if (rankedMods.Select(tier => tier.Hash).Distinct().Count() != rankedMods.Length ||
             rankedMods.Any(tier => catalog.Mods.ByHash(tier.Hash) is not null))
             throw new InvalidOperationException("Currency Crafting requires free modifier identifiers.");
+        var junHashes = families.Where(f => f.Unveiled is not null).SelectMany(f => f.Series).SelectMany(s => s)
+            .Select(m => (uint)m.Hash).ToHashSet();
         RankedPool = (pool, catalog, rank, itemLevel, craftTags) =>
             AdjustPool(pool, catalog, rank, itemLevel, families, generatedMembers, craftTags);
 
@@ -547,6 +556,19 @@ static class CurrencyCrafting
 
             var mods = Game.ItemsFor(player).Mods;
             var rolls = Game.RollsFor(player);
+            if (variant.Family.Key is "VeiledChaosOrb" or "VeiledExaltedOrb")
+                return (target, random) =>
+                {
+                    if (target.ItemLevel < MinimumItemLevel)
+                    {
+                        _ = Program.Send(player, InstanceChat.ChatLine(
+                            $"{variant.Family.Name} {RankNames[variant.Rank - 1]}: the item level is too low " +
+                            $"({target.ItemLevel}; minimum {MinimumItemLevel})."), "0x0017 ranked orb refused: item level");
+                        return null;
+                    }
+                    return Veiled(player, variant.Family.Key == "VeiledChaosOrb", variant.Rank, target, random, families,
+                        generatedMembers, junHashes);
+                };
             Func<Item, Random, Item?>? apply = variant.Family.Key switch
             {
                 "ChaosOrb" => rolls.Chaos,
@@ -582,6 +604,74 @@ static class CurrencyCrafting
                 return offered ? result : null;
             };
         });
+    }
+
+    /// <summary>The ranked Veiled orbs, after the stock ones (core VeiledOrbs): rare items of a class that can have veiled
+    /// mods only. Chaos rerolls with the rank's pool and a guaranteed ranked Jun affix of that rank; Exalted removes a random
+    /// affix, then adds a ranked Jun affix, and refuses an item that already has one. The Jun affix is unveiled at once.</summary>
+    static Item? Veiled(Player player, bool chaos, int rank, Item target, Random random, List<RankedFamily> families,
+        Dictionary<string, int> generatedMembers, HashSet<uint> junHashes)
+    {
+        var catalog = Game.ItemsFor(player);
+        var mods = catalog.Mods;
+        var rolls = Game.RollsFor(player);
+        if (target.Rarity != ItemRarity.Rare || !rolls.Modifiable(target) ||
+            catalog.ByHash(target.TypeHash) is not { CanHaveVeiledMods: true } type) return null;
+        if (chaos)
+        {
+            var rules = new MetacraftRules(target, mods);
+            var fractured = target.FracturedIndexes();
+            var kept = target.Mods.Where((m, i) => m.Section == ModSection.Explicit && (fractured.Contains(i) || rules.Protected(i)))
+                .Select(m => mods.ByHash(m.Hash)).OfType<ModCatalog.Mod>().ToList();
+            if (JunAffix(mods, families, rank, type.Tags, target.ItemLevel, kept, rolls.RareMaxAffixes(target), random) is not { } jun)
+                return null;
+            // No Elevated series from the Veiled orbs (December 20).
+            return ItemRolls.WithAffixFilter(pool => AdjustPool(pool, mods, rank, target.ItemLevel, families, generatedMembers),
+                () => rolls.Roll(target, ItemRarity.Rare, random, guaranteed: jun, respectMetamods: true) with { Identified = true });
+        }
+        if (target.Mods.Any(m => m.Section == ModSection.Explicit && junHashes.Contains(m.Hash)) ||
+            rolls.Annul(target, random) is not { } annulled) return null;
+        var have = annulled.Mods.Where(m => m.Section == ModSection.Explicit)
+            .Select(m => mods.ByHash(m.Hash)).OfType<ModCatalog.Mod>().ToList();
+        return JunAffix(mods, families, rank, type.Tags, target.ItemLevel, have, rolls.RareMaxAffixes(annulled), random) is { } added
+            ? rolls.AddExplicit(annulled, added, random) : null;
+    }
+
+    /// <summary>A ranked Jun affix of <paramref name="rank"/>: a family weighted by its members' spawn weights for the base,
+    /// on a side below its cap, whose family the item does not have yet; then a tier by the family's tier weights.</summary>
+    static ModCatalog.Mod? JunAffix(ModCatalog mods, List<RankedFamily> families, int rank, IReadOnlySet<string> tags, int itemLevel,
+        IReadOnlyList<ModCatalog.Mod> have, (int Prefix, int Suffix) max, Random random)
+    {
+        var usedFamilies = have.SelectMany(m => m.Families).ToHashSet();
+        var candidates = new List<(RankedFamily Family, long Weight)>();
+        foreach (var family in families)
+        {
+            if (family.Unveiled is not { } members) continue;
+            var series = family.Series[rank - 1];
+            int side = series[0].GenerationType;
+            if (have.Count(h => h.GenerationType == side) >= (side == ItemRolls.Prefix ? max.Prefix : max.Suffix) ||
+                itemLevel < Math.Min(series[0].Level, MaximumFamilyLevel) ||
+                series[0].Families.Any(usedFamilies.Contains) || members.Any(m => m.Families.Any(usedFamilies.Contains))) continue;
+            long weight = members.Where(m => m.Level <= itemLevel).Sum(m => (long)m.WeightFor(tags));
+            if (weight > 0) candidates.Add((family, weight));
+        }
+        long total = candidates.Sum(c => c.Weight);
+        if (total <= 0) return null;
+        long pick = random.NextInt64(total);
+        var chosen = candidates[^1].Family;
+        foreach (var c in candidates)
+        {
+            if (pick < c.Weight) { chosen = c.Family; break; }
+            pick -= c.Weight;
+        }
+        var tiers = chosen.Series[rank - 1];
+        int tierPick = random.Next(chosen.Weights.Sum());
+        for (int tier = 0; tier < tiers.Length; tier++)
+        {
+            if (tierPick < chosen.Weights[tier]) return mods.ByHash(tiers[tier].Hash);
+            tierPick -= chosen.Weights[tier];
+        }
+        return mods.ByHash(tiers[^1].Hash);
     }
 
     /// <summary>One ranked family: <c>Series[rank - 1]</c> holds that rank's tiers, T8 first, and their weights.
