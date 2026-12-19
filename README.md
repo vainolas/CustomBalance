@@ -78,7 +78,7 @@ To play with Pantheon-touched as your only custom mechanic, enable **Pantheon-To
 - Every multi-tier base prefix and suffix family is covered. Jewels, flasks, and influenced modifiers are not. A family is offered only when the item level reaches the stock T1's required level. If the item offers no family, the orb is refused and not consumed. Ranked orbs also refuse items below item level 84; the chat says why and the orb is not consumed.
 - Ranked chance to Freeze, Shock, or Ignite can pass 100%; the tooltip shows the rolled percentage instead of "Always Freeze".
 - Each rank has its own icon: the stock orb with a halo and the Roman rank numeral in the rank colour (I white, II blue, III yellow, IV orange, V red). The client add-on draws these icons at load from the game's own orb art, so the mod ships no game art.
-- Ranked orbs drop in the world at any level, in every currency roll. Rank I is about 7 times rarer than a Divine Orb and rank V about 100 times rarer; each rank is about 1.95 times rarer than the one before. A rank V of any family is about as rare as a Fracturing Orb.
+- Ranked orbs drop in the world at any level, in every currency roll. Rank I is 15 times rarer than a Divine Orb, rank II 25 times, rank III 40 times, rank IV 60 times and rank V 100 times.
 
 Both crafting categories need the client tables described by the included `Client/Mods/CustomBalance/patches/advanced-crafting.datpatch.json`. ClientExtender merges this patch automatically when Waypoint installs the mod; no manual table step is needed. The generated families and their datpatch rows come from `tools/generate-ranked-affixes.py`.
 
