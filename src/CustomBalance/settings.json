@@ -78,6 +78,18 @@
       "default": true,
       "label": "Ground Currency Stacking",
       "description": "A stackable currency that drops within 5 metres of an identical stack on the ground joins that stack, up to its max stack size, instead of lying beside it. Loot is unchanged: only fewer piles."
+    },
+    "craftItem": {
+      "type": "bool",
+      "default": true,
+      "label": "Craft Item (test tool)",
+      "description": "Adds a free Craft Item panel beside Faustus's Currency Exchange: pick a base, item level, influences and affixes (stock tiers or ranked series I-V), or any unique, and get it in the inventory. A testing tool: it bypasses loot. Its Import button reads an item copied in game or from Path of Building."
+    },
+    "pobImport": {
+      "type": "bool",
+      "default": true,
+      "label": "/pob build import (test tool)",
+      "description": "/pob <pobb.in or poe.ninja link> turns the current character into a Path of Building build (class, level, ascendancy, passives, gear with exact rolls, gems, jewels) after /pob confirm and a new login. The gear it replaces goes into the inventory; the server keeps a backup of the old build."
     }
   }
 }

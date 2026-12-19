@@ -11,7 +11,7 @@
                 ],
     "nativeClient":  {
                          "required":  false,
-                         "sdkVersionRange":  "\u003e=1.7.2 \u003c2.0.0",
+                         "sdkVersionRange":  "\u003e=1.8.0 \u003c2.0.0",
                          "supportedBuilds":  [
                                                  "3.29.3d"
                                              ],

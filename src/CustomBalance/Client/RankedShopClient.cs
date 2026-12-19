@@ -16,6 +16,7 @@ internal sealed class RankedShopClient(IClientContext context, Func<bool> enable
 {
     private const string LayoutPath = "Metadata/UI/Mods/CustomBalance/RankedShop.ui";
     private const string LauncherPath = "Metadata/UI/Mods/CustomBalance/RankedShopLauncher.ui";
+    private const string DoubleLauncherPath = "Metadata/UI/Mods/CustomBalance/RankedShopCraftLauncher.ui";
     private const string WindowTitle = "Currency Exchange";
     private const int LauncherWidth = 320;
     private static readonly string Launcher = $$"""
@@ -31,6 +32,29 @@ internal sealed class RankedShopClient(IClientContext context, Func<bool> enable
                 location = 0, 2;
                 size = {{LauncherWidth}}, 40;
                 text = "Custom Balance Shop";
+            end
+        end
+        """;
+    /// <summary>The shop button and Craft Item's beside it (December 19: Craft Item at Faustus).</summary>
+    private static readonly string DoubleLauncher = $$"""
+        // Custom Balance UI - shop and Craft Item launcher.
+        <DEFINITIONS>
+
+        begin Frame
+            id = custombalance_shop_craft_launcher;
+            size = {{2 * LauncherWidth + 12}}, 44;
+            mouse_enabled = true;
+            begin Button
+                id = launch;
+                location = 0, 2;
+                size = {{LauncherWidth}}, 40;
+                text = "Custom Balance Shop";
+            end
+            begin Button
+                id = craft;
+                location = {{LauncherWidth + 12}}, 2;
+                size = {{LauncherWidth}}, 40;
+                text = "Craft Item";
             end
         end
         """;
@@ -59,6 +83,7 @@ internal sealed class RankedShopClient(IClientContext context, Func<bool> enable
         var panel = new RankedShopClient(context, enabled);
         context.TrackDisposable(context.Game.Files.RegisterVirtualTextFile(LayoutPath, RankedShopLayout.Build(), priority: 50));
         context.TrackDisposable(context.Game.Files.RegisterVirtualTextFile(LauncherPath, Launcher, priority: 50));
+        context.TrackDisposable(context.Game.Files.RegisterVirtualTextFile(DoubleLauncherPath, DoubleLauncher, priority: 50));
         context.TrackDisposable(context.Game.Chat.RegisterInterceptor(panel.Receive));
         context.Game.Lifecycle.Frame += panel.Tick;
         context.Game.Lifecycle.AreaLeft += panel.OnAreaLeft;
@@ -101,13 +126,14 @@ internal sealed class RankedShopClient(IClientContext context, Func<bool> enable
 
     private void ShowLauncher()
     {
-        if (!enabled() || launcher is { IsOpen: true }) return;
+        bool craft = CraftItemClient.Enabled();
+        if (!(enabled() || craft) || launcher is { IsOpen: true }) return;
         var found = FindTitle();
         title = found?.Rect;
         frame = found is null ? null : WindowFrame(found);
         context.Logger.Info($"Custom Balance shop: title {title}, window {frame}.");
         if (title is null) context.Logger.Info("Custom Balance shop: the Currency Exchange title was not found; the launcher stays centred.");
-        var button = context.Game.Ui.Load(LauncherPath);
+        var button = context.Game.Ui.Load(craft ? DoubleLauncherPath : LauncherPath);
         if (button.NativeHandle == nint.Zero)
         {
             context.Logger.Error($"Custom Balance shop launcher failed to load natively from {LauncherPath}.");
@@ -116,7 +142,10 @@ internal sealed class RankedShopClient(IClientContext context, Func<bool> enable
         }
         launcher = button;
         button.Closed += () => launcher = null;
-        button.Require<IButton>("launch").Clicked += Open;
+        var shop = button.Require<IButton>("launch");
+        shop.Clicked += Open;
+        shop.Visible = enabled();
+        if (craft) button.Require<IButton>("craft").Clicked += CraftItemClient.OpenPanel;
         // Centred under the Currency Exchange window (December 19: right of the title sat badly).
         if (frame is { } f) button.MoveTo(f.X + f.Width / 2 - button.Rect.Width / 2, f.Y + f.Height + 6);
         else if (title is { } t) button.MoveTo(t.X + t.Width / 2 - button.Rect.Width / 2, t.Y + t.Height + 6);
@@ -127,6 +156,7 @@ internal sealed class RankedShopClient(IClientContext context, Func<bool> enable
         launcher?.Close();
         launcher = null;
         window?.Close();
+        CraftItemClient.ClosePanel();
     }
 
     private void Tick(float elapsed)
