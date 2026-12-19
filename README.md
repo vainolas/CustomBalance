@@ -111,6 +111,22 @@ Requires **Currency Crafting**. On by default.
 - Only identical items merge: never a ranked orb with its base orb, or two different currencies. Stacks held for another party member and items a player dropped are left alone.
 - Loot is unchanged: the same orbs drop, in fewer piles. Loot filter rules on stack size see the merged stack.
 
+## Craft Item (test tool)
+
+- A free testing tool that bypasses loot. Needs **Currency Crafting** and **Custom Balance Shop**: a **Craft Item** button appears beside the shop button under Faustus's Currency Exchange. `/cbcraft` opens it too while the exchange is open.
+- Pick a base, its item level (68 to 100, 86 by default), up to two influences, magic or rare, then up to three prefixes and three suffixes from the base's real pool: a stock tier, or a ranked series I–V. Only affixes the base can have are offered.
+- The stock list also offers the affixes no natural roll gives, each marked with its source: Elevated, Essence, Fossil, Unveiled (Jun) and crafting bench modifiers. The ranked lists include the Elevated and unveiled ranked series the base can have.
+- Any unique can be picked instead. The item goes into the inventory.
+- **Import** reads an item copied in game (Ctrl+C) or from Path of Building and creates it with its exact rolls. `/importitem` (or `/createitem`) does the same from the chat.
+- Turn this category off on a server where players should not create items.
+
+## /pob build import (test tool)
+
+- `/pob <pobb.in or poe.ninja link>` (or `/pob` alone with a Path of Building code or link copied) reads a build and describes what it will import: class, level, bandit, ascendancy and bloodline, passives and masteries, tattoos, the gear of the active item set with its exact rolls, the skill gems in their sockets, and the jewels on the tree (Timeless, abyss, cluster, Forbidden Flame and Flesh, Impossible Escape).
+- `/pob confirm` applies it: the character disconnects and comes back with the build at the next login, in the new class if the build has another one. The gear it replaces goes into the inventory, and the server keeps a backup of the old build.
+- The server downloads the build from pobb.in, poe.ninja or pastebin. A pasted export code needs no download.
+- Turn this category off on a server where players should not change their characters this way.
+
 ## Legendary Crafting
 
 - Adds a **Legendary Implicits** button beside the crafting bench. It opens a panel listing the effects compatible with the rare or unique item in the bench slot (item level 84 or higher; corrupted, mirrored and split items are accepted). A lower-level item is refused with "Item level too low".

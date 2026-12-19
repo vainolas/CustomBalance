@@ -22,6 +22,9 @@ public sealed class CustomBalanceClient : IClientMod
         LegendaryBenchClient.Register(context, () => settings.Enabled("legendaryCrafting", "legendaryCrafting"));
         HarvestRankedClient.Register(context, () =>
             settings.Enabled("advancedCrafting", "advancedCrafting") && settings.Enabled("rankedHarvest", "rankedHarvest"));
+        // Craft Item's button sits beside the shop's at Faustus, so it needs the shop on.
+        CraftItemClient.Register(context, () => settings.Enabled("advancedCrafting", "advancedCrafting")
+            && settings.Enabled("rankedShop", "rankedShop") && settings.Enabled("craftItem", "craftItem"));
         RankedShopClient.Register(context, () =>
             settings.Enabled("advancedCrafting", "advancedCrafting") && settings.Enabled("rankedShop", "rankedShop"));
         MapChiselPreview.Register(context);
