@@ -1,6 +1,6 @@
 # Custom Balance
 
-Custom Balance is an unofficial mod for [LocalExile 0.9.1-beta](https://github.com/LocalExile/LocalExile/releases/tag/v0.9.1-beta). It adds independent balance categories to Waypoint. The server effects work with the supported LocalExile client. Client-side features (tooltips, the Legendary Implicits bench panel and the crafting tables) use [ClientExtender 1.7.2](https://github.com/LocalExile/LocalExile-ClientExtender/releases/tag/1.7.2) on client 3.29.3d.
+Custom Balance is an unofficial mod for [LocalExile 0.9.1-beta](https://github.com/LocalExile/LocalExile/releases/tag/v0.9.1-beta). It adds independent balance categories to Waypoint. The server effects work with the supported LocalExile client. Client-side features (tooltips, the Legendary Implicits bench panel and the crafting tables) use [ClientExtender 1.8.0](https://github.com/LocalExile/LocalExile-ClientExtender/releases/tag/1.8.0) on client 3.29.3d.
 
 ### Installation
 
