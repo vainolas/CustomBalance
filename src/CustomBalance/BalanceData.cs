@@ -385,16 +385,6 @@ static class BalanceData
     internal const double EncounterCategoryHalfScore = 150;
     internal const double MinimumAltarFactor = 0.1;
 
-    internal const double BreachCofferRollFactor = 1.35;
-    internal const double LegacyBreachAffixQuantity = 0.15;
-    internal const double BreachBaseKillFactor = 0.65;
-    internal const double BreachMaxKillBonus = 0.90;
-    internal const double BreachKillHalfScore = 850;
-    internal const double BreachChestBaseRolls = 0.6;
-    internal const int BreachChestRollCap = 40;
-    internal const int BreachCurrencyBaseRolls = 3;
-    internal const int BreachCurrencyRollCap = 250;
-
     internal static readonly IReadOnlyDictionary<string, string> OilUpgrades = new Dictionary<string, string>(StringComparer.Ordinal)
     {
         ["Mushrune1"] = "Mushrune2",

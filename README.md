@@ -61,7 +61,6 @@ To play with Pantheon-touched as your only custom mechanic, enable **Pantheon-To
 ## Encounter Rewards
 
 - Supported chests and encounters can grant extra currency or equipment. Compatible rewards such as Essences, Oils, Expedition artifacts, and splinters can drop in larger stacks. Eligible rewards can also upgrade to a higher tier.
-- Opened Unstable Breach chests and successful stabilizations can grant additional loot.
 - Eligible rewards can benefit from Eldritch altar duplication. When **Map and Monster Affix Loot** is on, map difficulty also affects the extra rewards.
 
 ## Pantheon-Touched Monsters

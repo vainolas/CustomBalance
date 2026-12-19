@@ -3,7 +3,6 @@ using System.Runtime.CompilerServices;
 using System.Text.Json;
 using GameServer.Core.Protocol.Instance;
 using GameServer.Modules.Atlas;
-using GameServer.Modules.Breach;
 
 static class EncounterLoot
 {
@@ -21,7 +20,6 @@ static class EncounterLoot
             ImproveChests(player, kind, id, drops, settings.AffixLoot));
         GameEvents.GroundItemPreparing.Add(mod.Manifest.Id, (player, item) =>
             ImproveItem(player, item, settings.AffixLoot));
-        BreachRewardLoot.Register(mod, settings);
         GameEvents.ChestDrops.Add(mod.Manifest.Id, EldritchRewardLoot.DuplicateEncounterDrops);
     }
 
@@ -194,159 +192,6 @@ static class EncounterLoot
     static int ScaledStack(int amount, int maximum, double bonus, Random rng)
     {
         double expected = Math.Min(maximum, amount * (1 + bonus));
-        int whole = (int)expected;
-        return whole + (rng.NextDouble() < expected - whole ? 1 : 0);
-    }
-}
-
-static class BreachRewardLoot
-{
-    sealed class RewardState
-    {
-        internal readonly HashSet<byte> Completions = [];
-        internal readonly HashSet<(byte Breach, int X, int Y)> Chests = [];
-
-        internal RewardState(BreachEncounter.Encounter encounter)
-        {
-            foreach (var breach in encounter.Breaches)
-            {
-                if (breach.CompletionAwarded) Completions.Add(breach.Index);
-                foreach (var chest in breach.Chests)
-                    if (chest.Opened) Chests.Add((breach.Index, chest.X, chest.Y));
-            }
-        }
-    }
-
-    internal static void Register(IModContext mod, CustomBalanceSettings settings)
-    {
-        var rewards = new ConditionalWeakTable<InstanceState, RewardState>();
-        GameEvents.AreaTick.Add(mod.Manifest.Id, start => start.Instance?.Map is not null
-            ? (player, _) => AwardNewRewards(player, settings, rewards) : null);
-    }
-
-    static async Task AwardNewRewards(Player player, CustomBalanceSettings settings,
-        ConditionalWeakTable<InstanceState, RewardState> rewards)
-    {
-        if (player.Closed || player.LeavingArea || player.Instance is not { Map: not null } instance ||
-            BreachWorldHost.Current?.Unstable.Of(instance) is not { } encounter) return;
-
-        var state = rewards.GetValue(instance, _ => new RewardState(encounter));
-        var pending = new List<(string Kind, string Id, (int X, int Y) Cell)>();
-        lock (state)
-        {
-            foreach (var breach in encounter.Breaches)
-            {
-                // In 0.8 the native Breach module does not publish ChestDrops for these rewards.
-                if (breach.Stabilised && breach.CompletionAwarded && state.Completions.Add(breach.Index))
-                    pending.Add(("breach completion", breach.Kills.ToString(CultureInfo.InvariantCulture), (breach.X, breach.Y)));
-                foreach (var chest in breach.Chests)
-                    if (chest.Opened && state.Chests.Add((breach.Index, chest.X, chest.Y)))
-                        pending.Add(("breach chest", chest.IsLarge ? "coffer" : "hand", (chest.X, chest.Y)));
-            }
-        }
-        foreach (var reward in pending)
-        {
-            if (player.Instance != instance || player.Closed || player.LeavingArea) break;
-            List<ItemDrops.Drop> drops = [];
-            Add(player, reward.Kind, reward.Id, drops, settings);
-            foreach (var drop in drops)
-                await BreachTables.DropGroundItem(player, reward.Cell, drop.Item, "Custom Balance Breach reward");
-        }
-    }
-
-    internal static bool IsBreachMonster(DropRoll roll) =>
-        roll.Player.Instance is { } instance && BreachWorldHost.Current?.Unstable.Of(instance) is { } encounter &&
-        encounter.Breaches.Any(breach => breach.Monsters.Contains(roll.Monster.ObjectId) ||
-            breach.FinalMonsters.Contains(roll.Monster.ObjectId) || breach.Bosses.Contains(roll.Monster.ObjectId));
-
-    internal static void Add(Player player, string kind, string id, List<ItemDrops.Drop> drops, CustomBalanceSettings settings)
-    {
-        bool completion = kind == "breach completion";
-        if (!completion && kind != "breach chest") return;
-        if (Game.MapRunOf(player) is not { } run || Game.MapModsOf(player) is not { } map) return;
-
-        var rng = Random.Shared;
-        int level = Math.Clamp(run.Area.Level > 0 ? run.Area.Level : ServerLevels.AreaLevel(player.Layout.Id), 1, 100);
-        var altar = EldritchRewardLoot.Stats(player);
-        int altarQuantity = altar?.GetValueOrDefault(Stat.MapItemDropQuantityPlusPct) ?? 0;
-        var difficulty = MapAffixDifficulty.Factors(run.Mods, map);
-        double challenge = settings.AffixLoot ? difficulty.Map * difficulty.Risk : 1;
-        var budget = Budget(map, run.Area.Tier, run.Mods.ExplicitMods.Count,
-            altarQuantity, completion ? KillLootFactor(id, settings.AffixLoot) : 1, challenge);
-        var pool = Game.DropsFor(player);
-        var league = Program.LeagueFor(player);
-        var context = DropContext.Container(areaId: player.Layout.Id, leagueId: league.Id, hardMode: league.HardMode);
-
-        if (!completion)
-        {
-            // Extra jets use the native chest pool. The original drops remain in the list.
-            int rolls = Count(budget.ChestRolls * (id == "hand" ? 1 : BalanceData.BreachCofferRollFactor), rng);
-            if (rolls > 0)
-            {
-                var stats = Game.PlayerStatValues(player);
-                double playerRarity = (double)stats.GetValueOrDefault(Stat.BaseItemFoundRarityPlusPct)
-                    + stats.GetValueOrDefault(Stat.ItemFoundRarityPlusPct);
-                int altarRarity = altar?.GetValueOrDefault(Stat.MapItemDropRarityPlusPct) ?? 0;
-                double rarity = EffectiveRarity(map.Rarity, playerRarity, altarRarity, challenge);
-                drops.AddRange(pool.Container(level, rolls, BreachAtlas.From(player).BrequelMonsterRarityPct + (int)rarity,
-                    rng, accepts: null, context: context));
-            }
-            return;
-        }
-
-        AddCompletionCurrency(pool, level, context, rng, null, budget.CurrencyRolls, drops);
-    }
-
-    static double EffectiveRarity(int mapRarity, double playerRarity, int altarRarity, double challenge) =>
-        (100 + EldritchRewardLoot.EffectiveBonus(mapRarity, altarRarity)) *
-        (1 + ItemDrops.EffectivePlayerIir((int)Math.Clamp(playerRarity, 0, int.MaxValue)) / 100) *
-        (1 + (challenge - 1) * BalanceData.MapDifficultyRarityShare) - 100;
-
-    static double KillLootFactor(string reward, bool useAffixWeights)
-    {
-        if (double.TryParse(reward, NumberStyles.Float, CultureInfo.InvariantCulture, out double legacyScore))
-            return KillFactor(legacyScore);
-
-        using var document = JsonDocument.Parse(reward);
-        var data = document.RootElement;
-        double score = data.GetProperty("Score").GetDouble();
-        if (useAffixWeights)
-        foreach (var entry in data.GetProperty("Affixes").EnumerateObject())
-        {
-            ushort hash = ushort.Parse(entry.Name, CultureInfo.InvariantCulture);
-            double contribution = entry.Value.GetDouble();
-            var bonus = MonsterAffixLoot.For(hash);
-            // The score from the module contains the original flat 15% for each affix.
-            score += contribution * (bonus.Quantity - BalanceData.LegacyBreachAffixQuantity);
-        }
-        return KillFactor(score);
-    }
-
-    static double KillFactor(double score) =>
-        double.IsFinite(score) && score >= 0 ? BalanceData.BreachBaseKillFactor + BalanceData.BreachMaxKillBonus * score / (BalanceData.BreachKillHalfScore + score) : 1;
-
-    static void AddCompletionCurrency(ItemDrops pool, int level, DropContext context, Random rng,
-        DropWeights? weights, double rolls, List<ItemDrops.Drop> drops)
-    {
-        int count = Count(rolls, rng);
-        for (int i = 0; i < count; i++)
-            if (pool.CurrencyDrop(level, rng, weights, context) is { } currency)
-                drops.Add(currency);
-    }
-
-    internal static (double ChestRolls, double CurrencyRolls) Budget(MapMods map, int tier, int explicitAffixes,
-        int altarQuantity, double killFactor, double challenge)
-    {
-        double quantity = Math.Max(0, 1 + map.Quantity / 100.0) * Math.Max(BalanceData.MinimumAltarFactor, 1 + altarQuantity / 100.0);
-        double currency = BalanceData.MoreCurrencyFactor(map);
-
-        // No map-progression bonus: only More Currency scales the budget.
-        double currencyBudget = Math.Max(0, currency);
-        return (Math.Min(BalanceData.BreachChestRollCap, quantity * BalanceData.BreachChestBaseRolls * challenge), Math.Min(BalanceData.BreachCurrencyRollCap, BalanceData.BreachCurrencyBaseRolls * quantity * currencyBudget * killFactor * challenge));
-    }
-
-    static int Count(double expected, Random rng)
-    {
         int whole = (int)expected;
         return whole + (rng.NextDouble() < expected - whole ? 1 : 0);
     }
