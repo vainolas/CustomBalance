@@ -67,24 +67,6 @@ static class BalanceData
 
 #region Map progression and item weights
 
-    internal const double FirstTierLootBonus = 0.75;
-    internal const double LootBonusPerTier = 0.10;
-    internal const int LastLootTier = 17;
-    internal const double LootBonusPerAdditionalAffix = 0.10;
-    internal const int BaseMapAffixCount = 4;
-    internal const double MapQuantityAndRarity = 1.5;
-    internal const double MapCardAndScarabWeight = 2;
-    internal const double MapCurrencyWeight = 2;
-    internal const double RareAndUniqueMapCurrencyWeight = 3;
-
-    internal const double OrdinaryCurrencyDifficulty = 1.464;
-    internal const double RiskCurrencyDifficulty = 2.167;
-    internal const double FullCurrencyWeightDifficulty = 2.43;
-    internal const double OrdinaryCurrencyPenalty = 0.95;
-    internal const double RiskCurrencyPenaltyReduction = 0.79;
-    internal const double RiskCurrencyPenalty = 0.16;
-    internal const double RareCurrencyWeightCutoff = 12;
-
     // LocalExile 0.8 world currency weights used as references for custom weighting curves.
     // The engine still supplies the available drop pool and applies its own level and league rules.
     internal static readonly IReadOnlyDictionary<string, double> NativeCurrencyWeights =

@@ -55,8 +55,7 @@ To play with Pantheon-touched as your only custom mechanic, enable **Pantheon-To
 
 ## Map Loot Progression
 
-- Map monster loot increases with map tier and the number of explicit map modifiers. More Currency reduces the additional tier bonus.
-- Currency, divination cards, and scarabs have separate adjustments. Rare currency weights are reduced more in easier maps and approach their reference weights as difficulty rises.
+- No artificial loot multipliers: map monster drops come only from the quantity and rarity of map and monster modifiers (with Map Affix Difficulty when that setting is on). Currency, card and scarab weights are the game's own.
 - Enables the additional scarab rules listed under **Scarab Changes** when both categories are on.
 
 ## Encounter Rewards
