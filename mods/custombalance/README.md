@@ -72,7 +72,8 @@ To play with Pantheon-touched as your only custom mechanic, enable **Pantheon-To
 ## Map Chisel Changes
 
 - The special chisels for currency, rarity, and scarabs add their respective reward bonuses and pack size. Applications stack on the same map.
-- Each Chisel of Avarice adds +35% More Currency, each Chisel of Procurement +100% rarity and each Chisel of Scarabs +100% scarabs, up to +10,000%. At +35% per Avarice, a full map without lucky drops returns about 30% more than its chisels cost.
+- A map takes at most **200 special chisels**, all kinds together. Every chisel-scaled affix grows from its rolled value to its cap over those 200 chisels, so each chisel makes the map harder and every map is equally hard at the same count. A chisel past 200 is refused and not consumed. With ClientExtender installed, the map tooltip shows `Chisels: N / 200`.
+- Chisels of Avarice add More Currency that grows faster than their cost: about +5,800% at 100 chisels and +17,400% at 200 (at most +20,000%). A full map without lucky drops returns about 1.5 times its chisels' cost at 20 chisels, 2 times at 100 and 3 times at 200, so stronger builds that run harder maps earn more. Each Chisel of Procurement adds +100% rarity and each Chisel of Scarabs +100% scarabs (at most +10,000%).
 - Each application strengthens eligible monster modifiers up to their individual limits. With **Scarab Changes** enabled, eligible modifiers added by Risk follow the same scaling.
 - A Scarab Chisel can add extra scarab rolls when the scarab bonus exceeds one guaranteed roll.
 - With ClientExtender installed, recognized affix lines on identified maps show their chisel-scaled values directly. Atlas and scarab effects are applied when the map opens.

@@ -26,9 +26,9 @@ static class AvariceScaling
             !item.Components.Contains("Map") && !item.Components.Contains("MapKey")) return null;
 
         List<ItemMod> display = [];
-        Add(CurrencyApplications, BalanceData.CurrencyChiselDisplayHash, BalanceData.CurrencyRewardPerChisel);
-        Add(RarityApplications, BalanceData.RarityChiselDisplayHash, BalanceData.RewardPerChisel);
-        Add(ScarabApplications, BalanceData.ScarabChiselDisplayHash, BalanceData.RewardPerChisel);
+        Add(BalanceData.CurrencyChiselDisplayHash, BalanceData.CurrencyChiselBonus(Applications(item, CurrencyApplications)));
+        Add(BalanceData.RarityChiselDisplayHash, BalanceData.ChiselBonus(Applications(item, RarityApplications)));
+        Add(BalanceData.ScarabChiselDisplayHash, BalanceData.ChiselBonus(Applications(item, ScarabApplications)));
         int steps = AffixSteps(Applications(item, CurrencyApplications)
             + Applications(item, RarityApplications) + Applications(item, ScarabApplications));
         if (steps > 0)
@@ -36,9 +36,8 @@ static class AvariceScaling
                 [MapChiselScaling.PreviewMarker - steps]));
         return display.Count > 0 ? display : null;
 
-        void Add(string key, ushort hash, int perChisel)
+        void Add(ushort hash, int bonus)
         {
-            int bonus = (int)BigInteger.Min(Applications(item, key) * perChisel, BalanceData.MaxRewardBonus);
             if (bonus > 0) display.Add(new ItemMod(ModSection.Hidden, hash, [bonus]));
         }
     }
@@ -58,11 +57,20 @@ static class AvariceScaling
             || !CurrencyEffects.IsMap(context.Target, targetType))
             return Task.CompletedTask;
 
+        if (TotalApplications(context.Target) >= MapChiselScaling.MaxChisels)
+        {
+            context.Refusal = $"This map already holds the maximum of {MapChiselScaling.MaxChisels} chisels.";
+            return Task.CompletedTask;
+        }
+
         var data = context.Target.ContentData?.ToDictionary() ?? new Dictionary<string, string>();
         data[key] = (Applications(context.Target, key) + 1).ToString(CultureInfo.InvariantCulture);
         context.Result = context.Target with { ContentData = data };
         return Task.CompletedTask;
     }
+
+    static BigInteger TotalApplications(Item item) => Applications(item, CurrencyApplications)
+        + Applications(item, RarityApplications) + Applications(item, ScarabApplications);
 
     static BigInteger Applications(Item item, string key) =>
         BigInteger.TryParse(item.ContentData?.GetValueOrDefault(key), NumberStyles.None,
@@ -79,30 +87,31 @@ static class AvariceScaling
         var count = currency + rarity + scarabs;
         if (count.IsZero) return;
 
-        decimal multiplier = AffixMultiplier(count);
+        int steps = AffixSteps(count);
         var mods = opening.Mods;
         var contributions = new Dictionary<uint, int>();
-        AddReward(Stat.MapCurrencyDropChancePlusPctFinalFromUberMod, currency, BalanceData.CurrencyRewardPerChisel);
-        AddReward(Stat.MapItemDropRarityPlusPct, rarity, BalanceData.RewardPerChisel);
-        AddReward(Stat.MapScarabDropChancePlusPctFinalFromUberMod, scarabs, BalanceData.RewardPerChisel);
+        AddReward(Stat.MapCurrencyDropChancePlusPctFinalFromUberMod, BalanceData.CurrencyChiselBonus(currency),
+            BalanceData.MaxCurrencyRewardBonus);
+        AddReward(Stat.MapItemDropRarityPlusPct, BalanceData.ChiselBonus(rarity), BalanceData.MaxRewardBonus);
+        AddReward(Stat.MapScarabDropChancePlusPctFinalFromUberMod, BalanceData.ChiselBonus(scarabs), BalanceData.MaxRewardBonus);
 
         // Leave room for the server's conversion from a bonus to a percentage of base pack size.
         long packSizeRoom = Math.Max(0L, (long)int.MaxValue - 100 - mods.PackSize);
-        int packSizeBonus = (int)BigInteger.Min(count * BalanceData.PackSizePerChisel, Math.Min(packSizeRoom, int.MaxValue));
+        int packSizeBonus = (int)BigInteger.Min(AffixSteps(count) * BalanceData.PackSizePerChisel, Math.Min(packSizeRoom, int.MaxValue));
         AddBonus(Stat.MapPackSizePlusPct, packSizeBonus);
 
         foreach (var (stat, value) in ExplicitAffixValues(mods))
-            AddBonus(stat, (int)(ScaleAffix(stat, value, multiplier) - value));
+            AddBonus(stat, (int)(ScaleAffix(stat, value, steps) - value));
 
         var updated = mods.WithFragmentStats(contributions).WithContentFlags(
             [AffixStepsFlag + AffixSteps(count).ToString(CultureInfo.InvariantCulture)]);
         if (!scarabs.IsZero) updated = updated.WithContentFlags([ScarabChiselFlag]);
         context.Opening = opening with { Mods = updated };
 
-        void AddReward(uint stat, BigInteger applications, int perChisel)
+        void AddReward(uint stat, int bonus, int maximum)
         {
-            long room = Math.Max(0L, (long)BalanceData.MaxRewardBonus - mods.Get(stat));
-            AddBonus(stat, (int)BigInteger.Min(applications * perChisel, Math.Min(room, int.MaxValue)));
+            long room = Math.Max(0L, (long)maximum - mods.Get(stat));
+            AddBonus(stat, (int)Math.Min(bonus, Math.Min(room, int.MaxValue)));
         }
 
         void AddBonus(uint stat, int bonus)
@@ -147,13 +156,13 @@ static class AvariceScaling
             + Applications(map, RarityApplications) + Applications(map, ScarabApplications);
         if (count.IsZero) return;
 
-        decimal multiplier = AffixMultiplier(count);
+        int steps = AffixSteps(count);
         var existing = ExplicitAffixValues(mods);
         foreach (uint stat in riskStats.Keys.ToArray())
         {
             long before = existing.GetValueOrDefault(stat);
             long after = before + riskStats[stat];
-            riskStats[stat] = checked((int)(ScaleAffix(stat, after, multiplier) - ScaleAffix(stat, before, multiplier)));
+            riskStats[stat] = checked((int)(ScaleAffix(stat, after, steps) - ScaleAffix(stat, before, steps)));
         }
     }
 
@@ -166,16 +175,14 @@ static class AvariceScaling
         return totals;
     }
 
-    static decimal AffixMultiplier(BigInteger count) => MapChiselScaling.Multiplier(AffixSteps(count));
+    static int AffixSteps(BigInteger count) => (int)BigInteger.Min(count, MapChiselScaling.MaxChisels);
 
-    static int AffixSteps(BigInteger count) => (int)BigInteger.Min(count, MapChiselScaling.MaxChiselScalingSteps);
-
-    static long ScaleAffix(uint stat, long value, decimal multiplier)
+    static long ScaleAffix(uint stat, long value, int steps)
     {
         if (ClientTables.TableOrEmpty("Stats").Row((int)stat - 1) is not { } row ||
             row.Text("Id") is not { } id ||
             !MapChiselScaling.IsEligible(id, row.Int("Semantics"), row.BoolOrNull("IsScalable") == true))
             return value;
-        return MapChiselScaling.Scale(id, value, multiplier);
+        return MapChiselScaling.Scale(id, value, steps);
     }
 }
