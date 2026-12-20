@@ -28,10 +28,12 @@ static class MapAndMonsterLoot
         }
 
         var effective = Game.MapModsOf(player) ?? map.Mods;
+        double difficultyQuantity = 1;
         if (settings.AffixLoot)
         {
             double bonus = BalanceData.DifficultyQuantityPerPoint * MapAffixDifficulty.Points(map.Mods, effective);
-            roll.Quantity *= 1 + bonus;
+            difficultyQuantity = 1 + bonus;
+            roll.Quantity *= difficultyQuantity;
             // The difficulty's rarity adds to the player's increased rarity, as increased rarity does in the game
             // (owner, December 21): the server multiplies the player's factor by the map's, so scale it by (p + d) / p.
             double playerRarity = PlayerRarityFactor(player, roll.Monster.Rarity);
@@ -42,8 +44,10 @@ static class MapAndMonsterLoot
             OtherScarabEffects.ApplyDrops(roll, map.Mods, monster);
         double conversionCorrection = settings.AffixLoot && monster is not null
             ? MonsterAffixLoot.Apply(roll, monster) : 1;
+        // The converted drops already hold the difficulty's quantity: the payout's own quantity factor leaves it out
+        // (December 21: one Brine King-touched rare on a 2 Risk map paid 122 Divine Orbs).
         if (touched)
-            PantheonLoot.ApplyConversion(roll, effective, conversionCorrection);
+            PantheonLoot.ApplyConversion(roll, effective, conversionCorrection / difficultyQuantity);
     }
 
     /// <summary>The player's item rarity factor as the server's kill roll counts it (its diminishing returns included,

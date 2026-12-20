@@ -83,7 +83,7 @@
       "type": "bool",
       "default": true,
       "label": "Loot Cleanup",
-      "description": "In a map with at least +1,000% More Currency, or hard enough (Risk scarabs, deadly affixes) that its difficulty multiplies monster item quantity by 8 or more, drops nobody picks up are never created: normal, magic and rare weapons, armour, jewellery and flasks (influenced, fractured, synthesised and six-linked ones are kept), uniques whose base is in the junk list, the cheap currencies in the currency junk list, and the low-tier scarabs and divination cards in their junk lists. Ranked orbs always drop."
+      "description": "In a map with at least +1,000% More Currency, or hard enough (Risk scarabs, deadly affixes) that its difficulty multiplies monster item quantity by 8 or more, drops nobody picks up are never created: normal, magic and rare weapons, armour, jewellery and flasks (influenced, fractured, synthesised and six-linked ones are kept), gems without quality (Vaal, Awakened, exceptional and corrupted ones are kept), non-unique jewels (not Abyss or Cluster) and tinctures, uniques whose base is in the junk list, the cheap currencies in the currency junk list, and the low-tier scarabs and divination cards in their junk lists. Ranked orbs always drop."
     },
     "junkUniqueBases": {
       "type": "list",
@@ -685,6 +685,8 @@
         "minLength": 1
       },
       "default": [
+        "Birth of the Three",
+        "Blessing of God",
         "A Chilling Wind",
         "A Dab of Ink",
         "A Dusty Memory",
