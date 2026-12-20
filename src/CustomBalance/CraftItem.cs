@@ -255,13 +255,15 @@ internal static class CraftItem
             : CurrencyCrafting.RankedPool(pool, items.Mods, draft.Source, draft.ItemLevel, type.Tags).Select(p => p.Mod);
         int generation = draft.Suffix ? 2 : 1;
         var list = mods.Where(m => m.GenerationType == generation).Distinct().ToList();
-        // Tier: rank by required level among the mods of the same family and generation.
+        // Tier: rank by required level, then by size (a negative stat like "-40 to Total Mana Cost" is better than -32),
+        // among the mods of the same family, generation and stats (Channelling and Non-Channelling mana cost share a
+        // family but are not tiers of each other).
         var tiers = new Dictionary<string, int>(StringComparer.Ordinal);
-        foreach (var group in list.GroupBy(m => FamilyKey(m)))
+        foreach (var group in list.GroupBy(m => FamilyKey(m) + "|" + string.Join(',', m.Stats.Select(s => s.Id))))
         {
             int tier = 1;
-            foreach (var m in group.OrderByDescending(m => m.Level).ThenByDescending(m => m.Stats.Sum(s => (long)s.Max)))
-                tiers[m.Id] = tier++;
+            foreach (var m in group.OrderByDescending(m => m.Level).ThenByDescending(m => m.Stats.Sum(s => (long)Math.Abs(s.Max))))
+                tiers[m.Id] = CurrencyCrafting.RankedTiers.TryGetValue(m.Id, out int ranked) ? ranked : tier++;
         }
         var result = list.Select(m => (m, tiers[m.Id], "")).ToList();
         // The stock source also offers the affixes no natural roll gives (December 19): Elevated, essence-only,
