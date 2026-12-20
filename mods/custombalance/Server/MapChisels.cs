@@ -26,9 +26,9 @@ static class AvariceScaling
             !item.Components.Contains("Map") && !item.Components.Contains("MapKey")) return null;
 
         List<ItemMod> display = [];
-        Add(CurrencyApplications, BalanceData.CurrencyChiselDisplayHash);
-        Add(RarityApplications, BalanceData.RarityChiselDisplayHash);
-        Add(ScarabApplications, BalanceData.ScarabChiselDisplayHash);
+        Add(CurrencyApplications, BalanceData.CurrencyChiselDisplayHash, BalanceData.CurrencyRewardPerChisel);
+        Add(RarityApplications, BalanceData.RarityChiselDisplayHash, BalanceData.RewardPerChisel);
+        Add(ScarabApplications, BalanceData.ScarabChiselDisplayHash, BalanceData.RewardPerChisel);
         int steps = AffixSteps(Applications(item, CurrencyApplications)
             + Applications(item, RarityApplications) + Applications(item, ScarabApplications));
         if (steps > 0)
@@ -36,9 +36,9 @@ static class AvariceScaling
                 [MapChiselScaling.PreviewMarker - steps]));
         return display.Count > 0 ? display : null;
 
-        void Add(string key, ushort hash)
+        void Add(string key, ushort hash, int perChisel)
         {
-            int bonus = (int)BigInteger.Min(Applications(item, key) * BalanceData.RewardPerChisel, BalanceData.MaxRewardBonus);
+            int bonus = (int)BigInteger.Min(Applications(item, key) * perChisel, BalanceData.MaxRewardBonus);
             if (bonus > 0) display.Add(new ItemMod(ModSection.Hidden, hash, [bonus]));
         }
     }
@@ -82,9 +82,9 @@ static class AvariceScaling
         decimal multiplier = AffixMultiplier(count);
         var mods = opening.Mods;
         var contributions = new Dictionary<uint, int>();
-        AddReward(Stat.MapCurrencyDropChancePlusPctFinalFromUberMod, currency);
-        AddReward(Stat.MapItemDropRarityPlusPct, rarity);
-        AddReward(Stat.MapScarabDropChancePlusPctFinalFromUberMod, scarabs);
+        AddReward(Stat.MapCurrencyDropChancePlusPctFinalFromUberMod, currency, BalanceData.CurrencyRewardPerChisel);
+        AddReward(Stat.MapItemDropRarityPlusPct, rarity, BalanceData.RewardPerChisel);
+        AddReward(Stat.MapScarabDropChancePlusPctFinalFromUberMod, scarabs, BalanceData.RewardPerChisel);
 
         // Leave room for the server's conversion from a bonus to a percentage of base pack size.
         long packSizeRoom = Math.Max(0L, (long)int.MaxValue - 100 - mods.PackSize);
@@ -99,10 +99,10 @@ static class AvariceScaling
         if (!scarabs.IsZero) updated = updated.WithContentFlags([ScarabChiselFlag]);
         context.Opening = opening with { Mods = updated };
 
-        void AddReward(uint stat, BigInteger applications)
+        void AddReward(uint stat, BigInteger applications, int perChisel)
         {
             long room = Math.Max(0L, (long)BalanceData.MaxRewardBonus - mods.Get(stat));
-            AddBonus(stat, (int)BigInteger.Min(applications * BalanceData.RewardPerChisel, Math.Min(room, int.MaxValue)));
+            AddBonus(stat, (int)BigInteger.Min(applications * perChisel, Math.Min(room, int.MaxValue)));
         }
 
         void AddBonus(uint stat, int bonus)

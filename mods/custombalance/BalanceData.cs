@@ -61,6 +61,9 @@ static class BalanceData
 
     internal const int MaxRewardBonus = 10_000;
     internal const int RewardPerChisel = 100;
+    /// <summary>More Currency per Chisel of Avarice: low enough that a full map without lucky drops returns about 30% more
+    /// than the chisels cost (measured at +100% per chisel: about 3.5 times the cost).</summary>
+    internal const int CurrencyRewardPerChisel = 35;
     internal const int PackSizePerChisel = 5;
 
 #endregion
