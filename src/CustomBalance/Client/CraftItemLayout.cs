@@ -140,6 +140,7 @@ internal static class CraftItemLayout
             uy += 38 + 14;
             c.Append(CbUi.Label("seed_label", RightX, uy, 300, 40, CbUi.BodyFont, CbUi.Gold, "MiddleLeft"));
             c.Append(CbUi.SearchBox("seed_box", RightX + 310, uy - 2, 200));
+            c.Append(CbUi.Chip("uupgrade", RightX + RightWidth - 560, uy, 210, 38));
             c.Append(CbUi.Chip("reroll", RightX + RightWidth - 340, uy, 160, 38));
             c.Append(CbUi.Chip("umaxall", RightX + RightWidth - 170, uy, 170, 38));
             uy += 38 + 16;
@@ -160,10 +161,13 @@ internal static class CraftItemLayout
                     end
 
                     """);
-                // A line with values to set leaves room for its controls; a fixed line spans the row (_full).
-                c.Append(CbUi.Label("urow" + i + "_name", RightX + 16, ry, RightWidth - 16 - 130 - 230 - 64 - 64 - 56, rowHeight, CbUi.SmallFont, CbUi.Magic));
-                c.Append(CbUi.Label("urow" + i + "_full", RightX + 16, ry, RightWidth - 32, rowHeight, CbUi.SmallFont, CbUi.Magic));
-                int rx = RightX + RightWidth - 10 - 64 - 8 - 64 - 8 - 230 - 8 - 130;
+                // A line with values to set leaves room for its controls; a fixed line spans the row (_full). An imported
+                // item's line ends with a delete chip (udel).
+                const int deleteWidth = 44;
+                c.Append(CbUi.Label("urow" + i + "_name", RightX + 16, ry, RightWidth - 16 - 130 - 230 - 64 - 64 - 56 - deleteWidth - 8, rowHeight, CbUi.SmallFont, CbUi.Magic));
+                c.Append(CbUi.Label("urow" + i + "_full", RightX + 16, ry, RightWidth - 32 - deleteWidth - 8, rowHeight, CbUi.SmallFont, CbUi.Magic));
+                c.Append(CbUi.Chip("udel" + i, RightX + RightWidth - 10 - deleteWidth, ry + 13, deleteWidth, 38));
+                int rx = RightX + RightWidth - 10 - deleteWidth - 8 - 64 - 8 - 64 - 8 - 230 - 8 - 130;
                 c.Append(CbUi.Label("urow" + i + "_range", rx, ry, 130, rowHeight, CbUi.TagFont, CbUi.Muted, "MiddleRight"));
                 c.Append(CbUi.SearchBox("uval" + i, rx + 138, ry + 10, 230));
                 c.Append(CbUi.Chip("umin" + i, rx + 138 + 238, ry + 13, 64, 38));

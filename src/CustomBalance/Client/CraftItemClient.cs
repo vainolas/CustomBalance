@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using LocalExile.Client.Sdk;
@@ -16,7 +17,21 @@ internal sealed class CraftItemClient(IClientContext context, Func<bool> enabled
     private const float SearchDelay = 0.4f;
     // A row holds two lines of the small font: a longer modifier text (a hybrid) is cut with "…" instead of spilling
     // over the next row. The preview shows it whole.
-    private const int EditableNameChars = 60, FullNameChars = 160;
+    private const int EditableNameChars = 44, FullNameChars = 120;
+    // A list row: two lines beside its tag (the left column is narrower than the affix column).
+    private const int LeftListChars = 58, AffixListChars = 110;
+    // A preview line longer than this goes onto two lines (cut at a space) instead of running over the next one.
+    private const int PreviewLineChars = 46;
+
+    /// <summary>A preview line, on two lines when it is long (cut at the last space that fits).</summary>
+    private static IEnumerable<string> Wrap(string text)
+    {
+        if (text.Length <= PreviewLineChars) { yield return text; yield break; }
+        int cut = text.LastIndexOf(' ', PreviewLineChars);
+        if (cut <= PreviewLineChars / 2) cut = PreviewLineChars;
+        yield return text[..cut].TrimEnd();
+        yield return Fit(text[cut..].TrimStart(), PreviewLineChars);
+    }
 
     private static string Fit(string text, int max)
     {
@@ -29,6 +44,8 @@ internal sealed class CraftItemClient(IClientContext context, Func<bool> enabled
     private IUiWindow? window;
     private bool open;
     private bool unique;
+    /// <summary>The editor holds an imported item: its lines can be deleted, and neither mode tab is lit.</summary>
+    private bool imported;
     private string title = "";
     private int itemLevel = 84, influences, source;
     private bool suffix, magic, maxRolls = true;
@@ -113,7 +130,7 @@ internal sealed class CraftItemClient(IClientContext context, Func<bool> enabled
             int row = i;
             panel.Require<IButton>("base" + i).Clicked += () =>
             {
-                if (baseKeys[row] is { Length: > 0 } key) Send((unique ? "unique " : "base ") + key);
+                if (baseKeys[row] is { Length: > 0 } key) Send((imported ? "uadd " : unique ? "unique " : "base ") + key);
             };
             panel.Require<IButton>("mod" + i).Clicked += () =>
             {
@@ -142,6 +159,7 @@ internal sealed class CraftItemClient(IClientContext context, Func<bool> enabled
         }
         panel.Require<IButton>("reroll").Clicked += () => Send("reroll");
         panel.Require<IButton>("umaxall").Clicked += () => Send("maxroll");
+        panel.Require<IButton>("uupgrade").Clicked += () => Send("uupgrade");
         for (int i = 0; i < CraftItem.UniqueVariants; i++)
         {
             int cell = i;
@@ -157,6 +175,7 @@ internal sealed class CraftItemClient(IClientContext context, Func<bool> enabled
             box.Submitted += value => Send("uset " + row + " " + value.Trim());
             panel.Require<IButton>("umin" + i).Clicked += () => Send("uset " + row + " min");
             panel.Require<IButton>("umax" + i).Clicked += () => Send("uset " + row + " max");
+            panel.Require<IButton>("udel" + i).Clicked += () => Send("udel " + row);
         }
         var baseSearch = panel.Require<ITextBox>("base_search");
         baseSearch.Placeholder = "Search a base or class (Ring, Bow, Jewel...)";
@@ -239,7 +258,8 @@ internal sealed class CraftItemClient(IClientContext context, Func<bool> enabled
             open = isOpen == "1";
             if (code == "3" && open) Open();
             if (!open) { window?.Close(); return true; }
-            unique = mode == "unique";
+            imported = mode == "imported";
+            unique = mode == "unique" || imported;
             // The U line follows the S line only while a unique is chosen.
             uniqueRows = [];
             variants = [];
@@ -282,7 +302,7 @@ internal sealed class CraftItemClient(IClientContext context, Func<bool> enabled
                 if (i < entries.Length && entries[i].Split(CraftItem.FieldSep) is [var key, var label, var tag, var on])
                 {
                     keys[i] = key;
-                    CbUiControls.SetRow(panel, id, true, label, tag,
+                    CbUiControls.SetRow(panel, id, true, Fit(label, mods ? AffixListChars : LeftListChars), tag,
                         on == "1" ? CbUiControls.RowState.Selected : CbUiControls.RowState.Normal);
                 }
                 else
@@ -307,9 +327,11 @@ internal sealed class CraftItemClient(IClientContext context, Func<bool> enabled
         static CbUiControls.RowState State(bool on) => on ? CbUiControls.RowState.Selected : CbUiControls.RowState.Normal;
         CbUiControls.SetText(panel, "subtitle", "Free test tool: build any base with chosen affixes, or any unique.");
         CbUiControls.SetRow(panel, "mode0", true, "Rare / magic item", "", State(!unique));
-        CbUiControls.SetRow(panel, "mode1", true, "Unique", "", State(unique));
-        CbUiControls.SetText(panel, "list_heading", unique ? "UNIQUE" : "BASE");
-        panel.Require<ITextBox>("base_search").Placeholder = unique ? "Search a unique or its base" : "Search a base or class (Ring, Bow, Jewel...)";
+        CbUiControls.SetRow(panel, "mode1", true, "Unique", "", State(unique && !imported));
+        // An imported item's left list offers the affixes to add to it.
+        CbUiControls.SetText(panel, "list_heading", imported ? "ADD AN AFFIX (CLICK TO ADD)" : unique ? "UNIQUE" : "BASE");
+        panel.Require<ITextBox>("base_search").Placeholder = imported ? "Search: text, Prefix, Suffix, III, Veiled, Elevated..."
+            : unique ? "Search a unique or its base" : "Search a base or class (Ring, Bow, Jewel...)";
         CbUiControls.SetRow(panel, "base_prev", true, "<", "");
         CbUiControls.SetRow(panel, "base_next", true, ">", "");
 
@@ -324,8 +346,9 @@ internal sealed class CraftItemClient(IClientContext context, Func<bool> enabled
         for (int i = 0; i < CraftItem.InfluenceNames.Length; i++)
             if (unique) panel.Require<IUiControl>("infl" + i).Visible = false;
             else CbUiControls.SetRow(panel, "infl" + i, true, CraftItem.InfluenceNames[i], "", State((influences & (1 << i)) != 0));
+        // An imported item keeps the source chips: they pick the page of affixes to add (Base, ranks I-V, Veiled, Elevated).
         for (int i = 0; i < CraftItem.SourceNames.Length; i++)
-            if (unique) panel.Require<IUiControl>("source" + i).Visible = false;
+            if (unique && !imported) panel.Require<IUiControl>("source" + i).Visible = false;
             else CbUiControls.SetRow(panel, "source" + i, true, CraftItem.SourceNames[i], "", State(source == i));
         foreach (string id in new[] { "kind0", "kind1", "mod_prev", "mod_next" })
             if (unique) panel.Require<IUiControl>(id).Visible = false;
@@ -351,7 +374,9 @@ internal sealed class CraftItemClient(IClientContext context, Func<bool> enabled
                 CbUiControls.SetRow(panel, "sel" + i, true, line, kind == "P" ? "Prefix" : "Suffix");
             else CbUiControls.SetRow(panel, "sel" + i, false);
         }
-        if (unique && selected.Length == 0)
+        if (imported)
+            CbUiControls.SetText(panel, "status", status.Length > 0 ? status : "Click an affix on the left to add it, X to delete a line, type a value to change it.");
+        else if (unique && selected.Length == 0)
             CbUiControls.SetText(panel, "status", status.Length > 0 ? status : "Uniques keep their own modifiers; Max gives their best rolls.");
         else CbUiControls.SetText(panel, "status", status);
         rendering = false;
@@ -383,15 +408,22 @@ internal sealed class CraftItemClient(IClientContext context, Func<bool> enabled
         }
         if (editing)
         {
+            // An imported item's affixes all go to the chosen source page's best tier (ranked currencies I-V …).
+            if (imported) CbUiControls.SetRow(panel, "uupgrade", true, "Upgrade to " + CraftItem.SourceNames[Math.Clamp(source, 0, CraftItem.SourceNames.Length - 1)], "");
+            else CbUiControls.SetRow(panel, "uupgrade", false);
             CbUiControls.SetRow(panel, "reroll", true, "Reroll", "");
             CbUiControls.SetRow(panel, "umaxall", true, "Max rolls", "", State(maxRolls));
         }
         else
         {
+            CbUiControls.SetRow(panel, "uupgrade", false);
             CbUiControls.SetRow(panel, "reroll", false);
             CbUiControls.SetRow(panel, "umaxall", false);
         }
         panel.Require<IUiControl>("uniq_heading").Visible = editing;
+        if (editing) CbUiControls.SetText(panel, "uniq_heading", imported
+            ? "IMPORTED ITEM: TYPE VALUES AND PRESS ENTER, MIN / MAX, OR X TO DELETE A LINE"
+            : "MODIFIERS: TYPE VALUES AND PRESS ENTER, OR USE MIN / MAX");
         for (int i = 0; i < CraftItem.UniqueRows; i++)
         {
             bool shown = editing && i < uniqueRows.Length && uniqueRows[i].Length == 4;
@@ -402,6 +434,8 @@ internal sealed class CraftItemClient(IClientContext context, Func<bool> enabled
             panel.Require<IUiControl>("urow" + i + "_range").Visible = editable;
             panel.Require<IUiControl>("uval" + i).Visible = editable;
             panel.Require<IUiControl>("uval" + i + "_line").Visible = editable;
+            if (shown && imported) CbUiControls.SetRow(panel, "udel" + i, true, "X", "");
+            else CbUiControls.SetRow(panel, "udel" + i, false);
             if (shown) CbUiControls.SetText(panel, editable ? "urow" + i + "_name" : "urow" + i + "_full",
                 Fit(uniqueRows[i][0], editable ? EditableNameChars : FullNameChars));
             if (editable)
@@ -444,13 +478,13 @@ internal sealed class CraftItemClient(IClientContext context, Func<bool> enabled
         CbUiControls.SetText(panel, "preview_base", name == baseName ? "" : baseName, colour);
         CbUiControls.SetText(panel, "preview_ilvl", $"Item Level: {level}");
         int line = 0;
-        foreach (string text in implicits)
+        foreach (string text in implicits.SelectMany(Wrap))
             if (line < CraftItemLayout.PreviewLines) CbUiControls.SetText(panel, "preview_line" + line++, text, CbUi.Magic);
         if (implicits.Length > 0 && explicits.Length > 0 && line < CraftItemLayout.PreviewLines)
             CbUiControls.SetText(panel, "preview_line" + line++, "-  -  -  -  -  -  -  -", CbUi.Muted);
-        foreach (string text in explicits)
+        foreach (string text in explicits.SelectMany(Wrap))
             if (line < CraftItemLayout.PreviewLines)
-                CbUiControls.SetText(panel, "preview_line" + line++, text, rarity == "unique" ? CbUi.Magic : CbUi.Magic);
+                CbUiControls.SetText(panel, "preview_line" + line++, text, CbUi.Magic);
         while (line < CraftItemLayout.PreviewLines) CbUiControls.SetText(panel, "preview_line" + line++, "");
         if (art is not null && artPath != artKey)
         {

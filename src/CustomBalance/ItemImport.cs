@@ -298,7 +298,7 @@ internal static class ItemImport
         string text = Regex.Replace(line, @"\{[^}]*\}", "");
         // The game's advanced copy (Ctrl+Alt+C) writes the rolled value with its tier's range after it: "728(562-770)".
         // The value is the roll; the range is dropped (read as PoB's "(min-max)", it was glued on: 728770).
-        text = Regex.Replace(text, @"(?<=\d)\(-?[\d.]+-(-?[\d.]+)\)", "");
+        text = Regex.Replace(text, @"(?<=\d)\(-?[\d.]+(?:-(-?[\d.]+))?\)", ""); // "-2(1)": the unscaled value
         return Regex.Replace(text, @"\((-?[\d.]+)-(-?[\d.]+)\)", m =>
         {
             double lo = double.Parse(m.Groups[1].Value, CultureInfo.InvariantCulture), hi = double.Parse(m.Groups[2].Value, CultureInfo.InvariantCulture);
@@ -571,6 +571,13 @@ internal static class ItemImport
         .OrderBy(m => m.Id.StartsWith("CustomBalance", StringComparison.Ordinal) ? 0 : 1)
         .ThenBy(m => m.Id.StartsWith("CustomBalance", StringComparison.Ordinal) ? m.Hash : 0);
     const int MonsterDomain = 3;
+
+    /// <summary>A notable's name from its graph id (an anoint's "Allocates …" line).</summary>
+    internal static string? NotableName(int graph)
+    {
+        NotableGraphId("");
+        return notables!.FirstOrDefault(kv => kv.Value == graph).Key;
+    }
 
     static int? NotableGraphId(string name)
     {
