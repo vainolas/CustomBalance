@@ -98,11 +98,17 @@ internal static class CraftItemLayout
         int leftBottom = y + 2 * (38 + 10);
 
         // ---- Right column ----
-        int sources = CraftItem.SourceNames.Length;
-        int sourceWidth = (RightWidth - (sources - 1) * Gap) / sources;
-        for (int i = 0; i < sources; i++)
-            c.Append(CbUi.Chip("source" + i, RightX + i * (sourceWidth + Gap), top, sourceWidth, 38,
+        // Base, Veiled and Elevated first (December 20), wider for their names, then ranks I-V.
+        int[] sourceOrder = [0, CraftItem.VeiledSource, CraftItem.ElevatedSource, 1, 2, 3, 4, 5];
+        int[] sourceWidths = [110, 110, 130, 92, 92, 92, 92, 92];
+        int sourceX = RightX;
+        for (int slot = 0; slot < sourceOrder.Length; slot++)
+        {
+            int i = sourceOrder[slot];
+            c.Append(CbUi.Chip("source" + i, sourceX, top, sourceWidths[slot], 38,
                 accent: i is >= 1 and <= 5 ? HarvestRankedLayout.RankColours[i - 1] : null));
+            sourceX += sourceWidths[slot] + Gap;
+        }
         y = top + 58;
         c.Append(CbUi.Caption("mod_heading", RightX, y, RightWidth, "AFFIXES"));
         y += 24;
@@ -140,7 +146,7 @@ internal static class CraftItemLayout
             uy += 38 + 14;
             c.Append(CbUi.Label("seed_label", RightX, uy, 300, 40, CbUi.BodyFont, CbUi.Gold, "MiddleLeft"));
             c.Append(CbUi.SearchBox("seed_box", RightX + 310, uy - 2, 200));
-            c.Append(CbUi.Chip("uupgrade", RightX + RightWidth - 560, uy, 210, 38));
+            c.Append(CbUi.Chip("uupgrade", RightX + RightWidth - 640, uy, 290, 38));
             c.Append(CbUi.Chip("reroll", RightX + RightWidth - 340, uy, 160, 38));
             c.Append(CbUi.Chip("umaxall", RightX + RightWidth - 170, uy, 170, 38));
             uy += 38 + 16;
