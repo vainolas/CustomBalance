@@ -18,11 +18,15 @@ public sealed class CustomBalanceClient : IClientMod
             BalanceData.InstabilityBreaches.ToString(CultureInfo.InvariantCulture)),
         (BalanceData.RiskScarabId, new(@"(?<=\bArea has )\d+(?= additional random Modifiers?\b)", Options),
             BalanceData.RiskModifiersPerScarab.ToString(CultureInfo.InvariantCulture)),
-        (BalanceData.RiskScarabId, new(@"(?<=\bLimit: )1\b", Options),
+        // The native property line wraps its value in colour markup ("Limit: <default>{1}").
+        (BalanceData.RiskScarabId, new(@"(?<=\bLimit:\s*(?:<[^<>{}]+>\{)?)1(?=\}|\b)", Options),
             BalanceData.RiskScarabLimit.ToString(CultureInfo.InvariantCulture)),
         (BalanceData.WispsScarabId, new(@"(?<=\bEmpowered by )2,?000(?= Wildwood Wisps\b)", Options),
             (BalanceData.NativeWildwoodWisps + BalanceData.ExtraWildwoodWisps).ToString(CultureInfo.InvariantCulture)),
     ];
+
+    private static readonly Regex LimitLabel = new(@"^\s*Limit:?\s*$", Options);
+    private static readonly Regex SplitLimitValue = new(@"(?<=^\s*(?:<[^<>{}]+>\{)?)1(?=\}?\s*$)", Options);
 
     public void Load(IClientContext context)
     {
@@ -50,12 +54,19 @@ public sealed class CustomBalanceClient : IClientMod
 
             var pending = new Queue<IUiControl>();
             pending.Enqueue(popup);
+            bool limitLabel = false;
             for (int visited = 0; pending.Count > 0 && visited < 128; visited++)
             {
                 var control = pending.Dequeue();
                 string original = control.Text, revised = original;
                 foreach (var (_, line, value) in lines)
                     revised = line.Replace(revised, value, 1);
+                // A property whose label and value are separate controls: the value right after "Limit:".
+                if (limitLabel && string.Equals(item, BalanceData.RiskScarabId, StringComparison.OrdinalIgnoreCase))
+                    revised = SplitLimitValue.Replace(revised,
+                        BalanceData.RiskScarabLimit.ToString(CultureInfo.InvariantCulture), 1);
+                if (!string.IsNullOrWhiteSpace(original))
+                    limitLabel = LimitLabel.IsMatch(original);
                 if (revised != original)
                     control.Text = revised;
                 foreach (var child in control.Children)
