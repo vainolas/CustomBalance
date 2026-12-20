@@ -23,7 +23,8 @@ public sealed class CustomBalance : IMod
         if (settings.AdvancedCrafting && settings.RankedHarvest) HarvestRanked.Register(mod);
         if (settings.AdvancedCrafting && settings.RankedShop) RankedShop.Register(mod);
         // Before ground stacking: a discarded drop never joins a stack.
-        if (settings.LootCleanup) LootCleanup.Register(mod, settings.JunkUniqueBases, settings.JunkCurrencies);
+        if (settings.LootCleanup) LootCleanup.Register(mod, settings.JunkUniqueBases,
+            settings.JunkCurrencies.Concat(settings.JunkScarabs).Concat(settings.JunkDivinationCards));
         if (settings.GroundStacking) GroundStacking.Register(mod);
         if (settings.CraftItem) CraftItem.Register(mod);
         GemLevelDisplay.Register(mod);
@@ -56,6 +57,8 @@ public sealed class CustomBalanceSettings
     public bool LootCleanup { get; set; }
     public List<string> JunkUniqueBases { get; set; } = [];
     public List<string> JunkCurrencies { get; set; } = [];
+    public List<string> JunkScarabs { get; set; } = [];
+    public List<string> JunkDivinationCards { get; set; } = [];
     public bool CraftItem { get; set; }
     public bool PobImport { get; set; }
 }

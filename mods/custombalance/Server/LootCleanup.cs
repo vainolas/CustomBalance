@@ -7,8 +7,8 @@ using GameServer.Core.Protocol.Instance;
 /// Loot cleanup: in a map with at least +1,000% More Currency, drops nobody picks up are never created, so neither the server
 /// nor the client's loot filter handles thousands of labels after every pack. Removed: normal, magic and rare weapons,
 /// armour, jewellery and flasks (influenced, fractured, synthesised and six-linked ones are kept), uniques whose base is in
-/// the junk list (corrupted and Foulborn ones are kept), and the cheap currencies in the currency junk list. Custom Balance's
-/// ranked orbs are other item types and always drop.
+/// the junk list (corrupted and Foulborn ones are kept), and the cheap currencies, low-tier scarabs and low-tier divination
+/// cards in their junk lists. Custom Balance's ranked orbs are other item types and always drop.
 /// </summary>
 static class LootCleanup
 {
@@ -23,26 +23,26 @@ static class LootCleanup
         "LifeFlask", "ManaFlask", "HybridFlask", "UtilityFlask",
     };
 
+    /// <param name="junkStackables">Currencies, scarabs and divination cards removed by exact name.</param>
     internal static void Register(IModContext mod, IReadOnlyCollection<string> junkUniqueBases,
-        IReadOnlyCollection<string> junkCurrencies)
+        IEnumerable<string> junkStackables)
     {
         var junkUniques = new HashSet<string>(junkUniqueBases, StringComparer.Ordinal);
-        var junkCurrencyNames = new HashSet<string>(junkCurrencies, StringComparer.Ordinal);
+        var junkNames = new HashSet<string>(junkStackables, StringComparer.Ordinal);
         GameEvents.GroundItemClaiming.Add(mod.Manifest.Id,
-            (player, drop) => IsJunk(player, drop, junkUniques, junkCurrencyNames));
+            (player, drop) => IsJunk(player, drop, junkUniques, junkNames));
     }
 
     /// <summary>True claims the drop: it is discarded before it ever lies on the ground.</summary>
     static bool IsJunk(Player player, WorldItemObject drop, HashSet<string> junkUniques,
-        HashSet<string> junkCurrencies)
+        HashSet<string> junkNames)
     {
         if (drop.PlayerDropped || Game.MapModsOf(player) is not { } mods
             || BalanceData.MoreCurrencyFactor(mods) < MinimumMoreCurrencyFactor
             || Game.ItemsFor(player).ByHash(drop.Item.TypeHash) is not { } type)
             return false;
 
-        if (junkCurrencies.Contains(type.Name)) return true;
-        if (!EquipmentClasses.Contains(type.Class)) return false;
+        if (!EquipmentClasses.Contains(type.Class)) return junkNames.Contains(type.Name);
 
         var item = drop.Item;
         if (item.Rarity == ItemRarity.Unique)
