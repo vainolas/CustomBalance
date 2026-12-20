@@ -477,6 +477,10 @@ static class CurrencyCrafting
     /// <see cref="Register"/> ran). Ranked Harvest crafts use it too.</summary>
     internal static RankedPoolFunc? RankedPool;
 
+    /// <summary>Each ranked affix's tier in its series, 1 the best (Craft Item labels it; tiers of equal values keep
+    /// their own number and weight).</summary>
+    internal static IReadOnlyDictionary<string, int> RankedTiers = new Dictionary<string, int>();
+
     /// <summary>Without <paramref name="craftTags"/> (Harvest) only the normal series roll: Jun's unveiled families need the
     /// Veiled orbs and the Elevated series the ranked orbs (December 19 and 20; the orbs call AdjustPool with
     /// <c>elevated</c>). Craft Item passes
@@ -509,6 +513,10 @@ static class CurrencyCrafting
         }
         var generatedMembers = LoadGeneratedFamilies(mod, catalog, families);
         var rankedMods = families.SelectMany(family => family.Series).SelectMany(mods => mods).ToArray();
+        var rankedTiers = new Dictionary<string, int>(StringComparer.Ordinal);
+        foreach (var series in families.SelectMany(family => family.Series))
+            for (int i = 0; i < series.Length; i++) rankedTiers[series[i].Id] = series.Length - i;
+        RankedTiers = rankedTiers;
         if (rankedMods.Select(tier => tier.Hash).Distinct().Count() != rankedMods.Length ||
             rankedMods.Any(tier => catalog.Mods.ByHash(tier.Hash) is not null))
             throw new InvalidOperationException("Currency Crafting requires free modifier identifiers.");
