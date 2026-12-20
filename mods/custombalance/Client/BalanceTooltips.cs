@@ -210,6 +210,7 @@ internal static class BalanceTooltips
             {
                 BalanceData.ScarabChiselDisplayHash => ("More Scarabs", "more Scarabs found"),
                 BalanceData.RarityChiselDisplayHash => ("Item Rarity", "increased Rarity of Items found"),
+                BalanceData.DivinationChiselDisplayHash => ("More Divination Cards", "more Divination Cards found"),
                 _ => ("", ""),
             };
             if (heading.Length == 0) continue;
