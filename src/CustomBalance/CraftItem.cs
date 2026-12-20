@@ -777,6 +777,12 @@ internal static class CraftItem
         return lines.Count > 0 ? string.Join(", ", lines) : mod.Id;
     }
 
+    /// <summary>Stats the server's stat descriptions lack but the client words: their tooltip line.</summary>
+    static readonly Dictionary<string, string> Unworded = new(StringComparer.Ordinal)
+    {
+        ["%_of_your_and_your_minions_damage_cannot_be_reflected"] = "{0}% of Hit Damage from you and your Minions cannot be Reflected",
+    };
+
     /// <summary>A mod's lines as the client shows them, one per tooltip line.</summary>
     internal static IEnumerable<string> WordLines(ModCatalog.Mod mod, bool max = false)
     {
@@ -786,7 +792,16 @@ internal static class CraftItem
         {
             if (used.Contains(i)) continue;
             string statName = Program.Stats.Name(mod.Stats[i].Id);
-            if (Descriptions.For(statName) is not { } description) continue;
+            if (Descriptions.For(statName) is not { } description)
+            {
+                if (Unworded.TryGetValue(statName, out var words))
+                {
+                    var s = mod.Stats[i];
+                    int lo = max ? s.Max : s.Min;
+                    lines.Add(string.Format(words, lo == s.Max ? $"{lo}" : $"({lo}-{s.Max})"));
+                }
+                continue;
+            }
             var indexes = description.Stats.Select(s => mod.Stats.ToList().FindIndex(x => Program.Stats.Name(x.Id) == s)).ToList();
             foreach (int index in indexes) if (index >= 0) used.Add(index);
             var mins = indexes.Select(x => x >= 0 ? (max ? mod.Stats[x].Max : mod.Stats[x].Min) : 0).ToArray();

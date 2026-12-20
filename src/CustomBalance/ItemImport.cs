@@ -499,10 +499,10 @@ internal static class ItemImport
         return item is null ? new(null, name, unmatched, error ?? "Could not build the item.") : new(item, name, unmatched, null);
     }
 
-    /// <summary>Lines Path of Building words its own way (an "inverted" essence mod): the mod they are.</summary>
+    /// <summary>Lines whose stat has no entry in the server's stat descriptions (the client words them itself): the mod they are.</summary>
     static readonly (Regex Line, string Mod)[] Aliases =
     [
-        (new(@"^(\d+)% of Hit Damage from you and your Minions cannot be Reflected$", RegexOptions.IgnoreCase), "DamageCannotBeReflectedPercentEssence1Inverted"),
+        (new(@"^(\d+)% of Hit Damage from you and your Minions cannot be Reflected$", RegexOptions.IgnoreCase), "DamageCannotBeReflectedPercentEssence1"),
     ];
 
     /// <summary>The aliased lines' mods (values from the line), taking those lines out.</summary>
