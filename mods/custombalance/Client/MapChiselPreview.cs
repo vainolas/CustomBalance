@@ -45,16 +45,28 @@ internal sealed class MapChiselPreview(IClientContext context) : IDisposable
 
         var inventory = context.Game.Inventory;
         int steps = 0;
+        var kinds = new int[MapChiselScaling.ChiselKindNames.Length];
+        int cardBonus = 0;
         foreach (var mod in inventory.GetItemMods(tooltip.Item.EntityHandle, ItemModKindMask.Hidden))
         {
-            if (mod.Hash16 != MapChiselScaling.PreviewHash || mod.Values is not [var value]) continue;
+            if (mod.Values is not [var value]) continue;
+            if (mod.Hash16 == BalanceData.DivinationChiselDisplayHash) { cardBonus = value; continue; }
+            if (mod.Hash16 != MapChiselScaling.PreviewHash) continue;
             if (value >= MapChiselScaling.PreviewMarker - MapChiselScaling.MaxChisels &&
                 value < MapChiselScaling.PreviewMarker)
                 steps = MapChiselScaling.PreviewMarker - value;
+            int offset = MapChiselScaling.KindCountMarker - value;
+            if (offset > 0 && offset / 1_000 < kinds.Length && offset % 1_000 is > 0 and var count)
+                kinds[offset / 1_000] = count;
         }
         if (steps == 0) return [];
-        IReadOnlyList<TooltipSection> chiselCount =
-            [new TooltipSection([new TooltipLine($"Chisels: {steps} / {MapChiselScaling.MaxChisels}")])];
+        // The header already shows each kind's bonus but the cards', which has no header line.
+        var countLines = new List<TooltipLine> { new($"Chisels: {steps} / {MapChiselScaling.MaxChisels}") };
+        for (int kind = 0; kind < kinds.Length; kind++)
+            if (kinds[kind] > 0)
+                countLines.Add(new TooltipLine($"  {MapChiselScaling.ChiselKindNames[kind]}: {kinds[kind]}"
+                    + (kind == 3 && cardBonus > 0 ? $" ({cardBonus}% more Divination Cards)" : "")));
+        IReadOnlyList<TooltipSection> chiselCount = [new TooltipSection(countLines)];
         if (!tooltip.Item.IsIdentified) return chiselCount;
 
         var dat = context.Game.DatTables;

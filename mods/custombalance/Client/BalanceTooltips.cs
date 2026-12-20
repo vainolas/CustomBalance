@@ -57,7 +57,7 @@ internal static class BalanceTooltips
         IReadOnlyList<TooltipSection> Apply(bool scanVisible)
         {
             if (tracked.HasFlag(Rewrite.Dissipation)) return AdjustDissipation(context, trackedPopup, trackedBase, scanVisible);
-            if (tracked.HasFlag(Rewrite.MapChisels)) return MapChiselBonuses(context, trackedEntity, trackedPopup);
+            if (tracked.HasFlag(Rewrite.MapChisels)) return [];
             if (tracked.HasFlag(Rewrite.AilmentChance)) ShowAilmentChances(context, trackedEntity, trackedPopup, scanVisible);
             if (tracked.HasFlag(Rewrite.Legendary)) return ColorLegendaryLines(context, trackedEntity, trackedPopup, scanVisible);
             return [];
@@ -196,42 +196,6 @@ internal static class BalanceTooltips
         if (!replacedHits) extra.Add(new TooltipLine($"{percent}% more Damage with Hits per additional Energy"));
         if (!replacedAilments) extra.Add(new TooltipLine($"{percent}% more Damage with Ailments per additional Energy"));
         return extra.Count == 0 ? [] : [new TooltipSection(extra)];
-    }
-
-    private static IReadOnlyList<TooltipSection> MapChiselBonuses(IClientContext context, nint entity, nint popupHandle)
-    {
-        var lines = new List<TooltipLine>();
-        var controls = popupHandle != 0 && context.Game.Ui.WrapControl(popupHandle) is { } popup
-            ? TooltipControls(popup) : [];
-        foreach (var mod in context.Game.Inventory.GetItemMods(entity, ItemModKindMask.Hidden))
-        {
-            if (mod.Values is not [> 0 and var bonus]) continue;
-            var (heading, effect) = mod.Hash16 switch
-            {
-                BalanceData.ScarabChiselDisplayHash => ("More Scarabs", "more Scarabs found"),
-                BalanceData.RarityChiselDisplayHash => ("Item Rarity", "increased Rarity of Items found"),
-                BalanceData.DivinationChiselDisplayHash => ("More Divination Cards", "more Divination Cards found"),
-                _ => ("", ""),
-            };
-            if (heading.Length == 0) continue;
-
-            string value = bonus.ToString(CultureInfo.InvariantCulture);
-            var label = new Regex($@"(?<value>\b{Regex.Escape(heading)}\s*:\s*\+?[\d,.]+%)(?:\s*\(Chisels: \+\d+%\))?",
-                RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
-            bool found = false;
-            foreach (var control in controls)
-            {
-                string text = control.Text;
-                string revised = label.Replace(text, match =>
-                {
-                    found = true;
-                    return $"{match.Groups["value"].Value} (Chisels: +{value}%)";
-                });
-                if (revised != text) control.Text = revised;
-            }
-            if (!found) lines.Add(new TooltipLine($"{value}% {effect} from Chisels"));
-        }
-        return lines.Count == 0 ? [] : [new TooltipSection(lines)];
     }
 
     // Legendary implicits are drawn in red so they stand apart from native and Synthesis implicits.
