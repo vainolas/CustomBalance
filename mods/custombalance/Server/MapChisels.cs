@@ -21,6 +21,111 @@ static class AvariceScaling
         GameEvents.Drops.Add(mod.Manifest.Id, AddOverflowScarabs);
         GameEvents.Drops.Add(mod.Manifest.Id, AddOverflowCards);
         GameEvents.ItemExtraMods.Add(mod.Manifest.Id, ChiselTooltipMods);
+        GameEvents.Command(mod.Manifest.Id, "chisel",
+            "/chisel <count|max> [avarice|procurement|scarabs|divination]: puts that many Maven's Chisels on every map in "
+            + "your inventory (up to 200 per map), paid from your inventory and stash", BulkChisel);
+    }
+
+    static readonly (string[] Names, string Suffix, string Key, string Label)[] ChiselKinds =
+    [
+        (["avarice", "currency"], "Currency", CurrencyApplications, "Avarice"),
+        (["procurement", "rarity"], "Rarity", RarityApplications, "Procurement"),
+        (["scarabs", "scarab"], "Scarabs", ScarabApplications, "Scarabs"),
+        (["divination", "cards", "card"], "DivinationCards", DivinationApplications, "Divination"),
+    ];
+
+    /// <summary>/chisel: the same chisel use as a click (same rules and the 200 cap), for every map in the main inventory at
+    /// once. The chisels are paid from the inventory, then the stash, in the same transaction as the maps' changes.</summary>
+    static async Task BulkChisel(Player player, string[] args)
+    {
+        var who = Program.PlayerOf(player);
+        string usage = "Usage: /chisel <count|max> [avarice|procurement|scarabs|divination] (avarice by default).";
+        if (args.Length is < 1 or > 2) { await who.Tell(usage); return; }
+        bool fill = args[0].Equals("max", StringComparison.OrdinalIgnoreCase);
+        int wanted = MapChiselScaling.MaxChisels;
+        if (!fill && (!int.TryParse(args[0], NumberStyles.None, CultureInfo.InvariantCulture, out wanted) || wanted < 1))
+        {
+            await who.Tell(usage);
+            return;
+        }
+        string kindName = args.Length > 1 ? args[1].ToLowerInvariant() : "avarice";
+        if (ChiselKinds.FirstOrDefault(kind => kind.Names.Contains(kindName)) is not { Key: not null } kind)
+        {
+            await who.Tell(usage);
+            return;
+        }
+
+        var catalog = Game.ItemsFor(player);
+        if (catalog.Find(CurrencyPrefix + kind.Suffix) is not { } chisel)
+        {
+            await who.Tell($"Maven's Chisel of {kind.Label} is not available.");
+            return;
+        }
+        var items = Game.ItemsOf(player);
+        var stash = Game.PersonalStashOf(player);
+        long owned = (long)items.Count(PlayerInventories.MainInventory, chisel.Hash) + stash.CountOf(chisel.Hash);
+
+        // Each map takes what it still has room for, in inventory order, while the chisels last.
+        var plan = new List<(uint Id, int Count)>();
+        long left = owned;
+        foreach (var entry in items.Items(PlayerInventories.MainInventory))
+        {
+            if (left <= 0) break;
+            var map = entry.Item;
+            if (map is { Corrupted: true } or { Mirrored: true } or { Vestigial: true }
+                || catalog.ByHash(map.TypeHash) is not { } type || !CurrencyEffects.IsMap(map, type))
+                continue;
+            long room = MapChiselScaling.MaxChisels - (long)BigInteger.Min(TotalApplications(map), MapChiselScaling.MaxChisels);
+            int count = (int)Math.Min(Math.Min(room, wanted), left);
+            if (count <= 0) continue;
+            plan.Add((entry.Id, count));
+            left -= count;
+        }
+        if (plan.Count == 0)
+        {
+            await who.Tell(owned == 0 ? $"You have no Maven's Chisel of {kind.Label} in your inventory or stash."
+                : "No map in your inventory can take more chisels (corrupted, mirrored or already at 200).");
+            return;
+        }
+
+        int total = plan.Sum(step => step.Count);
+        var changed = new List<InventoryItem>();
+        bool paid;
+        try
+        {
+            paid = await Program.WorldOf(player).PayCurrency(chisel.Hash, total, 0, () =>
+            {
+                changed.Clear();
+                foreach (var (id, count) in plan)
+                    if (items.Change(PlayerInventories.MainInventory, id, map => AddApplications(map, kind.Key, count)) is { } done)
+                        changed.Add(done);
+                    else throw new InvalidOperationException("A map left the inventory.");
+                return true;
+            }, $"Custom Balance /chisel: {total} {kind.Label}");
+        }
+        catch (InvalidOperationException)
+        {
+            await who.Tell("A map moved while the chisels were applied. Nothing was spent; try again.");
+            return;
+        }
+        if (!paid)
+        {
+            await who.Tell($"Not enough Maven's Chisels of {kind.Label}: {total} needed.");
+            return;
+        }
+        if (changed.Count > 0)
+            await Program.Send(player, InstanceItems.InventoryChange(PlayerInventories.InventoryId(PlayerInventories.MainInventory),
+                items.NextRevision(PlayerInventories.MainInventory), [.. changed.Select(item => item.Id)], changed),
+                $"Custom Balance /chisel: {changed.Count} map(s)");
+        string capped = !fill && plan.Any(step => step.Count < wanted) ? " Some maps were capped at 200 chisels or the chisels ran out." : "";
+        await who.Tell($"Put {total} Maven's Chisel{(total == 1 ? "" : "s")} of {kind.Label} on {plan.Count} map{(plan.Count == 1 ? "" : "s")}.{capped}");
+    }
+
+    static Item AddApplications(Item map, string key, int count)
+    {
+        var data = map.ContentData?.ToDictionary() ?? new Dictionary<string, string>();
+        data[key] = (Applications(map, key) + count).ToString(CultureInfo.InvariantCulture);
+        return map with { ContentData = data };
     }
 
     static IReadOnlyList<ItemMod>? ChiselTooltipMods(Item item)
@@ -69,9 +174,7 @@ static class AvariceScaling
             return Task.CompletedTask;
         }
 
-        var data = context.Target.ContentData?.ToDictionary() ?? new Dictionary<string, string>();
-        data[key] = (Applications(context.Target, key) + 1).ToString(CultureInfo.InvariantCulture);
-        context.Result = context.Target with { ContentData = data };
+        context.Result = AddApplications(context.Target, key, 1);
         return Task.CompletedTask;
     }
 
