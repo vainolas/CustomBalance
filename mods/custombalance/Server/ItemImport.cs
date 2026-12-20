@@ -719,13 +719,32 @@ internal static class ItemImport
     static string Sockets(string pob) => string.Join(' ', pob.Split(' ', StringSplitOptions.RemoveEmptyEntries)
         .Select(group => group.Replace("-", "").ToUpperInvariant().Replace("A", "W")));
 
+    /// <summary>
+    /// Path of Building writes unique names in plain ASCII ("Doppelganger Guise" for Doppelgänger Guise, "Ngamahu's Sign"
+    /// for Ngamahu’s Sign): names match ignoring case, diacritics and curly apostrophes.
+    /// </summary>
+    static bool SameName(string a, string b) => FoldAccents(a).Equals(FoldAccents(b), StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>The server runs in invariant globalization, where culture-aware accent folding is ordinal: an explicit table.</summary>
+    const string Accented = "‘’àáâãäåÀÁÂÃÄÅçÇèéêëÈÉÊËìíîïÌÍÎÏñÑòóôõöøÒÓÔÕÖØùúûüÙÚÛÜýÿÝ";
+    const string Plain = "''aaaaaaAAAAAAcCeeeeEEEEiiiiIIIInNooooooOOOOOOuuuuUUUUyyY";
+
+    static string FoldAccents(string text)
+    {
+        if (text.All(c => c < 128)) return text;
+        var chars = text.ToCharArray();
+        for (int i = 0; i < chars.Length; i++)
+            if (Accented.IndexOf(chars[i]) is >= 0 and var at) chars[i] = Plain[at];
+        return new string(chars);
+    }
+
     static Result Unique(ItemCatalog items, UniqueCatalog uniques, string name, string baseLine, List<Line> lines,
         int itemLevel, int quality, string? sockets, List<string> states)
     {
-        var definitions = uniques.All.Where(d => d.Name.Equals(name, StringComparison.OrdinalIgnoreCase)).ToList();
+        var definitions = uniques.All.Where(d => SameName(d.Name, name)).ToList();
         // A Foulborn unique is the unique with mutated lines, which the matching below finds as any mod.
         if (definitions.Count == 0 && name.StartsWith("Foulborn ", StringComparison.OrdinalIgnoreCase))
-            definitions = [.. uniques.All.Where(d => d.Name.Equals(name[9..], StringComparison.OrdinalIgnoreCase))];
+            definitions = [.. uniques.All.Where(d => SameName(d.Name, name[9..]))];
         if (definitions.Count == 0) return new(null, name, [], $"Unknown unique: {name}.");
         var definition = definitions.FirstOrDefault(d => items.Find(d.BaseTypeId)?.Name.Equals(baseLine, StringComparison.OrdinalIgnoreCase) == true)
             ?? definitions[0];
