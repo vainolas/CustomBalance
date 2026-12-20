@@ -336,7 +336,7 @@ internal static class CraftItem
     static IEnumerable<(ModCatalog.Mod Mod, string Source)> Unveiled(ItemCatalog items, ItemCatalog.BaseType type, int itemLevel)
     {
         foreach (var m in items.Mods.All)
-            if (m.Domain == 28 && m.GenerationType is 1 or 2 && m.Level <= itemLevel && m.WeightFor(type.Tags) > 0)
+            if (m.Domain == 28 && m.GenerationType is 1 or 2 && m.Level <= itemLevel && CurrencyCrafting.VeiledWeight(m, type.Tags) > 0)
                 yield return (m, "Unveiled");
     }
 

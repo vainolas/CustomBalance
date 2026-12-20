@@ -637,6 +637,31 @@ static class CurrencyCrafting
             ? rolls.AddExplicit(annulled, added, random) : null;
     }
 
+    /// <summary>A veiled affix's spawn weight on a base with <paramref name="baseTags"/>. A Syndicate member's veiled affix
+    /// ("Non-Channelling Skills have -8 to Total Mana Cost") spawns on the tag its veil gives ("elreon_veiled_prefix"), never
+    /// on a base's own: it gets its weight for that tag (December 20: Veiled orbs and Craft Item offer them), unless
+    /// it would do nothing there (a flask's own stat off a flask, a socketed-gem stat on an item without sockets). The
+    /// base's own weight decides first, so an affix the base excludes stays out.</summary>
+    internal static int VeiledWeight(ModCatalog.Mod m, IReadOnlySet<string> baseTags)
+    {
+        int own = m.WeightFor(baseTags);
+        if (own > 0 || !m.SpawnWeights.Any(w => VeiledMemberTag(w.Tag))) return own;
+        bool flask = baseTags.Contains("flask");
+        bool socketless = flask || baseTags.Overlaps(["ring", "amulet", "belt", "jewel", "abyss_jewel"]);
+        if (m.Stats.Any(st => Program.Stats.Name(st.Id) is var name
+            && (!flask && name.StartsWith("local_flask", StringComparison.Ordinal)
+                || socketless && name.StartsWith("local_", StringComparison.Ordinal) && name.Contains("socket", StringComparison.Ordinal))))
+            return 0;
+        // The first listed tag the item has decides, as in a roll: a weight-0 tag of the base listed before the veil's
+        // tag (an item class the member excludes) keeps the affix out.
+        foreach (var (tag, weight) in m.SpawnWeights)
+            if (baseTags.Contains(tag) || VeiledMemberTag(tag)) return weight;
+        return 0;
+    }
+
+    static bool VeiledMemberTag(string tag) =>
+        tag.EndsWith("_veiled_prefix", StringComparison.Ordinal) || tag.EndsWith("_veiled_suffix", StringComparison.Ordinal);
+
     /// <summary>A ranked Jun affix of <paramref name="rank"/>: a family weighted by its members' spawn weights for the base,
     /// on a side below its cap, whose family the item does not have yet; then a tier by the family's tier weights.</summary>
     static ModCatalog.Mod? JunAffix(ModCatalog mods, List<RankedFamily> families, int rank, IReadOnlySet<string> tags, int itemLevel,
@@ -652,7 +677,7 @@ static class CurrencyCrafting
             if (have.Count(h => h.GenerationType == side) >= (side == ItemRolls.Prefix ? max.Prefix : max.Suffix) ||
                 itemLevel < Math.Min(series[0].Level, MaximumFamilyLevel) ||
                 series[0].Families.Any(usedFamilies.Contains) || members.Any(m => m.Families.Any(usedFamilies.Contains))) continue;
-            long weight = members.Where(m => m.Level <= itemLevel).Sum(m => (long)m.WeightFor(tags));
+            long weight = members.Where(m => m.Level <= itemLevel).Sum(m => (long)VeiledWeight(m, tags));
             if (weight > 0) candidates.Add((family, weight));
         }
         long total = candidates.Sum(c => c.Weight);
@@ -791,7 +816,7 @@ static class CurrencyCrafting
             for (int i = 0; i < families.Count; i++)
             {
                 if (families[i].Unveiled is { } unveiledMembers && sides.Contains(families[i].Series[0][0].GenerationType))
-                    familyWeights[i] = unveiledMembers.Where(m => m.Level <= itemLevel).Sum(m => (long)m.WeightFor(craftTags));
+                    familyWeights[i] = unveiledMembers.Where(m => m.Level <= itemLevel).Sum(m => (long)VeiledWeight(m, craftTags));
                 else if (families[i].ElevatedOf is { } elevatedOf && elevatedOf.Any(poolIds.Contains))
                     familyWeights[i] = 1000;
             }
