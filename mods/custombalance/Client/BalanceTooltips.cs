@@ -208,6 +208,7 @@ internal static class BalanceTooltips
             if (mod.Values is not [> 0 and var bonus]) continue;
             var (heading, effect) = mod.Hash16 switch
             {
+                BalanceData.CurrencyChiselDisplayHash => ("More Currency", "more Currency found"),
                 BalanceData.ScarabChiselDisplayHash => ("More Scarabs", "more Scarabs found"),
                 BalanceData.RarityChiselDisplayHash => ("Item Rarity", "increased Rarity of Items found"),
                 BalanceData.DivinationChiselDisplayHash => ("More Divination Cards", "more Divination Cards found"),
