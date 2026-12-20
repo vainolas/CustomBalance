@@ -7,7 +7,7 @@
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="../src/CustomBalance/*.cs" />
+    <Compile Include="../mods/custombalance/*.cs;../mods/custombalance/Server/*.cs" />
     <Using Include="GameServer.Modding" />
     <Reference Include="$(LocalExileRoot)/app/GameServer.Core.dll;$(LocalExileRoot)/app/GameServer.Data.dll;$(LocalExileRoot)/app/GameServer.Gateway.dll;$(LocalExileRoot)/app/GameServer.Modding.dll" />
     <Reference Include="$(LocalExileRoot)/Modules/Core/Game/bin/game.dll;$(LocalExileRoot)/Modules/Core/World/Atlas/bin/atlas.dll;$(LocalExileRoot)/Modules/Core/Content/Breach/bin/breach.dll" />

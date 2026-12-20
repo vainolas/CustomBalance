@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "modId": "CustomBalance",
+  "modId": "custombalance",
   "allocateDeadStat": [
     {
       "key": "cb_barrage_beacon_hits",
