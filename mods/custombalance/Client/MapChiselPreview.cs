@@ -40,8 +40,7 @@ internal sealed class MapChiselPreview(IClientContext context) : IDisposable
     {
         pendingTooltip = null;
         refreshFrames = 0;
-        if (!tooltip.Item.IsIdentified ||
-            !tooltip.Item.MetadataPath.StartsWith("Metadata/Items/Maps/", StringComparison.OrdinalIgnoreCase))
+        if (!tooltip.Item.MetadataPath.StartsWith("Metadata/Items/Maps/", StringComparison.OrdinalIgnoreCase))
             return [];
 
         var inventory = context.Game.Inventory;
@@ -49,11 +48,14 @@ internal sealed class MapChiselPreview(IClientContext context) : IDisposable
         foreach (var mod in inventory.GetItemMods(tooltip.Item.EntityHandle, ItemModKindMask.Hidden))
         {
             if (mod.Hash16 != MapChiselScaling.PreviewHash || mod.Values is not [var value]) continue;
-            if (value >= MapChiselScaling.PreviewMarker - MapChiselScaling.MaxChiselScalingSteps &&
+            if (value >= MapChiselScaling.PreviewMarker - MapChiselScaling.MaxChisels &&
                 value < MapChiselScaling.PreviewMarker)
                 steps = MapChiselScaling.PreviewMarker - value;
         }
         if (steps == 0) return [];
+        IReadOnlyList<TooltipSection> chiselCount =
+            [new TooltipSection([new TooltipLine($"Chisels: {steps} / {MapChiselScaling.MaxChisels}")])];
+        if (!tooltip.Item.IsIdentified) return chiselCount;
 
         var dat = context.Game.DatTables;
         var values = new Dictionary<string, long>(StringComparer.Ordinal);
@@ -77,17 +79,16 @@ internal sealed class MapChiselPreview(IClientContext context) : IDisposable
             }
         }
 
-        decimal multiplier = MapChiselScaling.Multiplier(steps);
         var originalValues = new Dictionary<string, long>(values, StringComparer.Ordinal);
         var changed = new HashSet<string>(StringComparer.Ordinal);
         foreach (string id in eligible)
         {
-            long scaled = MapChiselScaling.Scale(id, values[id], multiplier);
+            long scaled = MapChiselScaling.Scale(id, values[id], steps);
             if (scaled == values[id]) continue;
             values[id] = scaled;
             changed.Add(id);
         }
-        if (changed.Count == 0) return [];
+        if (changed.Count == 0) return chiselCount;
 
         LoadDescriptions();
         var projections = new List<(string Original, string Scaled)>();
@@ -108,7 +109,7 @@ internal sealed class MapChiselPreview(IClientContext context) : IDisposable
             refreshFrames = 4;
             Apply(tooltip, projections);
         }
-        return [];
+        return chiselCount;
     }
 
     public void Dispose() => context.Game.Lifecycle.Frame -= Refresh;

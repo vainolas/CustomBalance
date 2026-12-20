@@ -8,8 +8,9 @@ internal static class MapChiselScaling
     internal const int PreviewMarker = -20_000;
 
     internal const int DefaultAffixCap = 10_000;
-    internal const int MaxChiselScalingSteps = 121;
-    internal const decimal MonsterAffixMultiplierPerChisel = 1.10m;
+    /// <summary>Most special chisels a map takes, all kinds together. Every scaled affix reaches its cap at this count,
+    /// so each chisel up to it makes the map harder and the next one is refused.</summary>
+    internal const int MaxChisels = 200;
 
     internal static int Cap(string stat) => stat switch
     {
@@ -46,19 +47,15 @@ internal static class MapChiselScaling
     internal static bool IsEligible(string id, int semantics, bool scalable) =>
         scalable && semantics is 1 or 3 or 6 or 7 && MonsterStatName.IsMatch(id) && !RewardOrMetadata.IsMatch(id);
 
-    internal static decimal Multiplier(int steps)
-    {
-        decimal result = 1;
-        for (int step = 0; step < steps; step++)
-            result *= MonsterAffixMultiplierPerChisel;
-        return result;
-    }
-
-    internal static long Scale(string id, long value, decimal multiplier)
+    /// <summary>The affix value after <paramref name="chisels"/> chisels: it grows geometrically from its rolled value to its
+    /// cap, reached at <see cref="MaxChisels"/> whatever the roll, so every map is as hard at the same chisel count.</summary>
+    internal static long Scale(string id, long value, int chisels)
     {
         long magnitude = Math.Abs(value);
         int cap = Cap(id);
-        if (magnitude == 0 || magnitude >= cap) return value;
-        return (long)Math.Min(magnitude * multiplier, cap) * Math.Sign(value);
+        if (magnitude == 0 || magnitude >= cap || chisels <= 0) return value;
+        double progress = Math.Min(chisels, MaxChisels) / (double)MaxChisels;
+        double scaled = magnitude * Math.Pow((double)cap / magnitude, progress);
+        return (long)Math.Min(Math.Floor(scaled + 1e-9), cap) * Math.Sign(value);
     }
 }
