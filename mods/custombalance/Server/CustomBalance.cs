@@ -18,6 +18,8 @@ public sealed class CustomBalance : IMod
         }
         MapAndMonsterLoot.Register(mod, settings);
         EncounterLoot.Register(mod, settings);
+        // After every map-opening handler that adds More Currency: it multiplies their total.
+        if (settings.TierCurrency) TierCurrency.Register(mod);
         if (settings.AdvancedCrafting) CurrencyCrafting.Register(mod);
         if (settings.LegendaryCrafting) LegendaryCrafting.Register(mod);
         if (settings.AdvancedCrafting && settings.RankedHarvest) HarvestRanked.Register(mod);
@@ -55,6 +57,7 @@ public sealed class CustomBalanceSettings
     public bool RankedShop { get; set; }
     public bool GroundStacking { get; set; }
     public bool LootCleanup { get; set; }
+    public bool TierCurrency { get; set; } = true;
     public List<string> JunkUniqueBases { get; set; } = [];
     public List<string> JunkCurrencies { get; set; } = [];
     public List<string> JunkScarabs { get; set; } = [];

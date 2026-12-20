@@ -135,12 +135,12 @@ static class AvariceScaling
 
         List<ItemMod> display = [];
         var total = TotalApplications(item);
-        Add(BalanceData.CurrencyChiselDisplayHash, BalanceData.ChiselBonus(Applications(item, CurrencyApplications), total));
-        Add(BalanceData.RarityChiselDisplayHash, BalanceData.ChiselBonus(Applications(item, RarityApplications), total));
-        Add(BalanceData.ScarabChiselDisplayHash, BalanceData.ChiselBonus(Applications(item, ScarabApplications), total));
-        Add(BalanceData.DivinationChiselDisplayHash,
-            BalanceData.ChiselBonus(Applications(item, DivinationApplications), total));
         int steps = AffixSteps(total);
+        double share = steps > 0 ? DifficultyShare(ItemAffixes(item), steps) : 1;
+        Add(BalanceData.CurrencyChiselDisplayHash, Reward(Applications(item, CurrencyApplications), total, share));
+        Add(BalanceData.RarityChiselDisplayHash, Reward(Applications(item, RarityApplications), total, share));
+        Add(BalanceData.ScarabChiselDisplayHash, Reward(Applications(item, ScarabApplications), total, share));
+        Add(BalanceData.DivinationChiselDisplayHash, Reward(Applications(item, DivinationApplications), total, share));
         if (steps > 0)
             display.Add(new ItemMod(ModSection.Hidden, MapChiselScaling.PreviewHash,
                 [MapChiselScaling.PreviewMarker - steps]));
@@ -209,10 +209,13 @@ static class AvariceScaling
         int steps = AffixSteps(count);
         var mods = opening.Mods;
         var contributions = new Dictionary<uint, int>();
-        AddReward(Stat.MapCurrencyDropChancePlusPctFinalFromUberMod, BalanceData.ChiselBonus(currency, count));
-        AddReward(Stat.MapItemDropRarityPlusPct, BalanceData.ChiselBonus(rarity, count));
-        AddReward(Stat.MapScarabDropChancePlusPctFinalFromUberMod, BalanceData.ChiselBonus(scarabs, count));
-        AddReward(Stat.MapDivinationCardDropChancePlusPct, BalanceData.ChiselBonus(cards, count));
+        // The map's own affixes decide how much of the chisel reward it earns (owner, December 20): the same chisels on
+        // easy affixes pay much less than on deadly ones.
+        double share = DifficultyShare(mods.ExplicitMods, steps);
+        AddReward(Stat.MapCurrencyDropChancePlusPctFinalFromUberMod, Reward(currency, count, share));
+        AddReward(Stat.MapItemDropRarityPlusPct, Reward(rarity, count, share));
+        AddReward(Stat.MapScarabDropChancePlusPctFinalFromUberMod, Reward(scarabs, count, share));
+        AddReward(Stat.MapDivinationCardDropChancePlusPct, Reward(cards, count, share));
 
         // Leave room for the server's conversion from a bonus to a percentage of base pack size.
         long packSizeRoom = Math.Max(0L, (long)int.MaxValue - 100 - mods.PackSize);
@@ -324,6 +327,54 @@ static class AvariceScaling
             foreach (var (stat, value) in affix)
                 totals[stat] = totals.GetValueOrDefault(stat) + value;
         return totals;
+    }
+
+    static int Reward(BigInteger chisels, BigInteger total, double share) =>
+        (int)Math.Round(BalanceData.ChiselBonus(chisels, total) * share);
+
+    /// <summary>The map item's explicit affixes as (stat, stock value) lists, for the tooltip.</summary>
+    static List<IReadOnlyDictionary<uint, int>> ItemAffixes(Item item)
+    {
+        var affixes = new List<IReadOnlyDictionary<uint, int>>();
+        foreach (var mod in item.Mods)
+        {
+            if (mod.Section != ModSection.Explicit || Program.Items.Mods.ByHash(mod.Hash) is not { } row) continue;
+            var stats = new Dictionary<uint, int>();
+            for (int i = 0; i < row.Stats.Count && i < mod.Values.Count; i++)
+                stats[row.Stats[i].Id] = stats.GetValueOrDefault(row.Stats[i].Id) + mod.Values[i];
+            affixes.Add(stats);
+        }
+        return affixes;
+    }
+
+    /// <summary>The share of the chisel reward a map earns: its affixes' danger (each affix's weight plus the magnitude of
+    /// its values once scaled by the chisels, as Map Affix Difficulty scores them) against the reference hard T16 map
+    /// scaled the same way, from 0.1 (easy affixes) to 1.5 (deadlier than the reference).</summary>
+    internal static double DifficultyShare(IEnumerable<IReadOnlyDictionary<uint, int>> affixes, int steps)
+    {
+        double reference = Score(BalanceData.ReferenceHardAffixes.Select(affix =>
+            (IReadOnlyDictionary<uint, int>)affix.ToDictionary(entry => entry.Stat, entry => entry.Value)), steps);
+        if (reference <= 0) return 1;
+        return Math.Clamp(Score(affixes, steps) / reference,
+            BalanceData.MinChiselDifficultyShare, BalanceData.MaxChiselDifficultyShare);
+
+        static double Score(IEnumerable<IReadOnlyDictionary<uint, int>> affixes, int steps)
+        {
+            double score = 0;
+            foreach (var affix in affixes)
+            {
+                double weight = BalanceData.DefaultMapAffixWeight;
+                foreach (var (stat, value) in affix)
+                {
+                    if (!BalanceData.MapAffixes.TryGetValue(stat, out var danger)) continue;
+                    weight = Math.Max(weight, danger.Weight);
+                    long scaled = ScaleAffix(stat, value, steps);
+                    score += danger.Magnitude((int)Math.Clamp(scaled, int.MinValue, int.MaxValue));
+                }
+                score += weight;
+            }
+            return score;
+        }
     }
 
     static int AffixSteps(BigInteger count) => (int)BigInteger.Min(count, MapChiselScaling.MaxChisels);

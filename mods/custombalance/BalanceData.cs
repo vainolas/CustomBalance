@@ -62,23 +62,49 @@ static class BalanceData
 
     /// <summary>Most reward bonus a kind of special chisel adds (percent).</summary>
     internal const int MaxRewardBonus = 20_000;
-    /// <summary>Reward per chisel at the start of the ladder (percent).</summary>
-    internal const double RewardPerChisel = 29;
-    /// <summary>Chisels on the map that add one more time the starting reward per chisel.</summary>
-    internal const double RewardRampChisels = 100;
+    /// <summary>Reward of the first chisel on a map (percent).</summary>
+    internal const double RewardFirstChisel = 164;
+    /// <summary>How much each chisel already on the map lowers the next one's reward (percent).</summary>
+    internal const double RewardSlope = 0.387;
 
     /// <summary>The reward bonus from <paramref name="chisels"/> chisels of one kind (Avarice: More Currency, Procurement:
-    /// rarity, Scarabs: more scarabs, Divination: more cards) on a map holding <paramref name="total"/> special chisels of every kind. Each chisel
-    /// adds 29% × (1 + total/100): the rate follows the map's difficulty, not the kind, so a mix pays as much as one kind.
-    /// With Avarice only, a full map without lucky drops returns about 1.5 times its chisels' cost at 20 chisels, 2 times
-    /// at 100 and 3 times at 200 (measured at +100% per chisel: 100 chisels returned about 3.5 times their cost).</summary>
+    /// rarity, Scarabs: more scarabs, Divination: more cards) on a map holding <paramref name="total"/> special chisels of
+    /// every kind, before the map's affix difficulty (owner, December 20). Each chisel adds 164% − 0.387% × total: the
+    /// first chisels pay for themselves on a plain T16, and the reward tapers off toward 200 (Avarice only: +1,600% at 10,
+    /// +6,850% at 47, +12,500% at 100, +17,300% at 200). A mix pays as much per chisel as one kind.</summary>
     internal static int ChiselBonus(System.Numerics.BigInteger chisels, System.Numerics.BigInteger total)
     {
         double count = (double)System.Numerics.BigInteger.Min(chisels, MapChiselScaling.MaxChisels);
         double ladder = (double)System.Numerics.BigInteger.Min(total, MapChiselScaling.MaxChisels);
         return (int)System.Math.Min(MaxRewardBonus,
-            System.Math.Round(RewardPerChisel * count * (1 + ladder / RewardRampChisels)));
+            System.Math.Round(count * System.Math.Max(0, RewardFirstChisel - RewardSlope * ladder)));
     }
+
+    /// <summary>Least and most share of the chisel reward a map's affixes give (<c>ChiselDifficulty</c>).</summary>
+    internal const double MinChiselDifficultyShare = 0.1, MaxChiselDifficultyShare = 1.5;
+
+    /// <summary>The reference hard T16 map the chisel reward is measured against: six affixes (stat, stock value),
+    /// scaled by the same chisels as the map. Monster damage, critical strikes, physical as extra chaos, penetration,
+    /// no regeneration and lower maximum resistances.</summary>
+    internal static readonly (uint Stat, int Value)[][] ReferenceHardAffixes =
+    [
+        [(Stat.MapMonstersDamagePlusPct, 30)],
+        [(Stat.MapMonstersCriticalStrikeChancePlusPct, 300), (Stat.MapMonstersCriticalStrikeMultiplierPlus, 40)],
+        [(Stat.MapMonstersPctPhysicalDamageToAddAsChaos, 30)],
+        [(Stat.MapMonstersPenetrateElementalResistancesPct, 10)],
+        [(Stat.MapPlayerNoRegeneration, 1)],
+        [(Stat.MapAdditionalPlayerMaximumResistancesPct, -10)],
+    ];
+
+    /// <summary>Currency multiplier of a map tier (owner, December 20): ×1 at T1 rising to ×12 at T16, so an
+    /// alch-and-go T16 drops about 1.5 Divines of currency. It multiplies the map's whole More Currency, chisels
+    /// included; ranked orbs keep their per-map rate.</summary>
+    internal static double TierCurrencyMultiplier(int tier)
+    {
+        double t = System.Math.Clamp((tier - 1) / 15.0, 0, 1);
+        return 1 + (MaxTierCurrencyMultiplier - 1) * t * t;
+    }
+    internal const double MaxTierCurrencyMultiplier = 12;
 
     /// <summary>Increased pack size per chisel: +500% at 200 chisels (5% gave +1,000%, too many monsters for the server).</summary>
     internal const double PackSizePerChisel = 2.5;
@@ -139,7 +165,7 @@ static class BalanceData
 
     internal const double DefaultMapAffixWeight = 0.10;
     internal const double MaxMapDifficultyFactor = 1.65;
-    internal const double MaxRiskDifficultyBonus = 2.0;
+    internal const double MaxRiskDifficultyBonus = 1.0;
     internal const double RiskDifficultyHalfScore = 4;
     internal const double MapDifficultyRarityShare = 0.35;
     internal static readonly MonsterAffixLoot.Bonus DefaultMonsterAffixBonus = new(0.15, 0.30);

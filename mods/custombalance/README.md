@@ -41,6 +41,7 @@ values you change in `data/mods/custombalance.json`. A change reloads the mod; m
 | `gems` | Gem Changes | off |
 | `scarabs` | Scarab Changes | on |
 | `mapChisels` | Map Chisel Changes | on |
+| `tierCurrency` | Tier Currency | on |
 | `affixLoot` | Map and Monster Affix Loot | off |
 | `mapLoot` | Map Loot Progression | off |
 | `encounterRewards` | Encounter Rewards | off |
@@ -75,12 +76,18 @@ To play with Pantheon-touched as your only custom mechanic, enable **Pantheon-To
 - **Scarab of Risk** rolls more map modifiers. These count as scarab effects and use the special chisel scaling when **Map Chisel Changes** is enabled.
 - With **Map Loot Progression** enabled as well, additional scarab rules affect Strongboxes, Tormented Spirits, Abyss monsters, Divination Scarab of Plenty, Legion splinters and emblems, and Wildwood Wisps. The combination also adjusts drops from Glittering, Titanic, Blight Invigoration, Sulphite Fumes, and wisp-empowered monsters.
 
+## Tier Currency
+
+- Every map's More Currency is multiplied by its tier: ×1 at T1, rising faster near the top, ×12 at T16. A plain T16 already pays small pieces of currency, so each tier feels like progress.
+- Custom Balance's ranked orbs keep their per-map rate: the extra ones the multiplier would add are removed.
+
 ## Map Chisel Changes
 
 - The special chisels for currency, rarity, and scarabs add their respective reward bonuses and 2.5% increased pack size each (+500% at 200 chisels). Applications stack on the same map.
 - A map takes at most **200 special chisels** (Avarice, Procurement, Scarabs and Divination), all kinds together. Every chisel-scaled affix grows from its rolled value to its cap over those 200 chisels, so each chisel makes the map harder and every map is equally hard at the same count. A chisel past 200 is refused and not consumed. With ClientExtender installed, the map tooltip shows `Chisels: N / 200`.
 - `/chisel 100 avarice` puts 100 Chisels of Avarice on every map in the inventory at once; `/chisel max scarabs` fills them up to 200. Same rules as a click: corrupted and mirrored maps are skipped, each map stops at 200, and the chisels come from the inventory, then the stash, all or nothing.
-- Each special chisel adds its reward (Avarice: More Currency, Procurement: item rarity, Scarabs: more scarabs, Divination: more divination cards) at a rate that grows with the map's total chisel count: 29% × (1 + total/100) per chisel, at most +20,000% per kind. 100 Avarice give about +5,800% More Currency and 200 about +17,400%. A mix pays as much as one kind: 100 Avarice and 100 Scarab chisels give about +8,700% of each. With Avarice only, a full map without lucky drops returns about 1.5 times its chisels' cost at 20 chisels, 2 times at 100 and 3 times at 200, so stronger builds that run harder maps earn more.
+- Each special chisel adds its reward (Avarice: More Currency, Procurement: item rarity, Scarabs: more scarabs, Divination: more divination cards) at a rate that falls slowly with the map's total chisel count: 164% − 0.387% × total per chisel, at most +20,000% per kind. On a map as dangerous as the reference hard map, 10 Avarice give about +1,600% More Currency, 47 about +6,850%, 100 about +12,500% and 200 about +17,300%.
+- The map's own affixes decide how much of that reward it earns. Their danger, scaled by the chisels, is compared with a reference hard map (monster damage, crit, extra chaos, penetration, no regeneration, −10% maximum resistances) at the same count: easy affixes earn as little as 10% of the chisel reward, deadlier ones up to 150%. Scarabs such as Risk and Wisps keep paying on their own without chisels.
 - Each application strengthens eligible monster modifiers up to their individual limits. With **Scarab Changes** enabled, eligible modifiers added by Risk follow the same scaling.
 - A Scarab Chisel can add extra scarab rolls when the scarab bonus exceeds one guaranteed roll.
 - With ClientExtender installed, recognized affix lines on identified maps show their chisel-scaled values directly. Atlas and scarab effects are applied when the map opens.
@@ -152,7 +159,7 @@ Requires **Currency Crafting**. On by default.
 
 ## Loot Cleanup
 
-- Only in a map with at least **+1,000% More Currency** (about 10 Chisels of Avarice). Below that, loot is unchanged.
+- Only in a map with at least **+1,000% More Currency** before the tier multiplier (about 10 Chisels of Avarice). Below that, loot is unchanged.
 - Drops nobody picks up are never created, so neither the server nor the loot filter handles thousands of labels after every pack:
   - normal, magic and rare weapons, armour, jewellery and flasks, except influenced, fractured, synthesised and six-linked items;
   - uniques whose base is in **Junk unique bases** (advanced setting; by default the bases a NeverSink strict filter hides), except corrupted and Foulborn ones;
