@@ -660,6 +660,10 @@ internal static class CraftItem
             if (variant is null) continue;
             lines.AddRange(Format(variant, mins, maxes).Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries));
         }
+        // An Eldritch implicit that needs a boss nearby: the client puts "While a Unique Enemy is in your Presence, " first.
+        foreach (var (prefix, stat) in ItemImport.Presence)
+            if (mod.Stats.Any(s => Program.Stats.Name(s.Id) == stat))
+                return lines.Select(l => prefix + l);
         return lines;
     }
 
@@ -729,6 +733,12 @@ internal static class CraftItem
                 "multiplicative_damage_modifier" => v + 100,
                 "30%_of_value" => v * 0.3,
                 "60%_of_value" => v * 0.6,
+                "divide_by_one_thousand" => v / 1000,
+                "deciseconds_to_seconds" => v / 10,
+                "divide_by_twenty" => v / 20,
+                "divide_by_four" => v / 4,
+                "divide_by_one_hundred_and_negate" => -v / 100,
+                "permyriad_per_minute_to_%_per_second" => v / 6000,
                 _ => v,
             };
         }
