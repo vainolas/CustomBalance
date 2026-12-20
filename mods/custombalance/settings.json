@@ -77,7 +77,7 @@
       "type": "bool",
       "default": true,
       "label": "Ground Currency Stacking",
-      "description": "A stackable currency that drops within 5 metres of an identical stack on the ground joins that stack, up to its max stack size, instead of lying beside it. Loot is unchanged: only fewer piles."
+      "description": "Stackable drops are held while you keep killing, then drop 1.5 seconds after the last kill (5 seconds at most) merged into full stacks, and join an identical stack within 5 metres. Loot is unchanged: only fewer piles."
     },
     "lootCleanup": {
       "type": "bool",
