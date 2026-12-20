@@ -63,16 +63,18 @@ static class BalanceData
     /// <summary>Most reward bonus a kind of special chisel adds (percent).</summary>
     internal const int MaxRewardBonus = 20_000;
     /// <summary>Reward of the first chisel on a map (percent).</summary>
-    internal const double RewardFirstChisel = 123;
+    internal const double RewardFirstChisel = 41.4;
     /// <summary>How much each chisel already on the map lowers the next one's reward (percent).</summary>
-    internal const double RewardSlope = 0.29;
+    internal const double RewardSlope = 0.0976;
 
     /// <summary>The reward bonus from <paramref name="chisels"/> chisels of one kind (Avarice: More Currency, Procurement:
     /// rarity, Scarabs: more scarabs, Divination: more cards) on a map holding <paramref name="total"/> special chisels of
-    /// every kind, before the map's affix difficulty (owner, December 20). Each chisel adds 123% − 0.29% × total, tapering
-    /// off toward 200 (Avarice only: +1,200% at 10, +5,400% at 50, +9,400% at 100, +13,000% at 200). Calibrated on a
-    /// Risk + Wisps + Breach T16: 100 chisels (185 Div) on six affixes dodging the hard ones (share about 0.75) return about
-    /// 200 Div, a typical six-affix roll about 280 and the hardest T16 rolls about 470. A mix pays as much per chisel as one kind.</summary>
+    /// every kind, before the map's affix difficulty (owner, December 20). Each chisel adds 41.4% − 0.0976% × total, tapering
+    /// off toward 200 (one kind only: +1,826% at 50, +3,164% at 100, +4,376% at 200). The map's difficulty already pays
+    /// through quantity (<see cref="DifficultyQuantityPerPoint"/>), so the chisels only need to pay for themselves: on a
+    /// 2 Risk + Wisps T16 dodging the hard affixes (share about 0.7), 100 chisels (185 Div) return about 234 Div against
+    /// about 5.5 without chisels; a typical roll about 330, a T16.5 (share 2) about 850. Every kind shows the same
+    /// percentage, and a mix pays as much per chisel as one kind.</summary>
     internal static int ChiselBonus(System.Numerics.BigInteger chisels, System.Numerics.BigInteger total)
     {
         double count = (double)System.Numerics.BigInteger.Min(chisels, MapChiselScaling.MaxChisels);
@@ -82,9 +84,9 @@ static class BalanceData
     }
 
     /// <summary>Least and most share of the chisel reward a map's affixes give (<c>ChiselDifficulty</c>).</summary>
-    internal const double MinChiselDifficultyShare = 0.1, MaxChiselDifficultyShare = 2.5;
+    internal const double MinChiselDifficultyShare = 0.1, MaxChiselDifficultyShare = 2;
     /// <summary>Power on the map's danger against the reference (owner, December 20): squared, so hard affixes earn much
-    /// more than dodged ones at the same affix count, and T16.5 affixes more still, up to ×2.5.</summary>
+    /// more than dodged ones at the same affix count, and T16.5 affixes more still, up to ×2 (owner, December 20).</summary>
     internal const double ChiselDifficultyPower = 2;
 
     /// <summary>The reference T16 map the chisel reward is measured against: a typical six-affix chaos roll (stat, stock
@@ -162,6 +164,12 @@ static class BalanceData
     internal const double MaxRiskDifficultyBonus = 1.0;
     internal const double RiskDifficultyHalfScore = 4;
     internal const double MapDifficultyRarityShare = 0.35;
+    /// <summary>Monster item quantity each point of map difficulty adds (owner, December 20), linear so every affix and
+    /// every Risk modifier counts: the map's own affixes and Risk's, scored at their stock values (weight plus magnitude,
+    /// as <c>MapAffixDifficulty</c> scores them; the chisels' scaling pays through the chisel reward instead). A typical
+    /// six-affix T16 scores about 8.3 (×6), with 2 Risk about 22 (×14); <see cref="MapDifficultyRarityShare"/> of the
+    /// bonus also goes to rarity. Encounter chests keep the saturating <see cref="MaxMapDifficultyFactor"/> factors.</summary>
+    internal const double DifficultyQuantityPerPoint = 0.6;
     internal static readonly MonsterAffixLoot.Bonus DefaultMonsterAffixBonus = new(0.15, 0.30);
 
     // Per-affix increases are additive within a monster.
