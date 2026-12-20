@@ -25,12 +25,6 @@
       "label": "Map Chisel Changes",
       "description": "Changes how special chisels affect maps."
     },
-    "tierCurrency": {
-      "type": "bool",
-      "default": true,
-      "label": "Tier Currency",
-      "description": "Multiplies every map's More Currency by its tier, from x1 at T1 to x12 at T16; ranked orbs keep their per-map rate."
-    },
     "affixLoot": {
       "type": "bool",
       "default": false,

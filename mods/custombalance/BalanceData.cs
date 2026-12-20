@@ -63,15 +63,16 @@ static class BalanceData
     /// <summary>Most reward bonus a kind of special chisel adds (percent).</summary>
     internal const int MaxRewardBonus = 20_000;
     /// <summary>Reward of the first chisel on a map (percent).</summary>
-    internal const double RewardFirstChisel = 164;
+    internal const double RewardFirstChisel = 184;
     /// <summary>How much each chisel already on the map lowers the next one's reward (percent).</summary>
-    internal const double RewardSlope = 0.387;
+    internal const double RewardSlope = 0.434;
 
     /// <summary>The reward bonus from <paramref name="chisels"/> chisels of one kind (Avarice: More Currency, Procurement:
     /// rarity, Scarabs: more scarabs, Divination: more cards) on a map holding <paramref name="total"/> special chisels of
-    /// every kind, before the map's affix difficulty (owner, December 20). Each chisel adds 164% − 0.387% × total: the
-    /// first chisels pay for themselves on a plain T16, and the reward tapers off toward 200 (Avarice only: +1,600% at 10,
-    /// +6,850% at 47, +12,500% at 100, +17,300% at 200). A mix pays as much per chisel as one kind.</summary>
+    /// every kind, before the map's affix difficulty (owner, December 20). Each chisel adds 184% − 0.434% × total, tapering
+    /// off toward 200 (Avarice only: +1,800% at 10, +8,100% at 50, +14,100% at 100, +19,400% at 200). Calibrated on a
+    /// Risk + Wisps + Breach T16: 100 chisels (185 Div) on average affixes (half the reward) return about 200 Div, and
+    /// about twice that on the hardest affixes. A mix pays as much per chisel as one kind.</summary>
     internal static int ChiselBonus(System.Numerics.BigInteger chisels, System.Numerics.BigInteger total)
     {
         double count = (double)System.Numerics.BigInteger.Min(chisels, MapChiselScaling.MaxChisels);
@@ -95,16 +96,6 @@ static class BalanceData
         [(Stat.MapPlayerNoRegeneration, 1)],
         [(Stat.MapAdditionalPlayerMaximumResistancesPct, -10)],
     ];
-
-    /// <summary>Currency multiplier of a map tier (owner, December 20): ×1 at T1 rising to ×12 at T16, so an
-    /// alch-and-go T16 drops about 1.5 Divines of currency. It multiplies the map's whole More Currency, chisels
-    /// included; ranked orbs keep their per-map rate.</summary>
-    internal static double TierCurrencyMultiplier(int tier)
-    {
-        double t = System.Math.Clamp((tier - 1) / 15.0, 0, 1);
-        return 1 + (MaxTierCurrencyMultiplier - 1) * t * t;
-    }
-    internal const double MaxTierCurrencyMultiplier = 12;
 
     /// <summary>Increased pack size per chisel: +500% at 200 chisels (5% gave +1,000%, too many monsters for the server).</summary>
     internal const double PackSizePerChisel = 2.5;

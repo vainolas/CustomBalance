@@ -4,7 +4,7 @@ using System.Linq;
 using GameServer.Core.Protocol.Instance;
 
 /// <summary>
-/// Loot cleanup: in a map with at least +1,000% More Currency (not counting the tier multiplier), drops nobody picks up are never created, so neither the server
+/// Loot cleanup: in a map with at least +1,000% More Currency, drops nobody picks up are never created, so neither the server
 /// nor the client's loot filter handles thousands of labels after every pack. Removed: normal, magic and rare weapons,
 /// armour, jewellery and flasks (influenced, fractured, synthesised and six-linked ones are kept), uniques whose base is in
 /// the junk list (corrupted and Foulborn ones are kept), and the cheap currencies, low-tier scarabs and low-tier divination
@@ -38,7 +38,7 @@ static class LootCleanup
         HashSet<string> junkNames)
     {
         if (drop.PlayerDropped || Game.MapModsOf(player) is not { } mods
-            || TierCurrency.ChiselFactor(player, mods) < MinimumMoreCurrencyFactor
+            || BalanceData.MoreCurrencyFactor(mods) < MinimumMoreCurrencyFactor
             || Game.ItemsFor(player).ByHash(drop.Item.TypeHash) is not { } type)
             return false;
 
