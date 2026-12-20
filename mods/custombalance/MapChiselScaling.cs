@@ -23,7 +23,7 @@ internal static class MapChiselScaling
         // back as more damage (CapCompensation).
         "map_monsters_attack_speed_+%" or "map_monsters_cast_speed_+%" => 150,
         // Each charge is a buff with its own stats: thousands of them lag or crash the game, and frenzy charges add speed.
-        // Charges past 10 come back as more damage (CapCompensation).
+        // Their growth past 10 comes back as more damage (CapCompensation).
         "map_monster_maximum_power_charges" or "map_monster_maximum_frenzy_charges"
             or "map_monster_maximum_endurance_charges" => 10,
         "map_monsters_add_power_charge_on_hit_%" or "map_monsters_add_frenzy_charge_on_hit_%"
@@ -53,32 +53,35 @@ internal static class MapChiselScaling
     static int UncappedCap(string stat) => stat switch
     {
         "map_monsters_attack_speed_+%" or "map_monsters_cast_speed_+%" => 300,
-        "map_monster_maximum_power_charges" or "map_monster_maximum_frenzy_charges"
-            or "map_monster_maximum_endurance_charges" => DefaultAffixCap,
         _ => Cap(stat),
     };
 
-    /// <summary>Most more damage (percent) given back for charges past their cap.</summary>
-    internal const double MaxChargeCompensation = 200;
-    /// <summary>More damage (percent) given back per charge past its cap, like a hostile frenzy charge's.</summary>
-    internal const double DamagePerMissingCharge = 4;
+    /// <summary>More damage (percent) a maximum-charge affix gives back at 200 chisels, and at most for all of them.</summary>
+    internal const int MaxChargeCompensation = 400;
+    /// <summary>More damage (percent) per stock maximum charge the compensation grows from, like a hostile frenzy charge's.</summary>
+    internal const int DamagePerCharge = 4;
 
     /// <summary>The more-damage factor that gives monsters back what the stability caps took (owner, December 20): the
-    /// attack or cast speed lost to the +150% cap exactly (same damage per second), and 4% per charge lost to the cap of
-    /// 10, at most +200%. <paramref name="values"/> are the map's stock affix totals by stat id.</summary>
+    /// attack or cast speed lost to the +150% cap exactly (same damage per second), and for maximum charges a more damage
+    /// that grows with every chisel like any scaled affix, from 4% per stock charge to +400% at 200 chisels (+8% at 50,
+    /// +36% at 100, +120% at 150), at most +400% for all charge affixes together. <paramref name="values"/> are the map's stock affix totals by stat id.</summary>
     internal static double CapCompensation(System.Collections.Generic.IEnumerable<(string Id, long Value)> values, int chisels)
     {
         double speed = 1, charges = 0;
         foreach (var (id, value) in values)
         {
             if (value <= 0 || chisels <= 0) continue;
-            long capped = Scale(id, value, chisels), uncapped = ScaleTo(value, UncappedCap(id), chisels);
-            if (uncapped <= capped) continue;
             if (id is "map_monsters_attack_speed_+%" or "map_monsters_cast_speed_+%")
+            {
+                long capped = Scale(id, value, chisels), uncapped = ScaleTo(value, UncappedCap(id), chisels);
                 speed = Math.Max(speed, (100.0 + uncapped) / (100.0 + capped));
+            }
             else if (id is "map_monster_maximum_power_charges" or "map_monster_maximum_frenzy_charges"
                 or "map_monster_maximum_endurance_charges")
-                charges += (uncapped - capped) * DamagePerMissingCharge;
+            {
+                long stock = value * DamagePerCharge;
+                charges += ScaleTo(stock, MaxChargeCompensation, chisels) - stock;
+            }
         }
         return speed * (1 + Math.Min(MaxChargeCompensation, charges) / 100);
     }
