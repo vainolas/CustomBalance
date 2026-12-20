@@ -21,9 +21,11 @@ if ($release.commit -ne '4069a1d2c9633117458759676ef5ed8f7b8a3d65') {
 }
 $manifest = Get-Content -LiteralPath (Join-Path $source 'mod.json') -Raw | ConvertFrom-Json
 $settings = Get-Content -LiteralPath (Join-Path $source 'settings.json') -Raw | ConvertFrom-Json
-$switches = @($settings.settings.PSObject.Properties)
-if ($switches.Count -eq 0 -or @($switches | Where-Object { $_.Value.type -ne 'bool' }).Count -ne 0) {
-    throw 'Expected boolean configuration categories.'
+# Every category is a switch with a README section; a few settings tune one category (shown only while it is on).
+$switches = @($settings.settings.PSObject.Properties | Where-Object { $_.Value.type -eq 'bool' })
+$tuning = @($settings.settings.PSObject.Properties | Where-Object { $_.Value.type -ne 'bool' })
+if ($switches.Count -eq 0 -or @($tuning | Where-Object { -not $_.Value.when }).Count -ne 0) {
+    throw 'Expected boolean configuration categories, and a "when" switch on every other setting.'
 }
 $readme = Get-Content -LiteralPath (Join-Path $source 'README.md') -Raw
 foreach ($switch in $switches) {

@@ -49,6 +49,9 @@ values you change in `data/mods/custombalance.json`. A change reloads the mod; m
 | `rankedHarvest` | Ranked Harvest Crafts | on |
 | `rankedShop` | Custom Balance Shop | on |
 | `groundStacking` | Ground Currency Stacking | on |
+| `lootCleanup` | Loot Cleanup | on |
+| `junkUniqueBases` | Loot Cleanup: unique bases it removes (advanced) | a NeverSink strict filter's hidden bases |
+| `junkCurrencies` | Loot Cleanup: currencies it removes (advanced) | 24 cheap currencies |
 | `craftItem` | Craft Item (test tool) | on |
 | `pobImport` | /pob build import (test tool) | on |
 
@@ -139,6 +142,15 @@ Requires **Currency Crafting**. On by default.
 - A stackable currency (orbs, ranked orbs, shards and the like) that drops within 5 metres of an identical stack already on the ground joins that stack, up to its max stack size. Eight Chaos Orbs from eight nearby kills make one stack of 8.
 - Only identical items merge: never a ranked orb with its base orb, or two different currencies. Stacks held for another party member and items a player dropped are left alone.
 - Loot is unchanged: the same orbs drop, in fewer piles. Loot filter rules on stack size see the merged stack.
+
+## Loot Cleanup
+
+- Only in a map with at least **+1,000% More Currency** (about 10 Chisels of Avarice). Below that, loot is unchanged.
+- Drops nobody picks up are never created, so neither the server nor the loot filter handles thousands of labels after every pack:
+  - normal, magic and rare weapons, armour, jewellery and flasks, except influenced, fractured, synthesised and six-linked items;
+  - uniques whose base is in **Junk unique bases** (advanced setting; by default the bases a NeverSink strict filter hides), except corrupted and Foulborn ones;
+  - currencies in **Loot Cleanup: currencies it removes** (advanced setting): by default the cheap ones a player needs thousands of to be worth anything, namely Scrolls of Wisdom, Portal Scrolls, Orbs of Transmutation, Augmentation, Chance, Regal, Alchemy, Fusing, Scouring, Regret, Binding, Horizons and Unmaking, Jeweller's, Chromatic, Blessed, Vaal, Instilling and Enkindling Orbs, Blacksmith's Whetstones, Armourer's Scraps, Glassblower's Baubles, Cartographer's Chisels and Rogue's Markers.
+- Chaos, Alteration, Gemcutter's, Exalted, Divine, Fracturing and other valuable currencies still drop. Ranked orbs (I–V) are separate item types and always drop, as do scarabs, divination cards, maps, gems and jewels.
 
 ## Craft Item (test tool)
 
