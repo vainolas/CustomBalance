@@ -82,9 +82,9 @@ static class BalanceData
     }
 
     /// <summary>Least and most share of the chisel reward a map's affixes give (<c>ChiselDifficulty</c>).</summary>
-    internal const double MinChiselDifficultyShare = 0.1, MaxChiselDifficultyShare = 4;
+    internal const double MinChiselDifficultyShare = 0.1, MaxChiselDifficultyShare = 2.5;
     /// <summary>Power on the map's danger against the reference (owner, December 20): squared, so hard affixes earn much
-    /// more than dodged ones at the same affix count, and T16.5 affixes (median about ×3.5) more still.</summary>
+    /// more than dodged ones at the same affix count, and T16.5 affixes more still, up to ×2.5.</summary>
     internal const double ChiselDifficultyPower = 2;
 
     /// <summary>The reference T16 map the chisel reward is measured against: a typical six-affix chaos roll (stat, stock

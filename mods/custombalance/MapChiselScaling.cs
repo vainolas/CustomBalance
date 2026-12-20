@@ -19,11 +19,13 @@ internal static class MapChiselScaling
     internal static int Cap(string stat) => stat switch
     {
         "map_monsters_movement_speed_+%" => 300,
-        // Ranged monsters past +150% attack or cast speed fire so often that the game freezes.
+        // Ranged monsters past +150% attack or cast speed fire so often that the game freezes. The speed they lose comes
+        // back as more damage (CapCompensation).
         "map_monsters_attack_speed_+%" or "map_monsters_cast_speed_+%" => 150,
         // Each charge is a buff with its own stats: thousands of them lag or crash the game, and frenzy charges add speed.
+        // Charges past 10 come back as more damage (CapCompensation).
         "map_monster_maximum_power_charges" or "map_monster_maximum_frenzy_charges"
-            or "map_monster_maximum_endurance_charges" => 5,
+            or "map_monster_maximum_endurance_charges" => 10,
         "map_monsters_add_power_charge_on_hit_%" or "map_monsters_add_frenzy_charge_on_hit_%"
             or "map_monsters_add_endurance_charge_on_hit_%" or "map_monster_chance_to_gain_endurance_charge_when_hit_%" => 100,
         "map_monsters_%_physical_damage_to_add_as_fire" or "map_monsters_%_physical_damage_to_add_as_cold"
@@ -47,6 +49,40 @@ internal static class MapChiselScaling
         _ => DefaultAffixCap,
     };
 
+    /// <summary>The cap an affix grew toward before the stability caps: what the capped stats would have reached.</summary>
+    static int UncappedCap(string stat) => stat switch
+    {
+        "map_monsters_attack_speed_+%" or "map_monsters_cast_speed_+%" => 300,
+        "map_monster_maximum_power_charges" or "map_monster_maximum_frenzy_charges"
+            or "map_monster_maximum_endurance_charges" => DefaultAffixCap,
+        _ => Cap(stat),
+    };
+
+    /// <summary>Most more damage (percent) given back for charges past their cap.</summary>
+    internal const double MaxChargeCompensation = 200;
+    /// <summary>More damage (percent) given back per charge past its cap, like a hostile frenzy charge's.</summary>
+    internal const double DamagePerMissingCharge = 4;
+
+    /// <summary>The more-damage factor that gives monsters back what the stability caps took (owner, December 20): the
+    /// attack or cast speed lost to the +150% cap exactly (same damage per second), and 4% per charge lost to the cap of
+    /// 10, at most +200%. <paramref name="values"/> are the map's stock affix totals by stat id.</summary>
+    internal static double CapCompensation(System.Collections.Generic.IEnumerable<(string Id, long Value)> values, int chisels)
+    {
+        double speed = 1, charges = 0;
+        foreach (var (id, value) in values)
+        {
+            if (value <= 0 || chisels <= 0) continue;
+            long capped = Scale(id, value, chisels), uncapped = ScaleTo(value, UncappedCap(id), chisels);
+            if (uncapped <= capped) continue;
+            if (id is "map_monsters_attack_speed_+%" or "map_monsters_cast_speed_+%")
+                speed = Math.Max(speed, (100.0 + uncapped) / (100.0 + capped));
+            else if (id is "map_monster_maximum_power_charges" or "map_monster_maximum_frenzy_charges"
+                or "map_monster_maximum_endurance_charges")
+                charges += (uncapped - capped) * DamagePerMissingCharge;
+        }
+        return speed * (1 + Math.Min(MaxChargeCompensation, charges) / 100);
+    }
+
     static readonly Regex MonsterStatName = new(
         @"^map_(?:(?:normal|magic|rare|unique|non_unique)_)?(?:monsters?|boss)_",
         RegexOptions.CultureInvariant);
@@ -59,10 +95,11 @@ internal static class MapChiselScaling
 
     /// <summary>The affix value after <paramref name="chisels"/> chisels: it grows geometrically from its rolled value to its
     /// cap, reached at <see cref="MaxChisels"/> whatever the roll, so every map is as hard at the same chisel count.</summary>
-    internal static long Scale(string id, long value, int chisels)
+    internal static long Scale(string id, long value, int chisels) => ScaleTo(value, Cap(id), chisels);
+
+    static long ScaleTo(long value, int cap, int chisels)
     {
         long magnitude = Math.Abs(value);
-        int cap = Cap(id);
         if (magnitude == 0 || magnitude >= cap || chisels <= 0) return value;
         double progress = Math.Min(chisels, MaxChisels) / (double)MaxChisels;
         double scaled = magnitude * Math.Pow((double)cap / magnitude, progress);

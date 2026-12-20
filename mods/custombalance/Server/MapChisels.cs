@@ -222,8 +222,10 @@ static class AvariceScaling
         int packSizeBonus = (int)Math.Min((long)Math.Round(AffixSteps(count) * BalanceData.PackSizePerChisel), Math.Min(packSizeRoom, int.MaxValue));
         AddBonus(Stat.MapPackSizePlusPct, packSizeBonus);
 
-        foreach (var (stat, value) in ExplicitAffixValues(mods))
+        var explicitValues = ExplicitAffixValues(mods);
+        foreach (var (stat, value) in explicitValues)
             AddBonus(stat, (int)(ScaleAffix(stat, value, steps) - value));
+        AddBonus(CompensationStat, CompensationBonus(mods.Get(CompensationStat), 1, CapCompensation(explicitValues, steps)));
 
         var updated = mods.WithFragmentStats(contributions).WithContentFlags(
             [AffixStepsFlag + AffixSteps(count).ToString(CultureInfo.InvariantCulture)]);
@@ -312,12 +314,36 @@ static class AvariceScaling
 
         int steps = AffixSteps(count);
         var existing = ExplicitAffixValues(mods);
+        var combined = new Dictionary<uint, long>(existing);
+        foreach (var (stat, value) in riskStats) combined[stat] = combined.GetValueOrDefault(stat) + value;
         foreach (uint stat in riskStats.Keys.ToArray())
         {
             long before = existing.GetValueOrDefault(stat);
             long after = before + riskStats[stat];
             riskStats[stat] = checked((int)(ScaleAffix(stat, after, steps) - ScaleAffix(stat, before, steps)));
         }
+        // The map already holds the compensation for its own affixes; add what Risk's affixes lost to the caps.
+        int compensation = CompensationBonus(mods.Get(CompensationStat), CapCompensation(existing, steps),
+            CapCompensation(combined, steps));
+        if (compensation != 0) riskStats[CompensationStat] = riskStats.GetValueOrDefault(CompensationStat) + compensation;
+    }
+
+    /// <summary>The more-damage stat the stability caps' compensation goes into: the Deadly Atlas keystone's, which the
+    /// server applies to every monster of the map as more damage and which creates nothing.</summary>
+    const uint CompensationStat = Stat.MapMonsterDamagePlusPctFinalFromDeadlyAtlas;
+
+    static double CapCompensation(Dictionary<uint, long> values, int steps) =>
+        MapChiselScaling.CapCompensation(values.Select(entry => (StatId(entry.Key) ?? "", entry.Value)), steps);
+
+    static string? StatId(uint stat) => ClientTables.TableOrEmpty("Stats").Row((int)stat - 1)?.Text("Id");
+
+    /// <summary>The bonus that turns <paramref name="current"/> (percent more damage) already holding the factor
+    /// <paramref name="held"/> into one holding <paramref name="wanted"/>.</summary>
+    static int CompensationBonus(long current, double held, double wanted)
+    {
+        if (wanted <= held) return 0;
+        double total = (100 + current) * wanted / held - 100;
+        return (int)Math.Clamp(Math.Round(total - current), 0, int.MaxValue);
     }
 
     static Dictionary<uint, long> ExplicitAffixValues(MapMods mods)
