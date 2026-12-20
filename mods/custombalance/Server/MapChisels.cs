@@ -348,14 +348,14 @@ static class AvariceScaling
     }
 
     /// <summary>The share of the chisel reward a map earns: its affixes' danger (each affix's weight plus the magnitude of
-    /// its values once scaled by the chisels, as Map Affix Difficulty scores them) against the reference hard T16 map
-    /// scaled the same way, from 0.1 (easy affixes) to 1.5 (deadlier than the reference).</summary>
+    /// its values once scaled by the chisels, as Map Affix Difficulty scores them) against the typical six-affix T16 map
+    /// scaled the same way, squared, from 0.1 (few or easy affixes) to 4 (the deadliest T16.5 rolls).</summary>
     internal static double DifficultyShare(IEnumerable<IReadOnlyDictionary<uint, int>> affixes, int steps)
     {
-        double reference = Score(BalanceData.ReferenceHardAffixes.Select(affix =>
+        double reference = Score(BalanceData.ReferenceMapAffixes.Select(affix =>
             (IReadOnlyDictionary<uint, int>)affix.ToDictionary(entry => entry.Stat, entry => entry.Value)), steps);
         if (reference <= 0) return 1;
-        return Math.Clamp(Score(affixes, steps) / reference,
+        return Math.Clamp(Math.Pow(Score(affixes, steps) / reference, BalanceData.ChiselDifficultyPower),
             BalanceData.MinChiselDifficultyShare, BalanceData.MaxChiselDifficultyShare);
 
         static double Score(IEnumerable<IReadOnlyDictionary<uint, int>> affixes, int steps)

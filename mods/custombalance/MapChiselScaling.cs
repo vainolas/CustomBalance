@@ -18,8 +18,14 @@ internal static class MapChiselScaling
 
     internal static int Cap(string stat) => stat switch
     {
-        "map_monsters_movement_speed_+%" or "map_monsters_attack_speed_+%"
-            or "map_monsters_cast_speed_+%" => 300,
+        "map_monsters_movement_speed_+%" => 300,
+        // Ranged monsters past +150% attack or cast speed fire so often that the game freezes.
+        "map_monsters_attack_speed_+%" or "map_monsters_cast_speed_+%" => 150,
+        // Each charge is a buff with its own stats: thousands of them lag or crash the game, and frenzy charges add speed.
+        "map_monster_maximum_power_charges" or "map_monster_maximum_frenzy_charges"
+            or "map_monster_maximum_endurance_charges" => 5,
+        "map_monsters_add_power_charge_on_hit_%" or "map_monsters_add_frenzy_charge_on_hit_%"
+            or "map_monsters_add_endurance_charge_on_hit_%" or "map_monster_chance_to_gain_endurance_charge_when_hit_%" => 100,
         "map_monsters_%_physical_damage_to_add_as_fire" or "map_monsters_%_physical_damage_to_add_as_cold"
             or "map_monsters_%_physical_damage_to_add_as_lightning" or "map_monsters_%_physical_damage_to_add_as_chaos"
             or "map_monsters_physical_damage_%_to_add_as_random_element" => 1_000,

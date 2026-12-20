@@ -63,16 +63,16 @@ static class BalanceData
     /// <summary>Most reward bonus a kind of special chisel adds (percent).</summary>
     internal const int MaxRewardBonus = 20_000;
     /// <summary>Reward of the first chisel on a map (percent).</summary>
-    internal const double RewardFirstChisel = 184;
+    internal const double RewardFirstChisel = 123;
     /// <summary>How much each chisel already on the map lowers the next one's reward (percent).</summary>
-    internal const double RewardSlope = 0.434;
+    internal const double RewardSlope = 0.29;
 
     /// <summary>The reward bonus from <paramref name="chisels"/> chisels of one kind (Avarice: More Currency, Procurement:
     /// rarity, Scarabs: more scarabs, Divination: more cards) on a map holding <paramref name="total"/> special chisels of
-    /// every kind, before the map's affix difficulty (owner, December 20). Each chisel adds 184% − 0.434% × total, tapering
-    /// off toward 200 (Avarice only: +1,800% at 10, +8,100% at 50, +14,100% at 100, +19,400% at 200). Calibrated on a
-    /// Risk + Wisps + Breach T16: 100 chisels (185 Div) on average affixes (half the reward) return about 200 Div, and
-    /// about twice that on the hardest affixes. A mix pays as much per chisel as one kind.</summary>
+    /// every kind, before the map's affix difficulty (owner, December 20). Each chisel adds 123% − 0.29% × total, tapering
+    /// off toward 200 (Avarice only: +1,200% at 10, +5,400% at 50, +9,400% at 100, +13,000% at 200). Calibrated on a
+    /// Risk + Wisps + Breach T16: 100 chisels (185 Div) on six affixes dodging the hard ones (share about 0.75) return about
+    /// 200 Div, a typical six-affix roll about 280 and the hardest T16 rolls about 470. A mix pays as much per chisel as one kind.</summary>
     internal static int ChiselBonus(System.Numerics.BigInteger chisels, System.Numerics.BigInteger total)
     {
         double count = (double)System.Numerics.BigInteger.Min(chisels, MapChiselScaling.MaxChisels);
@@ -82,19 +82,22 @@ static class BalanceData
     }
 
     /// <summary>Least and most share of the chisel reward a map's affixes give (<c>ChiselDifficulty</c>).</summary>
-    internal const double MinChiselDifficultyShare = 0.1, MaxChiselDifficultyShare = 1.5;
+    internal const double MinChiselDifficultyShare = 0.1, MaxChiselDifficultyShare = 4;
+    /// <summary>Power on the map's danger against the reference (owner, December 20): squared, so hard affixes earn much
+    /// more than dodged ones at the same affix count, and T16.5 affixes (median about ×3.5) more still.</summary>
+    internal const double ChiselDifficultyPower = 2;
 
-    /// <summary>The reference hard T16 map the chisel reward is measured against: six affixes (stat, stock value),
-    /// scaled by the same chisels as the map. Monster damage, critical strikes, physical as extra chaos, penetration,
-    /// no regeneration and lower maximum resistances.</summary>
-    internal static readonly (uint Stat, int Value)[][] ReferenceHardAffixes =
+    /// <summary>The reference T16 map the chisel reward is measured against: a typical six-affix chaos roll (stat, stock
+    /// value; its score is the median of simulated six-affix T16 rolls at every chisel count), scaled by the same chisels as
+    /// the map. A map as hard as this one earns the full chisel reward.</summary>
+    internal static readonly (uint Stat, int Value)[][] ReferenceMapAffixes =
     [
-        [(Stat.MapMonstersDamagePlusPct, 30)],
-        [(Stat.MapMonstersCriticalStrikeChancePlusPct, 300), (Stat.MapMonstersCriticalStrikeMultiplierPlus, 40)],
-        [(Stat.MapMonstersPctPhysicalDamageToAddAsChaos, 30)],
-        [(Stat.MapMonstersPenetrateElementalResistancesPct, 10)],
-        [(Stat.MapPlayerNoRegeneration, 1)],
-        [(Stat.MapAdditionalPlayerMaximumResistancesPct, -10)],
+        [(Stat.MapMonstersLifePlusPct, 49)],
+        [(Stat.MapMonstersCriticalStrikeChancePlusPct, 393)],
+        [(Stat.MapPlayerHasLevelXElementalWeakness, 15)],
+        [(Stat.MapSpawnTwoBosses, 1)],
+        [(Stat.MapMonstersAvoidElementalAilmentsPct, 70)],
+        [(Stat.MapPacksAreKitava, 1)],
     ];
 
     /// <summary>Increased pack size per chisel: +500% at 200 chisels (5% gave +1,000%, too many monsters for the server).</summary>
@@ -291,6 +294,8 @@ static class BalanceData
     internal static readonly IReadOnlyDictionary<uint, AffixDanger> MapAffixes = new Dictionary<uint, AffixDanger>()
     {
         [Stat.MapMonstersLifePlusPct] = new(0.25, 100),
+        [Stat.MapNumberOfRarePacksPlusPct] = new(0.60, 50),
+        [Stat.MapRareMonsterFractureOnDeathChancePct] = new(0.40, 25, 100),
         [Stat.MapMonstersAdditionalElementalResistance] = new(0.35, 40),
         [Stat.MapMonstersAdditionalPhysicalDamageReduction] = new(0.35, 40),
         [Stat.MapMonstersAreHexproof] = new(0.45),
