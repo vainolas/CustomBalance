@@ -153,7 +153,7 @@ Requires **Currency Crafting**. On by default.
 
 ## Loot Cleanup
 
-- Only in a map with at least **+1,000% More Currency** (about 10 Chisels of Avarice). Below that, loot is unchanged.
+- Only in a map with at least **+1,000% More Currency** (about 25 Chisels of Avarice on a typical T16), or a map whose difficulty multiplies monster item quantity by 8 or more (at least one Risk scarab, or very deadly affixes; needs Map and Monster Affix Loot). Below that, loot is unchanged.
 - Drops nobody picks up are never created, so neither the server nor the loot filter handles thousands of labels after every pack:
   - normal, magic and rare weapons, armour, jewellery and flasks, except influenced, fractured, synthesised and six-linked items;
   - uniques whose base is in **Junk unique bases** (advanced setting; by default the bases a NeverSink strict filter hides), except corrupted and Foulborn ones;
