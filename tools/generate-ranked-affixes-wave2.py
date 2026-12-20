@@ -219,7 +219,7 @@ made = {t["id"] for f in families for r in f["ranks"] for t in r}
 assert set(previous) <= made, sorted(set(previous) - made)[:10]
 json.dump({"families": existing["families"] + families}, open(f"{out_dir}/ranked-affixes.json", "w", encoding="utf-8"),
           separators=(",", ":"))
-json.dump({"schemaVersion": 1, "modId": "CustomBalance",
+json.dump({"schemaVersion": 1, "modId": "custombalance",
            "tables": {"ModType": {"append": type_appends}, "Mods": {"append": mod_appends}}},
           open(f"{out_dir}/gen-wave2.datpatch.json", "w", encoding="utf-8", newline="\n"), indent=2, ensure_ascii=False)
 report = {"newFamilies": len(families), "mods": len(mod_appends), "modTypes": len(type_appends),
