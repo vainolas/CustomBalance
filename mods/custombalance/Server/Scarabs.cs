@@ -57,35 +57,9 @@ static class AnarchyScarab
 
 static class RiskScarab
 {
-    const string ScarabId = BalanceData.RiskScarabId;
+    const string ScarabId = "Metadata/Items/Scarabs/ScarabMapsNew2";
 
-    internal static void Register(IModContext mod, bool scaleWithChisels)
-    {
-        GameEvents.MapOpening.Add(mod.Manifest.Id, request => AddModifiers(request, scaleWithChisels));
-        // The device's limit comes from the client's MapFragmentMods table, loaded once into the map device: raise it there,
-        // again whenever the Game module reloads the device (checked as players change areas).
-        RaiseLimit(mod);
-        GameEvents.AreaStarted.Add(mod.Manifest.Id, (_, _) => RaiseLimit(mod));
-    }
-
-    static object? raisedOn;
-
-    static void RaiseLimit(IModContext mod)
-    {
-        var device = global::Game.MapDevices;
-        if (device is null || ReferenceEquals(device, raisedOn)) return;
-        raisedOn = device;
-        const System.Reflection.BindingFlags Private = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
-        if (device.GetType().GetField("_runs", Private)?.GetValue(device) is not { } runs
-            || runs.GetType().GetField("_fragments", Private)?.GetValue(runs) is not Dictionary<int, MapRunCatalog.Fragment> fragments
-            || Program.Items.ById(ScarabId) is not { } type
-            || !fragments.TryGetValue(type.Row, out var fragment))
-        {
-            mod.Log("Scarab of Risk: the map device's fragment limits were not found; the limit stays as the client sets it.");
-            return;
-        }
-        fragments[type.Row] = fragment with { Limit = BalanceData.RiskScarabLimit };
-    }
+    internal static void Register(IModContext mod, bool scaleWithChisels) => GameEvents.MapOpening.Add(mod.Manifest.Id, request => AddModifiers(request, scaleWithChisels));
 
     static void AddModifiers(MapOpening request, bool scaleWithChisels)
     {

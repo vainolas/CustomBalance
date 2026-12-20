@@ -72,8 +72,7 @@ To play with Pantheon-touched as your only custom mechanic, enable **Pantheon-To
 
 - **Breach Scarab of Instability** adds ten Unstable Breaches. A map can generate more Breaches from other sources. ClientExtender updates the English tooltip for this scarab.
 - **Anarchy Scarab** adds extra Rogue Exiles.
-- **Scarab of Risk** rolls 5 more map modifiers, and two fit in the map device (10 modifiers), so a first scarab makes the map a little harder before the full set. These count as scarab effects and use the special chisel scaling when **Map Chisel Changes** is enabled.
-- **Scarab of Wisps** empowers monsters with 6,000 Wildwood Wisps instead of 2,000. With ClientExtender installed, the Breach Instability, Risk and Wisps tooltips show the mod's values.
+- **Scarab of Risk** rolls more map modifiers. These count as scarab effects and use the special chisel scaling when **Map Chisel Changes** is enabled.
 - With **Map Loot Progression** enabled as well, additional scarab rules affect Strongboxes, Tormented Spirits, Abyss monsters, Divination Scarab of Plenty, Legion splinters and emblems, and Wildwood Wisps. The combination also adjusts drops from Glittering, Titanic, Blight Invigoration, Sulphite Fumes, and wisp-empowered monsters.
 
 ## Map Chisel Changes
