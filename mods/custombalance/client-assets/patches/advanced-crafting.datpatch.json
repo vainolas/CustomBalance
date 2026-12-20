@@ -331145,8 +331145,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt2_JunMasterVeiledReduceGlobalFlatManaCostChannelling__1",
-            "Stat1Min": -5,
-            "Stat1Max": -5
+            "Stat1Min": -8,
+            "Stat1Max": -8
           }
         },
         {
@@ -331160,8 +331160,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt2_JunMasterVeiledReduceGlobalFlatManaCostChannelling__2",
-            "Stat1Min": -6,
-            "Stat1Max": -6
+            "Stat1Min": -10,
+            "Stat1Max": -10
           }
         },
         {
@@ -331175,8 +331175,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt2_JunMasterVeiledReduceGlobalFlatManaCostChannelling__3",
-            "Stat1Min": -7,
-            "Stat1Max": -7
+            "Stat1Min": -12,
+            "Stat1Max": -12
           }
         },
         {
@@ -331190,8 +331190,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt2_JunMasterVeiledReduceGlobalFlatManaCostChannelling__4",
-            "Stat1Min": -8,
-            "Stat1Max": -8
+            "Stat1Min": -14,
+            "Stat1Max": -14
           }
         },
         {
@@ -331205,8 +331205,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt2_JunMasterVeiledReduceGlobalFlatManaCostChannelling__5",
-            "Stat1Min": -9,
-            "Stat1Max": -9
+            "Stat1Min": -16,
+            "Stat1Max": -16
           }
         },
         {
@@ -359865,6 +359865,231 @@
             "Stat1Max": 1,
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": []
+          }
+        },
+        {
+          "key": "cb2_CustomBalanceJunMasterVeiledReduceGlobalFlatManaCostChannelling__Transcendent4",
+          "cloneFromId": "JunMasterVeiledReduceGlobalFlatManaCostChannelling_",
+          "fields": {
+            "Id": "CustomBalanceJunMasterVeiledReduceGlobalFlatManaCostChannelling__Transcendent4",
+            "Name": "Resolute Elreon's - Transcendent",
+            "HASH16": 30731,
+            "Level": 60,
+            "SpawnWeight_TagsKeys": [],
+            "SpawnWeight_Values": [],
+            "ModTypeKey": "$ref:ModType:cb_mt2_JunMasterVeiledReduceGlobalFlatManaCostChannelling__1",
+            "Stat1Min": -5,
+            "Stat1Max": -5
+          }
+        },
+        {
+          "key": "cb2_CustomBalanceJunMasterVeiledReduceGlobalFlatManaCostChannelling__Transcendent3",
+          "cloneFromId": "JunMasterVeiledReduceGlobalFlatManaCostChannelling_",
+          "fields": {
+            "Id": "CustomBalanceJunMasterVeiledReduceGlobalFlatManaCostChannelling__Transcendent3",
+            "Name": "Tempered Elreon's - Transcendent",
+            "HASH16": 30822,
+            "Level": 60,
+            "SpawnWeight_TagsKeys": [],
+            "SpawnWeight_Values": [],
+            "ModTypeKey": "$ref:ModType:cb_mt2_JunMasterVeiledReduceGlobalFlatManaCostChannelling__1",
+            "Stat1Min": -6,
+            "Stat1Max": -6
+          }
+        },
+        {
+          "key": "cb2_CustomBalanceJunMasterVeiledReduceGlobalFlatManaCostChannelling__Transcendent2",
+          "cloneFromId": "JunMasterVeiledReduceGlobalFlatManaCostChannelling_",
+          "fields": {
+            "Id": "CustomBalanceJunMasterVeiledReduceGlobalFlatManaCostChannelling__Transcendent2",
+            "Name": "Hardened Elreon's - Transcendent",
+            "HASH16": 30898,
+            "Level": 60,
+            "SpawnWeight_TagsKeys": [],
+            "SpawnWeight_Values": [],
+            "ModTypeKey": "$ref:ModType:cb_mt2_JunMasterVeiledReduceGlobalFlatManaCostChannelling__1",
+            "Stat1Min": -7,
+            "Stat1Max": -7
+          }
+        },
+        {
+          "key": "cb2_CustomBalanceJunMasterVeiledReduceGlobalFlatManaCostChannelling__Ascendant4",
+          "cloneFromId": "JunMasterVeiledReduceGlobalFlatManaCostChannelling_",
+          "fields": {
+            "Id": "CustomBalanceJunMasterVeiledReduceGlobalFlatManaCostChannelling__Ascendant4",
+            "Name": "Ascended Resolute Elreon's - Ascendant",
+            "HASH16": 30912,
+            "Level": 60,
+            "SpawnWeight_TagsKeys": [],
+            "SpawnWeight_Values": [],
+            "ModTypeKey": "$ref:ModType:cb_mt2_JunMasterVeiledReduceGlobalFlatManaCostChannelling__2",
+            "Stat1Min": -7,
+            "Stat1Max": -7
+          }
+        },
+        {
+          "key": "cb2_CustomBalanceJunMasterVeiledReduceGlobalFlatManaCostChannelling__Ascendant3",
+          "cloneFromId": "JunMasterVeiledReduceGlobalFlatManaCostChannelling_",
+          "fields": {
+            "Id": "CustomBalanceJunMasterVeiledReduceGlobalFlatManaCostChannelling__Ascendant3",
+            "Name": "Ascended Tempered Elreon's - Ascendant",
+            "HASH16": 30991,
+            "Level": 60,
+            "SpawnWeight_TagsKeys": [],
+            "SpawnWeight_Values": [],
+            "ModTypeKey": "$ref:ModType:cb_mt2_JunMasterVeiledReduceGlobalFlatManaCostChannelling__2",
+            "Stat1Min": -8,
+            "Stat1Max": -8
+          }
+        },
+        {
+          "key": "cb2_CustomBalanceJunMasterVeiledReduceGlobalFlatManaCostChannelling__Ascendant2",
+          "cloneFromId": "JunMasterVeiledReduceGlobalFlatManaCostChannelling_",
+          "fields": {
+            "Id": "CustomBalanceJunMasterVeiledReduceGlobalFlatManaCostChannelling__Ascendant2",
+            "Name": "Ascended Hardened Elreon's - Ascendant",
+            "HASH16": 31003,
+            "Level": 60,
+            "SpawnWeight_TagsKeys": [],
+            "SpawnWeight_Values": [],
+            "ModTypeKey": "$ref:ModType:cb_mt2_JunMasterVeiledReduceGlobalFlatManaCostChannelling__2",
+            "Stat1Min": -9,
+            "Stat1Max": -9
+          }
+        },
+        {
+          "key": "cb2_CustomBalanceJunMasterVeiledReduceGlobalFlatManaCostChannelling__Exalted4",
+          "cloneFromId": "JunMasterVeiledReduceGlobalFlatManaCostChannelling_",
+          "fields": {
+            "Id": "CustomBalanceJunMasterVeiledReduceGlobalFlatManaCostChannelling__Exalted4",
+            "Name": "Exalted Resolute Elreon's - Exalted",
+            "HASH16": 31010,
+            "Level": 60,
+            "SpawnWeight_TagsKeys": [],
+            "SpawnWeight_Values": [],
+            "ModTypeKey": "$ref:ModType:cb_mt2_JunMasterVeiledReduceGlobalFlatManaCostChannelling__3",
+            "Stat1Min": -9,
+            "Stat1Max": -9
+          }
+        },
+        {
+          "key": "cb2_CustomBalanceJunMasterVeiledReduceGlobalFlatManaCostChannelling__Exalted3",
+          "cloneFromId": "JunMasterVeiledReduceGlobalFlatManaCostChannelling_",
+          "fields": {
+            "Id": "CustomBalanceJunMasterVeiledReduceGlobalFlatManaCostChannelling__Exalted3",
+            "Name": "Exalted Tempered Elreon's - Exalted",
+            "HASH16": 31015,
+            "Level": 60,
+            "SpawnWeight_TagsKeys": [],
+            "SpawnWeight_Values": [],
+            "ModTypeKey": "$ref:ModType:cb_mt2_JunMasterVeiledReduceGlobalFlatManaCostChannelling__3",
+            "Stat1Min": -10,
+            "Stat1Max": -10
+          }
+        },
+        {
+          "key": "cb2_CustomBalanceJunMasterVeiledReduceGlobalFlatManaCostChannelling__Exalted2",
+          "cloneFromId": "JunMasterVeiledReduceGlobalFlatManaCostChannelling_",
+          "fields": {
+            "Id": "CustomBalanceJunMasterVeiledReduceGlobalFlatManaCostChannelling__Exalted2",
+            "Name": "Exalted Hardened Elreon's - Exalted",
+            "HASH16": 31036,
+            "Level": 60,
+            "SpawnWeight_TagsKeys": [],
+            "SpawnWeight_Values": [],
+            "ModTypeKey": "$ref:ModType:cb_mt2_JunMasterVeiledReduceGlobalFlatManaCostChannelling__3",
+            "Stat1Min": -11,
+            "Stat1Max": -11
+          }
+        },
+        {
+          "key": "cb2_CustomBalanceJunMasterVeiledReduceGlobalFlatManaCostChannelling__Mythic4",
+          "cloneFromId": "JunMasterVeiledReduceGlobalFlatManaCostChannelling_",
+          "fields": {
+            "Id": "CustomBalanceJunMasterVeiledReduceGlobalFlatManaCostChannelling__Mythic4",
+            "Name": "Mythic Resolute Elreon's - Mythic",
+            "HASH16": 31064,
+            "Level": 60,
+            "SpawnWeight_TagsKeys": [],
+            "SpawnWeight_Values": [],
+            "ModTypeKey": "$ref:ModType:cb_mt2_JunMasterVeiledReduceGlobalFlatManaCostChannelling__4",
+            "Stat1Min": -11,
+            "Stat1Max": -11
+          }
+        },
+        {
+          "key": "cb2_CustomBalanceJunMasterVeiledReduceGlobalFlatManaCostChannelling__Mythic3",
+          "cloneFromId": "JunMasterVeiledReduceGlobalFlatManaCostChannelling_",
+          "fields": {
+            "Id": "CustomBalanceJunMasterVeiledReduceGlobalFlatManaCostChannelling__Mythic3",
+            "Name": "Mythic Tempered Elreon's - Mythic",
+            "HASH16": 31089,
+            "Level": 60,
+            "SpawnWeight_TagsKeys": [],
+            "SpawnWeight_Values": [],
+            "ModTypeKey": "$ref:ModType:cb_mt2_JunMasterVeiledReduceGlobalFlatManaCostChannelling__4",
+            "Stat1Min": -12,
+            "Stat1Max": -12
+          }
+        },
+        {
+          "key": "cb2_CustomBalanceJunMasterVeiledReduceGlobalFlatManaCostChannelling__Mythic2",
+          "cloneFromId": "JunMasterVeiledReduceGlobalFlatManaCostChannelling_",
+          "fields": {
+            "Id": "CustomBalanceJunMasterVeiledReduceGlobalFlatManaCostChannelling__Mythic2",
+            "Name": "Mythic Hardened Elreon's - Mythic",
+            "HASH16": 31141,
+            "Level": 60,
+            "SpawnWeight_TagsKeys": [],
+            "SpawnWeight_Values": [],
+            "ModTypeKey": "$ref:ModType:cb_mt2_JunMasterVeiledReduceGlobalFlatManaCostChannelling__4",
+            "Stat1Min": -13,
+            "Stat1Max": -13
+          }
+        },
+        {
+          "key": "cb2_CustomBalanceJunMasterVeiledReduceGlobalFlatManaCostChannelling__Eternal4",
+          "cloneFromId": "JunMasterVeiledReduceGlobalFlatManaCostChannelling_",
+          "fields": {
+            "Id": "CustomBalanceJunMasterVeiledReduceGlobalFlatManaCostChannelling__Eternal4",
+            "Name": "Eternal Resolute Elreon's - Eternal",
+            "HASH16": 31172,
+            "Level": 60,
+            "SpawnWeight_TagsKeys": [],
+            "SpawnWeight_Values": [],
+            "ModTypeKey": "$ref:ModType:cb_mt2_JunMasterVeiledReduceGlobalFlatManaCostChannelling__5",
+            "Stat1Min": -13,
+            "Stat1Max": -13
+          }
+        },
+        {
+          "key": "cb2_CustomBalanceJunMasterVeiledReduceGlobalFlatManaCostChannelling__Eternal3",
+          "cloneFromId": "JunMasterVeiledReduceGlobalFlatManaCostChannelling_",
+          "fields": {
+            "Id": "CustomBalanceJunMasterVeiledReduceGlobalFlatManaCostChannelling__Eternal3",
+            "Name": "Eternal Tempered Elreon's - Eternal",
+            "HASH16": 31182,
+            "Level": 60,
+            "SpawnWeight_TagsKeys": [],
+            "SpawnWeight_Values": [],
+            "ModTypeKey": "$ref:ModType:cb_mt2_JunMasterVeiledReduceGlobalFlatManaCostChannelling__5",
+            "Stat1Min": -14,
+            "Stat1Max": -14
+          }
+        },
+        {
+          "key": "cb2_CustomBalanceJunMasterVeiledReduceGlobalFlatManaCostChannelling__Eternal2",
+          "cloneFromId": "JunMasterVeiledReduceGlobalFlatManaCostChannelling_",
+          "fields": {
+            "Id": "CustomBalanceJunMasterVeiledReduceGlobalFlatManaCostChannelling__Eternal2",
+            "Name": "Eternal Hardened Elreon's - Eternal",
+            "HASH16": 31308,
+            "Level": 60,
+            "SpawnWeight_TagsKeys": [],
+            "SpawnWeight_Values": [],
+            "ModTypeKey": "$ref:ModType:cb_mt2_JunMasterVeiledReduceGlobalFlatManaCostChannelling__5",
+            "Stat1Min": -15,
+            "Stat1Max": -15
           }
         }
       ]
