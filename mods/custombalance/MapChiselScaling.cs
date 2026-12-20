@@ -25,6 +25,14 @@ internal static class MapChiselScaling
             or "map_monsters_avoid_poison_bleed_impale_%" or "map_monsters_avoid_ailments_%" => 90,
         "map_monsters_reflect_%_physical_damage" or "map_monsters_reflect_%_elemental_damage" => 100,
         "map_rare_monsters_physical_thorns_for_x_damage" or "map_rare_monsters_elemental_thorns_for_x_damage" => 100_000,
+        // Stats that create objects (projectiles, chains, vines, monsters, shrine buffs): past these counts the
+        // server and the client stall on every pack, so they stop well before the generic cap.
+        "map_monster_skills_chain_X_additional_times" => 6,
+        "map_monsters_additional_number_of_projecitles" => 8,
+        "map_monster_add_x_grasping_vines_on_hit" => 4,
+        "map_rare_monsters_possessed_with_touched_minions_num" => 10,
+        "map_rare_monster_num_additional_modifiers" => 6,
+        "map_unique_monsters_have_X_shrine_effects" => 5,
         _ => DefaultAffixCap,
     };
 
