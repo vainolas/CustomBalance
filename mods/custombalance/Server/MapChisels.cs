@@ -216,7 +216,7 @@ static class AvariceScaling
 
         // Leave room for the server's conversion from a bonus to a percentage of base pack size.
         long packSizeRoom = Math.Max(0L, (long)int.MaxValue - 100 - mods.PackSize);
-        int packSizeBonus = (int)BigInteger.Min(AffixSteps(count) * BalanceData.PackSizePerChisel, Math.Min(packSizeRoom, int.MaxValue));
+        int packSizeBonus = (int)Math.Min((long)Math.Round(AffixSteps(count) * BalanceData.PackSizePerChisel), Math.Min(packSizeRoom, int.MaxValue));
         AddBonus(Stat.MapPackSizePlusPct, packSizeBonus);
 
         foreach (var (stat, value) in ExplicitAffixValues(mods))

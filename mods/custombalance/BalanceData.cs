@@ -80,7 +80,8 @@ static class BalanceData
             System.Math.Round(RewardPerChisel * count * (1 + ladder / RewardRampChisels)));
     }
 
-    internal const int PackSizePerChisel = 5;
+    /// <summary>Increased pack size per chisel: +500% at 200 chisels (5% gave +1,000%, too many monsters for the server).</summary>
+    internal const double PackSizePerChisel = 2.5;
 
 #endregion
 
