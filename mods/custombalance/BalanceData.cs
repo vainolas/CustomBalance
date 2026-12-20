@@ -59,26 +59,26 @@ static class BalanceData
 
 #region Map chisels
 
-    internal const int MaxRewardBonus = 10_000;
-    internal const int RewardPerChisel = 100;
-    internal const int MaxCurrencyRewardBonus = 20_000;
-    /// <summary>More Currency per Chisel of Avarice at the start of the ladder (percent).</summary>
-    internal const double CurrencyRewardPerChisel = 29;
-    /// <summary>Chisels of Avarice that add one more time the starting reward per chisel.</summary>
-    internal const double CurrencyRewardRampChisels = 100;
+    /// <summary>Most reward bonus a kind of special chisel adds (percent).</summary>
+    internal const int MaxRewardBonus = 20_000;
+    /// <summary>Reward per chisel at the start of the ladder (percent).</summary>
+    internal const double RewardPerChisel = 29;
+    /// <summary>Chisels on the map that add one more time the starting reward per chisel.</summary>
+    internal const double RewardRampChisels = 100;
 
-    /// <summary>More Currency from <paramref name="chisels"/> Chisels of Avarice. The reward per chisel grows with the count,
-    /// so a full map without lucky drops returns about 1.2 times its chisels' cost at 20 chisels, 2 times at 100 and 3 times
-    /// at 200 (measured at +100% per chisel: 100 chisels returned about 3.5 times their cost). Harder maps pay more.</summary>
-    internal static int CurrencyChiselBonus(System.Numerics.BigInteger chisels)
+    /// <summary>The reward bonus from <paramref name="chisels"/> chisels of one kind (Avarice: More Currency, Procurement:
+    /// rarity, Scarabs: more scarabs) on a map holding <paramref name="total"/> special chisels of every kind. Each chisel
+    /// adds 29% × (1 + total/100): the rate follows the map's difficulty, not the kind, so a mix pays as much as one kind.
+    /// With Avarice only, a full map without lucky drops returns about 1.5 times its chisels' cost at 20 chisels, 2 times
+    /// at 100 and 3 times at 200 (measured at +100% per chisel: 100 chisels returned about 3.5 times their cost).</summary>
+    internal static int ChiselBonus(System.Numerics.BigInteger chisels, System.Numerics.BigInteger total)
     {
         double count = (double)System.Numerics.BigInteger.Min(chisels, MapChiselScaling.MaxChisels);
-        return (int)System.Math.Min(MaxCurrencyRewardBonus,
-            System.Math.Round(CurrencyRewardPerChisel * count * (1 + count / CurrencyRewardRampChisels)));
+        double ladder = (double)System.Numerics.BigInteger.Min(total, MapChiselScaling.MaxChisels);
+        return (int)System.Math.Min(MaxRewardBonus,
+            System.Math.Round(RewardPerChisel * count * (1 + ladder / RewardRampChisels)));
     }
 
-    internal static int ChiselBonus(System.Numerics.BigInteger chisels) =>
-        (int)System.Numerics.BigInteger.Min(chisels * RewardPerChisel, MaxRewardBonus);
     internal const int PackSizePerChisel = 5;
 
 #endregion
