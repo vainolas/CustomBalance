@@ -102,7 +102,7 @@ internal static class CraftItemLayout
         int sourceWidth = (RightWidth - (sources - 1) * Gap) / sources;
         for (int i = 0; i < sources; i++)
             c.Append(CbUi.Chip("source" + i, RightX + i * (sourceWidth + Gap), top, sourceWidth, 38,
-                accent: i == 0 ? null : HarvestRankedLayout.RankColours[i - 1]));
+                accent: i is >= 1 and <= 5 ? HarvestRankedLayout.RankColours[i - 1] : null));
         y = top + 58;
         c.Append(CbUi.Caption("mod_heading", RightX, y, RightWidth, "AFFIXES"));
         y += 24;

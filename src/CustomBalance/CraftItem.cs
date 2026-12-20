@@ -22,7 +22,9 @@ internal static class CraftItem
     internal static readonly int[] ItemLevels = [68, 75, 82, 84, 86, 100];
     internal static readonly string[] InfluenceNames = ["Shaper", "Elder", "Crusader", "Redeemer", "Hunter", "Warlord"];
     /// <summary>Affix sources: 0 the base's stock pool, 1–5 the ranked series of that rank.</summary>
-    internal static readonly string[] SourceNames = ["Base", "I", "II", "III", "IV", "V"];
+    internal static readonly string[] SourceNames = ["Base", "I", "II", "III", "IV", "V", "Veiled", "Elevated"];
+    /// <summary>Pages of Jun's unveiled affixes and of every influence's Elevated affixes (December 20).</summary>
+    internal const int VeiledSource = 6, ElevatedSource = 7;
     internal const int MaxPrefixes = 3, MaxSuffixes = 3;
 
     /// <summary>Row and field separators in the state lines (chat text cannot carry control characters).</summary>
@@ -176,7 +178,7 @@ internal static class CraftItem
                     }
                     break;
                 case "source":
-                    if (int.TryParse(rest, out int source) && source is >= 0 and <= 5) { draft.Source = source; draft.ModPage = 0; }
+                    if (int.TryParse(rest, out int source) && source >= 0 && source < SourceNames.Length) { draft.Source = source; draft.ModPage = 0; }
                     break;
                 case "kind": draft.Suffix = rest == "suffix"; draft.ModPage = 0; break;
                 case "rarity": draft.Magic = rest == "magic"; Trim(draft, player); break;
@@ -227,6 +229,14 @@ internal static class CraftItem
         var items = Game.ItemsFor(player);
         if (draft.BaseId is null || items.Find(draft.BaseId) is not { } type) return [];
         var pool = Game.RollsFor(player).Pool(type, draft.ItemLevel, draft.Influences);
+        int wanted = draft.Suffix ? 2 : 1;
+        // The Veiled and Elevated pages list those affixes alone, whatever influences the draft has: an Elevated affix
+        // brings its influence when it is added.
+        if (draft.Source is VeiledSource or ElevatedSource)
+            return [.. (draft.Source == VeiledSource ? Unveiled(items, type, draft.ItemLevel) : ElevatedForAllInfluences(player, type, draft.ItemLevel))
+                .Where(e => e.Mod.GenerationType == wanted).DistinctBy(e => e.Mod.Id)
+                .Select(e => (e.Mod, 0, e.Source))
+                .OrderBy(e => FamilyKey(e.Mod), StringComparer.Ordinal).ThenByDescending(e => e.Mod.Level)];
         IEnumerable<ModCatalog.Mod> mods = draft.Source == 0 || CurrencyCrafting.RankedPool is null
             ? pool.Select(p => p.Mod)
             : CurrencyCrafting.RankedPool(pool, items.Mods, draft.Source, draft.ItemLevel, type.Tags).Select(p => p.Mod);
@@ -276,16 +286,7 @@ internal static class CraftItem
         var mods = items.Mods;
         bool Fits(ModCatalog.Mod m) => m.GenerationType is 1 or 2 && m.Level <= itemLevel;
 
-        // Elevated: follow InfluenceModUpgrades from each influenced affix to its last upgrade.
-        var next = new Dictionary<int, int>();
-        foreach (var r in GameServer.Core.ClientTables.TableOrEmpty("InfluenceModUpgrades"))
-            if (r.IntOrNull("InfluenceMod") is int from && r.IntOrNull("UpgradedMod") is int to) next[from] = to;
-        foreach (var m in pool)
-        {
-            int row = m.Row, steps = 0;
-            while (next.TryGetValue(row, out int up) && steps++ < 8) row = up;
-            if (steps > 0 && mods.Row(row) is { } elevated && elevated.GenerationType is 1 or 2) yield return (elevated, "Elevated");
-        }
+        foreach (var elevated in Elevated(mods, pool)) yield return (elevated, "Elevated");
 
         if (EssenceColumns.TryGetValue(type.Class, out string? column))
             foreach (var r in GameServer.Core.ClientTables.TableOrEmpty("Essences"))
@@ -297,12 +298,46 @@ internal static class CraftItem
                 foreach (int row in r.Ints(col))
                     if (mods.Row(row) is { } m && Fits(m) && m.WeightFor(type.Tags) > 0) yield return (m, "Fossil");
 
-        foreach (var m in mods.All)
-            if (m.Domain == 28 && Fits(m) && m.WeightFor(type.Tags) > 0) yield return (m, "Unveiled");
+        foreach (var e in Unveiled(items, type, itemLevel)) yield return e;
 
         foreach (var recipe in Program.Bench.All)
             if (recipe.Mod is { Domain: 9 } m && m.GenerationType is 1 or 2 && recipe.Classes.Contains(type.ClassRow))
                 yield return (m, "Bench");
+    }
+
+    /// <summary>Elevated: follow InfluenceModUpgrades from each influenced affix to its last upgrade.</summary>
+    static IEnumerable<ModCatalog.Mod> Elevated(ModCatalog mods, IEnumerable<ModCatalog.Mod> pool)
+    {
+        var next = new Dictionary<int, int>();
+        foreach (var r in GameServer.Core.ClientTables.TableOrEmpty("InfluenceModUpgrades"))
+            if (r.IntOrNull("InfluenceMod") is int from && r.IntOrNull("UpgradedMod") is int to) next[from] = to;
+        foreach (var m in pool)
+        {
+            int row = m.Row, steps = 0;
+            while (next.TryGetValue(row, out int up) && steps++ < 8) row = up;
+            if (steps > 0 && mods.Row(row) is { } elevated && elevated.GenerationType is 1 or 2) yield return elevated;
+        }
+    }
+
+    /// <summary>Jun's unveiled affixes the base can take at this item level.</summary>
+    static IEnumerable<(ModCatalog.Mod Mod, string Source)> Unveiled(ItemCatalog items, ItemCatalog.BaseType type, int itemLevel)
+    {
+        foreach (var m in items.Mods.All)
+            if (m.Domain == 28 && m.GenerationType is 1 or 2 && m.Level <= itemLevel && m.WeightFor(type.Tags) > 0)
+                yield return (m, "Unveiled");
+    }
+
+    /// <summary>The Elevated affixes of each influence on this base, labelled with the influence ("Elevated Hunter").</summary>
+    static IEnumerable<(ModCatalog.Mod Mod, string Source)> ElevatedForAllInfluences(Player player, ItemCatalog.BaseType type, int itemLevel)
+    {
+        var rolls = Game.RollsFor(player);
+        var mods = Game.ItemsFor(player).Mods;
+        var plain = rolls.Pool(type, itemLevel).Select(p => p.Mod.Id).ToHashSet(StringComparer.Ordinal);
+        for (int bit = 0; bit < InfluenceNames.Length; bit++)
+        {
+            var influenced = rolls.Pool(type, itemLevel, (ItemInfluence)(1 << bit)).Select(p => p.Mod).Where(m => !plain.Contains(m.Id));
+            foreach (var elevated in Elevated(mods, influenced)) yield return (elevated, "Elevated " + InfluenceNames[bit]);
+        }
     }
 
     static string FamilyKey(ModCatalog.Mod m) => m.Families.Count > 0
@@ -315,7 +350,8 @@ internal static class CraftItem
         if (draft.Unique) return "Uniques keep their own modifiers.";
         var mods = Game.ItemsFor(player).Mods;
         if (mods.ById(id) is not { } mod || mod.GenerationType is not (1 or 2)) return "Unknown affix.";
-        if (!Affixes(player, draft).Any(e => e.Mod.Id == id)) return "That affix cannot roll on this base.";
+        var listed = Affixes(player, draft).FirstOrDefault(e => e.Mod.Id == id);
+        if (listed.Mod is null) return "That affix cannot roll on this base.";
         var chosen = draft.Mods.Select(mods.ById).OfType<ModCatalog.Mod>().ToList();
         if (chosen.Any(c => c.Id == id)) return "Already on the item.";
         if (chosen.Any(c => c.Families.Intersect(mod.Families).Any() || FamilyKey(c) == FamilyKey(mod)))
@@ -324,6 +360,18 @@ internal static class CraftItem
         int maxEach = draft.Magic ? 1 : MaxPrefixes;
         if (mod.GenerationType == 1 && prefixes >= maxEach) return $"{maxEach} prefix{(maxEach > 1 ? "es" : "")} at most.";
         if (mod.GenerationType == 2 && suffixes >= (draft.Magic ? 1 : MaxSuffixes)) return $"{(draft.Magic ? 1 : MaxSuffixes)} suffix{(draft.Magic ? "" : "es")} at most.";
+        // An Elevated affix from the Elevated page brings its influence (at most two on an item).
+        if (listed.Source.StartsWith("Elevated ", StringComparison.Ordinal)
+            && Array.IndexOf(InfluenceNames, listed.Source[9..]) is int bit and >= 0)
+        {
+            var flag = (ItemInfluence)(1 << bit);
+            if ((draft.Influences & flag) == 0)
+            {
+                if (System.Numerics.BitOperations.PopCount((uint)draft.Influences) >= 2)
+                    return $"This {listed.Source[9..]} affix needs that influence; the item already has two.";
+                draft.Influences |= flag;
+            }
+        }
         draft.Mods.Add(id);
         return "";
     }
