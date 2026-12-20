@@ -136,7 +136,8 @@ Requires **Currency Crafting**. On by default.
 
 ## Ground Currency Stacking
 
-- A stackable currency (orbs, ranked orbs, shards and the like) that drops within 5 metres of an identical stack already on the ground joins that stack, up to its max stack size. Eight Chaos Orbs from eight nearby kills make one stack of 8.
+- Stackable drops (orbs, ranked orbs, shards, splinters, divination cards and the like) are held back while you keep killing. Once nothing new drops for 1.5 seconds (at the latest 5 seconds after the first, or when you leave the area), they drop in one go, merged into full stacks at the spots where they fell: a pack gives one pile per currency instead of hundreds of labels at once. Uniques and other items drop at once, as before.
+- A pile that drops within 5 metres of an identical stack already on the ground joins that stack, up to its max stack size.
 - Only identical items merge: never a ranked orb with its base orb, or two different currencies. Stacks held for another party member and items a player dropped are left alone.
 - Loot is unchanged: the same orbs drop, in fewer piles. Loot filter rules on stack size see the merged stack.
 
