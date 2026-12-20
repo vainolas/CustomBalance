@@ -30,9 +30,13 @@ static class MapAndMonsterLoot
         var effective = Game.MapModsOf(player) ?? map.Mods;
         if (settings.AffixLoot)
         {
-            double challenge = 1 + BalanceData.DifficultyQuantityPerPoint * MapAffixDifficulty.Points(map.Mods, effective);
-            roll.Quantity *= challenge;
-            roll.Rarity *= 1 + (challenge - 1) * BalanceData.MapDifficultyRarityShare;
+            double bonus = BalanceData.DifficultyQuantityPerPoint * MapAffixDifficulty.Points(map.Mods, effective);
+            roll.Quantity *= 1 + bonus;
+            // The difficulty's rarity adds to the player's increased rarity, as increased rarity does in the game
+            // (owner, December 21): the server multiplies the player's factor by the map's, so scale it by (p + d) / p.
+            double playerRarity = PlayerRarityFactor(player, roll.Monster.Rarity);
+            if (playerRarity > 0.01)
+                roll.Rarity *= (playerRarity + bonus * BalanceData.MapDifficultyRarityShare) / playerRarity;
         }
         if (settings.Scarabs && settings.MapLoot)
             OtherScarabEffects.ApplyDrops(roll, map.Mods, monster);
@@ -40,6 +44,17 @@ static class MapAndMonsterLoot
             ? MonsterAffixLoot.Apply(roll, monster) : 1;
         if (touched)
             PantheonLoot.ApplyConversion(roll, effective, conversionCorrection);
+    }
+
+    /// <summary>The player's item rarity factor as the server's kill roll counts it (its diminishing returns included,
+    /// without the kill's shocked or frozen extras): 1 + effective increased rarity / 100.</summary>
+    static double PlayerRarityFactor(Player player, MonsterRarity monster)
+    {
+        var stats = Game.PlayerStatValues(player);
+        long raw = (long)stats.GetValueOrDefault(Stat.BaseItemFoundRarityPlusPct) + stats.GetValueOrDefault(Stat.ItemFoundRarityPlusPct)
+            + (monster == MonsterRarity.Magic ? stats.GetValueOrDefault(Stat.MagicMonsterDroppedItemRarityPlusPct) : 0)
+            + (monster == MonsterRarity.Unique ? stats.GetValueOrDefault(Stat.UniqueMonsterDroppedItemRarityPlusPct) : 0);
+        return Math.Max(0, 100 + ItemDrops.EffectivePlayerIir((int)Math.Clamp(raw, int.MinValue, int.MaxValue))) / 100;
     }
 }
 
