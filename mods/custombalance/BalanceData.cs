@@ -8,6 +8,8 @@ static class BalanceData
     /// so a first scarab makes the map a little harder before the full 10.</summary>
     internal const int RiskModifiersPerScarab = 5;
     internal const int RiskScarabLimit = 2;
+    /// <summary>Scarabs of Wisps per map (owner, December 21: 1; the game allows 2), since one already brings 6,000 wisps.</summary>
+    internal const int WispsScarabLimit = 1;
     internal const string RiskScarabId = "Metadata/Items/Scarabs/ScarabMapsNew2";
     internal const string WispsScarabId = "Metadata/Items/Scarabs/ScarabMisc8";
     /// <summary>Wildwood Wisps of a stock Scarab of Wisps, for its tooltip.</summary>

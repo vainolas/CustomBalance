@@ -11,6 +11,9 @@ public sealed class CustomBalanceClient : IClientMod
 {
     private static RegexOptions Options => RegexOptions.IgnoreCase | RegexOptions.CultureInvariant;
 
+    // The native property line wraps its value in colour markup ("Limit: <default>{1}").
+    private static readonly Regex LimitLine = new(@"(?<=\bLimit:\s*(?:<[^<>{}]+>\{)?)\d+(?=\}|\b)", Options);
+
     /// <summary>Scarab tooltip lines the mod changes: the item, the stock text and the mod's value.</summary>
     private static readonly (string Item, Regex Line, string Value)[] ScarabLines =
     [
@@ -18,15 +21,20 @@ public sealed class CustomBalanceClient : IClientMod
             BalanceData.InstabilityBreaches.ToString(CultureInfo.InvariantCulture)),
         (BalanceData.RiskScarabId, new(@"(?<=\bArea has )\d+(?= additional random Modifiers?\b)", Options),
             BalanceData.RiskModifiersPerScarab.ToString(CultureInfo.InvariantCulture)),
-        // The native property line wraps its value in colour markup ("Limit: <default>{1}").
-        (BalanceData.RiskScarabId, new(@"(?<=\bLimit:\s*(?:<[^<>{}]+>\{)?)1(?=\}|\b)", Options),
-            BalanceData.RiskScarabLimit.ToString(CultureInfo.InvariantCulture)),
+        (BalanceData.RiskScarabId, LimitLine, BalanceData.RiskScarabLimit.ToString(CultureInfo.InvariantCulture)),
+        (BalanceData.WispsScarabId, LimitLine, BalanceData.WispsScarabLimit.ToString(CultureInfo.InvariantCulture)),
         (BalanceData.WispsScarabId, new(@"(?<=\bEmpowered by )2,?000(?= Wildwood Wisps\b)", Options),
             (BalanceData.NativeWildwoodWisps + BalanceData.ExtraWildwoodWisps).ToString(CultureInfo.InvariantCulture)),
     ];
 
     private static readonly Regex LimitLabel = new(@"^\s*Limit:?\s*$", Options);
-    private static readonly Regex SplitLimitValue = new(@"(?<=^\s*(?:<[^<>{}]+>\{)?)1(?=\}?\s*$)", Options);
+    private static readonly Regex SplitLimitValue = new(@"(?<=^\s*(?:<[^<>{}]+>\{)?)\d+(?=\}?\s*$)", Options);
+    /// <summary>The scarabs whose map device limit the mod sets, and that limit.</summary>
+    private static readonly (string Item, int Limit)[] ScarabLimits =
+    [
+        (BalanceData.RiskScarabId, BalanceData.RiskScarabLimit),
+        (BalanceData.WispsScarabId, BalanceData.WispsScarabLimit),
+    ];
 
     public void Load(IClientContext context)
     {
@@ -62,9 +70,9 @@ public sealed class CustomBalanceClient : IClientMod
                 foreach (var (_, line, value) in lines)
                     revised = line.Replace(revised, value, 1);
                 // A property whose label and value are separate controls: the value right after "Limit:".
-                if (limitLabel && string.Equals(item, BalanceData.RiskScarabId, StringComparison.OrdinalIgnoreCase))
-                    revised = SplitLimitValue.Replace(revised,
-                        BalanceData.RiskScarabLimit.ToString(CultureInfo.InvariantCulture), 1);
+                if (limitLabel && Array.Find(ScarabLimits, entry =>
+                        string.Equals(entry.Item, item, StringComparison.OrdinalIgnoreCase)) is { Item: not null } limit)
+                    revised = SplitLimitValue.Replace(revised, limit.Limit.ToString(CultureInfo.InvariantCulture), 1);
                 if (!string.IsNullOrWhiteSpace(original))
                     limitLabel = LimitLabel.IsMatch(original);
                 if (revised != original)

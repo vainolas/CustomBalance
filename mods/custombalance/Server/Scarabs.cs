@@ -62,8 +62,8 @@ static class RiskScarab
     internal static void Register(IModContext mod, bool scaleWithChisels)
     {
         GameEvents.MapOpening.Add(mod.Manifest.Id, request => AddModifiers(request, scaleWithChisels));
-        // The device's limit comes from the client's MapFragmentMods table, loaded once into the map device: raise it there,
-        // again whenever the Game module reloads the device (checked as players change areas).
+        // The device's limits come from the client's MapFragmentMods table, loaded once into the map device: set Risk's and
+        // Wisps' there, again whenever the Game module reloads the device (checked as players change areas).
         RaiseLimit(mod);
         GameEvents.AreaStarted.Add(mod.Manifest.Id, (_, _) => RaiseLimit(mod));
     }
@@ -77,14 +77,18 @@ static class RiskScarab
         raisedOn = device;
         const System.Reflection.BindingFlags Private = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
         if (device.GetType().GetField("_runs", Private)?.GetValue(device) is not { } runs
-            || runs.GetType().GetField("_fragments", Private)?.GetValue(runs) is not Dictionary<int, MapRunCatalog.Fragment> fragments
-            || Program.Items.ById(ScarabId) is not { } type
-            || !fragments.TryGetValue(type.Row, out var fragment))
+            || runs.GetType().GetField("_fragments", Private)?.GetValue(runs) is not Dictionary<int, MapRunCatalog.Fragment> fragments)
         {
-            mod.Log("Scarab of Risk: the map device's fragment limits were not found; the limit stays as the client sets it.");
+            mod.Log("Scarab limits: the map device's fragment limits were not found; Risk and Wisps keep the client's limits.");
             return;
         }
-        fragments[type.Row] = fragment with { Limit = BalanceData.RiskScarabLimit };
+        foreach (var (id, limit) in new[] { (ScarabId, BalanceData.RiskScarabLimit), (BalanceData.WispsScarabId, BalanceData.WispsScarabLimit) })
+        {
+            if (Program.Items.ById(id) is { } type && fragments.TryGetValue(type.Row, out var fragment))
+                fragments[type.Row] = fragment with { Limit = limit };
+            else
+                mod.Log($"Scarab limits: {id} has no map device limit; it keeps the client's.");
+        }
     }
 
     static void AddModifiers(MapOpening request, bool scaleWithChisels)
