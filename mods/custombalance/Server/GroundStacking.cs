@@ -18,7 +18,7 @@ using GameServer.Core.Protocol.Instance;
 /// units, only fewer piles, a moment later.
 ///
 /// Piles go back with <see cref="InstanceGround.Redrop"/>: they were prepared and rolled when they first dropped, so
-/// nothing prepares them again. A stack that joins a pile is taken off the ground and its removal is sent on the dropping
+/// nothing prepares them again. Redrop only stores an item: <c>Publish</c> sends its create to the area. A stack that joins a pile is taken off the ground and its removal is sent on the dropping
 /// player's next area tick through that player's connection, as a pickup sends it.
 /// </summary>
 static class GroundStacking
@@ -133,7 +133,20 @@ static class GroundStacking
             }
         }
 
-        void Put(WorldItemObject item) => ground.Redrop(item, player, shared: true, GameEvents.AllocateGroundItem(player, item));
+        void Put(WorldItemObject item) =>
+            Publish(player, ground.Redrop(item, player, shared: true, GameEvents.AllocateGroundItem(player, item)), item);
+    }
+
+    /// <summary>Shows a re-dropped item to the area: <see cref="InstanceGround.Redrop"/> only stores it, and its caller
+    /// sends the create, as Heist contraband does (a fresh drop, with its bounce and filter sound).</summary>
+    static void Publish(Player player, uint id, WorldItemObject item)
+    {
+        var create = InstanceEntities.CreateObject(id, InstanceEntities.ObjectTypeHash(WorldItemObject.MetadataPath),
+            Game.GroundBlob(player, id, item, justDropped: true), headerU32: uint.MaxValue);
+        string name = Game.ItemsFor(player).ByHash(item.Item.TypeHash)?.Name ?? "item";
+        player.Area.Delta.Add(id, create,
+            $"0x02bb create world item 0x{id:x} {name} x{item.Item.StackSize} (Custom Balance grouped drop)", AreaDelta.Kind.Create);
+        player.Area.Delta.Add(id, InstanceProtocol.EnterWakeZone(id));
     }
 
     /// <summary>Merges <paramref name="pile"/> into the nearest identical stack this player sees within 5 metres.</summary>
@@ -147,7 +160,7 @@ static class GroundStacking
         var merged = new WorldItemObject(best.GridX, best.GridY,
             best.Item with { StackSize = (ushort)(best.Item.StackSize + pile.Item.StackSize) });
         Keys.AddOrUpdate(merged.Item, key);
-        ground.Redrop(merged, origin.By ?? player, origin.Shared, allocation);
+        Publish(player, ground.Redrop(merged, origin.By ?? player, origin.Shared, allocation), merged);
         var pending = PendingRemovals.GetOrCreateValue(ground);
         lock (pending.Gate) pending.Removals.Add((player, bestId));
         return true;
