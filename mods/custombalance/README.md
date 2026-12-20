@@ -89,7 +89,7 @@ To play with Pantheon-touched as your only custom mechanic, enable **Pantheon-To
 ## Map and Monster Affix Loot
 
 - Monster affixes grant item quantity and rarity bonuses based on their individual weights. On supported stock LocalExile 0.9.1-beta, the mod offsets the generic rare affix-count bonus before applying its weighted affix rewards. Gold has its own correction for the native caps and rarity curve.
-- Every map modifier and every modifier added by Risk increases map monster loot: each point of difficulty (an average affix scores about 1.4, scored at its stock values) adds +60% item quantity, and 35% of that bonus also goes to item rarity, added to the character's increased rarity as in the game (not multiplied with it). A typical six-affix T16 drops about six times as much, with two Risk scarabs about fourteen times.
+- Every map modifier and every modifier added by Risk increases map monster loot: each point of difficulty (an average affix scores about 1.4, scored at its stock values) adds +60% item quantity (no rarity: rarity comes from the map's own affixes, the character and Procurement chisels). A typical six-affix T16 drops about six times as much, with two Risk scarabs about fourteen times.
 - When **Encounter Rewards** is enabled, map difficulty also contributes to supported encounter rewards.
 
 ## Map Loot Progression
