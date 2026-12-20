@@ -26,6 +26,7 @@ tooltip and loot weight mods before enabling their Custom Balance counterparts.
 |---|---|---|
 | `/rh` | Ranked Harvest Crafts | opens the Ranked Harvest panel; `/rh augment\|reforge\|remove <type> <I-V>` crafts from the chat |
 | `/cbshop` | Custom Balance Shop | opens the shop panel |
+| `/chisel <count\|max> [avarice\|procurement\|scarabs\|divination]` | Map Chisel Changes | puts that many Maven's Chisels on every map in the inventory (up to 200 per map), paid from the inventory, then the stash |
 | `/cbcraft` | Craft Item (test tool) | opens Craft Item while Faustus's Currency Exchange is open |
 | `/importitem`, `/createitem` | Craft Item (test tool) | creates the item copied in game or in Path of Building |
 | `/pob <link>`, `/pob confirm` | /pob build import (test tool) | describes, then applies, a Path of Building build |
@@ -76,6 +77,7 @@ To play with Pantheon-touched as your only custom mechanic, enable **Pantheon-To
 
 - The special chisels for currency, rarity, and scarabs add their respective reward bonuses and pack size. Applications stack on the same map.
 - A map takes at most **200 special chisels** (Avarice, Procurement, Scarabs and Divination), all kinds together. Every chisel-scaled affix grows from its rolled value to its cap over those 200 chisels, so each chisel makes the map harder and every map is equally hard at the same count. A chisel past 200 is refused and not consumed. With ClientExtender installed, the map tooltip shows `Chisels: N / 200`.
+- `/chisel 100 avarice` puts 100 Chisels of Avarice on every map in the inventory at once; `/chisel max scarabs` fills them up to 200. Same rules as a click: corrupted and mirrored maps are skipped, each map stops at 200, and the chisels come from the inventory, then the stash, all or nothing.
 - Each special chisel adds its reward (Avarice: More Currency, Procurement: item rarity, Scarabs: more scarabs, Divination: more divination cards) at a rate that grows with the map's total chisel count: 29% × (1 + total/100) per chisel, at most +20,000% per kind. 100 Avarice give about +5,800% More Currency and 200 about +17,400%. A mix pays as much as one kind: 100 Avarice and 100 Scarab chisels give about +8,700% of each. With Avarice only, a full map without lucky drops returns about 1.5 times its chisels' cost at 20 chisels, 2 times at 100 and 3 times at 200, so stronger builds that run harder maps earn more.
 - Each application strengthens eligible monster modifiers up to their individual limits. With **Scarab Changes** enabled, eligible modifiers added by Risk follow the same scaling.
 - A Scarab Chisel can add extra scarab rolls when the scarab bonus exceeds one guaranteed roll.
