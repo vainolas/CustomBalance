@@ -53,6 +53,8 @@ values you change in `data/mods/custombalance.json`. A change reloads the mod; m
 | `lootCleanup` | Loot Cleanup | on |
 | `junkUniqueBases` | Loot Cleanup: unique bases it removes (advanced) | a NeverSink strict filter's hidden bases |
 | `junkCurrencies` | Loot Cleanup: currencies it removes (advanced) | 24 cheap currencies |
+| `junkScarabs` | Loot Cleanup: scarabs it removes (advanced) | 97 low-tier scarabs and embers |
+| `junkDivinationCards` | Loot Cleanup: divination cards it removes (advanced) | 287 low-tier cards |
 | `craftItem` | Craft Item (test tool) | on |
 | `pobImport` | /pob build import (test tool) | on |
 
@@ -155,7 +157,9 @@ Requires **Currency Crafting**. On by default.
   - normal, magic and rare weapons, armour, jewellery and flasks, except influenced, fractured, synthesised and six-linked items;
   - uniques whose base is in **Junk unique bases** (advanced setting; by default the bases a NeverSink strict filter hides), except corrupted and Foulborn ones;
   - currencies in **Loot Cleanup: currencies it removes** (advanced setting): by default the cheap ones a player needs thousands of to be worth anything, namely Scrolls of Wisdom, Portal Scrolls, Orbs of Transmutation, Augmentation, Chance, Regal, Alchemy, Fusing, Scouring, Regret, Binding, Horizons and Unmaking, Jeweller's, Chromatic, Blessed, Vaal, Instilling and Enkindling Orbs, Blacksmith's Whetstones, Armourer's Scraps, Glassblower's Baubles, Cartographer's Chisels and Rogue's Markers.
-- Chaos, Alteration, Gemcutter's, Exalted, Divine, Fracturing and other valuable currencies still drop. Ranked orbs (I–V) are separate item types and always drop, as do scarabs, divination cards, maps, gems and jewels.
+  - scarabs in **Loot Cleanup: scarabs it removes** (advanced setting): by default the 3.29 tiers a NeverSink strict filter hides (below tier 2), except Breach Scarab of Instability;
+  - divination cards in **Loot Cleanup: divination cards it removes** (advanced setting): by default the 3.29 tiers a NeverSink strict filter hides (t4c, t5c, t4 and t5).
+- Chaos, Alteration, Gemcutter's, Exalted, Divine, Fracturing and other valuable currencies still drop. Ranked orbs (I–V) are separate item types and always drop, as do valuable scarabs and divination cards, maps, gems and jewels.
 
 ## Craft Item (test tool)
 
