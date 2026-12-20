@@ -144,6 +144,14 @@ static class AvariceScaling
         if (steps > 0)
             display.Add(new ItemMod(ModSection.Hidden, MapChiselScaling.PreviewHash,
                 [MapChiselScaling.PreviewMarker - steps]));
+        string[] keys = [CurrencyApplications, RarityApplications, ScarabApplications, DivinationApplications];
+        for (int kind = 0; kind < keys.Length; kind++)
+        {
+            int count = (int)BigInteger.Min(Applications(item, keys[kind]), MapChiselScaling.MaxChisels);
+            if (count > 0)
+                display.Add(new ItemMod(ModSection.Hidden, MapChiselScaling.PreviewHash,
+                    [MapChiselScaling.KindCountMarker - kind * 1_000 - count]));
+        }
         return display.Count > 0 ? display : null;
 
         void Add(ushort hash, int bonus)

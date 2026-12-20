@@ -6,6 +6,10 @@ internal static class MapChiselScaling
     // InitialNumWaveMonsters uses dummy_stat_display_nothing. The marker distinguishes preview data.
     internal const ushort PreviewHash = 23020;
     internal const int PreviewMarker = -20_000;
+    /// <summary>Hidden marker for one chisel kind's count on a map: <c>KindCountMarker - kind × 1,000 - count</c>, kind as in
+    /// <see cref="ChiselKindNames"/>.</summary>
+    internal const int KindCountMarker = -30_000;
+    internal static readonly string[] ChiselKindNames = ["Avarice", "Procurement", "Scarabs", "Divination"];
 
     internal const int DefaultAffixCap = 10_000;
     /// <summary>Most special chisels a map takes, all kinds together. Every scaled affix reaches its cap at this count,
