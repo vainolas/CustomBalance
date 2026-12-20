@@ -51,6 +51,7 @@ values you change in `data/mods/custombalance.json`. A change reloads the mod; m
 | `groundStacking` | Ground Currency Stacking | on |
 | `lootCleanup` | Loot Cleanup | on |
 | `junkUniqueBases` | Loot Cleanup: unique bases it removes (advanced) | a NeverSink strict filter's hidden bases |
+| `junkCurrencies` | Loot Cleanup: currencies it removes (advanced) | 24 cheap currencies |
 | `craftItem` | Craft Item (test tool) | on |
 | `pobImport` | /pob build import (test tool) | on |
 
@@ -148,8 +149,8 @@ Requires **Currency Crafting**. On by default.
 - Drops nobody picks up are never created, so neither the server nor the loot filter handles thousands of labels after every pack:
   - normal, magic and rare weapons, armour, jewellery and flasks, except influenced, fractured, synthesised and six-linked items;
   - uniques whose base is in **Junk unique bases** (advanced setting; by default the bases a NeverSink strict filter hides), except corrupted and Foulborn ones;
-  - Scrolls of Wisdom, Portal Scrolls, and Orbs of Transmutation, Augmentation, Chance and Regal.
-- Ranked orbs (I–V) are separate item types and always drop, as do every other currency, scarabs, divination cards, maps, gems and jewels.
+  - currencies in **Loot Cleanup: currencies it removes** (advanced setting): by default the cheap ones a player needs thousands of to be worth anything, namely Scrolls of Wisdom, Portal Scrolls, Orbs of Transmutation, Augmentation, Chance, Regal, Alchemy, Fusing, Scouring, Regret, Binding, Horizons and Unmaking, Jeweller's, Chromatic, Blessed, Vaal, Instilling and Enkindling Orbs, Blacksmith's Whetstones, Armourer's Scraps, Glassblower's Baubles, Cartographer's Chisels and Rogue's Markers.
+- Chaos, Alteration, Gemcutter's, Exalted, Divine, Fracturing and other valuable currencies still drop. Ranked orbs (I–V) are separate item types and always drop, as do scarabs, divination cards, maps, gems and jewels.
 
 ## Craft Item (test tool)
 

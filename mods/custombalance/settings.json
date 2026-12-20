@@ -83,7 +83,7 @@
       "type": "bool",
       "default": true,
       "label": "Loot Cleanup",
-      "description": "In a map with at least +1,000% More Currency, drops nobody picks up are never created: normal, magic and rare weapons, armour, jewellery and flasks (influenced, fractured, synthesised and six-linked ones are kept), uniques whose base is in the junk list, and Wisdom, Portal, Transmutation, Augmentation, Chance and Regal Orbs. Ranked orbs always drop."
+      "description": "In a map with at least +1,000% More Currency, drops nobody picks up are never created: normal, magic and rare weapons, armour, jewellery and flasks (influenced, fractured, synthesised and six-linked ones are kept), uniques whose base is in the junk list, and the cheap currencies in the currency junk list. Ranked orbs always drop."
     },
     "junkUniqueBases": {
       "type": "list",
@@ -522,6 +522,45 @@
       ],
       "label": "Junk unique bases",
       "description": "Uniques on these bases are removed by Loot Cleanup (corrupted and Foulborn ones are kept). The default is the bases a NeverSink strict filter hides.",
+      "when": {
+        "lootCleanup": true
+      },
+      "advanced": true
+    },
+    "junkCurrencies": {
+      "type": "list",
+      "item": {
+        "type": "text",
+        "minLength": 1
+      },
+      "default": [
+        "Scroll of Wisdom",
+        "Portal Scroll",
+        "Orb of Transmutation",
+        "Orb of Augmentation",
+        "Orb of Chance",
+        "Regal Orb",
+        "Blacksmith's Whetstone",
+        "Armourer's Scrap",
+        "Glassblower's Bauble",
+        "Jeweller's Orb",
+        "Orb of Fusing",
+        "Chromatic Orb",
+        "Orb of Alchemy",
+        "Orb of Scouring",
+        "Orb of Regret",
+        "Blessed Orb",
+        "Vaal Orb",
+        "Instilling Orb",
+        "Enkindling Orb",
+        "Orb of Unmaking",
+        "Orb of Binding",
+        "Orb of Horizons",
+        "Cartographer's Chisel",
+        "Rogue's Marker"
+      ],
+      "label": "Loot Cleanup: currencies it removes",
+      "description": "Currencies removed by Loot Cleanup, by exact name: the cheap ones a player needs thousands of to be worth anything. Chaos, Alteration, Gemcutter's, Exalted, Divine and other valuable currencies are not in it. Ranked orbs (I-V) always drop.",
       "when": {
         "lootCleanup": true
       },
