@@ -119,7 +119,7 @@ static class BalanceData
 
     internal const double DefaultMapAffixWeight = 0.10;
     internal const double MaxMapDifficultyFactor = 1.65;
-    internal const double MaxRiskDifficultyBonus = 0.67;
+    internal const double MaxRiskDifficultyBonus = 2.0;
     internal const double RiskDifficultyHalfScore = 4;
     internal const double MapDifficultyRarityShare = 0.35;
     internal static readonly MonsterAffixLoot.Bonus DefaultMonsterAffixBonus = new(0.15, 0.30);
