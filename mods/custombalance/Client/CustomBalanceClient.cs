@@ -9,9 +9,20 @@ using LocalExile.Client.Sdk.Engine;
 
 public sealed class CustomBalanceClient : IClientMod
 {
-    private static readonly Regex EffectLine = new(
-        @"(?<=\bArea contains )2(?= additional Unstable Breaches\b)",
-        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+    private static RegexOptions Options => RegexOptions.IgnoreCase | RegexOptions.CultureInvariant;
+
+    /// <summary>Scarab tooltip lines the mod changes: the item, the stock text and the mod's value.</summary>
+    private static readonly (string Item, Regex Line, string Value)[] ScarabLines =
+    [
+        (BalanceData.InstabilityScarabId, new(@"(?<=\bArea contains )2(?= additional Unstable Breaches\b)", Options),
+            BalanceData.InstabilityBreaches.ToString(CultureInfo.InvariantCulture)),
+        (BalanceData.RiskScarabId, new(@"(?<=\bArea has )\d+(?= additional random Modifiers?\b)", Options),
+            BalanceData.RiskModifiersPerScarab.ToString(CultureInfo.InvariantCulture)),
+        (BalanceData.RiskScarabId, new(@"(?<=\bLimit: )1\b", Options),
+            BalanceData.RiskScarabLimit.ToString(CultureInfo.InvariantCulture)),
+        (BalanceData.WispsScarabId, new(@"(?<=\bEmpowered by )2,?000(?= Wildwood Wisps\b)", Options),
+            (BalanceData.NativeWildwoodWisps + BalanceData.ExtraWildwoodWisps).ToString(CultureInfo.InvariantCulture)),
+    ];
 
     public void Load(IClientContext context)
     {
@@ -31,8 +42,9 @@ public sealed class CustomBalanceClient : IClientMod
         BalanceTooltips.Register(context, () => settings.Enabled("gems", "penanceBrand"));
         context.TrackDisposable(context.Game.Tooltips.RegisterItemTooltipAugmenter(tooltip =>
         {
-            if (!string.Equals(tooltip.Item.MetadataPath, BalanceData.InstabilityScarabId, StringComparison.OrdinalIgnoreCase) ||
-                !settings.Enabled("scarabs", "breachScarab") ||
+            string item = tooltip.Item.MetadataPath;
+            var lines = Array.FindAll(ScarabLines, line => string.Equals(line.Item, item, StringComparison.OrdinalIgnoreCase));
+            if (lines.Length == 0 || !settings.Enabled("scarabs", "breachScarab") ||
                 context.Game.Ui.WrapControl(tooltip.PopupHandle) is not { } popup)
                 return [];
 
@@ -41,14 +53,11 @@ public sealed class CustomBalanceClient : IClientMod
             for (int visited = 0; pending.Count > 0 && visited < 128; visited++)
             {
                 var control = pending.Dequeue();
-                string original = control.Text;
-                string revised = EffectLine.Replace(original,
-                    BalanceData.InstabilityBreaches.ToString(CultureInfo.InvariantCulture), 1);
+                string original = control.Text, revised = original;
+                foreach (var (_, line, value) in lines)
+                    revised = line.Replace(revised, value, 1);
                 if (revised != original)
-                {
                     control.Text = revised;
-                    return [];
-                }
                 foreach (var child in control.Children)
                     pending.Enqueue(child);
             }
