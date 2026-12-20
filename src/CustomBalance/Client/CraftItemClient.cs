@@ -14,6 +14,16 @@ internal sealed class CraftItemClient(IClientContext context, Func<bool> enabled
 {
     private const string LayoutPath = "Metadata/UI/Mods/CustomBalance/CraftItem.ui";
     private const float SearchDelay = 0.4f;
+    // A row holds two lines of the small font: a longer modifier text (a hybrid) is cut with "…" instead of spilling
+    // over the next row. The preview shows it whole.
+    private const int EditableNameChars = 60, FullNameChars = 160;
+
+    private static string Fit(string text, int max)
+    {
+        if (text.Length <= max) return text;
+        int cut = text.LastIndexOf(' ', max - 1);
+        return text[..(cut > max / 2 ? cut : max - 1)].TrimEnd(',', ' ') + "…";
+    }
     private static CraftItemClient? instance;
 
     private IUiWindow? window;
@@ -392,7 +402,8 @@ internal sealed class CraftItemClient(IClientContext context, Func<bool> enabled
             panel.Require<IUiControl>("urow" + i + "_range").Visible = editable;
             panel.Require<IUiControl>("uval" + i).Visible = editable;
             panel.Require<IUiControl>("uval" + i + "_line").Visible = editable;
-            if (shown) CbUiControls.SetText(panel, editable ? "urow" + i + "_name" : "urow" + i + "_full", uniqueRows[i][0]);
+            if (shown) CbUiControls.SetText(panel, editable ? "urow" + i + "_name" : "urow" + i + "_full",
+                Fit(uniqueRows[i][0], editable ? EditableNameChars : FullNameChars));
             if (editable)
             {
                 CbUiControls.SetText(panel, "urow" + i + "_range", uniqueRows[i][1]);

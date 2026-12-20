@@ -20,7 +20,12 @@ internal static class ItemImport
 {
     internal sealed record Result(Item? Item, string Name, List<string> Unmatched, string? Error);
 
-    sealed record Line(string Text, string Section, List<double> Numbers);
+    sealed record Line(string Text, string Section, List<double> Numbers)
+    {
+        /// <summary>The affix name of the game's advanced copy header above the line ("Eternal Hardened Crystalising -
+        /// Eternal"), when the text has one.</summary>
+        public string? Header { get; init; }
+    }
 
     // ---- Templates: a description variant's text with # for each value ----
 
@@ -154,8 +159,10 @@ internal static class ItemImport
         var lines = new List<Line>();
         var ranks = new Dictionary<string, string>(StringComparer.Ordinal);
         int index = 0;
+        string? affixName = null, affixSection = null;
         foreach (string l in raw)
         {
+            if (l == "--------") affixName = affixSection = null;
             if (l.StartsWith("Item Class:", StringComparison.Ordinal)) continue;
             if (l.StartsWith("Rarity:", StringComparison.Ordinal)) { rarity = l[7..].Trim().ToLowerInvariant(); continue; }
             if (header.Count < (rarity is "normal" or "magic" ? 1 : 2) && l.Length > 0 && l != "--------"
@@ -197,11 +204,23 @@ internal static class ItemImport
                 : l.EndsWith("(implicit)") || (!game && implicitCount >= 0 && index < implicitCount) ? "implicit"
                 : "explicit";
             index++;
-            if (l.StartsWith('{') && l.Contains("(") && l.Contains("Modifier")) continue; // Ctrl+Alt+C headers
-            string clean = Resolve(l);
+            if (l.StartsWith('{') && l.Contains("Modifier"))
+            {
+                // Ctrl+Alt+C header: { Prefix Modifier "Name" (Tier: 4) — tags }. Its name picks the affix of the lines below.
+                var named = Regex.Match(l, "Modifier \"([^\"]+)\"");
+                affixName = named.Success ? named.Groups[1].Value : null;
+                // "{ Implicit Modifier …", "{ Corruption Implicit Modifier …": the advanced copy writes no "(implicit)".
+                affixSection = l.Contains("Implicit Modifier") ? "implicit" : l.Contains("Enchant") ? "enchant" : "explicit";
+                continue;
+            }
+            // The advanced copy's reminder text under a line: "(Your hits can't be Evaded. Never deal Critical Strikes)".
+            if (affixSection is not null && l.StartsWith('(') && l.EndsWith(')')) { index--; continue; }
+            if (affixSection is not null && section != "enchant") section = affixSection;
+            // "Resolute Technique — Unscalable Value": the advanced copy's note after the line.
+            string clean = Regex.Replace(Resolve(l), @"\s+\p{Pd}+\s+Unscalable Value$", "");
             clean = Regex.Replace(clean, @"\s*\((implicit|crafted|fractured|enchant|scourge)\)$", "");
             var numbers = Number.Matches(clean).Select(m => double.Parse(m.Value, CultureInfo.InvariantCulture)).ToList();
-            lines.Add(new(clean, section, numbers));
+            lines.Add(new(clean, section, numbers) { Header = affixName });
         }
         if (header.Count == 0) return new(null, "", [], "No item name.");
         // "100% increased Explicit Modifier magnitudes" (Focused Amulet): the item shows its explicit values scaled, its
@@ -228,6 +247,9 @@ internal static class ItemImport
         var r = Regex.Match(line, @"\{range:([\d.]+)\}");
         if (r.Success) range = double.Parse(r.Groups[1].Value, CultureInfo.InvariantCulture);
         string text = Regex.Replace(line, @"\{[^}]*\}", "");
+        // The game's advanced copy (Ctrl+Alt+C) writes the rolled value with its tier's range after it: "728(562-770)".
+        // The value is the roll; the range is dropped (read as PoB's "(min-max)", it was glued on: 728770).
+        text = Regex.Replace(text, @"(?<=\d)\(-?[\d.]+-(-?[\d.]+)\)", "");
         return Regex.Replace(text, @"\((-?[\d.]+)-(-?[\d.]+)\)", m =>
         {
             double lo = double.Parse(m.Groups[1].Value, CultureInfo.InvariantCulture), hi = double.Parse(m.Groups[2].Value, CultureInfo.InvariantCulture);
@@ -356,8 +378,9 @@ internal static class ItemImport
         // Implicits: the base's, then any implicit-like mod (corruption, Eldritch, synthesis …).
         var implicitLines = lines.Where(l => l.Section == "implicit").ToList();
         var (implicitPicks, implicitLeft) = Match(implicitLines, (type.Implicits ?? [])
+            .Concat(OtherMods(items).TakeWhile(m => m.Id.StartsWith("CustomBalance", StringComparison.Ordinal)))
             .Concat(items.Mods.All.Where(m => m.GenerationType is not (1 or 2) && m.Domain == type.ModDomain))
-            .Concat(items.Mods.All.Where(m => m.GenerationType is not (1 or 2))));
+            .Concat(OtherMods(items)));
         var enchantLines = lines.Where(l => l.Section == "enchant").ToList();
         var clusterMods = type.Cluster is { } cluster ? Cluster(cluster, enchantLines) : [];
         var (enchantPicks, enchantLeft) = Enchants(items, enchantLines);
@@ -371,8 +394,19 @@ internal static class ItemImport
         candidates.AddRange(items.Mods.All.Where(m => m.GenerationType is 1 or 2));
         var explicitLines = lines.Where(l => l.Section == "explicit").ToList();
         var aliased = Aliased(items, explicitLines);
-        var (affixPicks, affixLeft) = Match(explicitLines, candidates);
-        affixPicks = [.. aliased, .. affixPicks];
+        // The game's advanced copy names each affix: the lines under a name match the mods of that name first, so two
+        // separate "Adds … Damage" affixes never become one hybrid.
+        var namedPicks = new List<(ModCatalog.Mod Mod, int[] Values)>();
+        var unnamed = new List<Line>();
+        foreach (var group in explicitLines.GroupBy(l => l.Header))
+        {
+            if (group.Key is not { Length: > 0 } header) { unnamed.AddRange(group); continue; }
+            var (picks, left) = Match([.. group], candidates.Where(m => string.Equals(m.Name, header, StringComparison.OrdinalIgnoreCase)));
+            namedPicks.AddRange(picks);
+            unnamed.AddRange(left);
+        }
+        var (affixPicks, affixLeft) = Match(unnamed, candidates.Where(m => namedPicks.All(n => n.Mod.Id != m.Id)));
+        affixPicks = [.. aliased, .. namedPicks, .. affixPicks];
         // Lines no affix words (an unusual explicit: a Foulborn or league mod): any mod that does.
         if (affixLeft.Count > 0)
         {
@@ -450,9 +484,18 @@ internal static class ItemImport
             else rest.Add(line);
         }
         var (enchants, left) = Match(rest, items.Mods.All.Where(m => m.DefaultSection == ModSection.Enchant));
-        var (others, still) = Match(left, items.Mods.All.Where(m => m.GenerationType is not (1 or 2)));
+        var (others, still) = Match(left, OtherMods(items));
         return ([.. picks, .. enchants, .. others], still);
     }
+
+    /// <summary>The mods that are not affixes (implicits, corruption, enchantments …), for lines no other list words. The
+    /// mod's own legendary implicits come first, lowest HASH16 first (the offered one before a retired twin), and monster
+    /// mods never: Windborne Haste's "25% increased Action Speed" is also a Harbinger monster aura.</summary>
+    static IEnumerable<ModCatalog.Mod> OtherMods(ItemCatalog items) => items.Mods.All
+        .Where(m => m.GenerationType is not (1 or 2) && m.Domain != MonsterDomain)
+        .OrderBy(m => m.Id.StartsWith("CustomBalance", StringComparison.Ordinal) ? 0 : 1)
+        .ThenBy(m => m.Id.StartsWith("CustomBalance", StringComparison.Ordinal) ? m.Hash : 0);
+    const int MonsterDomain = 3;
 
     static int? NotableGraphId(string name)
     {
@@ -684,7 +727,7 @@ internal static class ItemImport
             var (enchanted, enchantRest) = Enchants(items, [.. left.Where(l => l.Section == "enchant")]);
             mods.AddRange(enchanted.Select(e => new ItemMod(ModSection.Enchant, e.Mod.Hash, e.Values)));
             var (extra, still) = Match([.. rest, .. left.Where(l => l.Section == "implicit"), .. enchantRest],
-                items.Mods.All.Where(m => m.GenerationType is not (1 or 2)));
+                OtherMods(items));
             mods.AddRange(extra.Select(e => new ItemMod(e.Mod.DefaultSection, e.Mod.Hash, e.Values)));
             var candidate = made with { Mods = mods };
             if (best is null || still.Count < best.Value.Left.Count || still.Count == best.Value.Left.Count && dropped < best.Value.Dropped)
