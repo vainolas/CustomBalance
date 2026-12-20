@@ -1,0 +1,6 @@
+{
+  "version": 1,
+  "mods": [
+    { "id": "custombalance", "name": "Custom Balance", "description": "Independent balance categories for gems, scarabs, map chisels, monster and encounter loot, ranked crafting currencies, ranked Harvest crafts and Legendary implicits.", "author": "vainolas", "version": "1.1.0", "compatibleClientVersions": ["0.9.1-beta"], "kind": "script", "type": "script", "path": "mods/custombalance", "depends": ["Game", "Atlas", "Breach"], "leagues": "all", "settings": true }
+  ]
+}

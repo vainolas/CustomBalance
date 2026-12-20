@@ -61,8 +61,8 @@ public sealed class CustomBalanceClient : IClientMod
     private sealed class LocalSettings(string root)
     {
         private readonly string serverMods = Path.Combine(root, "Mods", "Binaries");
-        private readonly string savedSettings = Path.Combine(root, "data", "mods", "CustomBalance.json");
-        private readonly string declarations = Path.Combine(root, "Mods", "Binaries", "CustomBalance", "settings.json");
+        private readonly string savedSettings = Path.Combine(root, "data", "mods", "custombalance.json");
+        private readonly string declarations = Path.Combine(root, "Mods", "Binaries", "custombalance", "settings.json");
 
         internal bool Enabled(string key, string legacyKey)
         {
@@ -74,7 +74,7 @@ public sealed class CustomBalanceClient : IClientMod
                     foreach (string line in File.ReadLines(state))
                     {
                         var words = line.Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-                        if (words is [var id, var enabled] && id.Equals("CustomBalance", StringComparison.OrdinalIgnoreCase)
+                        if (words is [var id, var enabled] && id.Equals("custombalance", StringComparison.OrdinalIgnoreCase)
                             && enabled.Equals("off", StringComparison.OrdinalIgnoreCase))
                             return false;
                     }

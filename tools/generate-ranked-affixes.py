@@ -117,7 +117,7 @@ for mt, members in sorted(groups.items()):
                      "weights": WEIGHTS, "ranks": ranks})
 
 json.dump({"families": families}, open(f"{out_dir}/ranked-affixes.json", "w", encoding="utf-8"), separators=(",", ":"))
-json.dump({"schemaVersion": 1, "modId": "CustomBalance",
+json.dump({"schemaVersion": 1, "modId": "custombalance",
            "tables": {"ModType": {"append": type_appends}, "Mods": {"append": mod_appends}}},
           open(f"{out_dir}/gen.datpatch.json", "w", encoding="utf-8", newline="\n"), indent=2, ensure_ascii=False)
 report = {"families": len(families), "mods": len(mod_appends), "modTypes": len(type_appends),
