@@ -1,0 +1,30 @@
+{
+  "id": "custombalance",
+  "name": "Custom Balance",
+  "description": "Independent balance categories for gems, scarabs, map chisels, monster and encounter loot, ranked crafting currencies, ranked Harvest crafts and Legendary implicits.",
+  "author": "vainolas",
+  "version": "1.1.0",
+  "compatibleClientVersions": [
+    "0.9.1-beta"
+  ],
+  "kind": "script",
+  "depends": [
+    "Game",
+    "Atlas",
+    "Breach"
+  ],
+  "leagues": "all",
+  "nativeClient": {
+    "required": false,
+    "sdkVersionRange": ">=1.8.0 <2.0.0",
+    "supportedBuilds": [
+      "3.29.3d"
+    ],
+    "assembly": "CustomBalance.Client.dll",
+    "payloadDir": "client-assets",
+    "datPatches": [
+      "patches/advanced-crafting.datpatch.json"
+    ],
+    "rawAccess": false
+  }
+}

@@ -20,11 +20,19 @@ internal static class ItemImport
 {
     internal sealed record Result(Item? Item, string Name, List<string> Unmatched, string? Error);
 
-    sealed record Line(string Text, string Section, List<double> Numbers);
+    sealed record Line(string Text, string Section, List<double> Numbers)
+    {
+        /// <summary>The affix name of the game's advanced copy header above the line ("Eternal Hardened Crystalising -
+        /// Eternal"), when the text has one.</summary>
+        public string? Header { get; init; }
+    }
 
     // ---- Templates: a description variant's text with # for each value ----
 
-    sealed record Template(StatDescriptions.Description Description, StatDescriptions.Variant Variant, int[] Order);
+    /// <param name="Literals">Per number of the text: the fixed number it shows ("20% chance …" for a value of 1), or NaN
+    /// for a stat's placeholder.</param>
+    sealed record Template(StatDescriptions.Description Description, StatDescriptions.Variant Variant, int[] Order,
+        double[] Literals);
 
     static Dictionary<string, List<Template>>? templates;
     static readonly Regex Number = new(@"[+-]?\d+(?:\.\d+)?", RegexOptions.Compiled);
@@ -48,11 +56,18 @@ internal static class ItemImport
                 {
                     // The order the placeholders appear in, as stat indexes ({} is the next one).
                     var order = new List<int>();
+                    var literals = new List<double>();
                     int next = 0;
                     // A literal number in the text ("for 4 seconds") is -1: the line shows it, but it is no stat's value.
                     string text = Placeholder.Replace(part, m =>
                     {
-                        if (!m.Value.Contains('{')) { order.Add(-1); return "#"; }
+                        if (!m.Value.Contains('{'))
+                        {
+                            order.Add(-1);
+                            literals.Add(double.Parse(m.Value, CultureInfo.InvariantCulture));
+                            return "#";
+                        }
+                        literals.Add(double.NaN);
                         int index = m.Groups[1].Value.Length > 0 ? int.Parse(m.Groups[1].Value, CultureInfo.InvariantCulture) : next;
                         next = index + 1;
                         order.Add(index);
@@ -61,7 +76,7 @@ internal static class ItemImport
                     string key = Regex.Replace(text.ToLowerInvariant(), @"\s+", " ").Trim();
                     if (key.Length == 0 || key == "#") continue;
                     if (!map.TryGetValue(key, out var list)) map[key] = list = [];
-                    list.Add(new(description, variant, [.. order]));
+                    list.Add(new(description, variant, [.. order], [.. literals]));
                 }
         return templates = map;
     }
@@ -70,10 +85,22 @@ internal static class ItemImport
     static List<Dictionary<string, int>> Facts(Line line)
     {
         var result = new List<Dictionary<string, int>>();
-        if (!Templates().TryGetValue(Key(line.Text), out var list)) return result;
+        // An Eldritch implicit's "While a Unique Enemy is in your Presence, …": the line's own text, plus its flag stat.
+        string text = line.Text;
+        string? presence = null;
+        foreach (var (prefix, stat) in Presence)
+            if (text.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)) { text = text[prefix.Length..]; presence = stat; break; }
+        if (!Templates().TryGetValue(Key(text), out var list)) return result;
         foreach (var template in list)
         {
             if (template.Order.Length != line.Numbers.Count) continue;
+            // A text with a fixed number is one value's wording: "40% chance to Summon an additional Skeleton" is
+            // never the "20% chance …" variant.
+            bool literalsMatch = true;
+            for (int i = 0; i < template.Literals.Length; i++)
+                if (!double.IsNaN(template.Literals[i]) && Math.Abs(Math.Abs(template.Literals[i]) - Math.Abs(line.Numbers[i])) > 1e-6)
+                    literalsMatch = false;
+            if (!literalsMatch) continue;
             var facts = new Dictionary<string, int>(StringComparer.Ordinal);
             for (int i = 0; i < template.Order.Length; i++)
             {
@@ -90,10 +117,19 @@ internal static class ItemImport
                 else if (!facts.ContainsKey(template.Description.Stats[s])) facts[template.Description.Stats[s]] = AnyValue;
             // One line of a text over several lines: the other lines word the same stats, and the same pick covers them.
             if (template.Variant.Text.Replace("\\n", "\n").Contains('\n')) facts[MultiLine] = 1;
+            if (presence is not null) facts[presence] = 1;
             result.Add(facts);
         }
         return result;
     }
+
+    /// <summary>The client's wording of an Eldritch implicit that needs a boss nearby (ClientStrings), and its flag stat:
+    /// a line without the prefix is never that mod, and a line with it only that mod.</summary>
+    internal static readonly (string Prefix, string Stat)[] Presence =
+    [
+        ("While a Unique Enemy is in your Presence, ", "local_influence_mod_requires_unique_monster_presence"),
+        ("While a Pinnacle Atlas Boss is in your Presence, ", "local_influence_mod_requires_celestial_boss_presence"),
+    ];
 
     /// <summary>The stat value behind a shown number: the description's handlers undone, last first.</summary>
     static double Undo(StatDescriptions.Variant variant, int index, double shown)
@@ -126,6 +162,13 @@ internal static class ItemImport
                 "multiplicative_damage_modifier" => v - 100,
                 "30%_of_value" => v / 0.3,
                 "60%_of_value" => v / 0.6,
+                "divide_by_one_thousand" => v * 1000,
+                "deciseconds_to_seconds" => v * 10,
+                "divide_by_twenty" => v * 20,
+                "divide_by_four" => v * 4,
+                "divide_by_one_hundred_and_negate" => -v * 100,
+                "permyriad_per_minute_to_%_per_second" => v * 6000,
+                "divide_by_twenty_then_double_0dp" => v * 10,
                 _ => v,
             };
         }
@@ -154,8 +197,15 @@ internal static class ItemImport
         var lines = new List<Line>();
         var ranks = new Dictionary<string, string>(StringComparer.Ordinal);
         int index = 0;
+        string? affixName = null, affixSection = null;
+        bool flavour = false;
         foreach (string l in raw)
         {
+            if (l == "--------") { affixName = affixSection = null; flavour = false; }
+            // A unique's flavour text: a block that opens with a quote, up to the next separator.
+            if (game && lines.Count > 0 && l.StartsWith('"') && raw.IndexOf(l) is int at && at > 0 && raw[at - 1] == "--------")
+                flavour = true;
+            if (flavour) continue;
             if (l.StartsWith("Item Class:", StringComparison.Ordinal)) continue;
             if (l.StartsWith("Rarity:", StringComparison.Ordinal)) { rarity = l[7..].Trim().ToLowerInvariant(); continue; }
             if (header.Count < (rarity is "normal" or "magic" ? 1 : 2) && l.Length > 0 && l != "--------"
@@ -184,8 +234,10 @@ internal static class ItemImport
             if (l is "Synthesised Item") { states.Add("synthesised"); continue; }
             if (l.EndsWith(" Item", StringComparison.Ordinal) && Influences.Contains(l[..^5])) { states.Add(l[..^5].ToLowerInvariant()); continue; }
             if (l is "Unidentified" or "Split" or "Fractured Item" or "Searing Exarch Item" or "Eater of Worlds Item") continue;
+            // Other "Key: value" lines; a mod's line with a colon ("Left ring slot: +250 to maximum Mana (implicit)") is
+            // looked up without its suffix.
             if (Regex.IsMatch(l, @"^[A-Za-z][A-Za-z ]*: ") && !l.Contains('{') && !l.StartsWith(ClusterGrant, StringComparison.OrdinalIgnoreCase)
-                && !Templates().ContainsKey(Key(l))) continue; // other "Key: value" lines
+                && !Templates().ContainsKey(Key(Bare(l)))) continue;
             // {variant:1,2}: only the selected variant's lines.
             var variant = Regex.Match(l, @"\{variant:([\d,]+)\}");
             if (variant.Success && selectedVariant > 0
@@ -197,11 +249,22 @@ internal static class ItemImport
                 : l.EndsWith("(implicit)") || (!game && implicitCount >= 0 && index < implicitCount) ? "implicit"
                 : "explicit";
             index++;
-            if (l.StartsWith('{') && l.Contains("(") && l.Contains("Modifier")) continue; // Ctrl+Alt+C headers
-            string clean = Resolve(l);
-            clean = Regex.Replace(clean, @"\s*\((implicit|crafted|fractured|enchant|scourge)\)$", "");
+            if (l.StartsWith('{') && l.Contains("Modifier"))
+            {
+                // Ctrl+Alt+C header: { Prefix Modifier "Name" (Tier: 4) — tags }. Its name picks the affix of the lines below.
+                var named = Regex.Match(l, "Modifier \"([^\"]+)\"");
+                affixName = named.Success ? named.Groups[1].Value : null;
+                // "{ Implicit Modifier …", "{ Corruption Implicit Modifier …": the advanced copy writes no "(implicit)".
+                affixSection = l.Contains("Implicit Modifier") ? "implicit" : l.Contains("Enchant") ? "enchant" : "explicit";
+                continue;
+            }
+            // The advanced copy's reminder text under a line: "(Your hits can't be Evaded. Never deal Critical Strikes)".
+            if (affixSection is not null && l.StartsWith('(') && l.EndsWith(')')) { index--; continue; }
+            if (affixSection is not null && section != "enchant") section = affixSection;
+            // "Resolute Technique — Unscalable Value": the advanced copy's note after the line.
+            string clean = Bare(l);
             var numbers = Number.Matches(clean).Select(m => double.Parse(m.Value, CultureInfo.InvariantCulture)).ToList();
-            lines.Add(new(clean, section, numbers));
+            lines.Add(new(clean, section, numbers) { Header = affixName });
         }
         if (header.Count == 0) return new(null, "", [], "No item name.");
         // "100% increased Explicit Modifier magnitudes" (Focused Amulet): the item shows its explicit values scaled, its
@@ -222,12 +285,20 @@ internal static class ItemImport
     }
 
     /// <summary>"{range:0.5}+(60-80) to Life" → "+70 to Life"; other {tags} removed.</summary>
+    /// <summary>A line as its stat description words it: values resolved, without the advanced copy's "— Unscalable
+    /// Value" note or a "(implicit)" / "(crafted)" … suffix.</summary>
+    static string Bare(string line) => Regex.Replace(Regex.Replace(Resolve(line), @"\s+\p{Pd}+\s+Unscalable Value$", ""),
+        @"\s*\((implicit|crafted|fractured|enchant|scourge)\)$", "");
+
     static string Resolve(string line)
     {
         double range = 1;
         var r = Regex.Match(line, @"\{range:([\d.]+)\}");
         if (r.Success) range = double.Parse(r.Groups[1].Value, CultureInfo.InvariantCulture);
         string text = Regex.Replace(line, @"\{[^}]*\}", "");
+        // The game's advanced copy (Ctrl+Alt+C) writes the rolled value with its tier's range after it: "728(562-770)".
+        // The value is the roll; the range is dropped (read as PoB's "(min-max)", it was glued on: 728770).
+        text = Regex.Replace(text, @"(?<=\d)\(-?[\d.]+(?:-(-?[\d.]+))?\)", ""); // "-2(1)": the unscaled value
         return Regex.Replace(text, @"\((-?[\d.]+)-(-?[\d.]+)\)", m =>
         {
             double lo = double.Parse(m.Groups[1].Value, CultureInfo.InvariantCulture), hi = double.Parse(m.Groups[2].Value, CultureInfo.InvariantCulture);
@@ -258,22 +329,24 @@ internal static class ItemImport
     /// mods first), with every one of its worded stats inside its range. Returns the picks and the unmatched lines.
     /// </summary>
     static (List<(ModCatalog.Mod Mod, int[] Values)> Picks, List<Line> Left) Match(List<Line> lines,
-        IEnumerable<ModCatalog.Mod> candidates, Func<ModCatalog.Mod, int, (int Min, int Max)>? range = null)
+        IEnumerable<ModCatalog.Mod> candidates, Func<ModCatalog.Mod, int, (int Min, int Max)>? range = null,
+        Func<ModCatalog.Mod, int>? penalty = null)
     {
         // Values inside a tier's range first, so 38 Strength is the tier of 38-42, not the one of 33-37 clamped;
         // then one off (a rounded divided value) for what is left.
         var list = candidates.Distinct().ToList();
-        var (picks, left) = Match(lines, list, range, 0);
+        var (picks, left) = Match(lines, list, range, 0, penalty);
         if (left.Count == 0) return (picks, left);
-        var (more, still) = Match(left, list.Where(m => picks.All(p => p.Mod.Id != m.Id)), range, 1);
+        var (more, still) = Match(left, list.Where(m => picks.All(p => p.Mod.Id != m.Id)), range, 1, penalty);
         if (still.Count == 0) return ([.. picks, .. more], still);
         // Last: a value no roll range gives (a boosted or a corrupted item): the mod with that stat, at the value shown.
-        var (loose, rest) = Match(still, list.Where(m => picks.Concat(more).All(p => p.Mod.Id != m.Id)), range, Loose);
+        var (loose, rest) = Match(still, list.Where(m => picks.Concat(more).All(p => p.Mod.Id != m.Id)), range, Loose, penalty);
         return ([.. picks, .. more, .. loose], rest);
     }
 
     static (List<(ModCatalog.Mod Mod, int[] Values)> Picks, List<Line> Left) Match(List<Line> lines,
-        IEnumerable<ModCatalog.Mod> candidates, Func<ModCatalog.Mod, int, (int Min, int Max)>? range, int slack)
+        IEnumerable<ModCatalog.Mod> candidates, Func<ModCatalog.Mod, int, (int Min, int Max)>? range, int slack,
+        Func<ModCatalog.Mod, int>? penalty = null)
     {
         var facts = lines.Select(Facts).ToList();
         // A line that is only a shared part of several multi-line texts ("Passage") supports a pick, never makes one.
@@ -285,7 +358,7 @@ internal static class ItemImport
         var list = candidates.Distinct().ToList();
         while (true)
         {
-            (ModCatalog.Mod Mod, int[] Values, List<int> Lines)? best = null;
+            (ModCatalog.Mod Mod, int[] Values, List<int> Lines, int Penalty)? best = null;
             foreach (var mod in list)
             {
                 if (mod.Stats.Count == 0 || picks.Any(p => p.Item1.Id == mod.Id)) continue;
@@ -303,7 +376,8 @@ internal static class ItemImport
                         if (found >= 0) break;
                         if (covered[l] && !used.Contains(l)) continue;
                         foreach (var candidate in facts[l])
-                            if (candidate.TryGetValue(name, out int v) && (v == AnyValue || slack >= Loose || v >= min - slack && v <= max + slack))
+                            if (!Presence.Any(p => candidate.ContainsKey(p.Stat) && !mod.Stats.Any(x => stats.Name(x.Id) == p.Stat))
+                                && candidate.TryGetValue(name, out int v) && (v == AnyValue || slack >= Loose || v >= min - slack && v <= max + slack))
                             {
                                 values[s] = v == AnyValue ? max : slack >= Loose ? v : Math.Clamp(v, min, max);
                                 found = l;
@@ -320,12 +394,17 @@ internal static class ItemImport
                                 && f.TryGetValue(name, out int w) && (w == AnyValue || w == values[s])))
                                 used.Add(l);
                     }
-                    else if (Worded(name) && !(min == 0 && max == 0) && !name.StartsWith("dummy_stat", StringComparison.Ordinal))
+                    else if ((Worded(name) || Presence.Any(p => p.Stat == name)) && !(min == 0 && max == 0)
+                        && !name.StartsWith("dummy_stat", StringComparison.Ordinal))
                         ok = false; // a shown stat with no line: not this mod
                     else values[s] = max;
                 }
                 if (!ok || !any) continue;
-                if (best is null || used.Count > best.Value.Lines.Count) best = (mod, values, used);
+                // Among mods covering as many lines, the one whose stats fit the base: a body armour's "increased Attack
+                // Speed" is the global stat, never a weapon's local one worded the same.
+                int cost = penalty?.Invoke(mod) ?? 0;
+                if (best is null || used.Count > best.Value.Lines.Count
+                    || used.Count == best.Value.Lines.Count && cost < best.Value.Penalty) best = (mod, values, used, cost);
             }
             if (best is not { } pick) break;
             picks.Add((pick.Mod, pick.Values));
@@ -354,15 +433,17 @@ internal static class ItemImport
         for (int i = 0; i < Influences.Length; i++)
             if (states.Contains(Influences[i].ToLowerInvariant())) influence |= (ItemInfluence)(1 << i);
         // Implicits: the base's, then any implicit-like mod (corruption, Eldritch, synthesis …).
+        var pool = rolls.Pool(type, 100, influence);
+        var fits = Fits(type, pool.Select(p => p.Mod));
         var implicitLines = lines.Where(l => l.Section == "implicit").ToList();
         var (implicitPicks, implicitLeft) = Match(implicitLines, (type.Implicits ?? [])
+            .Concat(OtherMods(items).TakeWhile(m => m.Id.StartsWith("CustomBalance", StringComparison.Ordinal)))
             .Concat(items.Mods.All.Where(m => m.GenerationType is not (1 or 2) && m.Domain == type.ModDomain))
-            .Concat(items.Mods.All.Where(m => m.GenerationType is not (1 or 2))));
+            .Concat(OtherMods(items)), penalty: fits);
         var enchantLines = lines.Where(l => l.Section == "enchant").ToList();
         var clusterMods = type.Cluster is { } cluster ? Cluster(cluster, enchantLines) : [];
         var (enchantPicks, enchantLeft) = Enchants(items, enchantLines);
         // Affixes: the base's pool at this item level, the ranked series, the bench, then any affix of the domain.
-        var pool = rolls.Pool(type, 100, influence);
         var candidates = pool.Select(p => p.Mod).ToList();
         if (CurrencyCrafting.RankedPool is { } ranked)
             for (int rank = 1; rank <= 5; rank++) candidates.AddRange(ranked(pool, items.Mods, rank, 100, type.Tags).Select(p => p.Mod));
@@ -371,12 +452,23 @@ internal static class ItemImport
         candidates.AddRange(items.Mods.All.Where(m => m.GenerationType is 1 or 2));
         var explicitLines = lines.Where(l => l.Section == "explicit").ToList();
         var aliased = Aliased(items, explicitLines);
-        var (affixPicks, affixLeft) = Match(explicitLines, candidates);
-        affixPicks = [.. aliased, .. affixPicks];
+        // The game's advanced copy names each affix: the lines under a name match the mods of that name first, so two
+        // separate "Adds … Damage" affixes never become one hybrid.
+        var namedPicks = new List<(ModCatalog.Mod Mod, int[] Values)>();
+        var unnamed = new List<Line>();
+        foreach (var group in explicitLines.GroupBy(l => l.Header))
+        {
+            if (group.Key is not { Length: > 0 } header) { unnamed.AddRange(group); continue; }
+            var (picks, left) = Match([.. group], candidates.Where(m => string.Equals(m.Name, header, StringComparison.OrdinalIgnoreCase)), penalty: fits);
+            namedPicks.AddRange(picks);
+            unnamed.AddRange(left);
+        }
+        var (affixPicks, affixLeft) = Match(unnamed, candidates.Where(m => namedPicks.All(n => n.Mod.Id != m.Id)), penalty: fits);
+        affixPicks = [.. aliased, .. namedPicks, .. affixPicks];
         // Lines no affix words (an unusual explicit: a Foulborn or league mod): any mod that does.
         if (affixLeft.Count > 0)
         {
-            var (otherPicks, otherLeft) = Match(affixLeft, items.Mods.All.Where(m => m.GenerationType is not (1 or 2) && m.DefaultSection != ModSection.Enchant));
+            var (otherPicks, otherLeft) = Match(affixLeft, items.Mods.All.Where(m => m.GenerationType is not (1 or 2) && m.DefaultSection != ModSection.Enchant), penalty: fits);
             affixPicks = [.. affixPicks, .. otherPicks];
             affixLeft = otherLeft;
         }
@@ -450,8 +542,41 @@ internal static class ItemImport
             else rest.Add(line);
         }
         var (enchants, left) = Match(rest, items.Mods.All.Where(m => m.DefaultSection == ModSection.Enchant));
-        var (others, still) = Match(left, items.Mods.All.Where(m => m.GenerationType is not (1 or 2)));
+        var (others, still) = Match(left, OtherMods(items));
         return ([.. picks, .. enchants, .. others], still);
+    }
+
+    /// <summary>How badly a mod fits the base, for lines several stats word the same: ten per retired stat, two per local
+    /// stat ("local_…") and one per other stat that neither the base's implicits nor its affix pool has. A body armour's
+    /// "+90 to maximum Energy Shield" is its local stat, a ring's the global one, and a weapon's local attack speed, crit
+    /// or added damage never lands on armour.</summary>
+    static Func<ModCatalog.Mod, int> Fits(ItemCatalog.BaseType type, IEnumerable<ModCatalog.Mod> pool)
+    {
+        var own = (type.Implicits ?? []).Concat(pool).SelectMany(m => m.Stats).Select(s => s.Id).ToHashSet();
+        var stats = Program.Stats;
+        return mod => mod.Stats.Sum(s => stats.Name(s.Id) is var name && Retired(name) ? 10
+            : own.Contains(s.Id) ? 0 : name.StartsWith("local_", StringComparison.Ordinal) ? 2 : 1);
+    }
+
+    /// <summary>A stat the game keeps only for old items ("old_do_not_use_…" leech, "old_dagger_implicit_…"): a live mod
+    /// worded the same is the one meant.</summary>
+    static bool Retired(string stat) => stat.StartsWith("old_", StringComparison.Ordinal)
+        || stat.Contains("do_not_use", StringComparison.Ordinal);
+
+    /// <summary>The mods that are not affixes (implicits, corruption, enchantments …), for lines no other list words. The
+    /// mod's own legendary implicits come first, lowest HASH16 first (the offered one before a retired twin), and monster
+    /// mods never: Windborne Haste's "25% increased Action Speed" is also a Harbinger monster aura.</summary>
+    static IEnumerable<ModCatalog.Mod> OtherMods(ItemCatalog items) => items.Mods.All
+        .Where(m => m.GenerationType is not (1 or 2) && m.Domain != MonsterDomain)
+        .OrderBy(m => m.Id.StartsWith("CustomBalance", StringComparison.Ordinal) ? 0 : 1)
+        .ThenBy(m => m.Id.StartsWith("CustomBalance", StringComparison.Ordinal) ? m.Hash : 0);
+    const int MonsterDomain = 3;
+
+    /// <summary>A notable's name from its graph id (an anoint's "Allocates …" line).</summary>
+    internal static string? NotableName(int graph)
+    {
+        NotableGraphId("");
+        return notables!.FirstOrDefault(kv => kv.Value == graph).Key;
     }
 
     static int? NotableGraphId(string name)
@@ -684,7 +809,7 @@ internal static class ItemImport
             var (enchanted, enchantRest) = Enchants(items, [.. left.Where(l => l.Section == "enchant")]);
             mods.AddRange(enchanted.Select(e => new ItemMod(ModSection.Enchant, e.Mod.Hash, e.Values)));
             var (extra, still) = Match([.. rest, .. left.Where(l => l.Section == "implicit"), .. enchantRest],
-                items.Mods.All.Where(m => m.GenerationType is not (1 or 2)));
+                OtherMods(items));
             mods.AddRange(extra.Select(e => new ItemMod(e.Mod.DefaultSection, e.Mod.Hash, e.Values)));
             var candidate = made with { Mods = mods };
             if (best is null || still.Count < best.Value.Left.Count || still.Count == best.Value.Left.Count && dropped < best.Value.Dropped)

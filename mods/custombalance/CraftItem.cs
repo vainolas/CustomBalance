@@ -22,7 +22,9 @@ internal static class CraftItem
     internal static readonly int[] ItemLevels = [68, 75, 82, 84, 86, 100];
     internal static readonly string[] InfluenceNames = ["Shaper", "Elder", "Crusader", "Redeemer", "Hunter", "Warlord"];
     /// <summary>Affix sources: 0 the base's stock pool, 1–5 the ranked series of that rank.</summary>
-    internal static readonly string[] SourceNames = ["Base", "I", "II", "III", "IV", "V"];
+    internal static readonly string[] SourceNames = ["Base", "I", "II", "III", "IV", "V", "Veiled", "Elevated"];
+    /// <summary>Pages of Jun's unveiled affixes and of every influence's Elevated affixes (December 20).</summary>
+    internal const int VeiledSource = 6, ElevatedSource = 7;
     internal const int MaxPrefixes = 3, MaxSuffixes = 3;
 
     /// <summary>Row and field separators in the state lines (chat text cannot carry control characters).</summary>
@@ -59,6 +61,10 @@ internal static class CraftItem
         /// <summary>The unique editor holds an imported item (any rarity) rather than a rolled unique.</summary>
         public bool Imported;
         public string ImportName = "";
+        /// <summary>The affixes an imported item can take (every source page), for the base, item level and influences in
+        /// AddKey.</summary>
+        public List<(ModCatalog.Mod Mod, string Tag, int Source)>? AddList;
+        public string AddKey = "";
         /// <summary>The clipboard text arriving in base64 pieces ("paste i n piece").</summary>
         public string[]? Paste;
     }
@@ -120,7 +126,7 @@ internal static class CraftItem
             switch (words[1].ToLowerInvariant())
             {
                 case "state": break;
-                case "mode": draft.Unique = rest == "unique"; draft.BasePage = 0; if (!draft.Unique) draft.Imported = false; break;
+                case "mode": draft.Unique = rest == "unique"; draft.BasePage = 0; draft.BaseQuery = ""; draft.Imported = false; break;
                 case "find":
                     // find base|mod <text>: a new search starts on its first page.
                     string query = words.Length > 3 ? string.Join(' ', words.Skip(3)) : "";
@@ -159,6 +165,15 @@ internal static class CraftItem
                 case "seed":
                     if (int.TryParse(rest, out int seed)) { draft.Seed = seed; status = RollUnique(player, draft); }
                     break;
+                case "uupgrade":
+                    status = UpgradeImported(player, draft);
+                    break;
+                case "uadd":
+                    status = AddToImported(player, draft, rest);
+                    break;
+                case "udel":
+                    status = DeleteImportedLine(player, draft, rest);
+                    break;
                 case "uset":
                     status = SetUniqueValues(player, draft, words.Skip(2).ToArray());
                     break;
@@ -176,7 +191,7 @@ internal static class CraftItem
                     }
                     break;
                 case "source":
-                    if (int.TryParse(rest, out int source) && source is >= 0 and <= 5) { draft.Source = source; draft.ModPage = 0; }
+                    if (int.TryParse(rest, out int source) && source >= 0 && source < SourceNames.Length) { draft.Source = source; draft.ModPage = 0; draft.BasePage = 0; }
                     break;
                 case "kind": draft.Suffix = rest == "suffix"; draft.ModPage = 0; break;
                 case "rarity": draft.Magic = rest == "magic"; Trim(draft, player); break;
@@ -227,6 +242,14 @@ internal static class CraftItem
         var items = Game.ItemsFor(player);
         if (draft.BaseId is null || items.Find(draft.BaseId) is not { } type) return [];
         var pool = Game.RollsFor(player).Pool(type, draft.ItemLevel, draft.Influences);
+        int wanted = draft.Suffix ? 2 : 1;
+        // The Veiled and Elevated pages list those affixes alone, whatever influences the draft has: an Elevated affix
+        // brings its influence when it is added.
+        if (draft.Source is VeiledSource or ElevatedSource)
+            return [.. (draft.Source == VeiledSource ? Unveiled(items, type, draft.ItemLevel) : ElevatedForAllInfluences(player, type, draft.ItemLevel))
+                .Where(e => e.Mod.GenerationType == wanted).DistinctBy(e => e.Mod.Id)
+                .Select(e => (e.Mod, 0, e.Source))
+                .OrderBy(e => FamilyKey(e.Mod), StringComparer.Ordinal).ThenByDescending(e => e.Mod.Level)];
         IEnumerable<ModCatalog.Mod> mods = draft.Source == 0 || CurrencyCrafting.RankedPool is null
             ? pool.Select(p => p.Mod)
             : CurrencyCrafting.RankedPool(pool, items.Mods, draft.Source, draft.ItemLevel, type.Tags).Select(p => p.Mod);
@@ -276,16 +299,7 @@ internal static class CraftItem
         var mods = items.Mods;
         bool Fits(ModCatalog.Mod m) => m.GenerationType is 1 or 2 && m.Level <= itemLevel;
 
-        // Elevated: follow InfluenceModUpgrades from each influenced affix to its last upgrade.
-        var next = new Dictionary<int, int>();
-        foreach (var r in GameServer.Core.ClientTables.TableOrEmpty("InfluenceModUpgrades"))
-            if (r.IntOrNull("InfluenceMod") is int from && r.IntOrNull("UpgradedMod") is int to) next[from] = to;
-        foreach (var m in pool)
-        {
-            int row = m.Row, steps = 0;
-            while (next.TryGetValue(row, out int up) && steps++ < 8) row = up;
-            if (steps > 0 && mods.Row(row) is { } elevated && elevated.GenerationType is 1 or 2) yield return (elevated, "Elevated");
-        }
+        foreach (var elevated in Elevated(mods, pool)) yield return (elevated, "Elevated");
 
         if (EssenceColumns.TryGetValue(type.Class, out string? column))
             foreach (var r in GameServer.Core.ClientTables.TableOrEmpty("Essences"))
@@ -297,12 +311,46 @@ internal static class CraftItem
                 foreach (int row in r.Ints(col))
                     if (mods.Row(row) is { } m && Fits(m) && m.WeightFor(type.Tags) > 0) yield return (m, "Fossil");
 
-        foreach (var m in mods.All)
-            if (m.Domain == 28 && Fits(m) && m.WeightFor(type.Tags) > 0) yield return (m, "Unveiled");
+        foreach (var e in Unveiled(items, type, itemLevel)) yield return e;
 
         foreach (var recipe in Program.Bench.All)
             if (recipe.Mod is { Domain: 9 } m && m.GenerationType is 1 or 2 && recipe.Classes.Contains(type.ClassRow))
                 yield return (m, "Bench");
+    }
+
+    /// <summary>Elevated: follow InfluenceModUpgrades from each influenced affix to its last upgrade.</summary>
+    static IEnumerable<ModCatalog.Mod> Elevated(ModCatalog mods, IEnumerable<ModCatalog.Mod> pool)
+    {
+        var next = new Dictionary<int, int>();
+        foreach (var r in GameServer.Core.ClientTables.TableOrEmpty("InfluenceModUpgrades"))
+            if (r.IntOrNull("InfluenceMod") is int from && r.IntOrNull("UpgradedMod") is int to) next[from] = to;
+        foreach (var m in pool)
+        {
+            int row = m.Row, steps = 0;
+            while (next.TryGetValue(row, out int up) && steps++ < 8) row = up;
+            if (steps > 0 && mods.Row(row) is { } elevated && elevated.GenerationType is 1 or 2) yield return elevated;
+        }
+    }
+
+    /// <summary>Jun's unveiled affixes the base can take at this item level.</summary>
+    static IEnumerable<(ModCatalog.Mod Mod, string Source)> Unveiled(ItemCatalog items, ItemCatalog.BaseType type, int itemLevel)
+    {
+        foreach (var m in items.Mods.All)
+            if (m.Domain == 28 && m.GenerationType is 1 or 2 && m.Level <= itemLevel && CurrencyCrafting.VeiledWeight(m, type.Tags) > 0)
+                yield return (m, "Unveiled");
+    }
+
+    /// <summary>The Elevated affixes of each influence on this base, labelled with the influence ("Elevated Hunter").</summary>
+    static IEnumerable<(ModCatalog.Mod Mod, string Source)> ElevatedForAllInfluences(Player player, ItemCatalog.BaseType type, int itemLevel)
+    {
+        var rolls = Game.RollsFor(player);
+        var mods = Game.ItemsFor(player).Mods;
+        var plain = rolls.Pool(type, itemLevel).Select(p => p.Mod.Id).ToHashSet(StringComparer.Ordinal);
+        for (int bit = 0; bit < InfluenceNames.Length; bit++)
+        {
+            var influenced = rolls.Pool(type, itemLevel, (ItemInfluence)(1 << bit)).Select(p => p.Mod).Where(m => !plain.Contains(m.Id));
+            foreach (var elevated in Elevated(mods, influenced)) yield return (elevated, "Elevated " + InfluenceNames[bit]);
+        }
     }
 
     static string FamilyKey(ModCatalog.Mod m) => m.Families.Count > 0
@@ -315,7 +363,8 @@ internal static class CraftItem
         if (draft.Unique) return "Uniques keep their own modifiers.";
         var mods = Game.ItemsFor(player).Mods;
         if (mods.ById(id) is not { } mod || mod.GenerationType is not (1 or 2)) return "Unknown affix.";
-        if (!Affixes(player, draft).Any(e => e.Mod.Id == id)) return "That affix cannot roll on this base.";
+        var listed = Affixes(player, draft).FirstOrDefault(e => e.Mod.Id == id);
+        if (listed.Mod is null) return "That affix cannot roll on this base.";
         var chosen = draft.Mods.Select(mods.ById).OfType<ModCatalog.Mod>().ToList();
         if (chosen.Any(c => c.Id == id)) return "Already on the item.";
         if (chosen.Any(c => c.Families.Intersect(mod.Families).Any() || FamilyKey(c) == FamilyKey(mod)))
@@ -324,6 +373,18 @@ internal static class CraftItem
         int maxEach = draft.Magic ? 1 : MaxPrefixes;
         if (mod.GenerationType == 1 && prefixes >= maxEach) return $"{maxEach} prefix{(maxEach > 1 ? "es" : "")} at most.";
         if (mod.GenerationType == 2 && suffixes >= (draft.Magic ? 1 : MaxSuffixes)) return $"{(draft.Magic ? 1 : MaxSuffixes)} suffix{(draft.Magic ? "" : "es")} at most.";
+        // An Elevated affix from the Elevated page brings its influence (at most two on an item).
+        if (listed.Source.StartsWith("Elevated ", StringComparison.Ordinal)
+            && Array.IndexOf(InfluenceNames, listed.Source[9..]) is int bit and >= 0)
+        {
+            var flag = (ItemInfluence)(1 << bit);
+            if ((draft.Influences & flag) == 0)
+            {
+                if (System.Numerics.BitOperations.PopCount((uint)draft.Influences) >= 2)
+                    return $"This {listed.Source[9..]} affix needs that influence; the item already has two.";
+                draft.Influences |= flag;
+            }
+        }
         draft.Mods.Add(id);
         return "";
     }
@@ -454,6 +515,9 @@ internal static class CraftItem
             draft.Imported = true;
             draft.ImportName = result.Name.Length > 0 ? result.Name : "Imported item";
             draft.UniqueItem = item;
+            draft.BaseQuery = "";
+            draft.BasePage = 0;
+            draft.AddList = null;
             draft.Variant = -1;
             draft.Seed = null;
             draft.MaxRolls = false;
@@ -509,7 +573,10 @@ internal static class CraftItem
 
     /// <summary>Lines the tool leaves alone: a Timeless Jewel's seed line (edited through its own seed).</summary>
     static bool Fixed(ModCatalog mods, ItemMod m) =>
-        mods.ByHash(m.Hash)?.Id is { } id && TimelessJewelCatalog.All.Any(e => e.ModId == id);
+        mods.ByHash(m.Hash)?.Id is { } id && (TimelessJewelCatalog.All.Any(e => e.ModId == id) || Anointment(id));
+
+    /// <summary>An anoint ("Allocates Charisma"): its value is a passive's graph id, not a number to set.</summary>
+    static bool Anointment(string id) => id.StartsWith("GrantedPassive", StringComparison.Ordinal);
 
     /// <summary>The range of each value of a line: the unique's own, else the mod's.</summary>
     static (int Min, int Max)[] Ranges(Player player, Item item, ItemMod m)
@@ -523,7 +590,7 @@ internal static class CraftItem
     static string SetUniqueValues(Player player, Draft draft, string[] args)
     {
         if (draft.UniqueItem is not { } item) return "Choose a unique.";
-        var rows = EditableRows(player, item);
+        var rows = EditableRows(player, item, draft.Imported);
         if (args.Length < 2 || !int.TryParse(args[0], out int row) || (uint)row >= rows.Count) return "";
         int at = rows[row];
         var line = item.Mods[at];
@@ -543,20 +610,136 @@ internal static class CraftItem
         return "";
     }
 
-    /// <summary>The item's lines shown for editing (implicits first), as indexes into its mod list.</summary>
-    static List<int> EditableRows(Player player, Item item)
+    /// <summary>The item's lines shown for editing (an imported item's enchantments, then implicits, then explicits), as
+    /// indexes into its mod list.</summary>
+    static List<int> EditableRows(Player player, Item item, bool imported = false)
     {
         var mods = Game.ItemsFor(player).Mods;
         return [.. item.Mods.Select((m, i) => (m, i))
-            .Where(e => e.m.Section is ModSection.Implicit or ModSection.Explicit && mods.ByHash(e.m.Hash) is not null)
-            .OrderBy(e => e.m.Section == ModSection.Implicit ? 0 : 1).Select(e => e.i).Take(UniqueRows)];
+            .Where(e => (e.m.Section is ModSection.Implicit or ModSection.Explicit || imported && e.m.Section == ModSection.Enchant)
+                && mods.ByHash(e.m.Hash) is not null)
+            .OrderBy(e => e.m.Section switch { ModSection.Enchant => 0, ModSection.Implicit => 1, _ => 2 })
+            .Select(e => e.i).Take(UniqueRows)];
+    }
+
+    /// <summary>Every affix the imported item's base can take at its item level: each source page (Base, ranks I-V, Veiled,
+    /// Elevated), prefixes then suffixes, tagged with its kind and page.</summary>
+    static List<(ModCatalog.Mod Mod, string Tag, int Source)> ImportAffixes(Player player, Draft draft, Item item)
+    {
+        var items = Game.ItemsFor(player);
+        if (items.ByHash(item.TypeHash) is not { } type) return [];
+        string key = $"{type.Id}|{item.ItemLevel}|{(int)item.Influences}";
+        if (draft.AddList is { } ready && draft.AddKey == key) return ready;
+        var list = new List<(ModCatalog.Mod, string, int)>();
+        foreach (bool suffix in new[] { false, true })
+            for (int source = 0; source < SourceNames.Length; source++)
+            {
+                var page = new Draft { BaseId = type.Id, ItemLevel = item.ItemLevel, Influences = item.Influences, Source = source, Suffix = suffix };
+                foreach (var (mod, tier, from) in Affixes(player, page).DistinctBy(e => e.Mod.Id))
+                    list.Add((mod, $"{(suffix ? "Suffix" : "Prefix")} · {(from.Length > 0 ? from : source == 0 ? $"T{tier}" : $"Rank {SourceNames[source]} T{tier}")}", source));
+            }
+        draft.AddKey = key;
+        return draft.AddList = list;
+    }
+
+    /// <summary>uupgrade: every affix of the imported item becomes the best tier of its family on the chosen source page
+    /// (Base, ranks I-V, Veiled, Elevated), best roll with Max rolls, else a random one. An affix with no such version
+    /// stays.</summary>
+    static string UpgradeImported(Player player, Draft draft)
+    {
+        if (!draft.Imported || draft.UniqueItem is not { } item) return "Import an item first.";
+        var mods = Game.ItemsFor(player).Mods;
+        // Tiered entries only ("T1"), best first: the Base page's extras (essence, bench …) are no upgrade target.
+        var page = ImportAffixes(player, draft, item)
+            .Where(e => e.Source == draft.Source && (draft.Source is VeiledSource or ElevatedSource || System.Text.RegularExpressions.Regex.IsMatch(e.Tag, @"\bT\d+$")))
+            .OrderByDescending(e => e.Mod.Level).ThenByDescending(e => e.Mod.Stats.Sum(s => (long)Math.Abs(s.Max))).ToList();
+        static string Stats(ModCatalog.Mod m) => string.Join(',', m.Stats.Select(s => s.Id).Order());
+        var lines = item.Mods.ToArray();
+        int changed = 0, kept = 0;
+        for (int i = 0; i < lines.Length; i++)
+        {
+            if (lines[i].Section != ModSection.Explicit || mods.ByHash(lines[i].Hash) is not { GenerationType: 1 or 2 } mod) continue;
+            // The best tier of the same kind and family (or the same stats) on the page.
+            var best = page.FirstOrDefault(e => e.Mod.GenerationType == mod.GenerationType && FamilyKey(e.Mod) == FamilyKey(mod)).Mod
+                ?? page.FirstOrDefault(e => e.Mod.GenerationType == mod.GenerationType && Stats(e.Mod) == Stats(mod)).Mod;
+            if (best is null) { kept++; continue; }
+            int[] values = [.. best.Stats.Select(s => draft.MaxRolls ? s.Max : Random.Shared.Next(Math.Min(s.Min, s.Max), Math.Max(s.Min, s.Max) + 1))];
+            lines[i] = new ItemMod(ModSection.Explicit, best.Hash, values);
+            changed++;
+        }
+        draft.UniqueItem = item with { Mods = lines };
+        return $"{changed} affix{(changed == 1 ? "" : "es")} set to {SourceNames[draft.Source]}" + (kept > 0 ? $"; {kept} with no {SourceNames[draft.Source]} version kept." : ".");
+    }
+
+    /// <summary>Whether every word of the search is in the text, a plural also finding its singular ("skills gems" finds
+    /// "+1 to Level of all Skill Gems").</summary>
+    static bool Found(string query, string text)
+    {
+        foreach (string word in query.Split(' ', StringSplitOptions.RemoveEmptyEntries))
+            if (!text.Contains(word, StringComparison.OrdinalIgnoreCase)
+                && !(word.Length > 3 && word.EndsWith('s') && text.Contains(word[..^1], StringComparison.OrdinalIgnoreCase)))
+                return false;
+        return true;
+    }
+
+    /// <summary>uadd id: puts an affix on the imported item (best roll with Max rolls, else a random one), within three
+    /// prefixes and three suffixes and one affix per family. An Elevated affix brings its influence.</summary>
+    static string AddToImported(Player player, Draft draft, string id)
+    {
+        if (!draft.Imported || draft.UniqueItem is not { } item) return "Import an item first.";
+        var mods = Game.ItemsFor(player).Mods;
+        var listed = ImportAffixes(player, draft, item).FirstOrDefault(e => e.Mod.Id == id);
+        if (listed.Mod is not { } mod) return "That affix cannot go on this base.";
+        var explicits = item.Mods.Where(m => m.Section == ModSection.Explicit).Select(m => mods.ByHash(m.Hash)).OfType<ModCatalog.Mod>().ToList();
+        if (explicits.Any(c => c.Id == id)) return "Already on the item.";
+        if (explicits.Any(c => c.Families.Intersect(mod.Families).Any() || FamilyKey(c) == FamilyKey(mod)))
+            return "The item already has an affix of that family: delete it first (X).";
+        int same = explicits.Count(c => c.GenerationType == mod.GenerationType);
+        int most = mod.GenerationType == 1 ? MaxPrefixes : MaxSuffixes;
+        if (same >= most) return $"{most} {(mod.GenerationType == 1 ? "prefixes" : "suffixes")} at most: delete one first (X).";
+        var influences = item.Influences;
+        int at = listed.Tag.IndexOf("Elevated ", StringComparison.Ordinal);
+        if (at >= 0 && Array.IndexOf(InfluenceNames, listed.Tag[(at + 9)..]) is int bit and >= 0)
+        {
+            var flag = (ItemInfluence)(1 << bit);
+            if ((influences & flag) == 0 && System.Numerics.BitOperations.PopCount((uint)influences) >= 2)
+                return $"This {InfluenceNames[bit]} affix needs that influence; the item already has two.";
+            influences |= flag;
+        }
+        int[] values = [.. mod.Stats.Select(s => draft.MaxRolls ? s.Max : Random.Shared.Next(Math.Min(s.Min, s.Max), Math.Max(s.Min, s.Max) + 1))];
+        int count = explicits.Count + 1;
+        var rarity = item.Rarity == ItemRarity.Unique ? ItemRarity.Unique
+            : count > 2 || explicits.Any(c => c.GenerationType == mod.GenerationType) ? ItemRarity.Rare
+            : item.Rarity == ItemRarity.Rare ? ItemRarity.Rare : ItemRarity.Magic;
+        draft.UniqueItem = item with
+        {
+            Mods = [.. item.Mods, new ItemMod(ModSection.Explicit, mod.Hash, values)],
+            Influences = influences,
+            Rarity = rarity,
+        };
+        if (influences != item.Influences) draft.AddList = null;
+        return "";
+    }
+
+    /// <summary>udel row: takes a line off an imported item (any line: enchantment, implicit or affix).</summary>
+    static string DeleteImportedLine(Player player, Draft draft, string arg)
+    {
+        if (!draft.Imported || draft.UniqueItem is not { } item) return "Only an imported item's lines can be deleted.";
+        var rows = EditableRows(player, item, imported: true);
+        if (!int.TryParse(arg, out int row) || (uint)row >= rows.Count) return "";
+        var mods = item.Mods.ToList();
+        mods.RemoveAt(rows[row]);
+        draft.UniqueItem = item with { Mods = mods };
+        return "";
     }
 
     /// <summary>A line worded with its actual values.</summary>
     static string WordsOf(ModCatalog mods, ItemMod m) => string.Join(", ", LinesOf(mods, m));
 
     static IEnumerable<string> LinesOf(ModCatalog mods, ItemMod m) => mods.ByHash(m.Hash) is { } mod
-        ? WordLines(mod with { Stats = [.. mod.Stats.Select((s, i) => i < m.Values.Count ? s with { Min = m.Values[i], Max = m.Values[i] } : s)] })
+        ? Anointment(mod.Id) && m.Values.Count > 0
+            ? [$"Allocates {ItemImport.NotableName(m.Values[0]) ?? m.Values[0].ToString(System.Globalization.CultureInfo.InvariantCulture)}"]
+        : WordLines(mod with { Stats = [.. mod.Stats.Select((s, i) => i < m.Values.Count ? s with { Min = m.Values[i], Max = m.Values[i] } : s)] })
         : [];
 
     static JsonObject Spec(ModCatalog.Mod mod, string section, bool max)
@@ -612,6 +795,10 @@ internal static class CraftItem
             if (variant is null) continue;
             lines.AddRange(Format(variant, mins, maxes).Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries));
         }
+        // An Eldritch implicit that needs a boss nearby: the client puts "While a Unique Enemy is in your Presence, " first.
+        foreach (var (prefix, stat) in ItemImport.Presence)
+            if (mod.Stats.Any(s => Program.Stats.Name(s.Id) == stat))
+                return lines.Select(l => prefix + l);
         return lines;
     }
 
@@ -681,6 +868,12 @@ internal static class CraftItem
                 "multiplicative_damage_modifier" => v + 100,
                 "30%_of_value" => v * 0.3,
                 "60%_of_value" => v * 0.6,
+                "divide_by_one_thousand" => v / 1000,
+                "deciseconds_to_seconds" => v / 10,
+                "divide_by_twenty" => v / 20,
+                "divide_by_four" => v / 4,
+                "divide_by_one_hundred_and_negate" => -v / 100,
+                "permyriad_per_minute_to_%_per_second" => v / 6000,
                 _ => v,
             };
         }
@@ -717,9 +910,9 @@ internal static class CraftItem
                 {
                     title = draft.ImportName;
                     var baseType = items.ByHash(imported.TypeHash);
-                    var rowsOf = EditableRows(player, imported);
-                    var implicits = imported.Mods.Where(m => m.Section == ModSection.Enchant).SelectMany(m => LinesOf(items.Mods, m))
-                        .Concat(rowsOf.Where(i => imported.Mods[i].Section == ModSection.Implicit).SelectMany(i => LinesOf(items.Mods, imported.Mods[i])));
+                    var rowsOf = EditableRows(player, imported, imported: true);
+                    var implicits = rowsOf.Where(i => imported.Mods[i].Section is ModSection.Enchant or ModSection.Implicit)
+                        .SelectMany(i => LinesOf(items.Mods, imported.Mods[i]));
                     var explicits = rowsOf.Where(i => imported.Mods[i].Section == ModSection.Explicit).SelectMany(i => LinesOf(items.Mods, imported.Mods[i]));
                     string rarity = imported.Rarity switch { ItemRarity.Unique => "unique", ItemRarity.Rare => "rare", ItemRarity.Magic => "magic", _ => "normal" };
                     string art = imported.Rarity == ItemRarity.Unique ? draft.ImportName + ">" + baseType?.Id : baseType?.Id ?? "";
@@ -748,9 +941,21 @@ internal static class CraftItem
                         .SelectMany(m => WordLines(WithRanges(m, d, false), draft.MaxRolls));
                     preview = Preview("unique", d.Name, baseType?.Name ?? "", d.Name + ">" + d.BaseTypeId, d.ItemLevel, implicits, explicits);
                 }
-                lists.Add(List("unique", draft.BasePage, matching.Count, matching.Skip(draft.BasePage * PageSize).Take(PageSize)
-                    .Select(e => Row(e.i.ToString(System.Globalization.CultureInfo.InvariantCulture), e.d.Name,
-                        items.Find(e.d.BaseTypeId)?.Name ?? "", e.i == draft.UniqueIndex))));
+                if (draft.Imported && draft.UniqueItem is { } importedItem)
+                {
+                    // The left list offers the affixes to add (search by text, name or page: "Suffix", "III", "Veiled").
+                    var on = importedItem.Mods.Select(m => m.Hash).ToHashSet();
+                    // The source chips pick the page (Base, ranks I-V, Veiled, Elevated), as for a rare.
+                    var affixes = ImportAffixes(player, draft, importedItem).Where(e => e.Source == draft.Source
+                        && Found(draft.BaseQuery, Words(e.Mod) + " " + e.Mod.Name + " " + e.Tag)).ToList();
+                    draft.BasePage = Math.Min(draft.BasePage, Math.Max(0, (affixes.Count - 1) / PageSize));
+                    lists.Add(List("base", draft.BasePage, affixes.Count, affixes.Skip(draft.BasePage * PageSize).Take(PageSize)
+                        .Select(e => Row(e.Mod.Id, Words(e.Mod), e.Tag + "  ·  ilvl " + e.Mod.Level, on.Contains(e.Mod.Hash)))));
+                }
+                else
+                    lists.Add(List("unique", draft.BasePage, matching.Count, matching.Skip(draft.BasePage * PageSize).Take(PageSize)
+                        .Select(e => Row(e.i.ToString(System.Globalization.CultureInfo.InvariantCulture), e.d.Name,
+                            items.Find(e.d.BaseTypeId)?.Name ?? "", e.i == draft.UniqueIndex))));
             }
             else
             {
@@ -760,9 +965,7 @@ internal static class CraftItem
                 draft.BasePage = Math.Min(draft.BasePage, Math.Max(0, (bases.Count - 1) / PageSize));
                 lists.Add(List("base", draft.BasePage, bases.Count, bases.Skip(draft.BasePage * PageSize).Take(PageSize)
                     .Select(t => Row(t.Id, t.Name, $"{t.Class} {t.DropLevel}", t.Id == draft.BaseId))));
-                var affixes = Affixes(player, draft).Where(e => draft.ModQuery.Length == 0
-                    || Words(e.Mod).Contains(draft.ModQuery, StringComparison.OrdinalIgnoreCase)
-                    || e.Mod.Name.Contains(draft.ModQuery, StringComparison.OrdinalIgnoreCase)).ToList();
+                var affixes = Affixes(player, draft).Where(e => Found(draft.ModQuery, Words(e.Mod) + " " + e.Mod.Name)).ToList();
                 draft.ModPage = Math.Min(draft.ModPage, Math.Max(0, (affixes.Count - 1) / PageSize));
                 lists.Add(List("mod", draft.ModPage, affixes.Count, affixes.Skip(draft.ModPage * PageSize).Take(PageSize)
                     .Select(e => Row(e.Mod.Id, Words(e.Mod), $"{(e.Tier > 0 ? $"T{e.Tier}" : e.Source)}  ·  ilvl {e.Mod.Level}",
@@ -784,7 +987,7 @@ internal static class CraftItem
         }
         string Bool(bool b) => b ? "1" : "0";
         var inv = System.Globalization.CultureInfo.InvariantCulture;
-        yield return MessagePrefix + string.Join('|', "S", Bool(ExchangeOpen(player)), draft.Unique ? "unique" : "rare", Clean(title),
+        yield return MessagePrefix + string.Join('|', "S", Bool(ExchangeOpen(player)), draft.Imported ? "imported" : draft.Unique ? "unique" : "rare", Clean(title),
             draft.ItemLevel.ToString(inv), ((int)draft.Influences).ToString(inv), draft.Source.ToString(inv), Bool(draft.Suffix),
             Bool(draft.Magic), Bool(draft.MaxRolls), string.Join(RowSep, selected), Clean(status), open ? "3" : "0");
         foreach (string list in lists) yield return list;
@@ -832,8 +1035,13 @@ internal static class CraftItem
         IEnumerable<string> implicits, IEnumerable<string> explicits) =>
         MessagePrefix + string.Join('|', "P", rarity, Clean(name), Clean(baseName), Clean(art),
             itemLevel.ToString(System.Globalization.CultureInfo.InvariantCulture),
-            string.Join(RowSep, implicits.Take(PreviewImplicits).Select(Clean)),
+            string.Join(RowSep, ImplicitsShown(implicits.ToList(), explicits.ToList()).Select(Clean)),
             string.Join(RowSep, explicits.Take(PreviewExplicits).Select(Clean)));
+
+    /// <summary>The implicit lines the preview has room for: PreviewImplicits, more when the affixes leave lines free (an
+    /// anointed Focused Amulet shows five).</summary>
+    static IEnumerable<string> ImplicitsShown(List<string> implicits, List<string> explicits) =>
+        implicits.Take(Math.Max(PreviewImplicits, PreviewImplicits + PreviewExplicits - Math.Min(explicits.Count, PreviewExplicits)));
 
     static string Row(string key, string name, string tag, bool selected) =>
         string.Join(FieldSep, key, Clean(name), Clean(tag), selected ? "1" : "0");
