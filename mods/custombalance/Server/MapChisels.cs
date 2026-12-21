@@ -10,6 +10,7 @@ static class AvariceScaling
     const string RarityApplications = "avarice-scaling:rarity-applications";
     const string ScarabApplications = "avarice-scaling:scarab-applications";
     const string DivinationApplications = "avarice-scaling:divination-applications";
+    const string MechanicApplications = "avarice-scaling:mechanic-applications";
     const string AffixStepsFlag = "avarice-scaling:affix-steps:";
     const string ScarabChiselFlag = "avarice-scaling:scarab-chiselled";
     const string DivinationChiselFlag = "avarice-scaling:divination-chiselled";
@@ -22,7 +23,7 @@ static class AvariceScaling
         GameEvents.Drops.Add(mod.Manifest.Id, AddOverflowCards);
         GameEvents.ItemExtraMods.Add(mod.Manifest.Id, ChiselTooltipMods);
         GameEvents.Command(mod.Manifest.Id, "chisel",
-            "/chisel <count|max> [avarice|procurement|scarabs|divination]: puts that many Maven's Chisels on every map in "
+            "/chisel <count|max> [avarice|procurement|scarabs|divination|proliferation]: puts that many Maven's Chisels on every map in "
             + "your inventory (up to 200 per map), paid from your inventory and stash", BulkChisel);
     }
 
@@ -32,6 +33,7 @@ static class AvariceScaling
         (["procurement", "rarity"], "Rarity", RarityApplications, "Procurement"),
         (["scarabs", "scarab"], "Scarabs", ScarabApplications, "Scarabs"),
         (["divination", "cards", "card"], "DivinationCards", DivinationApplications, "Divination"),
+        (["proliferation", "mechanic", "league"], "PackSize", MechanicApplications, "Proliferation"),
     ];
 
     /// <summary>/chisel: the same chisel use as a click (same rules and the 200 cap), for every map in the main inventory at
@@ -39,7 +41,7 @@ static class AvariceScaling
     static async Task BulkChisel(Player player, string[] args)
     {
         var who = Program.PlayerOf(player);
-        string usage = "Usage: /chisel <count|max> [avarice|procurement|scarabs|divination] (avarice by default).";
+        string usage = "Usage: /chisel <count|max> [avarice|procurement|scarabs|divination|proliferation] (avarice by default).";
         if (args.Length is < 1 or > 2) { await who.Tell(usage); return; }
         bool fill = args[0].Equals("max", StringComparison.OrdinalIgnoreCase);
         int wanted = MapChiselScaling.MaxChisels;
@@ -144,7 +146,7 @@ static class AvariceScaling
         if (steps > 0)
             display.Add(new ItemMod(ModSection.Hidden, MapChiselScaling.PreviewHash,
                 [MapChiselScaling.PreviewMarker - steps]));
-        string[] keys = [CurrencyApplications, RarityApplications, ScarabApplications, DivinationApplications];
+        string[] keys = [CurrencyApplications, RarityApplications, ScarabApplications, DivinationApplications, MechanicApplications];
         for (int kind = 0; kind < keys.Length; kind++)
         {
             int count = (int)BigInteger.Min(Applications(item, keys[kind]), MapChiselScaling.MaxChisels);
@@ -168,6 +170,7 @@ static class AvariceScaling
             CurrencyPrefix + "Rarity" => RarityApplications,
             CurrencyPrefix + "Scarabs" => ScarabApplications,
             CurrencyPrefix + "DivinationCards" => DivinationApplications,
+            CurrencyPrefix + "PackSize" => MechanicApplications,
             _ => null,
         };
         if (key is null
@@ -188,7 +191,7 @@ static class AvariceScaling
 
     static BigInteger TotalApplications(Item item) => Applications(item, CurrencyApplications)
         + Applications(item, RarityApplications) + Applications(item, ScarabApplications)
-        + Applications(item, DivinationApplications);
+        + Applications(item, DivinationApplications) + Applications(item, MechanicApplications);
 
     static BigInteger Applications(Item item, string key) =>
         BigInteger.TryParse(item.ContentData?.GetValueOrDefault(key), NumberStyles.None,
@@ -203,7 +206,8 @@ static class AvariceScaling
         var rarity = Applications(map, RarityApplications);
         var scarabs = Applications(map, ScarabApplications);
         var cards = Applications(map, DivinationApplications);
-        var count = currency + rarity + scarabs + cards;
+        var mechanic = Applications(map, MechanicApplications);
+        var count = currency + rarity + scarabs + cards + mechanic;
         if (count.IsZero) return;
 
         int steps = AffixSteps(count);
@@ -231,6 +235,9 @@ static class AvariceScaling
             [AffixStepsFlag + AffixSteps(count).ToString(CultureInfo.InvariantCulture)]);
         if (!scarabs.IsZero) updated = updated.WithContentFlags([ScarabChiselFlag]);
         if (!cards.IsZero) updated = updated.WithContentFlags([DivinationChiselFlag]);
+        // The mechanic chisels' bonus goes to the map's focused league mechanics (MechanicFocus), not to a stat.
+        if (!mechanic.IsZero) updated = updated.WithContentFlags([MechanicFocus.ChiselBonusFlag
+            + Reward(mechanic, count, share).ToString(CultureInfo.InvariantCulture)]);
         context.Opening = opening with { Mods = updated };
 
         void AddReward(uint stat, int bonus)

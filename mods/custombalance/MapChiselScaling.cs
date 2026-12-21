@@ -9,7 +9,7 @@ internal static class MapChiselScaling
     /// <summary>Hidden marker for one chisel kind's count on a map: <c>KindCountMarker - kind × 1,000 - count</c>, kind as in
     /// <see cref="ChiselKindNames"/>.</summary>
     internal const int KindCountMarker = -30_000;
-    internal static readonly string[] ChiselKindNames = ["Avarice", "Procurement", "Scarabs", "Divination"];
+    internal static readonly string[] ChiselKindNames = ["Avarice", "Procurement", "Scarabs", "Divination", "Proliferation"];
 
     internal const int DefaultAffixCap = 10_000;
     /// <summary>Most special chisels a map takes, all kinds together. Every scaled affix reaches its cap at this count,
