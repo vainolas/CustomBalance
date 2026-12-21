@@ -139,8 +139,8 @@ static class AvariceScaling
         double share = steps > 0 ? DifficultyShare(ItemAffixes(item), steps) : 1;
         Add(BalanceData.CurrencyChiselDisplayHash, Reward(Applications(item, CurrencyApplications), total, share, BalanceData.QuantityChiselScale));
         Add(BalanceData.RarityChiselDisplayHash, Reward(Applications(item, RarityApplications), total, share));
-        Add(BalanceData.ScarabChiselDisplayHash, Reward(Applications(item, ScarabApplications), total, share, BalanceData.QuantityChiselScale));
-        Add(BalanceData.DivinationChiselDisplayHash, Reward(Applications(item, DivinationApplications), total, share, BalanceData.QuantityChiselScale));
+        Add(BalanceData.ScarabChiselDisplayHash, Reward(Applications(item, ScarabApplications), total, share, BalanceData.ScarabChiselScale));
+        Add(BalanceData.DivinationChiselDisplayHash, Reward(Applications(item, DivinationApplications), total, share, BalanceData.DivinationChiselScale));
         if (steps > 0)
             display.Add(new ItemMod(ModSection.Hidden, MapChiselScaling.PreviewHash,
                 [MapChiselScaling.PreviewMarker - steps]));
@@ -214,8 +214,8 @@ static class AvariceScaling
         double share = DifficultyShare(mods.ExplicitMods, steps);
         AddReward(Stat.MapCurrencyDropChancePlusPctFinalFromUberMod, Reward(currency, count, share, BalanceData.QuantityChiselScale));
         AddReward(Stat.MapItemDropRarityPlusPct, Reward(rarity, count, share));
-        AddReward(Stat.MapScarabDropChancePlusPctFinalFromUberMod, Reward(scarabs, count, share, BalanceData.QuantityChiselScale));
-        AddReward(Stat.MapDivinationCardDropChancePlusPct, Reward(cards, count, share, BalanceData.QuantityChiselScale));
+        AddReward(Stat.MapScarabDropChancePlusPctFinalFromUberMod, Reward(scarabs, count, share, BalanceData.ScarabChiselScale));
+        AddReward(Stat.MapDivinationCardDropChancePlusPct, Reward(cards, count, share, BalanceData.DivinationChiselScale));
 
         // Leave room for the server's conversion from a bonus to a percentage of base pack size.
         long packSizeRoom = Math.Max(0L, (long)int.MaxValue - 100 - mods.PackSize);
@@ -414,3 +414,4 @@ static class AvariceScaling
         return MapChiselScaling.Scale(id, value, steps);
     }
 }
+
