@@ -33,7 +33,7 @@ static class MechanicLoot
         double difficulty = difficultyLoot ? BalanceData.MechanicDifficultyFactor(MapAffixDifficulty.Points(map.Mods, mods)) : 1;
         var focus = MechanicFocus.MultipliersOf(player, mods);
         double Factor(string id) => difficulty * (MechanicFocus.MechanicOf(id) is var mechanic and >= 0
-            ? BalanceData.MechanicRewardFactors[mechanic] * focus[mechanic] : 1);
+            ? BalanceData.MechanicRewardFactors[mechanic] * focus[mechanic] * BalanceData.MechanicItemFactors.GetValueOrDefault(id, 1) : 1);
         var rng = Random.Shared;
         // A factor below 1 (Legion's) can round a reward away.
         for (int i = roll.Stacks.Count - 1; i >= 0; i--)
