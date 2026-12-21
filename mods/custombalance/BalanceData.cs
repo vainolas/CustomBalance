@@ -4,6 +4,18 @@ static class BalanceData
 
     internal const string InstabilityScarabId = "Metadata/Items/Scarabs/ScarabBreachNew3";
     internal const int InstabilityBreaches = 10;
+    /// <summary>Modifiers each Scarab of Risk adds, and how many fit in the device (owner, December 20): 5 each, up to 2,
+    /// so a first scarab makes the map a little harder before the full 10.</summary>
+    internal const int RiskModifiersPerScarab = 5;
+    internal const int RiskScarabLimit = 2;
+    /// <summary>Scarabs of Wisps per map (owner, December 21: 1; the game allows 2), since one already brings 6,000 wisps.</summary>
+    internal const int WispsScarabLimit = 1;
+    internal const string RiskScarabId = "Metadata/Items/Scarabs/ScarabMapsNew2";
+    internal const string WispsScarabId = "Metadata/Items/Scarabs/ScarabMisc8";
+    /// <summary>Wildwood Wisps of a stock Scarab of Wisps, for its tooltip.</summary>
+    internal const int NativeWildwoodWisps = 2000;
+    /// <summary>Wildwood Wisps the mod adds to each Scarab of Wisps (6,000 in all).</summary>
+    internal const int ExtraWildwoodWisps = 4000;
     internal const int PenanceBrandIntervalMs = 750;
     internal const int PenanceBrandMoreDamagePerEnergy = 30;
     internal const ushort CurrencyChiselDisplayHash = 50763;
@@ -30,7 +42,6 @@ static class BalanceData
 
     internal const int AnarchyExtraExiles = 15;
     internal const int NativeRiskModifiers = 2;
-    internal const int RiskModifiersPerScarab = 10;
     internal const string RiskAffixPrefix = "risk-scarab:affix:";
     internal static readonly IReadOnlyList<(string Scarab, uint Stat, int Bonus)> ScarabFragmentBonuses =
     [
@@ -43,7 +54,6 @@ static class BalanceData
     ];
     internal const int LegionEmblemChanceBonus = 30;
     internal const int LegionSplinterDuplicationBonus = 20;
-    internal const int ExtraWildwoodWisps = 4000;
 
     internal const double GlitteringQuantityFactor = 2;
     internal const double TitanicPackSizeDivisor = 5000.0;
