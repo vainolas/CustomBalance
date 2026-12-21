@@ -993,6 +993,12 @@
       "default": true,
       "label": "/pob build import (test tool)",
       "description": "/pob <pobb.in or poe.ninja link> turns the current character into a Path of Building build (class, level, ascendancy, passives, gear with exact rolls, gems, jewels) after /pob confirm and a new login. The gear it replaces goes into the inventory; the server keeps a backup of the old build."
+    },
+    "allflameEconomy": {
+      "type": "bool",
+      "default": true,
+      "label": "Allflame Mid-League Economy",
+      "description": "Faustus's Currency Exchange trades at Allflame (3.29) mid-league prices, frozen (poe.ninja exchange medians, August 14 to September 4), with unlimited stock: every order fills at once. Turn Live Economy off (/mod_disable liveeconomy): it replaces the prices every hour."
     }
   }
 }
