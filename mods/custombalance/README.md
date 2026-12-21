@@ -92,6 +92,66 @@ To play with Pantheon-touched as your only custom mechanic, enable **Pantheon-To
 - Every map modifier and every modifier added by Risk increases map monster loot: each point of difficulty (an average affix scores about 1.4, scored at its stock values) adds +60% item quantity (no rarity: rarity comes from the map's own affixes, the character and Procurement chisels). A typical six-affix T16 drops about six times as much, with two Risk scarabs about fourteen times.
 - When **Encounter Rewards** is enabled, map difficulty also contributes to supported encounter rewards.
 
+## Map Guide: When Chisels Pay
+
+Chisels are an endgame tool: they multiply what a map already drops, so they pay only on maps your build can clear with Risk scarabs or T16.5 affixes. Estimates per map with a Scarab of Wisps, from test maps (one chisel valued at 1.85 Divine Orbs, net of its cost):
+
+| Map | No chisel | 10 chisels | 50 chisels | 100 chisels | 200 chisels |
+|---|---|---|---|---|---|
+| T16, no Risk | ~0.6 Div | loss | loss | loss | loss |
+| T16 + 1 Risk | ~1.7 Div | loss | loss | loss | loss |
+| T16 + 2 Risk, easy affixes | ~4 Div | loss | loss | loss | loss |
+| T16 + 2 Risk, average affixes | ~4 Div | ≈ even | +8 Div | +39 Div | +82 Div |
+| T16.5 + 1 Risk | ~3 Div | +8 Div | +64 Div | +167 Div | +339 Div |
+| T16.5 + 2 Risk | ~5 Div | +26 Div | +169 Div | +401 Div | +811 Div |
+
+- **Progression:** start with T16 + 1 Risk + Wisps without chisels, add the second Risk when the build holds, then chisel T16 with 2 Risk and hard affixes, or any T16.5 with at least one Risk.
+- **One kind per map:** every kind shows the same percentage and shares the 200-chisel limit, so mixing kinds splits the bonus. Avarice (More Currency) is the money chisel; Scarabs and Divination pay in scarabs and cards; Procurement (rarity) is for uniques, but rarity gives less and less above about +12,000% in total.
+- **Hard affixes pay twice:** each affix scores difficulty points. Every point adds +60% item quantity to monster drops, and the chisel reward grows with the square of the map's points compared with a typical six-affix T16 (up to twice the reward). An affix worth 0.1 point fills a slot for almost nothing.
+
+### Affix points
+
+Points of each affix at its usual values (the chisels raise them further). On T16, the hardest affixes:
+
+| Points | Affix |
+|---|---|
+| 2.8–3.5 | Rare Monsters have Elemental / Physical Thorns |
+| 2.9 | Buffs on Players expire faster |
+| 2.3–2.7 | Players are Cursed with Temporal Chains, Vulnerability or Elemental Weakness |
+| 2.6 | Monsters have increased Critical Strike Chance |
+| 2.5 | Players have less Recovery Rate of Life and Energy Shield |
+| 2.3 | Monsters have increased Area of Effect; Players have reduced maximum Resistances |
+| 2.1–2.2 | Monsters Suppress Spell Damage; Non-Curse Auras affect less; Monsters Avoid Elemental Ailments; Hinder; Life as extra Energy Shield |
+| 1.7–2.0 | Avoid Poison, Impale and Bleeding; less Cooldown Recovery; Blind on Hit; less Curse effect on Monsters; Enfeeble; skills Chain; fewer Flask Charges; less Block; Impale; additional Projectiles |
+
+The weakest T16 affixes, worth avoiding when you roll a map for chisels: "Area is inhabited by …", "Area has patches of … Ground", many Totems, increased monster variety (0.1 each), Hexproof, cannot inflict Exposure, always Ignites, two Unique Bosses, Possessed bosses, cannot be Stunned, Physical Damage Reduction, Poison on Hit, steal charges (0.45–0.7), more Monster Life (0.4) and increased Monster Damage (0.85).
+
+On T16.5, the hardest: Thorns (6.2), Labyrinth Hazards (5.4), curses (5.3), Meteor on flask use (4.1), critical strikes (4.0), Chain from terrain (3.9), Elder novas (3.8), Volatile Cores (3.5), Buffs expire faster (3.4), additional Projectiles and Area of Effect (3.2). The weakest: more Monster Life (0.5), Possessed bosses (0.7), Fracture on death (0.8) and increased Monster Damage (1.0).
+
+### Stash search for bulk rolling
+
+Paste into the stash search (case does not matter). Each pattern fits within the 250-character limit and was checked against every T16 and T16.5 affix text as the game shows it, and against map names.
+
+Highlight maps with at least one hard affix (T16 and T16.5):
+
+```
+"thorn|on p|poral|vul|wea|ke c|mul|ss r|sed a|o al|o s|non|ail|hin|um l|edi|coo|bli|rses|time|k c|ced c|rs f|aby|tar|lid|vola|eez|fier|f a|deb|tou|asp"
+```
+
+Highlight T16 maps with none of the weak affixes (reroll the others):
+
+```
+"!inhab|has p|ote|rie|r li|d monster d|tun|uct|poss|two|alw|hex|xpo|s po|stea|base val"
+```
+
+Both at once (a space between the two quoted patterns means "and"):
+
+```
+"!inhab|has p|ote|rie|r li|d monster d|tun|uct|poss|two|alw|hex|xpo|s po|stea|base val" "thorn|on p|poral|vul|wea|ke c|mul|sed a|o al"
+```
+
+Remove from the first pattern any affix your build cannot run (for example `thorn`, `poral` or `o al`). On T16.5 the weak-affix pattern also hides the poison affix, which is worth 2.3 points there: drop `s po` for T16.5.
+
 ## Map Loot Progression
 
 - No artificial loot multipliers: map monster drops come only from the quantity and rarity of map and monster modifiers (with Map Affix Difficulty when that setting is on). Currency, card and scarab weights are the game's own.
