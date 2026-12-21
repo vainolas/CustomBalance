@@ -176,9 +176,14 @@ static class BalanceData
     /// <summary>Monster item quantity each point of map difficulty adds (owner, December 20), linear so every affix and
     /// every Risk modifier counts: the map's own affixes and Risk's, scored at their stock values (weight plus magnitude,
     /// as <c>MapAffixDifficulty</c> scores them; the chisels' scaling pays through the chisel reward instead). A typical
-    /// six-affix T16 scores about 8.3 (×6), with 2 Risk about 22 (×14). It adds no rarity (owner, December 21): rarity
+    /// six-affix T16 scores about 8.3 (×2.2), with 2 Risk about 22 (×4.3). It adds no rarity (owner, December 21): rarity
     /// comes from the map's own affixes, the character and Procurement chisels. Encounter chests keep the saturating <see cref="MaxMapDifficultyFactor"/> factors.</summary>
-    internal const double DifficultyQuantityPerPoint = 0.6;
+    internal const double DifficultyQuantityPerPoint = 0.15;
+    /// <summary>How much stronger the quantity chisels (Avarice, Scarabs, Divination) are than <see cref="ChiselBonus"/>
+    /// (owner, December 21): <see cref="DifficultyQuantityPerPoint"/> went from 0.6 to 0.15, because a 2 Risk + Wisps T16
+    /// without chisels paid about 21 Divine Orbs; the chisels make up for it, so a juiced map pays about as before and an
+    /// uninvested one about a third. Procurement (rarity, which difficulty never raised) is not scaled.</summary>
+    internal const double QuantityChiselScale = 3.3;
     /// <summary>The difficulty quantity factor from which Loot Cleanup runs (owner, December 20): a 2 Risk + Wisps T16
     /// (about ×14) dropped 10,000 items, mostly gear; about ×8 means at least one Risk scarab or very deadly affixes, so a
     /// plain six-affix T16 (about ×6) keeps all its drops.</summary>

@@ -79,7 +79,7 @@ To play with Pantheon-touched as your only custom mechanic, enable **Pantheon-To
 - The special chisels for currency, rarity, and scarabs add their respective reward bonuses and 2.5% increased pack size each (+500% at 200 chisels). Applications stack on the same map.
 - A map takes at most **200 special chisels** (Avarice, Procurement, Scarabs and Divination), all kinds together. Every chisel-scaled affix grows from its rolled value to its cap over those 200 chisels, so each chisel makes the map harder and every map is equally hard at the same count. A chisel past 200 is refused and not consumed. With ClientExtender installed, the map tooltip shows `Chisels: N / 200`.
 - `/chisel 100 avarice` puts 100 Chisels of Avarice on every map in the inventory at once; `/chisel max scarabs` fills them up to 200. Same rules as a click: corrupted and mirrored maps are skipped, each map stops at 200, and the chisels come from the inventory, then the stash, all or nothing.
-- Each special chisel adds its reward (Avarice: More Currency, Procurement: item rarity, Scarabs: more scarabs, Divination: more divination cards) at a rate that falls slowly with the map's total chisel count: 41.4% − 0.0976% × total per chisel. Every kind shows the same percentage: on a map as hard as a typical six-affix T16, 50 chisels give about +1,800%, 100 about +3,200% and 200 about +4,400%. The bonus shown is the one applied: chisels multiply what the map already drops, so they pay most on juiced maps (Risk, Wisps, Breaches...) and on hard affixes.
+- Each special chisel adds its reward (Avarice: More Currency, Procurement: item rarity, Scarabs: more scarabs, Divination: more divination cards) at a rate that falls slowly with the map's total chisel count: 41.4% − 0.0976% × total per chisel for Procurement, 3.3 times that for Avarice, Scarabs and Divination (the quantity chisels: about 137% − 0.32% × total). On a map as hard as a typical six-affix T16, 50 quantity chisels give about +6,000%, 100 about +10,400% and 200 about +14,400% (Procurement: +1,800%, +3,200% and +4,400%). The bonus shown is the one applied: chisels multiply what the map already drops, so they pay most on juiced maps (Risk, Wisps, Breaches...) and on hard affixes.
 - The map's own affixes decide how much of that reward it earns. Their danger, scaled by the chisels, is compared with a typical six-affix chaos-rolled T16 at the same count, then squared: more affixes earn more, and at the same count hard affixes earn much more than dodged ones. A four-affix map earns about a third, six affixes dodging the hardest about three quarters, the hardest T16 rolls about twice the reward, and T16.5 affixes up to twice. Scarabs such as Risk and Wisps keep paying on their own without chisels.
 - Each application strengthens eligible monster modifiers up to their individual limits. Monster attack and cast speed stop at +150% and extra maximum charges at +10, since more lags or freezes the game; what the caps take comes back as more monster damage (the lost speed exactly; for maximum charges a more damage growing with every chisel up to +400% at 200), so the map stays as hard. With **Scarab Changes** enabled, eligible modifiers added by Risk follow the same scaling.
 - A Scarab Chisel can add extra scarab rolls when the scarab bonus exceeds one guaranteed roll.
@@ -88,31 +88,22 @@ To play with Pantheon-touched as your only custom mechanic, enable **Pantheon-To
 ## Map and Monster Affix Loot
 
 - Monster affixes grant item quantity and rarity bonuses based on their individual weights. On supported stock LocalExile 0.9.1-beta, the mod offsets the generic rare affix-count bonus before applying its weighted affix rewards. Gold has its own correction for the native caps and rarity curve.
-- Every map modifier and every modifier added by Risk increases map monster loot: each point of difficulty (an average affix scores about 1.4, scored at its stock values) adds +60% item quantity (no rarity: rarity comes from the map's own affixes, the character and Procurement chisels). A typical six-affix T16 drops about six times as much, with two Risk scarabs about fourteen times.
+- Every map modifier and every modifier added by Risk increases map monster loot: each point of difficulty (an average affix scores about 1.4, scored at its stock values) adds +15% item quantity (no rarity: rarity comes from the map's own affixes, the character and Procurement chisels). A typical six-affix T16 drops about 2.2 times as much, with two Risk scarabs about 4.3 times: difficulty raises the profit a little, and the chisels make a juiced map pay.
 - When **Encounter Rewards** is enabled, map difficulty also contributes to supported encounter rewards.
 
 ## Map Guide: When Chisels Pay
 
-Chisels are an endgame tool: they multiply what a map already drops, so they pay only on maps your build can clear with Risk scarabs or T16.5 affixes. Estimates per map with a Scarab of Wisps, from test maps (one chisel valued at 1.85 Divine Orbs, net of its cost):
-
-| Map | No chisel | 10 chisels | 50 chisels | 100 chisels | 200 chisels |
-|---|---|---|---|---|---|
-| T16, no Risk | ~0.6 Div | loss | loss | loss | loss |
-| T16 + 1 Risk | ~1.7 Div | loss | loss | loss | loss |
-| T16 + 2 Risk, easy affixes | ~4 Div | loss | loss | loss | loss |
-| T16 + 2 Risk, average affixes | ~4 Div | ≈ even | +8 Div | +39 Div | +82 Div |
-| T16.5 + 1 Risk | ~3 Div | +8 Div | +64 Div | +167 Div | +339 Div |
-| T16.5 + 2 Risk | ~5 Div | +26 Div | +169 Div | +401 Div | +811 Div |
+Chisels are an endgame tool: they multiply what a map already drops, so they pay most on maps your build can clear with Risk scarabs or T16.5 affixes. Without chisels, a T16 with a league mechanic scarab pays a little (about 1.5 Divine Orbs), and Risk and Wisps raise both the danger and the profit (about 6 Divine Orbs with two Risk and Wisps, December 21 measures); the chisels are what make a juiced map pay.
 
 - **Progression:** start with T16 + 1 Risk + Wisps without chisels, add the second Risk when the build holds, then chisel T16 with 2 Risk and hard affixes, or any T16.5 with at least one Risk.
-- **One kind per map:** every kind shows the same percentage and shares the 200-chisel limit, so mixing kinds splits the bonus. Avarice (More Currency) is the money chisel; Scarabs and Divination pay in scarabs and cards; Procurement (rarity) is for uniques, but rarity gives less and less above about +12,000% in total.
+- **One kind per map:** the kinds share the 200-chisel limit, so mixing kinds splits the bonus. Avarice (More Currency) is the money chisel; Scarabs and Divination pay in scarabs and cards; Procurement (rarity) is for uniques, but rarity gives less and less above about +12,000% in total.
 - **Hard affixes pay twice:** they add item quantity and raise the chisel reward (see **Affix points** below).
 
 ### Affix points
 
 Every map affix has a **weight** (how much harder its kind of effect makes the map); its **points** are that weight plus a part that grows, with diminishing returns, with its values. Points decide two things:
 
-- **Item quantity:** each point of the map's affixes and of those Risk adds gives +60% item quantity to monster drops.
+- **Item quantity:** each point of the map's affixes and of those Risk adds gives +15% item quantity to monster drops.
 - **Chisel reward:** it grows with the square of the points of the map's own affixes against a typical six-affix T16 (about 8.3 points), up to twice the reward. Risk's affixes do not count here: they stay hidden until you enter the map.
 
 Points at each affix's usual highest values (a lower roll scores a little less; chisels raise the values and the points). A T16.5 map can also roll the T16 affixes. An affix worth 0.10 takes a slot for almost nothing.
