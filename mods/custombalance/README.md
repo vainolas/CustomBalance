@@ -69,6 +69,7 @@ To play with Pantheon-touched as your only custom mechanic, enable **Pantheon-To
 ## Scarab Changes
 
 - **Breach Scarab of Instability** adds ten Unstable Breaches. A map can generate more Breaches from other sources. ClientExtender updates the English tooltip for this scarab.
+- **Legion Scarab** adds ten Legion encounters and **Essence Scarab** ten Imprisoned Monsters, like the Breach Scarab of Instability; two of each fit in the map device (the game allows five). A small map may have room for fewer. With ClientExtender installed, their tooltips show the mod's values.
 - **Anarchy Scarab** adds extra Rogue Exiles.
 - **Scarab of Risk** rolls 5 more map modifiers, and two fit in the map device (10 modifiers), so a first scarab makes the map a little harder before the full set. These count as scarab effects and use the special chisel scaling when **Map Chisel Changes** is enabled.
 - **Scarab of Wisps** empowers monsters with 6,000 Wildwood Wisps instead of 2,000, and only one fits in the map device (the game allows two). With ClientExtender installed, the Breach Instability, Risk and Wisps tooltips show the mod's values.
@@ -202,7 +203,7 @@ Requires **Currency Crafting**. On by default.
   - non-unique jewels (Abyss and Cluster jewels are kept) and non-unique tinctures;
   - uniques whose base is in **Junk unique bases** (advanced setting; by default the bases a NeverSink strict filter hides), except corrupted and Foulborn ones;
   - currencies in **Loot Cleanup: currencies it removes** (advanced setting): by default the cheap ones a player needs thousands of to be worth anything, namely Scrolls of Wisdom, Portal Scrolls, Orbs of Transmutation, Augmentation, Chance, Regal, Alchemy, Fusing, Scouring, Regret, Binding, Horizons and Unmaking, Jeweller's, Chromatic, Blessed, Vaal, Instilling and Enkindling Orbs, Blacksmith's Whetstones, Armourer's Scraps, Glassblower's Baubles, Cartographer's Chisels and Rogue's Markers.
-  - scarabs in **Loot Cleanup: scarabs it removes** (advanced setting): by default the 3.29 tiers a NeverSink strict filter hides (below tier 2), except Breach Scarab of Instability;
+  - scarabs in **Loot Cleanup: scarabs it removes** (advanced setting): by default the 3.29 tiers a NeverSink strict filter hides (below tier 2), except the Breach Scarab of Instability, Legion Scarab and Essence Scarab;
 - Some junk goes earlier, from a lightly juiced map: at least +100% More Currency, or a difficulty of ×3 (about any rare map with four or more affixes):
   - the plain normal, magic and rare gear above (influenced, fractured, synthesised and six-linked items are still kept);
   - the scarabs in **Loot Cleanup: scarabs it removes**;
