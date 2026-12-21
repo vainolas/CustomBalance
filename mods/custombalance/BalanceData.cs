@@ -219,6 +219,10 @@ static class BalanceData
     /// the Maven's Chisels of Proliferation's bonus between the focused mechanics, and that bonus grows by
     /// <see cref="MixedChiselBonusPerMechanic"/> for each focused mechanic past the first (owner: a mix of both, one
     /// mechanic gives more of it, several give more in total).</summary>
+    /// <summary>Factor on the Maven's Chisels of Proliferation's bonus (owner, December 21: every chisel kind should return
+    /// about the same per Divine Orb spent). It costs about 157 chaos at Faustus against 1,450 for Avarice; 100 on a T16 with
+    /// two Risk and Beyond from the Atlas (about 6 Divine Orbs of tainted currency) return about 1.3 times their cost.</summary>
+    internal const double ProliferationChiselScale = 0.113;
     internal const double FocusBonusPerPoint = 0.15, FocusBonusPerPointSquared = 0.02, AtlasStatsPerFocusPoint = 4,
         MaxFocusPoints = 8, MixedChiselBonusPerMechanic = 0.5;
     internal static readonly MonsterAffixLoot.Bonus DefaultMonsterAffixBonus = new(0.15, 0.30);

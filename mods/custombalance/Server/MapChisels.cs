@@ -237,7 +237,7 @@ static class AvariceScaling
         if (!cards.IsZero) updated = updated.WithContentFlags([DivinationChiselFlag]);
         // The mechanic chisels' bonus goes to the map's focused league mechanics (MechanicFocus), not to a stat.
         if (!mechanic.IsZero) updated = updated.WithContentFlags([MechanicFocus.ChiselBonusFlag
-            + Reward(mechanic, count, share).ToString(CultureInfo.InvariantCulture)]);
+            + ((int)Math.Round(Reward(mechanic, count, share) * BalanceData.ProliferationChiselScale)).ToString(CultureInfo.InvariantCulture)]);
         context.Opening = opening with { Mods = updated };
 
         void AddReward(uint stat, int bonus)
