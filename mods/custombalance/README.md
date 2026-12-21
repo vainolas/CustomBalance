@@ -314,7 +314,7 @@ Requires **Currency Crafting**. On by default.
 ## Allflame Mid-League Economy
 
 - Faustus's Currency Exchange trades at Allflame (3.29) mid-league prices, frozen: poe.ninja's exchange medians from August 14 to September 4 (`allflame-prices.json`, by item name). The mod's balance is priced on the same values, so loot and what it buys stay in step. Items Allflame's exchange did not list (mostly rare divination cards) keep the live league's price, converted at its Divine Orb rate.
-- Stock is unlimited: every order fills at once, for any quantity.
+- Stock is unlimited: every order at the market's ratio fills at once, for any quantity. An order asking more than the market gives never fills (the prices never move), and a waiting order fills at most at the price itself, so buying and selling inside the spread earns nothing.
 - Live Economy publishes its own prices every hour: turn it off (`/mod_disable liveeconomy`) to use these. While it is on, this category does nothing and says so in the server log.
 
 ## Loot Cleanup

@@ -22,8 +22,11 @@ static class AllflameEconomy
             mod.Log("Allflame economy: Live Economy is on and replaces these prices every hour; turn it off with /mod_disable liveeconomy.");
             return;
         }
-        // No volume limit: every order fills at once, as much as the player wants. Frozen prices never grow too old.
-        ExchangeRateStore.Use(mod.Manifest.Id, new ExchangeOptions(OrderSlots: 20, VolumeShare: 0, MaxRateAgeDays: 36500));
+        // No volume limit: every order at the market's ratio fills at once, as much as the player wants; one asking more
+        // never fills, since frozen prices never move toward it. A patient order fills only up to the price itself
+        // (PatientRange 0.5), so unlimited stock cannot be farmed by buying and selling inside the spread. Frozen prices
+        // never grow too old.
+        ExchangeRateStore.Use(mod.Manifest.Id, new ExchangeOptions(OrderSlots: 20, VolumeShare: 0, PatientRange: 0.5, MaxRateAgeDays: 36500));
         var table = JsonSerializer.Deserialize<Dictionary<string, double[]>>(File.ReadAllText(Path.Combine(mod.Folder, PricesFile)))
             ?? new Dictionary<string, double[]>();
         var prices = new Dictionary<string, ExchangePrice>(StringComparer.Ordinal);
