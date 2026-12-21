@@ -260,6 +260,7 @@ Any affix not listed scores 0.10 point.
 
 - Supported chests and encounters can grant extra currency or equipment. Compatible rewards such as Essences, Oils, Expedition artifacts, and splinters can drop in larger stacks. Eligible rewards can also upgrade to a higher tier.
 - Eligible rewards can benefit from Eldritch altar duplication. When **Map and Monster Affix Loot** is on, map difficulty also affects the extra rewards.
+- League encounters that do not pay in kills are brought near a Breach Scarab of Instability's ten breaches (about 180 chaos at Allflame mid-league prices): Ritual altars give +250% tribute, each banked Ultimatum reward has a 25% chance to be duplicated, and Blight chests drop eight times their stackable rewards (oils, currency, scarabs, cards, essences, shards). Blight's Harbinger lanes pick their shards by the Harbinger weights, so a Mirror Shard is as rare there as from a Harbinger.
 
 ## Pantheon-Touched Monsters
 

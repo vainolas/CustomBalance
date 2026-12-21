@@ -429,6 +429,15 @@ static class BalanceData
 #endregion
 
 #region Encounter rewards
+    /// <summary>Map stats every map opens with, for league encounters that do not pay in kills
+    /// (<see cref="LeagueEncounterRewards"/>): Ritual tribute and a chance for Ultimatum to duplicate each banked reward.</summary>
+    internal static readonly IReadOnlyList<(uint Stat, int Bonus)> EncounterMapStats =
+    [
+        (Stat.MapRitualTributePlusPct, 250),
+        (Stat.MapUltimatumRewardDuplicatedChancePct, 25),
+    ];
+    /// <summary>Blight chests drop this many times their stackable rewards (<see cref="LeagueEncounterRewards"/>).</summary>
+    internal const double BlightChestStackFactor = 8;
 
     internal const int EncounterRewardMinimumAreaLevel = 68;
     internal const double EncounterUpgradeChanceCap = 0.35;
