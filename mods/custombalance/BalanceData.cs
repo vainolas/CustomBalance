@@ -228,6 +228,9 @@ static class BalanceData
         // game's 50 chaos scarabs, about 0.06% of scarab drops (owner, December 21: the more a scarab pays, the rarer).
         // Cornucopia (0.064%) is already there; Resurgence (0.6%) drops a tenth as often.
         ["Metadata/Items/Scarabs/ScarabBeyond4"] = 0.1,
+        // Abyss Scarab of Descending always opens the Abyssal Depths (about 100 chaos: a Divine Orb two times in three, four
+        // scarabs) for 1 chaos on the market, and dropped in 0.56% of scarabs: now about 0.08%, like the other ~100 chaos ones.
+        ["Metadata/Items/Scarabs/ScarabAbyssNew3"] = 0.15,
     };
     /// <summary>League mechanic focus (owner, December 21): each of the mechanic's scarabs in the Map Device is a point,
     /// and every <see cref="AtlasStatsPerFocusPoint"/> Atlas stats that change it another; each point adds
