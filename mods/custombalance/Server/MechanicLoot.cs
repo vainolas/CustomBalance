@@ -1,16 +1,24 @@
 using System;
+using System.Collections.Concurrent;
+using System.Linq;
 using GameServer.Core.Protocol.Instance;
 
 /// <summary>
 /// The map's difficulty quantity (<see cref="MapAffixDifficulty"/>: Risk, deadly affixes) scales a kill's league mechanic
-/// rewards too, as it scales the server's own roll: Harvest Lifeforce, Legion splinters, Beyond tainted currency, Eldritch
-/// altar currency, essences, the Trialmaster's catalysts and other stackable rewards a module adds to the kill. The
+/// rewards too, as it scales the server's own roll: Harvest Lifeforce, Legion splinters, Beyond tainted currency, essences,
+/// the Trialmaster's catalysts and other league items a module adds to the kill. Ordinary currency a module adds (the
+/// Eldritch altars' Chaos or Divine Orbs, Legion's currency rewards) is left as it is: the altars pay through their own
+/// quantity and rarity (owner, December 21). The
 /// server never scales those by quantity, so a juiced Harvest map dropped as much Lifeforce as an alch-and-go one while
 /// its currency grew about eight times (owner, December 21: every mechanic must be worth investing in). Registered before
 /// Custom Balance's other drop handlers, so it only meets what the modules added.
 /// </summary>
 static class MechanicLoot
 {
+    static readonly HashSet<string> OrdinaryCurrency = ItemDrops.Currency.Select(entry => entry.Id).ToHashSet(StringComparer.Ordinal);
+    /// <summary>Per stack or item id or name: the type's id when it scales, else null (looked up once).</summary>
+    static readonly ConcurrentDictionary<string, string?> Scalable = new(StringComparer.Ordinal);
+
     internal static void Register(IModContext mod) => GameEvents.Drops.Add(mod.Manifest.Id, Scale);
 
     static void Scale(DropRoll roll)
@@ -25,20 +33,23 @@ static class MechanicLoot
         for (int i = 0; i < roll.Stacks.Count; i++)
         {
             var (item, count) = roll.Stacks[i];
-            roll.Stacks[i] = (item, Scaled(count, factor, rng));
+            if (ScalableId(item) is not null) roll.Stacks[i] = (item, Scaled(count, factor, rng));
         }
         // A single stackable reward (an essence, a scarab, a Stacked Deck) becomes a stack of the scaled count; other
         // items (uniques, the Sacred Blossom) stay single.
         for (int i = roll.Items.Count - 1; i >= 0; i--)
         {
             string item = roll.Items[i];
-            if (Program.Items.Find(item) is not { } type || !Stackable(type)) continue;
+            if (ScalableId(item) is not { } id) continue;
             roll.Items.RemoveAt(i);
-            roll.Stacks.Add((type.Id, Scaled(1, factor, rng)));
+            roll.Stacks.Add((id, Scaled(1, factor, rng)));
         }
     }
 
-    /// <summary>Currency-like rewards and scarabs; not other fragments (the Sacred Blossom stays a single rare drop).</summary>
+    static string? ScalableId(string item) => Scalable.GetOrAdd(item, static key =>
+        Program.Items.Find(key) is { } type && Stackable(type) && !OrdinaryCurrency.Contains(type.Id) ? type.Id : null);
+
+    /// <summary>League currency-like rewards and scarabs; not other fragments (the Sacred Blossom stays a single rare drop).</summary>
     static bool Stackable(ItemCatalog.BaseType type) => type.Class is "StackableCurrency" or "DelveStackableSocketableCurrency"
         || type.Class == "MapFragment" && type.Id.StartsWith("Metadata/Items/Scarabs/", StringComparison.Ordinal);
 
