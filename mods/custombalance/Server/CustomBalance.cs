@@ -30,6 +30,7 @@ public sealed class CustomBalance : IMod
         if (settings.GroundStacking) GroundStacking.Register(mod);
         if (settings.CraftItem) CraftItem.Register(mod);
         GemLevelDisplay.Register(mod);
+        StatRefreshAfterReload.Register(mod);
         if (settings.PobImport) PobImport.Register(mod);
 
         if (settings.Gems)
