@@ -195,6 +195,10 @@ static class BalanceData
     {
         ["Metadata/Items/Currency/CurrencyValdoPuzzleBox"] = 0.1,
         ["Metadata/Items/MapFragments/VoidbornVaultKey"] = 0.1,
+        // Owner, December 21: a T16 with 2 Risk, Wisps and Breach dropped 22-42 Trarthan Scarabs of Surprising Alliances
+        // (174 chaos each) and 33-39 Harvest Scarabs of Doubling, more than the map's whole currency; 5 times rarer.
+        ["Metadata/Items/Scarabs/ScarabMercenaries4"] = 0.2,
+        ["Metadata/Items/Scarabs/ScarabHarvest2"] = 0.2,
     };
     internal static readonly MonsterAffixLoot.Bonus DefaultMonsterAffixBonus = new(0.15, 0.30);
 
