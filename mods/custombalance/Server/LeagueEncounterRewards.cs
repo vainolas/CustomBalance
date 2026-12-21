@@ -14,6 +14,10 @@ using GameServer.Core.Protocol.Instance;
 /// among eleven, so a Mirror Shard (about 3,250 chaos) came from one Blight Scarab in eleven. Shards now follow the
 /// Harbinger shard weights (Mirror 0.15 of about 1,050), and the chests' stackable rewards (oils, currency, scarabs,
 /// cards, essences, shards) drop eight times as many: about 170 chaos.</item>
+/// <item>Strongboxes, Abyss, Bestiary and Incursion (December 22, from the server's code; ordinary kills are worth
+/// about 0.05 chaos for a normal monster, 0.19 for a magic one and 0.25 for a rare on a plain T16): an Ambush Scarab's five
+/// boxes paid about 7 chaos, an Abyss Scarab about 10, a Bestiary Scarab one red beast (about 17 chaos of crafts) and an
+/// Incursion Scarab about 54. See <see cref="BalanceData.AmbushScarabStats"/> and the Abyss, Bestiary and Incursion values.</item>
 /// </list>
 /// </summary>
 static class LeagueEncounterRewards
@@ -26,15 +30,51 @@ static class LeagueEncounterRewards
     {
         GameEvents.MapOpening.Add(mod.Manifest.Id, AddEncounterStats);
         GameEvents.ChestDrops.Add(mod.Manifest.Id, ImproveBlightChest);
+        GameEvents.Drops.Add(mod.Manifest.Id, ImproveAbyssMonsters);
     }
 
     static void AddEncounterStats(MapOpening request)
     {
         if (request.Campaign || request.Opening is not { } opening) return;
-        var stats = new Dictionary<uint, int>();
-        foreach (var (stat, bonus) in BalanceData.EncounterMapStats)
-            stats[stat] = opening.Mods.Fragments.GetValueOrDefault(stat) + bonus;
+        var bonuses = new Dictionary<uint, int>();
+        void Add(uint stat, int bonus) => bonuses[stat] = bonuses.GetValueOrDefault(stat) + bonus;
+        int Count(string scarab) => request.Slots.Count(slot => slot.BaseId == "Metadata/Items/Scarabs/" + scarab);
+        foreach (var (stat, bonus) in BalanceData.EncounterMapStats) Add(stat, bonus);
+        // Ambush: the boxes are mostly the specific ones (Diviner, Arcanist, Jeweller, Ornate...), not the plain ones. Once per
+        // map, not per scarab: the box count already grows with the scarabs. With Containment's twenty boxes only the box
+        // kinds change, or that scarab would pay several times a Breach scarab.
+        if (Count("ScarabStrongboxNew1") > 0)
+            foreach (var (stat, bonus, withContainment) in BalanceData.AmbushScarabStats)
+                if (withContainment || Count("ScarabStrongboxNew4") == 0) Add(stat, bonus);
+        // Abyss: more pits, every arm magic and more rares in each wave, and no Abyssal Depths (owner, December 22: the pits'
+        // monsters are the money, the Depths pay little). Pits per scarab; the per-pit bonuses once, so value stays linear.
+        if (Count("ScarabAbyssNew1") is var abyss and > 0)
+        {
+            Add(Stat.MapAbyssNumAdditionalPits, BalanceData.AbyssPitsPerScarab * abyss);
+            foreach (var (stat, bonus) in BalanceData.AbyssScarabStats) Add(stat, bonus);
+        }
+        // Bestiary: more red beasts, so a valuable craft beast turns up more often (owner, December 22).
+        if (Count("ScarabBeastsNew1") > 0)
+        {
+            Add(Stat.MapYellowBeastsReplacedByRedBeastsChancePct, 100);
+            Add(Stat.MapAdditionalRedBeasts, opening.Area.Tier >= 12 ? 5 : opening.Area.Tier >= 6 ? 3 : 2);
+        }
+        // Incursion: every room's monsters magic (the old "magic Alva"), its packs 15% larger.
+        if (Count("ScarabIncursion1") > 0)
+            foreach (var (stat, bonus) in BalanceData.IncursionScarabStats) Add(stat, bonus);
+        var stats = bonuses.ToDictionary(entry => entry.Key, entry => opening.Mods.Fragments.GetValueOrDefault(entry.Key) + entry.Value);
         request.Opening = opening with { Mods = opening.Mods.WithFragmentStats(stats) };
+    }
+
+    /// <summary>Abyss monsters drop <see cref="BalanceData.AbyssMonsterQuantity"/> times the items, with the same amount of gear:
+    /// the extra draws go to currency, cards, scarabs and the rest.</summary>
+    static void ImproveAbyssMonsters(DropRoll roll)
+    {
+        if (roll.Player.Instance?.Map is null) return;
+        string variety = roll.Monster.VarietyId;
+        if (!variety.Contains("/LeagueAbyss", StringComparison.Ordinal) && !variety.Contains("/AbyssTwoLeague", StringComparison.Ordinal)) return;
+        roll.Quantity *= BalanceData.AbyssMonsterQuantity;
+        roll.Weights.Equipment /= BalanceData.AbyssMonsterQuantity;
     }
 
     static void ImproveBlightChest(Player player, string kind, string id, List<ItemDrops.Drop> drops)

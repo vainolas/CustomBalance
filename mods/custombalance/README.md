@@ -261,6 +261,10 @@ Any affix not listed scores 0.10 point.
 - Supported chests and encounters can grant extra currency or equipment. Compatible rewards such as Essences, Oils, Expedition artifacts, and splinters can drop in larger stacks. Eligible rewards can also upgrade to a higher tier.
 - Eligible rewards can benefit from Eldritch altar duplication. When **Map and Monster Affix Loot** is on, map difficulty also affects the extra rewards.
 - League encounters that do not pay in kills are brought near a Breach Scarab of Instability's ten breaches (about 180 chaos at Allflame mid-league prices): Ritual altars give +250% tribute, each banked Ultimatum reward has a 25% chance to be duplicated, and Blight chests drop eight times their stackable rewards (oils, currency, scarabs, cards, essences, shards). Blight's Harbinger lanes pick their shards by the Harbinger weights, so a Mirror Shard is as rare there as from a Harbinger.
+- **Ambush Scarab:** its boxes are mostly the specific kinds (Diviner, Arcanist, Ornate, Jeweller, Gemcutter, Artisan, Cartographer) instead of plain ones, more of them rare, with more items, and their currency, cards, maps and gems duplicated. With the Ambush Scarab of Containment only the box kinds change.
+- **Abyss Scarab:** 3 pits per scarab instead of 1, every arm spawns magic monsters, each pit's wave has 12 more rares, and the map never leads to the Abyssal Depths. Abyss monsters drop 6 times the items, with the same amount of gear.
+- **Bestiary Scarab:** every beast of the mission is red, plus 2 (white maps), 3 (yellow) or 5 (red maps) more red beasts, so a valuable craft beast turns up more often. The Menagerie keeps 1,000 beasts and forgets the oldest first: use or itemise the good ones.
+- **Incursion Scarab:** every room's monsters are magic and its packs 15% larger.
 
 ## Pantheon-Touched Monsters
 
