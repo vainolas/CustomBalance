@@ -38,6 +38,7 @@
     <Compile Include="..\HarvestRanked.cs" Link="Shared\HarvestRanked.cs" />
     <Compile Include="..\RankedShop.cs" Link="Shared\RankedShop.cs" />
     <Compile Include="..\CraftItem.cs" Link="Shared\CraftItem.cs" />
+    <Compile Include="..\LootCleanupShared.cs" Link="Shared\LootCleanupShared.cs" />
     <ProjectReference Include="$(_SdkProjectPath)" Condition="'$(_ClientSdk)' == 'project'" Private="false" />
     <PackageReference Include="LocalExile.Client.Sdk" Version="1.8.0" Condition="'$(_ClientSdk)' == 'package'" ExcludeAssets="runtime" />
     <Reference Include="LocalExile.Client.Sdk" Condition="'$(_ClientSdk)' == 'dll'"><HintPath>$(ClientSdkDll)</HintPath><Private>false</Private></Reference>

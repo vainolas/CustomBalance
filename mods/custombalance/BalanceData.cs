@@ -179,15 +179,6 @@ static class BalanceData
     /// six-affix T16 scores about 8.3 (×6), with 2 Risk about 22 (×14). It adds no rarity (owner, December 21): rarity
     /// comes from the map's own affixes, the character and Procurement chisels. Encounter chests keep the saturating <see cref="MaxMapDifficultyFactor"/> factors.</summary>
     internal const double DifficultyQuantityPerPoint = 0.6;
-    /// <summary>The difficulty quantity factor from which Loot Cleanup runs (owner, December 20): a 2 Risk + Wisps T16
-    /// (about ×14) dropped 10,000 items, mostly gear; about ×8 means at least one Risk scarab or very deadly affixes, so a
-    /// plain six-affix T16 (about ×6) keeps all its drops.</summary>
-    internal const double LootCleanupDifficultyFactor = 8;
-    /// <summary>A lightly juiced map: this difficulty quantity factor (about any rare T16) or this More Currency factor.
-    /// Junk divination cards (owner, December 21; also any divination card bonus), junk scarabs and plain gear (December 22:
-    /// an alch-and-go Breach T16 left 250-960 gear pieces and 270-420 junk scarabs for the filter to hide) go from there.</summary>
-    internal const double LightJuiceDifficultyFactor = 3;
-    internal const double LightJuiceMoreCurrencyFactor = 2;
     /// <summary>The share of the stock chance kept for the rare "jackpot" drops (owner, December 22): world.db's GlobalRare
     /// rows (Valdo's Puzzle Box about 1 per 90 T16 maps, Voidborn Reliquary Key about 1 per 200) scale with item quantity,
     /// so a 2 Risk + Wisps T16 dropped 8-12 boxes. A lower weight keeps them a lucky drop on any map, early ones
