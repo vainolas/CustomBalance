@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Runtime.CompilerServices;
+using System.Threading;
 using GameServer.Core.Protocol.Instance;
 
 /// <summary>
@@ -31,6 +33,12 @@ static class LootCleanup
     /// <summary>Also cleaned (owner, December 21): plain skill gems, non-unique jewels (not Abyss or Cluster) and tinctures.</summary>
     static readonly HashSet<string> GemClasses = new(StringComparer.Ordinal) { "Active Skill Gem", "Support Skill Gem" };
 
+    /// <summary>What was removed in the area, by category, so the log tells what Loot Cleanup cost. One line is written when the
+    /// player leaves the area (not at map end: a map is rarely fully cleared).</summary>
+    enum Removed { Uniques, Gems, Gear, JewelsAndTinctures, Currencies, Scarabs, Cards }
+
+    static readonly ConditionalWeakTable<Player, int[]> RemovedCounts = new();
+
     /// <param name="junkCurrencies">Currencies removed by exact name.</param>
     /// <param name="junkScarabs">Scarabs removed by exact name, from a lightly juiced map on.</param>
     /// <param name="junkCards">Divination cards removed by exact name, from a lightly juiced map on.</param>
@@ -42,32 +50,52 @@ static class LootCleanup
         var junkScarabNames = new HashSet<string>(junkScarabs, StringComparer.Ordinal);
         var junkCardNames = new HashSet<string>(junkCards, StringComparer.Ordinal);
         GameEvents.GroundItemClaiming.Add(mod.Manifest.Id,
-            (player, drop) => IsJunk(player, drop, difficultyLoot, junkUniques, junkNames, junkScarabNames, junkCardNames));
+            (player, drop) =>
+            {
+                if (IsJunk(player, drop, difficultyLoot, junkUniques, junkNames, junkScarabNames, junkCardNames) is not { } removed)
+                    return false;
+                Interlocked.Increment(ref RemovedCounts.GetValue(player, static _ => new int[Enum.GetValues<Removed>().Length])[(int)removed]);
+                return true;
+            });
+        GameEvents.PlayerLeaving.Add(mod.Manifest.Id, (player, _) =>
+        {
+            if (RemovedCounts.TryGetValue(player, out var counts))
+            {
+                RemovedCounts.Remove(player);
+                if (counts.Any(count => count > 0))
+                    mod.Log($"Loot Cleanup removed in {player.Layout.Id}: " + string.Join(", ",
+                        Enum.GetValues<Removed>().Select(category => $"{Volatile.Read(ref counts[(int)category])} {category}")));
+            }
+            return Task.CompletedTask;
+        });
     }
 
-    /// <summary>True claims the drop: it is discarded before it ever lies on the ground.</summary>
-    static bool IsJunk(Player player, WorldItemObject drop, bool difficultyLoot, HashSet<string> junkUniques,
+    /// <summary>A category claims the drop: it is discarded before it ever lies on the ground. Null keeps it.</summary>
+    static Removed? IsJunk(Player player, WorldItemObject drop, bool difficultyLoot, HashSet<string> junkUniques,
         HashSet<string> junkNames, HashSet<string> junkScarabs, HashSet<string> junkCards)
     {
         if (drop.PlayerDropped || Game.MapModsOf(player) is not { } mods
             || Game.ItemsFor(player).ByHash(drop.Item.TypeHash) is not { } type)
-            return false;
+            return null;
         if (type.Class == "DivinationCard")
             return junkCards.Contains(type.Name)
-                && (mods.Get(Stat.MapDivinationCardDropChancePlusPct) > 0 || LightlyJuiced(player, mods, difficultyLoot));
+                && (mods.Get(Stat.MapDivinationCardDropChancePlusPct) > 0 || LightlyJuiced(player, mods, difficultyLoot))
+                ? Removed.Cards : null;
         var item = drop.Item;
         bool equipment = EquipmentClasses.Contains(type.Class);
         bool plainGear = equipment && item.Rarity != ItemRarity.Unique;
         // Only these go from a lightly juiced map; a crowded map is lightly juiced too.
         if ((plainGear || junkScarabs.Contains(type.Name)) && LightlyJuiced(player, mods, difficultyLoot))
-            return !plainGear || !Special(item);
-        if (!Crowded(player, mods, difficultyLoot)) return false;
+            return !plainGear ? Removed.Scarabs : Special(item) ? null : Removed.Gear;
+        if (!Crowded(player, mods, difficultyLoot)) return null;
 
-        if (GemClasses.Contains(type.Class)) return PlainGem(item, type);
+        if (GemClasses.Contains(type.Class)) return PlainGem(item, type) ? Removed.Gems : null;
         if (type.Class is "Jewel" or "Tincture")
-            return item.Rarity != ItemRarity.Unique && !type.Name.Contains("Cluster Jewel", StringComparison.Ordinal);
-        if (!equipment) return junkNames.Contains(type.Name);
-        return item.Rarity == ItemRarity.Unique && !item.Corrupted && !item.Foulborn && junkUniques.Contains(type.Name);
+            return item.Rarity != ItemRarity.Unique && !type.Name.Contains("Cluster Jewel", StringComparison.Ordinal)
+                ? Removed.JewelsAndTinctures : null;
+        if (!equipment) return junkNames.Contains(type.Name) ? Removed.Currencies : null;
+        return item.Rarity == ItemRarity.Unique && !item.Corrupted && !item.Foulborn && junkUniques.Contains(type.Name)
+            ? Removed.Uniques : null;
     }
 
     /// <summary>Influenced, fractured, synthesised and six-linked gear is always kept.</summary>
