@@ -22,8 +22,8 @@ static class MechanicLoot
     internal static void Register(IModContext mod, bool difficultyLoot) =>
         GameEvents.Drops.Add(mod.Manifest.Id, roll => Scale(roll, difficultyLoot));
 
-    /// <summary>The map's difficulty quantity (with Map Affix Difficulty), times the reward's mechanic focus and mechanic
-    /// chisels (<see cref="MechanicFocus"/>).</summary>
+    /// <summary>The map's difficulty quantity (with Map Affix Difficulty), times the reward's mechanic factor
+    /// (<see cref="BalanceData.MechanicRewardFactors"/>), focus and mechanic chisels (<see cref="MechanicFocus"/>).</summary>
     static void Scale(DropRoll roll, bool difficultyLoot)
     {
         if (roll.Stacks.Count == 0 && roll.Items.Count == 0) return;
@@ -32,7 +32,8 @@ static class MechanicLoot
         var mods = Game.MapModsOf(player) ?? map.Mods;
         double difficulty = difficultyLoot ? BalanceData.MechanicDifficultyFactor(MapAffixDifficulty.Points(map.Mods, mods)) : 1;
         var focus = MechanicFocus.MultipliersOf(player, mods);
-        double Factor(string id) => difficulty * (MechanicFocus.MechanicOf(id) is var mechanic and >= 0 ? focus[mechanic] : 1);
+        double Factor(string id) => difficulty * (MechanicFocus.MechanicOf(id) is var mechanic and >= 0
+            ? BalanceData.MechanicRewardFactors[mechanic] * focus[mechanic] : 1);
         var rng = Random.Shared;
         for (int i = 0; i < roll.Stacks.Count; i++)
         {

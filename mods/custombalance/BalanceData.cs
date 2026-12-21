@@ -223,6 +223,10 @@ static class BalanceData
     /// about the same per Divine Orb spent). It costs about 157 chaos at Faustus against 1,450 for Avarice; 100 on a T16 with
     /// two Risk and Beyond from the Atlas (about 6 Divine Orbs of tainted currency) return about 1.3 times their cost.</summary>
     internal const double ProliferationChiselScale = 0.113;
+    /// <summary>Each focus mechanic's own reward multiplier, in <see cref="MechanicFocus.Mechanics"/> order (Harvest, Legion,
+    /// Essence, Beyond), so a map run for one mechanic with its scarabs pays about what a Breach map pays in Wombgifts
+    /// (about 3 Divines at owner prices, December 21): more Lifeforce per kill, more essences per monster.</summary>
+    internal static readonly double[] MechanicRewardFactors = [1.5, 1, 3, 1];
     internal const double FocusBonusPerPoint = 0.15, FocusBonusPerPointSquared = 0.02, AtlasStatsPerFocusPoint = 4,
         MaxFocusPoints = 8, MixedChiselBonusPerMechanic = 0.5;
     internal static readonly MonsterAffixLoot.Bonus DefaultMonsterAffixBonus = new(0.15, 0.30);
