@@ -35,19 +35,22 @@ static class MechanicLoot
         double Factor(string id) => difficulty * (MechanicFocus.MechanicOf(id) is var mechanic and >= 0
             ? BalanceData.MechanicRewardFactors[mechanic] * focus[mechanic] : 1);
         var rng = Random.Shared;
-        for (int i = 0; i < roll.Stacks.Count; i++)
+        // A factor below 1 (Legion's) can round a reward away.
+        for (int i = roll.Stacks.Count - 1; i >= 0; i--)
         {
             var (item, count) = roll.Stacks[i];
-            if (ScalableId(item) is { } id && Factor(id) is var factor and > 1) roll.Stacks[i] = (item, Scaled(count, factor, rng));
+            if (ScalableId(item) is not { } id || Factor(id) is not (var factor and not 1)) continue;
+            if (Scaled(count, factor, rng) is var scaled and > 0) roll.Stacks[i] = (item, scaled);
+            else roll.Stacks.RemoveAt(i);
         }
         // A single stackable reward (an essence, a scarab, a Stacked Deck) becomes a stack of the scaled count; other
         // items (uniques, the Sacred Blossom) stay single.
         for (int i = roll.Items.Count - 1; i >= 0; i--)
         {
             string item = roll.Items[i];
-            if (ScalableId(item) is not { } id || Factor(id) is not (var factor and > 1)) continue;
+            if (ScalableId(item) is not { } id || Factor(id) is not (var factor and not 1)) continue;
             roll.Items.RemoveAt(i);
-            roll.Stacks.Add((id, Scaled(1, factor, rng)));
+            if (Scaled(1, factor, rng) is var scaled and > 0) roll.Stacks.Add((id, scaled));
         }
     }
 
