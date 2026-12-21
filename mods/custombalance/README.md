@@ -58,8 +58,6 @@ values you change in `data/mods/custombalance.json`. A change reloads the mod; m
 | `craftItem` | Craft Item (test tool) | on |
 | `pobImport` | /pob build import (test tool) | on |
 
-Open **Mods → Custom Balance → Settings** in Waypoint to choose which categories apply, then select **Save**. Map-opening changes apply to new maps. Return to this **Overview** tab for the details below.
-
 To play with Pantheon-touched as your only custom mechanic, enable **Pantheon-Touched Monsters** and turn off the other categories.
 
 ## Gem Changes
@@ -112,151 +110,31 @@ Chisels are an endgame tool: they multiply what a map already drops, so they pay
 
 ### Affix points
 
-Every map affix has a **weight**: how much harder its kind of effect makes the map. An affix's **points** are its weight plus a part that grows with its values (a larger number counts more, with diminishing returns). Points decide two things:
+Every map affix has a **weight** (how much harder its kind of effect makes the map); its **points** are that weight plus a part that grows, with diminishing returns, with its values. Points decide two things:
 
-- **Item quantity:** each point of the map's affixes and of those added by Risk adds +60% item quantity to monster drops.
-- **Chisel reward:** it grows with the square of the points of the map's own affixes, compared with a typical six-affix T16 (about 8.3 points), up to twice the reward. Risk's affixes do not count here, since they stay hidden until you enter the map.
+- **Item quantity:** each point of the map's affixes and of those Risk adds gives +60% item quantity to monster drops.
+- **Chisel reward:** it grows with the square of the points of the map's own affixes against a typical six-affix T16 (about 8.3 points), up to twice the reward. Risk's affixes do not count here: they stay hidden until you enter the map.
 
-The tables give each affix's points at its usual highest values. A lower roll scores a little less; chisels raise the values and so the points. Use them to decide which affixes to keep when you roll maps: an affix worth 0.1 point takes a slot for almost nothing.
+Points at each affix's usual highest values (a lower roll scores a little less; chisels raise the values and the points). A T16.5 map can also roll the T16 affixes. An affix worth 0.10 takes a slot for almost nothing.
 
-T16 affixes:
-
-| Points | Affix |
-|---|---|
-| 3.48 | Rare Monsters have Elemental Thorns reflecting X Elemental Damage |
-| 3.19 | Monsters have X% increased Critical Strike Chance / X% to Monster Critical Strike Multiplier |
-| 2.94 | Buffs on Players expire X% faster |
-| 2.84 | Players have X% to all maximum Resistances |
-| 2.77 | Rare Monsters have Physical Thorns reflecting X Physical Damage |
-| 2.67 | Players are Cursed with Temporal Chains |
-| 2.61 | Monsters have X% increased Critical Strike Chance |
-| 2.46 | Players have X% less Recovery Rate of Life and Energy Shield |
-| 2.43 | Monsters have X% chance to Avoid Elemental Ailments |
-| 2.33 | Monsters have X% increased Area of Effect |
-| 2.32 | Players are Cursed with Elemental Weakness |
-| 2.32 | Players are Cursed with Vulnerability |
-| 2.24 | Monsters have X% chance to Suppress Spell Damage |
-| 2.24 | Players have X% reduced effect of Non-Curse Auras from Skills |
-| 2.20 | Monsters Hinder on Hit with Spells |
-| 2.10 | Monsters gain X% of Maximum Life as Extra Maximum Energy Shield |
-| 2.00 | X% increased Monster Movement Speed / X% increased Monster Attack Speed / X% increased Monster Cast Speed |
-| 1.97 | Monsters fire X additional Projectiles |
-| 1.95 | Monsters have a X% chance to avoid Poison, Impale, and Bleeding |
-| 1.94 | Players have X% less Cooldown Recovery Rate |
-| 1.94 | Monsters Blind on Hit |
-| 1.92 | X% less effect of Curses on Monsters |
-| 1.86 | Players are Cursed with Enfeeble |
-| 1.82 | Unique Boss has X% increased Life / Unique Boss has X% increased Area of Effect |
-| 1.80 | Monsters' skills Chain X additional times |
-| 1.80 | Players gain X% reduced Flask Charges |
-| 1.76 | Unique Boss deals X% increased Damage / Unique Boss has X% increased Attack and Cast Speed |
-| 1.76 | Players have X% reduced Chance to Block |
-| 1.71 | Monsters' Attacks have X% chance to Impale on Hit |
-| 1.68 | X% increased Monster Movement Speed / X% increased Monster Attack Speed |
-| 1.63 | Monsters take X% reduced Extra Damage from Critical Strikes |
-| 1.63 | Monsters have a X% chance to Ignite, Freeze and Shock on Hit |
-| 1.56 | Players have X% to amount of Suppressed Spell Damage Prevented |
-| 1.42 | Monsters gain a Frenzy Charge on Hit |
-| 1.42 | Monsters gain a Power Charge on Hit |
-| 1.41 | Monsters deal X% extra Physical Damage as Fire |
-| 1.41 | Monsters deal X% extra Physical Damage as Cold |
-| 1.41 | Monsters deal X% extra Physical Damage as Lightning |
-| 1.36 | X% of Monster Damage is Converted to Fire / Monsters deal X% extra Physical Damage as Fire |
-| 1.36 | X% of Monster Damage is Converted to Cold / Monsters deal X% extra Physical Damage as Cold |
-| 1.36 | X% of Monster Damage is Converted to Lightning / Monsters deal X% extra Physical Damage as Lightning |
-| 1.35 | Players have X% less Area of Effect |
-| 1.35 | Players have X% less Accuracy Rating |
-| 1.29 | +X% Monster Chaos Resistance / +X% Monster Elemental Resistances |
-| 1.27 | Monsters gain X% of their Physical Damage as Extra Chaos Damage |
-| 1.22 | X% increased Monster Movement Speed |
-| 1.19 | Unique Boss deals X% increased Damage |
-| 1.16 | Monsters Maim on Hit with Attacks |
-| 1.15 | Rare Monsters have a Nemesis modifier / X% increased number of Rare Monsters |
-| 1.15 | Players have no Life or Mana Regeneration |
-| 1.15 | Players cannot Regenerate Life, Mana or Energy Shield |
-| 1.15 | Monsters cannot be Leeched from |
-| 1.06 | X% increased number of Rare Monsters |
-| 1.03 | Monsters gain an Endurance Charge on Hit |
-| 0.94 | +X% Monster Chaos Resistance |
-| 0.92 | X% increased Monster Damage |
-| 0.80 | Rare Monsters have a Nemesis modifier |
-| 0.79 | Unique Boss has X% increased Life |
-| 0.79 | Monsters cannot be Stunned / X% more Monster Life |
-| 0.70 | +X% Monster Physical Damage Reduction |
-| 0.70 | Monsters cannot be Stunned |
-| 0.70 | Monsters Poison on Hit |
-| 0.70 | Unique Bosses are Possessed |
-| 0.70 | Monsters steal Power, Frenzy and Endurance charges on Hit |
-| 0.60 | Area contains two Unique Bosses |
-| 0.55 | Monsters' Action Speed cannot be modified to below Base Value / Monsters' Movement Speed cannot be modified to below Base Value / Monsters cannot be Taunted |
-| 0.55 | Monsters' Action Speed cannot be modified to below Base Value / Monsters' Movement Speed cannot be modified to below Base Value |
-| 0.50 | All Monster Damage from Hits always Ignites |
-| 0.45 | Players cannot inflict Exposure |
-| 0.45 | Monsters are Hexproof |
-| 0.38 | X% more Monster Life |
-
-0.10 point each: "Area is inhabited by …" (any monster type or Rogue Exiles), "Area has patches of … Ground" (any), many Totems, increased monster variety, increased Magic Monsters, Bloodline modifiers, single-element Monster Resistances, Monsters gain charges every 20 seconds, Players have Blood Magic or Point Blank, Players are Cursed with Punishment, monsters from Beyond, Monsters Fracture, and Quantity modifiers also apply to Rarity.
-
-T16.5 affixes (a T16.5 map can also roll the T16 affixes above):
-
-| Points | Affix |
-|---|---|
-| 6.19 | Rare Monsters have Physical Thorns reflecting X Physical Damage / Rare Monsters have Elemental Thorns reflecting X Elemental Damage |
-| 5.40 | Area contains Labyrinth Hazards |
-| 5.31 | Players are Cursed with Vulnerability / Players are Cursed with Temporal Chains / Players are Cursed with Elemental Weakness |
-| 4.14 | Players are targeted by a Meteor when they use a Flask |
-| 4.00 | X% to Monster Critical Strike Multiplier / Monsters have X% increased Critical Strike Chance |
-| 3.90 | Monsters' skills Chain X additional times / Monsters' Projectiles can Chain when colliding with Terrain |
-| 3.75 | <<MapUberModElderNovas ['map_monster_elder_nova_on_death_%_chance', 'map_pack_size_+%', 'map_item_drop_quantity_+%', 'map_item_drop_rarity_+%']>> |
-| 3.49 | Rare Monsters have Volatile Cores |
-| 3.36 | Buffs on Players expire X% faster |
-| 3.18 | Monsters fire X additional Projectiles / Monsters have X% increased Area of Effect |
-| 2.84 | Players have X% to all maximum Resistances |
-| 2.84 | Monsters Ignite, Freeze and Shock on Hit |
-| 2.71 | Monsters have X% chance to Suppress Spell Damage |
-| 2.57 | Rare Monsters each have X additional Modifier / X% increased number of Rare Monsters |
-| 2.55 | Monsters gain X% of Maximum Life as Extra Maximum Energy Shield |
-| 2.48 | Monsters gain X% of their Physical Damage as Extra Damage of a random Element |
-| 2.46 | Debuffs on Monsters expire X% faster |
-| 2.40 | Rare monsters in area are Shaper-Touched |
-| 2.38 | Players have X% reduced Maximum total Life, Mana and Energy Shield Recovery per second from Leech |
-| 2.34 | Monsters inflict X Grasping Vines on Hit |
-| 2.27 | Monsters Poison on Hit / Monsters have X% increased Poison Duration / All Damage from Monsters' Hits can Poison |
-| 2.25 | Players are assaulted by Bloodstained Sawblades |
-| 2.22 | Players have X% less effect of Flasks applied to them |
-| 2.19 | Monsters have X to Maximum Endurance Charges / Monsters gain an Endurance Charge when hit |
-| 2.15 | X% increased Monster Cast Speed / X% increased Monster Attack Speed / X% increased Monster Movement Speed |
-| 1.90 | +X% Monster Physical Damage Reduction / +X% Monster Elemental Resistances / +X% Monster Chaos Resistance |
-| 1.89 | Players have X% less Defences |
-| 1.79 | Monsters gain a Frenzy Charge on Hit / Monsters have X to Maximum Frenzy Charges |
-| 1.77 | Monsters gain X% of their Physical Damage as Extra Chaos Damage |
-| 1.74 | Unique Monsters have a random Shrine Buff |
-| 1.70 | The Maven interferes with Players |
-| 1.66 | Monsters take X% reduced Extra Damage from Critical Strikes |
-| 1.65 | Monsters gain a Power Charge on Hit / Monsters have X to Maximum Power Charges |
-| 1.65 | Area contains Drowning Orbs |
-| 1.55 | Area contains Runes of the Searing Exarch |
-| 1.50 | Map Boss is accompanied by a Synthesis Boss |
-| 1.41 | Monsters have X% Chance to Block Attack Damage |
-| 1.40 | Players have X% less Area of Effect |
-| 1.31 | Monster Damage Penetrates X% Elemental Resistances |
-| 1.30 | Rare monsters in area Temporarily Revive on death |
-| 1.25 | Auras from Player Skills which affect Allies also affect Enemies |
-| 1.10 | Area contains patches of moving Marked Ground, inflicting random Marks |
-| 1.05 | Monsters cannot be Stunned / Monsters' Action Speed cannot be modified to below Base Value / Monsters' Movement Speed cannot be modified to below Base Value |
-| 0.97 | X% increased Monster Damage |
-| 0.80 | X% chance for Rare Monsters to Fracture on death |
-| 0.70 | Unique Bosses are Possessed |
-| 0.49 | X% more Monster Life |
-
-Any affix not listed scores 0.10 point.
+| Points | T16 affixes | T16.5 affixes |
+|---|---|---|
+| 4 and more | | Physical and Elemental Thorns on rares 6.19 · Labyrinth Hazards 5.40 · cursed with Vulnerability, Temporal Chains and Elemental Weakness 5.31 · Meteor when using a Flask 4.14 · critical strike chance and multiplier 4.00 |
+| 3 to 4 | Elemental Thorns on rares 3.48 · critical strike chance and multiplier 3.19 | chain and chain off terrain 3.90 · Elder novas on death 3.75 · Volatile Cores on rares 3.49 · buffs on players expire faster 3.36 · additional projectiles and area 3.18 |
+| 2.5 to 3 | buffs on players expire faster 2.94 · −maximum resistances 2.84 · Physical Thorns on rares 2.77 · Temporal Chains 2.67 · critical strike chance 2.61 | −maximum resistances 2.84 · always Ignite, Freeze and Shock 2.84 · monsters suppress spells 2.71 · extra modifier on rares and more rares 2.57 · life as extra Energy Shield 2.55 |
+| 2 to 2.5 | less Life and ES recovery 2.46 · avoid elemental ailments 2.43 · monster area 2.33 · Elemental Weakness 2.32 · Vulnerability 2.32 · monsters suppress spells 2.24 · reduced non-curse auras 2.24 · Hinder on spell hit 2.20 · life as extra Energy Shield 2.10 · movement, attack and cast speed 2.00 | extra damage of a random element 2.48 · debuffs on monsters expire faster 2.46 · Shaper-touched rares 2.40 · reduced leech 2.38 · Grasping Vines 2.34 · poison on hit, duration and all hits poison 2.27 · Bloodstained Sawblades 2.25 · less flask effect 2.22 · endurance charges 2.19 · cast, attack and movement speed 2.15 |
+| 1.75 to 2 | additional projectiles 1.97 · avoid Poison, Impale and Bleeding 1.95 · less cooldown recovery 1.94 · Blind on hit 1.94 · less curse effect on monsters 1.92 · Enfeeble 1.86 · boss life and area 1.82 · chain 1.80 · reduced flask charges 1.80 · boss damage and speed 1.76 · reduced block 1.76 | physical damage reduction and all resistances 1.90 · less defences 1.89 · frenzy charges 1.79 · extra chaos damage 1.77 |
+| 1.5 to 1.75 | Impale 1.71 · movement and attack speed 1.68 · reduced extra damage from crits 1.63 · Ignite, Freeze and Shock chance 1.63 · suppressed damage prevented 1.56 | shrine buff on uniques 1.74 · the Maven interferes 1.70 · reduced extra damage from crits 1.66 · power charges 1.65 · Drowning Orbs 1.65 · Runes of the Searing Exarch 1.55 · Synthesis boss 1.50 |
+| 1.25 to 1.5 | frenzy or power charge on hit 1.42 each · extra fire, cold or lightning 1.41 each · converted to and extra fire, cold or lightning 1.36 each · less area 1.35 · less accuracy 1.35 · chaos and elemental resistances 1.29 · extra chaos damage 1.27 | block attacks 1.41 · less area 1.40 · penetrate elemental resistances 1.31 · rares revive 1.30 · auras also affect enemies 1.25 |
+| 1 to 1.25 | movement speed 1.22 · boss damage 1.19 · Maim 1.16 · Nemesis and more rares 1.15 · no regeneration 1.15 · cannot regenerate 1.15 · cannot be leeched from 1.15 · more rares 1.06 · endurance charge on hit 1.03 | Marked Ground 1.10 · cannot be stunned and action speed floor 1.05 |
+| under 1 | chaos resistance 0.94 · monster damage 0.92 · Nemesis 0.80 · boss life 0.79 · cannot be stunned and more life 0.79 · physical damage reduction 0.70 · cannot be stunned 0.70 · Poison on hit 0.70 · possessed bosses 0.70 · steal charges 0.70 · two unique bosses 0.60 · action speed floor 0.55 · always Ignites 0.50 · no Exposure 0.45 · Hexproof 0.45 · more monster life 0.38 | monster damage 0.97 · rares Fracture 0.80 · possessed bosses 0.70 · more monster life 0.49 |
+| 0.10 | "Area is inhabited by …", "patches of … Ground", Totems, monster variety, more Magic monsters, Bloodlines, single-element resistance, charges every 20 seconds, Blood Magic, Point Blank, Punishment, monsters from Beyond, Monsters Fracture, Quantity also applies to Rarity | any affix not listed |
 
 ## Map Loot Progression
 
 - No artificial loot multipliers: map monster drops come only from the quantity and rarity of map and monster modifiers (with Map Affix Difficulty when that setting is on). Currency, card and scarab weights are the game's own.
 - Enables the additional scarab rules listed under **Scarab Changes** when both categories are on.
 - Valdo's Puzzle Box and the Voidborn Reliquary Key drop 10 times less often than the server's own weight (about 1 box per 900 plain T16 maps, 1 key per 2,000), still scaled by item quantity: juiced maps find more, and any map can still drop one.
-
 - The old **increased Quantity of Items found** suffix (of Collecting 4–8%, of Gathering 9–12%, of Hoarding 13–16%, of Amassment 17–20%) rolls again wherever the Item Rarity suffix rolls, tier for tier and as often: tiers 1–2 on rings, amulets, helmets, gloves and boots, tiers 3–4 on rings, amulets and helmets. A new **Item Quantity prefix** (Collector's 6–9%, Gatherer's 10–14%, Hoarder's 15–18%, Amasser's 19–22%) is the quantity twin of the Item Rarity prefix: it rolls where that prefix rolls, at the same levels and weights, and can sit on an item with the rarity prefix and the quantity suffix. Both get ranked series I–V (prefix: 23% at rank I T4 up to 76–88% at rank V T1). Ranked orbs add its series I–V (21% at rank I T4 up to 68–80% at rank V T1).
 - Seven uniques get back the item quantity line they had before the game removed quantity from gear: Thief's Torment (10–16%), Perandus Blazon (6–8%), Sadima's Touch (5–10%) and Goldwyrm (6–10%) in place of the rarity line that replaced it, The Pariah (15% per white socket, in place of rarity per white socket), and Greed's Embrace (10–15%) and Ventor's Gamble (−10% to 10%) on top of their rarity line. Items already found keep their lines; new drops get the restored unique.
 
@@ -309,7 +187,7 @@ Requires **Currency Crafting**. On by default.
 
 ## Ground Currency Stacking
 
-- Stackable drops (orbs, ranked orbs, shards, splinters, divination cards and the like) are held back while you keep killing. Once nothing new drops for 1.5 seconds (at the latest 5 seconds after the first, or when you leave the area), they drop in one go, merged into full stacks at the spots where they fell: a pack gives one pile per currency instead of hundreds of labels at once. Uniques and other items drop at once, as before.
+- Stackable drops (orbs, ranked orbs, shards, splinters, divination cards and the like) are held back while you keep killing. Once nothing new drops for 1.5 seconds (at the latest 5 seconds after the first, or when you leave the area), they drop together (a few dozen piles per frame), merged into full stacks at the spots where they fell: a pack gives one pile per currency instead of hundreds of labels at once. Uniques and other items drop at once, as before.
 - A pile that drops within 5 metres of an identical stack already on the ground joins that stack, up to its max stack size.
 - Only identical items merge: never a ranked orb with its base orb, or two different currencies. Stacks held for another party member and items a player dropped are left alone.
 - Loot is unchanged: the same orbs drop, in fewer piles. Loot filter rules on stack size see the merged stack.
@@ -350,13 +228,13 @@ Requires **Currency Crafting**. On by default.
 - Each effect is a stock stat, with no custom combat mechanic:
   - Shields: **Vital Guard** or **Aegis Renewal** (recover 10% of maximum Life or Energy Shield when you block), or **Lucky Guard** (Chance to Block is Lucky, as on Svalin).
   - Rings: **Sovereign Presence** (50% increased effect of Non-Curse Auras and 24% increased Mana Reservation Efficiency).
+  - Belts: **Headhunter's Trophy** (when you kill a Rare monster, you gain its modifiers for 60 seconds), **Mageblood's Elixirs** (the leftmost 4 magic utility flasks always apply and cannot be used), or **Bisco's Fortune** (Rampage, 1% increased Rarity per 15 Rampage kills, 5% increased Quantity). They can go on any rare or unique belt, Headhunter and Mageblood included.
   - Bows: **Endless Quiver** (+5 projectiles), **Windborne Haste** (25% increased Action Speed) or **Blighted Might** (gain 50% of Physical Damage as Extra Chaos Damage).
   - One- and two-handed melee weapons and Warstaves: **Rampaging Reach** (20% increased Area of Effect per enemy killed recently, up to 300%), **Windborne Haste** or **Spirit Strikes** (non-Vaal strike skills target 3 additional nearby enemies).
   - Wands, Staves, Sceptres and Rune Daggers: **Cataclysm** (enemies you kill have a 35% chance to explode for a quarter of their Life as Chaos damage), **Windborne Haste** or **Echoing Arcana** (spells repeat an additional time).
 - Effects on two dual-wielded weapons stack. Energy Shield recovered on block still respects keystones such as Ghost Dance.
 
 See [Legendary Implicit Catalog](docs/legendary-implicits.md) for details.
-
 
 ## License
 

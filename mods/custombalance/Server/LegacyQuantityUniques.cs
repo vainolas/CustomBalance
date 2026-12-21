@@ -6,21 +6,22 @@
 /// </summary>
 static class LegacyQuantityUniques
 {
-    // Unique, the rarity mod that replaced the quantity line (null: the line was only removed), and the old quantity mod.
-    static readonly (string Name, string? Replaced, string Quantity, string After)[] Restored =
+    // Unique, its rarity line, the old quantity mod, and whether the quantity line replaces the rarity line (false: it
+    // follows it).
+    static readonly (string Name, string Line, string Quantity, bool Replaces)[] Restored =
     [
-        ("Thief's Torment", "ItemFoundRarityIncreaseUnique__9", "ItemFoundQuantityIncreaseUniqueRing7", ""),
-        ("Perandus Blazon", "ItemFoundRarityIncreaseUnique__4_", "ItemFoundQuantityIncreaseUniqueBelt3", ""),
-        ("The Pariah", "ItemRarityPerWhiteSocketUniqueRing39", "ItemQuantityPerWhiteSocketUniqueRing39_", ""),
-        ("Sadima's Touch", "ItemFoundRarityIncreaseUnique__7", "ItemFoundQuantityIncreaseUniqueGlovesInt1", ""),
-        ("Goldwyrm", "ItemFoundRarityIncreaseUnique__10", "ItemFoundQuantityIncreaseUniqueBootsDex2", ""),
-        ("Greed's Embrace", null, "ItemFoundQuantityIncreaseUniqueBodyStr5", "ItemFoundRarityIncreaseUniqueBodyStr5"),
-        ("Ventor's Gamble", null, "ItemFoundQuantityIncreaseUniqueRing32", "ItemFoundRarityIncreaseUniqueRing32_"),
+        ("Thief's Torment", "ItemFoundRarityIncreaseUnique__9", "ItemFoundQuantityIncreaseUniqueRing7", true),
+        ("Perandus Blazon", "ItemFoundRarityIncreaseUnique__4_", "ItemFoundQuantityIncreaseUniqueBelt3", true),
+        ("The Pariah", "ItemRarityPerWhiteSocketUniqueRing39", "ItemQuantityPerWhiteSocketUniqueRing39_", true),
+        ("Sadima's Touch", "ItemFoundRarityIncreaseUnique__7", "ItemFoundQuantityIncreaseUniqueGlovesInt1", true),
+        ("Goldwyrm", "ItemFoundRarityIncreaseUnique__10", "ItemFoundQuantityIncreaseUniqueBootsDex2", true),
+        ("Greed's Embrace", "ItemFoundRarityIncreaseUniqueBodyStr5", "ItemFoundQuantityIncreaseUniqueBodyStr5", false),
+        ("Ventor's Gamble", "ItemFoundRarityIncreaseUniqueRing32_", "ItemFoundQuantityIncreaseUniqueRing32", false),
     ];
 
     internal static void Register(IModContext mod)
     {
-        foreach (var (name, replaced, quantity, after) in Restored)
+        foreach (var (name, line, quantity, replaces) in Restored)
         {
             if (Program.Items.Mods.ById(quantity) is null)
             {
@@ -35,18 +36,18 @@ static class LegacyQuantityUniques
                 continue;
             }
             var mods = stock.Mods.ToList();
-            int at = mods.IndexOf(replaced ?? after);
+            int at = mods.IndexOf(line);
             if (at < 0)
             {
-                mod.Log($"Legacy quantity uniques: {name} has no {replaced ?? after}; left unchanged.");
+                mod.Log($"Legacy quantity uniques: {name} has no {line}; left unchanged.");
                 continue;
             }
-            if (replaced is not null) mods[at] = quantity;
+            if (replaces) mods[at] = quantity;
             else mods.Insert(at + 1, quantity);
             UniqueCatalog.RegisterOverlay(mod.Manifest.Id, stock with
             {
                 Mods = [.. mods],
-                Ranges = stock.Ranges?.Where(r => r.Mod != replaced).ToArray(),
+                Ranges = replaces ? stock.Ranges?.Where(r => r.Mod != line).ToArray() : stock.Ranges,
             });
         }
     }
