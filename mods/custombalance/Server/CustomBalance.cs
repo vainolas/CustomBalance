@@ -19,6 +19,7 @@ public sealed class CustomBalance : IMod
         MapAndMonsterLoot.Register(mod, settings);
         EncounterLoot.Register(mod, settings);
         ItemQuantityAffix.Register(mod);
+        LegacyQuantityUniques.Register(mod);
         if (settings.AdvancedCrafting) CurrencyCrafting.Register(mod);
         if (settings.LegendaryCrafting) LegendaryCrafting.Register(mod);
         if (settings.AdvancedCrafting && settings.RankedHarvest) HarvestRanked.Register(mod);

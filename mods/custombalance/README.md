@@ -257,6 +257,7 @@ Any affix not listed scores 0.10 point.
 - Enables the additional scarab rules listed under **Scarab Changes** when both categories are on.
 
 - The old **increased Quantity of Items found** suffix (of Collecting 4–8%, of Gathering 9–12%, of Hoarding 13–16%, of Amassment 17–20%) rolls again on rings and amulets, as often as the Item Rarity suffix there. Ranked orbs add its series I–V (21% at rank I T4 up to 68–80% at rank V T1).
+- Seven uniques get back the item quantity line they had before the game removed quantity from gear: Thief's Torment (10–16%), Perandus Blazon (6–8%), Sadima's Touch (5–10%) and Goldwyrm (6–10%) in place of the rarity line that replaced it, The Pariah (15% per white socket, in place of rarity per white socket), and Greed's Embrace (10–15%) and Ventor's Gamble (−10% to 10%) on top of their rarity line. Items already found keep their lines; new drops get the restored unique.
 
 ## Encounter Rewards
 
