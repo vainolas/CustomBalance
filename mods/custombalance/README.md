@@ -107,50 +107,148 @@ Chisels are an endgame tool: they multiply what a map already drops, so they pay
 
 - **Progression:** start with T16 + 1 Risk + Wisps without chisels, add the second Risk when the build holds, then chisel T16 with 2 Risk and hard affixes, or any T16.5 with at least one Risk.
 - **One kind per map:** every kind shows the same percentage and shares the 200-chisel limit, so mixing kinds splits the bonus. Avarice (More Currency) is the money chisel; Scarabs and Divination pay in scarabs and cards; Procurement (rarity) is for uniques, but rarity gives less and less above about +12,000% in total.
-- **Hard affixes pay twice:** each affix scores difficulty points. Every point adds +60% item quantity to monster drops, and the chisel reward grows with the square of the map's points compared with a typical six-affix T16 (up to twice the reward). An affix worth 0.1 point fills a slot for almost nothing.
+- **Hard affixes pay twice:** they add item quantity and raise the chisel reward (see **Affix points** below).
 
 ### Affix points
 
-Points of each affix at its usual values (the chisels raise them further). On T16, the hardest affixes:
+Every map affix has a **weight**: how much harder its kind of effect makes the map. An affix's **points** are its weight plus a part that grows with its values (a larger number counts more, with diminishing returns). Points decide two things:
+
+- **Item quantity:** each point of the map's affixes and of those added by Risk adds +60% item quantity to monster drops.
+- **Chisel reward:** it grows with the square of the points of the map's own affixes, compared with a typical six-affix T16 (about 8.3 points), up to twice the reward. Risk's affixes do not count here, since they stay hidden until you enter the map.
+
+The tables give each affix's points at its usual highest values. A lower roll scores a little less; chisels raise the values and so the points. Use them to decide which affixes to keep when you roll maps: an affix worth 0.1 point takes a slot for almost nothing.
+
+T16 affixes:
 
 | Points | Affix |
 |---|---|
-| 2.8–3.5 | Rare Monsters have Elemental / Physical Thorns |
-| 2.9 | Buffs on Players expire faster |
-| 2.3–2.7 | Players are Cursed with Temporal Chains, Vulnerability or Elemental Weakness |
-| 2.6 | Monsters have increased Critical Strike Chance |
-| 2.5 | Players have less Recovery Rate of Life and Energy Shield |
-| 2.3 | Monsters have increased Area of Effect; Players have reduced maximum Resistances |
-| 2.1–2.2 | Monsters Suppress Spell Damage; Non-Curse Auras affect less; Monsters Avoid Elemental Ailments; Hinder; Life as extra Energy Shield |
-| 1.7–2.0 | Avoid Poison, Impale and Bleeding; less Cooldown Recovery; Blind on Hit; less Curse effect on Monsters; Enfeeble; skills Chain; fewer Flask Charges; less Block; Impale; additional Projectiles |
+| 3.48 | Rare Monsters have Elemental Thorns reflecting X Elemental Damage |
+| 3.19 | Monsters have X% increased Critical Strike Chance / X% to Monster Critical Strike Multiplier |
+| 2.94 | Buffs on Players expire X% faster |
+| 2.84 | Players have X% to all maximum Resistances |
+| 2.77 | Rare Monsters have Physical Thorns reflecting X Physical Damage |
+| 2.67 | Players are Cursed with Temporal Chains |
+| 2.61 | Monsters have X% increased Critical Strike Chance |
+| 2.46 | Players have X% less Recovery Rate of Life and Energy Shield |
+| 2.43 | Monsters have X% chance to Avoid Elemental Ailments |
+| 2.33 | Monsters have X% increased Area of Effect |
+| 2.32 | Players are Cursed with Elemental Weakness |
+| 2.32 | Players are Cursed with Vulnerability |
+| 2.24 | Monsters have X% chance to Suppress Spell Damage |
+| 2.24 | Players have X% reduced effect of Non-Curse Auras from Skills |
+| 2.20 | Monsters Hinder on Hit with Spells |
+| 2.10 | Monsters gain X% of Maximum Life as Extra Maximum Energy Shield |
+| 2.00 | X% increased Monster Movement Speed / X% increased Monster Attack Speed / X% increased Monster Cast Speed |
+| 1.97 | Monsters fire X additional Projectiles |
+| 1.95 | Monsters have a X% chance to avoid Poison, Impale, and Bleeding |
+| 1.94 | Players have X% less Cooldown Recovery Rate |
+| 1.94 | Monsters Blind on Hit |
+| 1.92 | X% less effect of Curses on Monsters |
+| 1.86 | Players are Cursed with Enfeeble |
+| 1.82 | Unique Boss has X% increased Life / Unique Boss has X% increased Area of Effect |
+| 1.80 | Monsters' skills Chain X additional times |
+| 1.80 | Players gain X% reduced Flask Charges |
+| 1.76 | Unique Boss deals X% increased Damage / Unique Boss has X% increased Attack and Cast Speed |
+| 1.76 | Players have X% reduced Chance to Block |
+| 1.71 | Monsters' Attacks have X% chance to Impale on Hit |
+| 1.68 | X% increased Monster Movement Speed / X% increased Monster Attack Speed |
+| 1.63 | Monsters take X% reduced Extra Damage from Critical Strikes |
+| 1.63 | Monsters have a X% chance to Ignite, Freeze and Shock on Hit |
+| 1.56 | Players have X% to amount of Suppressed Spell Damage Prevented |
+| 1.42 | Monsters gain a Frenzy Charge on Hit |
+| 1.42 | Monsters gain a Power Charge on Hit |
+| 1.41 | Monsters deal X% extra Physical Damage as Fire |
+| 1.41 | Monsters deal X% extra Physical Damage as Cold |
+| 1.41 | Monsters deal X% extra Physical Damage as Lightning |
+| 1.36 | X% of Monster Damage is Converted to Fire / Monsters deal X% extra Physical Damage as Fire |
+| 1.36 | X% of Monster Damage is Converted to Cold / Monsters deal X% extra Physical Damage as Cold |
+| 1.36 | X% of Monster Damage is Converted to Lightning / Monsters deal X% extra Physical Damage as Lightning |
+| 1.35 | Players have X% less Area of Effect |
+| 1.35 | Players have X% less Accuracy Rating |
+| 1.29 | +X% Monster Chaos Resistance / +X% Monster Elemental Resistances |
+| 1.27 | Monsters gain X% of their Physical Damage as Extra Chaos Damage |
+| 1.22 | X% increased Monster Movement Speed |
+| 1.19 | Unique Boss deals X% increased Damage |
+| 1.16 | Monsters Maim on Hit with Attacks |
+| 1.15 | Rare Monsters have a Nemesis modifier / X% increased number of Rare Monsters |
+| 1.15 | Players have no Life or Mana Regeneration |
+| 1.15 | Players cannot Regenerate Life, Mana or Energy Shield |
+| 1.15 | Monsters cannot be Leeched from |
+| 1.06 | X% increased number of Rare Monsters |
+| 1.03 | Monsters gain an Endurance Charge on Hit |
+| 0.94 | +X% Monster Chaos Resistance |
+| 0.92 | X% increased Monster Damage |
+| 0.80 | Rare Monsters have a Nemesis modifier |
+| 0.79 | Unique Boss has X% increased Life |
+| 0.79 | Monsters cannot be Stunned / X% more Monster Life |
+| 0.70 | +X% Monster Physical Damage Reduction |
+| 0.70 | Monsters cannot be Stunned |
+| 0.70 | Monsters Poison on Hit |
+| 0.70 | Unique Bosses are Possessed |
+| 0.70 | Monsters steal Power, Frenzy and Endurance charges on Hit |
+| 0.60 | Area contains two Unique Bosses |
+| 0.55 | Monsters' Action Speed cannot be modified to below Base Value / Monsters' Movement Speed cannot be modified to below Base Value / Monsters cannot be Taunted |
+| 0.55 | Monsters' Action Speed cannot be modified to below Base Value / Monsters' Movement Speed cannot be modified to below Base Value |
+| 0.50 | All Monster Damage from Hits always Ignites |
+| 0.45 | Players cannot inflict Exposure |
+| 0.45 | Monsters are Hexproof |
+| 0.38 | X% more Monster Life |
 
-The weakest T16 affixes, worth avoiding when you roll a map for chisels: "Area is inhabited by …", "Area has patches of … Ground", many Totems, increased monster variety (0.1 each), Hexproof, cannot inflict Exposure, always Ignites, two Unique Bosses, Possessed bosses, cannot be Stunned, Physical Damage Reduction, Poison on Hit, steal charges (0.45–0.7), more Monster Life (0.4) and increased Monster Damage (0.85).
+0.10 point each: "Area is inhabited by …" (any monster type or Rogue Exiles), "Area has patches of … Ground" (any), many Totems, increased monster variety, increased Magic Monsters, Bloodline modifiers, single-element Monster Resistances, Monsters gain charges every 20 seconds, Players have Blood Magic or Point Blank, Players are Cursed with Punishment, monsters from Beyond, Monsters Fracture, and Quantity modifiers also apply to Rarity.
 
-On T16.5, the hardest: Thorns (6.2), Labyrinth Hazards (5.4), curses (5.3), Meteor on flask use (4.1), critical strikes (4.0), Chain from terrain (3.9), Elder novas (3.8), Volatile Cores (3.5), Buffs expire faster (3.4), additional Projectiles and Area of Effect (3.2). The weakest: more Monster Life (0.5), Possessed bosses (0.7), Fracture on death (0.8) and increased Monster Damage (1.0).
+T16.5 affixes (a T16.5 map can also roll the T16 affixes above):
 
-### Stash search for bulk rolling
+| Points | Affix |
+|---|---|
+| 6.19 | Rare Monsters have Physical Thorns reflecting X Physical Damage / Rare Monsters have Elemental Thorns reflecting X Elemental Damage |
+| 5.40 | Area contains Labyrinth Hazards |
+| 5.31 | Players are Cursed with Vulnerability / Players are Cursed with Temporal Chains / Players are Cursed with Elemental Weakness |
+| 4.14 | Players are targeted by a Meteor when they use a Flask |
+| 4.00 | X% to Monster Critical Strike Multiplier / Monsters have X% increased Critical Strike Chance |
+| 3.90 | Monsters' skills Chain X additional times / Monsters' Projectiles can Chain when colliding with Terrain |
+| 3.75 | <<MapUberModElderNovas ['map_monster_elder_nova_on_death_%_chance', 'map_pack_size_+%', 'map_item_drop_quantity_+%', 'map_item_drop_rarity_+%']>> |
+| 3.49 | Rare Monsters have Volatile Cores |
+| 3.36 | Buffs on Players expire X% faster |
+| 3.18 | Monsters fire X additional Projectiles / Monsters have X% increased Area of Effect |
+| 2.84 | Players have X% to all maximum Resistances |
+| 2.84 | Monsters Ignite, Freeze and Shock on Hit |
+| 2.71 | Monsters have X% chance to Suppress Spell Damage |
+| 2.57 | Rare Monsters each have X additional Modifier / X% increased number of Rare Monsters |
+| 2.55 | Monsters gain X% of Maximum Life as Extra Maximum Energy Shield |
+| 2.48 | Monsters gain X% of their Physical Damage as Extra Damage of a random Element |
+| 2.46 | Debuffs on Monsters expire X% faster |
+| 2.40 | Rare monsters in area are Shaper-Touched |
+| 2.38 | Players have X% reduced Maximum total Life, Mana and Energy Shield Recovery per second from Leech |
+| 2.34 | Monsters inflict X Grasping Vines on Hit |
+| 2.27 | Monsters Poison on Hit / Monsters have X% increased Poison Duration / All Damage from Monsters' Hits can Poison |
+| 2.25 | Players are assaulted by Bloodstained Sawblades |
+| 2.22 | Players have X% less effect of Flasks applied to them |
+| 2.19 | Monsters have X to Maximum Endurance Charges / Monsters gain an Endurance Charge when hit |
+| 2.15 | X% increased Monster Cast Speed / X% increased Monster Attack Speed / X% increased Monster Movement Speed |
+| 1.90 | +X% Monster Physical Damage Reduction / +X% Monster Elemental Resistances / +X% Monster Chaos Resistance |
+| 1.89 | Players have X% less Defences |
+| 1.79 | Monsters gain a Frenzy Charge on Hit / Monsters have X to Maximum Frenzy Charges |
+| 1.77 | Monsters gain X% of their Physical Damage as Extra Chaos Damage |
+| 1.74 | Unique Monsters have a random Shrine Buff |
+| 1.70 | The Maven interferes with Players |
+| 1.66 | Monsters take X% reduced Extra Damage from Critical Strikes |
+| 1.65 | Monsters gain a Power Charge on Hit / Monsters have X to Maximum Power Charges |
+| 1.65 | Area contains Drowning Orbs |
+| 1.55 | Area contains Runes of the Searing Exarch |
+| 1.50 | Map Boss is accompanied by a Synthesis Boss |
+| 1.41 | Monsters have X% Chance to Block Attack Damage |
+| 1.40 | Players have X% less Area of Effect |
+| 1.31 | Monster Damage Penetrates X% Elemental Resistances |
+| 1.30 | Rare monsters in area Temporarily Revive on death |
+| 1.25 | Auras from Player Skills which affect Allies also affect Enemies |
+| 1.10 | Area contains patches of moving Marked Ground, inflicting random Marks |
+| 1.05 | Monsters cannot be Stunned / Monsters' Action Speed cannot be modified to below Base Value / Monsters' Movement Speed cannot be modified to below Base Value |
+| 0.97 | X% increased Monster Damage |
+| 0.80 | X% chance for Rare Monsters to Fracture on death |
+| 0.70 | Unique Bosses are Possessed |
+| 0.49 | X% more Monster Life |
 
-Paste into the stash search (case does not matter). Each pattern fits within the 250-character limit and was checked against every T16 and T16.5 affix text as the game shows it, and against map names.
-
-Highlight maps with at least one hard affix (T16 and T16.5):
-
-```
-"thorn|on p|poral|vul|wea|ke c|mul|ss r|sed a|o al|o s|non|ail|hin|um l|edi|coo|bli|rses|time|k c|ced c|rs f|aby|tar|lid|vola|eez|fier|f a|deb|tou|asp"
-```
-
-Highlight T16 maps with none of the weak affixes (reroll the others):
-
-```
-"!inhab|has p|ote|rie|r li|d monster d|tun|uct|poss|two|alw|hex|xpo|s po|stea|base val"
-```
-
-Both at once (a space between the two quoted patterns means "and"):
-
-```
-"!inhab|has p|ote|rie|r li|d monster d|tun|uct|poss|two|alw|hex|xpo|s po|stea|base val" "thorn|on p|poral|vul|wea|ke c|mul|sed a|o al"
-```
-
-Remove from the first pattern any affix your build cannot run (for example `thorn`, `poral` or `o al`). On T16.5 the weak-affix pattern also hides the poison affix, which is worth 2.3 points there: drop `s po` for T16.5.
+Any affix not listed scores 0.10 point.
 
 ## Map Loot Progression
 
