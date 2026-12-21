@@ -66,7 +66,10 @@ internal static class LegendaryCrafting
     internal const ushort HeadhuntersTrophyHash = 61180;
     internal const ushort MagebloodsElixirsHash = 61201;
     internal const ushort BiscosFortuneHash = 61204;
-    internal const int HeadhunterSeconds = 20;
+    /// <summary>What the server applies: StolenMods.Seconds is a fixed 60 s; the stat only turns the effect on (its stock
+    /// value 20000 is kept, and the item tooltip reads 60 seconds).</summary>
+    internal const int HeadhunterSeconds = 60;
+    const int HeadhunterStatValue = 20000;
     internal const int MagebloodFlasks = 4;
     internal const int BiscoRampageKills = 15;
     internal const int BiscoQuantity = 5;
@@ -170,7 +173,7 @@ internal static class LegendaryCrafting
             Stat.ExplodeEnemiesFor25PctLifeAsChaosOnKillChancePct, CataclysmChance),
         // Belts: the server already runs these stock stats (StolenMods, Mageblood, Rampage) from any worn item.
         new("HeadhuntersTrophy", "Headhunter's Trophy", HeadhuntersTrophyHash, "GainRareMonsterModsOnKillUniqueBelt7_",
-            Stat.GainRareMonsterModsOnKillMs, HeadhunterSeconds * 1000),
+            Stat.GainRareMonsterModsOnKillMs, HeadhunterStatValue),
         new("MagebloodsElixirs", "Mageblood's Elixirs", MagebloodsElixirsHash, "MagicUtilityFlasksAlwaysApplyUnique__1",
             Stat.NumMagicUtilityFlasksAlwaysApply, MagebloodFlasks, Stat.MagicUtilityFlasksCannotBeUsed, 1,
             Stat.MagicUtilityFlasksCannotBeRemoved, 1),

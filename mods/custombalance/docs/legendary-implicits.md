@@ -10,7 +10,7 @@ tuned in playtests.
 | Shields | Aegis Renewal | Recover 10% of maximum Energy Shield when you block. |
 | Shields | Lucky Guard | Chance to Block is Lucky (the Svalin stat): block chance is rolled twice, keeping the better result. |
 | Rings | Sovereign Presence | 50% increased effect of Non-Curse Auras from your skills and 24% increased Mana Reservation Efficiency of skills. |
-| Belts | Headhunter's Trophy | When you Kill a Rare monster, you gain its Modifiers for 20 seconds (Headhunter's stock stat). |
+| Belts | Headhunter's Trophy | When you Kill a Rare monster, you gain its Modifiers for 60 seconds (Headhunter's stock stat). |
 | Belts | Mageblood's Elixirs | Leftmost 4 Magic Utility Flasks constantly apply their Flask Effects to you; Magic Utility Flasks cannot be Used, and their effects cannot be removed (Mageblood's stock stats). |
 | Belts | Bisco's Fortune | Rampage, 1% increased Rarity of Items found per 15 Rampage Kills, and 5% increased Quantity of Items found. |
 | Bows | Endless Quiver | Skills fire 5 additional projectiles. |
