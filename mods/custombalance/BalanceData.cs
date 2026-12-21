@@ -243,8 +243,9 @@ static class BalanceData
     /// Essence, Beyond). A quantity scarab (Instability, Legion, Essence: ten encounters each) pays about what ten breaches
     /// pay in Wombgifts, about 3 Divines at owner prices (owner, December 21): eight times the essences per monster, half
     /// the splinters and emblems Legion's monsters drop (its chests and hoards drop on the ground, out of reach). A Harvest Scarab
-    /// (high tier crops) and a Beyond Scarab pay about as much with four times the Lifeforce and twice the tainted currency.</summary>
-    internal static readonly double[] MechanicRewardFactors = [4, 0.5, 8, 2];
+    /// (high tier crops) pays about as much with four times the Lifeforce. Beyond stays at its own rate: on the owner's
+    /// maps it already paid about 2 Divines a map in tainted currency without any Beyond scarab.</summary>
+    internal static readonly double[] MechanicRewardFactors = [4, 0.5, 8, 1];
     internal const double FocusBonusPerPoint = 0.15, FocusBonusPerPointSquared = 0.02, AtlasStatsPerFocusPoint = 4,
         MaxFocusPoints = 8, MixedChiselBonusPerMechanic = 0.5;
     internal static readonly MonsterAffixLoot.Bonus DefaultMonsterAffixBonus = new(0.15, 0.30);
