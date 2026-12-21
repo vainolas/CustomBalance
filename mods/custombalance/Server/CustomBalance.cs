@@ -3,6 +3,8 @@ public sealed class CustomBalance : IMod
     public void Load(IModContext mod)
     {
         var settings = mod.Settings<CustomBalanceSettings>();
+        // First of the drop handlers: it scales only the rewards the league modules added to a kill.
+        if (settings.AffixLoot) MechanicLoot.Register(mod);
         if (settings.Scarabs)
         {
             BreachScarab.Register(mod);

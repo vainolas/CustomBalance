@@ -1,0 +1,52 @@
+using System;
+using GameServer.Core.Protocol.Instance;
+
+/// <summary>
+/// The map's difficulty quantity (<see cref="MapAffixDifficulty"/>: Risk, deadly affixes) scales a kill's league mechanic
+/// rewards too, as it scales the server's own roll: Harvest Lifeforce, Legion splinters, Beyond tainted currency, Eldritch
+/// altar currency, essences, the Trialmaster's catalysts and other stackable rewards a module adds to the kill. The
+/// server never scales those by quantity, so a juiced Harvest map dropped as much Lifeforce as an alch-and-go one while
+/// its currency grew about eight times (owner, December 21: every mechanic must be worth investing in). Registered before
+/// Custom Balance's other drop handlers, so it only meets what the modules added.
+/// </summary>
+static class MechanicLoot
+{
+    internal static void Register(IModContext mod) => GameEvents.Drops.Add(mod.Manifest.Id, Scale);
+
+    static void Scale(DropRoll roll)
+    {
+        if (roll.Stacks.Count == 0 && roll.Items.Count == 0) return;
+        var player = roll.Player;
+        if (player.Instance?.Map is not { } map || map.Area.Hash16 != player.Layout.Hash) return;
+        double factor = 1 + BalanceData.DifficultyQuantityPerPoint
+            * MapAffixDifficulty.Points(map.Mods, Game.MapModsOf(player) ?? map.Mods);
+        if (!(factor > 1)) return;
+        var rng = Random.Shared;
+        for (int i = 0; i < roll.Stacks.Count; i++)
+        {
+            var (item, count) = roll.Stacks[i];
+            roll.Stacks[i] = (item, Scaled(count, factor, rng));
+        }
+        // A single stackable reward (an essence, a scarab, a Stacked Deck) becomes a stack of the scaled count; other
+        // items (uniques, the Sacred Blossom) stay single.
+        for (int i = roll.Items.Count - 1; i >= 0; i--)
+        {
+            string item = roll.Items[i];
+            if (Program.Items.Find(item) is not { } type || !Stackable(type)) continue;
+            roll.Items.RemoveAt(i);
+            roll.Stacks.Add((type.Id, Scaled(1, factor, rng)));
+        }
+    }
+
+    /// <summary>Currency-like rewards and scarabs; not other fragments (the Sacred Blossom stays a single rare drop).</summary>
+    static bool Stackable(ItemCatalog.BaseType type) => type.Class is "StackableCurrency" or "DelveStackableSocketableCurrency"
+        || type.Class == "MapFragment" && type.Id.StartsWith("Metadata/Items/Scarabs/", StringComparison.Ordinal);
+
+    /// <summary>The count times the factor, the fraction rounded at random so the average is exact.</summary>
+    static int Scaled(int count, double factor, Random rng)
+    {
+        double scaled = count * factor;
+        double whole = Math.Floor(scaled);
+        return (int)Math.Min(int.MaxValue, whole + (rng.NextDouble() < scaled - whole ? 1 : 0));
+    }
+}
