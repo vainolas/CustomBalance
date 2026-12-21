@@ -187,6 +187,15 @@ static class BalanceData
     /// (about any rare T16), this More Currency factor, or any divination card bonus (Divination chisels, card scarabs).</summary>
     internal const double JunkCardDifficultyFactor = 3;
     internal const double JunkCardMoreCurrencyFactor = 2;
+    /// <summary>The share of the stock chance kept for the rare "jackpot" drops (owner, December 22): world.db's GlobalRare
+    /// rows (Valdo's Puzzle Box about 1 per 90 T16 maps, Voidborn Reliquary Key about 1 per 200) scale with item quantity,
+    /// so a 2 Risk + Wisps T16 dropped 8-12 boxes. A lower weight keeps them a lucky drop on any map, early ones
+    /// included, while juicier maps still find more.</summary>
+    internal static readonly IReadOnlyDictionary<string, double> JackpotDropShares = new Dictionary<string, double>(StringComparer.Ordinal)
+    {
+        ["Metadata/Items/Currency/CurrencyValdoPuzzleBox"] = 0.1,
+        ["Metadata/Items/MapFragments/VoidbornVaultKey"] = 0.1,
+    };
     internal static readonly MonsterAffixLoot.Bonus DefaultMonsterAffixBonus = new(0.15, 0.30);
 
     // Per-affix increases are additive within a monster.
