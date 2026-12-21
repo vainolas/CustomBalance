@@ -154,17 +154,18 @@ static class MapPantheonConversion
             catalog.Find(CurrencyEffects.ChaosOrb) is not { Supported: true, MaxStack: > 0 })
             return;
 
+        // Item Quantity sizes the pile, as in the old game (owner, December 20): Item Rarity only improves the rarity of
+        // what drops, so it no longer multiplies the payout.
         var stats = Game.PlayerStatValues(player);
-        int playerRarity = (int)Math.Clamp((long)stats.GetValueOrDefault(Stat.BaseItemFoundRarityPlusPct)
-            + stats.GetValueOrDefault(Stat.ItemFoundRarityPlusPct), 0, int.MaxValue);
-        double rarityFactor = 1 + ItemDrops.EffectivePlayerIir(playerRarity) / 100;
+        int playerQuantity = (int)Math.Clamp((long)stats.GetValueOrDefault(Stat.BaseItemFoundQuantityPlusPct)
+            + stats.GetValueOrDefault(Stat.ItemFoundQuantityPlusPct), 0, int.MaxValue);
+        double quantityFactor = 1 + ItemDrops.EffectivePlayerIiq(playerQuantity);
         double areaQuantity = Math.Max(0, 1 + map.Quantity / 100.0);
-        double areaRarity = Math.Max(0, 1 + map.Rarity / 100.0);
         roll.AddTransform(drops =>
         {
             if (roll.Cancel) return;
             // LocalExile 0.8 already applies party currency scaling to the source drops.
-            double multiplier = Math.Sqrt(roll.Quantity * roll.Rarity * conversionCorrection * areaQuantity * areaRarity * currencyFactor) * rarityFactor;
+            double multiplier = Math.Sqrt(roll.Quantity * conversionCorrection * areaQuantity * currencyFactor) * quantityFactor;
             Convert(drops, catalog, uniques, pool, multiplier, Random.Shared);
         });
     }

@@ -256,6 +256,9 @@ Any affix not listed scores 0.10 point.
 - No artificial loot multipliers: map monster drops come only from the quantity and rarity of map and monster modifiers (with Map Affix Difficulty when that setting is on). Currency, card and scarab weights are the game's own.
 - Enables the additional scarab rules listed under **Scarab Changes** when both categories are on.
 
+- The old **increased Quantity of Items found** suffix (of Collecting 4–8%, of Gathering 9–12%, of Hoarding 13–16%, of Amassment 17–20%) rolls again wherever the Item Rarity suffix rolls, tier for tier and as often: tiers 1–2 on rings, amulets, helmets, gloves and boots, tiers 3–4 on rings, amulets and helmets. A new **Item Quantity prefix** (Collector's 6–9%, Gatherer's 10–14%, Hoarder's 15–18%, Amasser's 19–22%) is the quantity twin of the Item Rarity prefix: it rolls where that prefix rolls, at the same levels and weights, and can sit on an item with the rarity prefix and the quantity suffix. Both get ranked series I–V (prefix: 23% at rank I T4 up to 76–88% at rank V T1). Ranked orbs add its series I–V (21% at rank I T4 up to 68–80% at rank V T1).
+- Seven uniques get back the item quantity line they had before the game removed quantity from gear: Thief's Torment (10–16%), Perandus Blazon (6–8%), Sadima's Touch (5–10%) and Goldwyrm (6–10%) in place of the rarity line that replaced it, The Pariah (15% per white socket, in place of rarity per white socket), and Greed's Embrace (10–15%) and Ventor's Gamble (−10% to 10%) on top of their rarity line. Items already found keep their lines; new drops get the restored unique.
+
 ## Encounter Rewards
 
 - Supported chests and encounters can grant extra currency or equipment. Compatible rewards such as Essences, Oils, Expedition artifacts, and splinters can drop in larger stacks. Eligible rewards can also upgrade to a higher tier.
@@ -265,7 +268,7 @@ Any affix not listed scores 0.10 point.
 
 - Allows Pantheon-touched rares to appear earlier in the campaign. In maps they come only from the game's own rare monster modifiers: the Scarab of Divinity no longer adds any.
 - Campaign kills can convert eligible equipment into currency and grant a minimum Chaos Orb reward based on monster level.
-- In maps, eligible drops convert into Chaos and Divine Orbs. The reward responds to quantity, rarity, and More Currency. Protected uniques, quest items, and gold are kept.
+- In maps, eligible drops convert into Chaos and Divine Orbs. The reward responds to the map's and the player's Item Quantity and to More Currency. Item Rarity only improves the rarity of what drops; it does not grow the reward. Protected uniques, quest items, and gold are kept.
 - This category works independently of scarab, gem, and general loot changes.
 
 ## Currency Crafting
