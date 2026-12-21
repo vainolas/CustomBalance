@@ -27,6 +27,13 @@ public sealed class CustomBalanceClient : IClientMod
             (BalanceData.NativeWildwoodWisps + BalanceData.ExtraWildwoodWisps).ToString(CultureInfo.InvariantCulture)),
     ];
 
+    private const string ProliferationChiselId = "Metadata/Items/Currency/CurrencyMapQualityPackSize";
+    /// <summary>Chisel tooltip lines the mod changes: Proliferation boosts league mechanic rewards, not pack size.</summary>
+    private static readonly (string Item, Regex Line, string Value)[] ChiselLines =
+    [
+        (ProliferationChiselId, new(@"\benhancing Pack Size\b", Options), "enhancing League Mechanic rewards"),
+    ];
+
     private static readonly Regex LimitLabel = new(@"^\s*Limit:?\s*$", Options);
     private static readonly Regex SplitLimitValue = new(@"(?<=^\s*(?:<[^<>{}]+>\{)?)\d+(?=\}?\s*$)", Options);
     /// <summary>The scarabs whose map device limit the mod sets, and that limit.</summary>
@@ -55,8 +62,10 @@ public sealed class CustomBalanceClient : IClientMod
         context.TrackDisposable(context.Game.Tooltips.RegisterItemTooltipAugmenter(tooltip =>
         {
             string item = tooltip.Item.MetadataPath;
-            var lines = Array.FindAll(ScarabLines, line => string.Equals(line.Item, item, StringComparison.OrdinalIgnoreCase));
-            if (lines.Length == 0 || !settings.Enabled("scarabs", "breachScarab") ||
+            bool chisel = string.Equals(item, ProliferationChiselId, StringComparison.OrdinalIgnoreCase);
+            var lines = Array.FindAll(chisel ? ChiselLines : ScarabLines,
+                line => string.Equals(line.Item, item, StringComparison.OrdinalIgnoreCase));
+            if (lines.Length == 0 || !(chisel ? settings.Enabled("mapChisels", "mapChisels") : settings.Enabled("scarabs", "breachScarab")) ||
                 context.Game.Ui.WrapControl(tooltip.PopupHandle) is not { } popup)
                 return [];
 
