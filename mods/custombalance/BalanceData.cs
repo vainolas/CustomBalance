@@ -241,12 +241,12 @@ static class BalanceData
     internal const double ProliferationChiselScale = 0.113;
     /// <summary>Each focus mechanic's own reward multiplier, in <see cref="MechanicFocus.Mechanics"/> order (Harvest, Legion,
     /// Essence, Beyond). A quantity scarab (Instability, Legion, Essence: ten encounters each) pays about what ten breaches
-    /// pay in Wombgifts without Breach Atlas passives: about 36 Wombgifts, 2 Divines at owner prices (owner, December 21;
-    /// the owner's Breach passives raise it to about 55). 5.5 times the essences per monster, 0.3 times the splinters and
-    /// emblems Legion's monsters drop (its chests and hoards drop on the ground, out of reach). A Harvest Scarab (high tier
-    /// crops) pays about as much with three times the Lifeforce. Beyond stays at its own rate: on the owner's maps, with
-    /// Beyond Atlas passives, it already paid about 2 Divines a map in tainted currency without any Beyond scarab.</summary>
-    internal static readonly double[] MechanicRewardFactors = [3, 0.3, 5.5, 1];
+    /// pay in Wombgifts without Breach Atlas passives: about 36 Wombgifts, 180 chaos at Allflame mid-league prices
+    /// (poe.ninja, August 14 to September 4: Wombgifts 1-16 chaos, Timeless emblems 4-20 chaos; owner, December 21: never
+    /// end-of-league prices). Legion's monsters drop 2.8 times the splinters and emblems (its chests and hoards drop on the
+    /// ground, out of reach), Essence monsters 2.6 times the essences, a Harvest Scarab's grove (high tier crops) 2.2 times
+    /// the Lifeforce and a Beyond Scarab's demons 1.5 times the tainted currency.</summary>
+    internal static readonly double[] MechanicRewardFactors = [2.2, 2.8, 2.6, 1.5];
     internal const double FocusBonusPerPoint = 0.15, FocusBonusPerPointSquared = 0.02, AtlasStatsPerFocusPoint = 4,
         MaxFocusPoints = 8, MixedChiselBonusPerMechanic = 0.5;
     internal static readonly MonsterAffixLoot.Bonus DefaultMonsterAffixBonus = new(0.15, 0.30);
