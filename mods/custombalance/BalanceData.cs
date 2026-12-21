@@ -206,6 +206,21 @@ static class BalanceData
         ["Metadata/Items/Scarabs/ScarabMercenaries4"] = 0.2,
         ["Metadata/Items/Scarabs/ScarabHarvest2"] = 0.2,
     };
+    /// <summary>Area divination cards' weight in a map's card pick (owner, December 21). The server keeps only about a
+    /// sixth of the card weight in a map's pool (it leaves out every card listed for some area), so a map's own cards
+    /// dropped far too often: 52 The Fortunate in a juiced Dunes, an Apothecary every 3-4 Cage maps without any card
+    /// investment. Without card investment they weigh <see cref="AreaCardBaseFactor"/>; the map's divination card bonus
+    /// (Divination chisels, quality, scarabs, Atlas) raises it toward <see cref="AreaCardMaxFactor"/>, half way at
+    /// <see cref="AreaCardHalfBonus"/>%, so card chisels pay back about 1.1-1.6x on a good card map (Cage, Vaal Pyramid)
+    /// at 25-100 chisels, at 200 chaos a Divine.</summary>
+    internal const double AreaCardBaseFactor = 0.02, AreaCardMaxFactor = 0.4, AreaCardHalfBonus = 200;
+    /// <summary>Further factors on area cards worth far more than their weight suggests (owner, December 21): their maps
+    /// (Tower and The Vinktar Square, Primordial Blocks and Relic Chambers) paid 3-4x the chisels' price.</summary>
+    internal static readonly IReadOnlyDictionary<string, double> AreaCardExtraFactors = new Dictionary<string, double>(StringComparer.Ordinal)
+    {
+        ["Energy Sword"] = 1 / 3.0,
+        ["Reflection of the Heart"] = 1 / 3.0,
+    };
     internal static readonly MonsterAffixLoot.Bonus DefaultMonsterAffixBonus = new(0.15, 0.30);
 
     // Per-affix increases are additive within a monster.
