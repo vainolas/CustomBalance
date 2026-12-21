@@ -30,8 +30,7 @@ static class MechanicLoot
         var player = roll.Player;
         if (player.Instance?.Map is not { } map || map.Area.Hash16 != player.Layout.Hash) return;
         var mods = Game.MapModsOf(player) ?? map.Mods;
-        double difficulty = difficultyLoot
-            ? Math.Max(1, 1 + BalanceData.DifficultyQuantityPerPoint * MapAffixDifficulty.Points(map.Mods, mods)) : 1;
+        double difficulty = difficultyLoot ? BalanceData.MechanicDifficultyFactor(MapAffixDifficulty.Points(map.Mods, mods)) : 1;
         var focus = MechanicFocus.MultipliersOf(player, mods);
         double Factor(string id) => difficulty * (MechanicFocus.MechanicOf(id) is var mechanic and >= 0 ? focus[mechanic] : 1);
         var rng = Random.Shared;
