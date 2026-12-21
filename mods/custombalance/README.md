@@ -208,6 +208,7 @@ Requires **Currency Crafting**. On by default.
   - the scarabs in **Loot Cleanup: scarabs it removes**;
   - the cards in **Loot Cleanup: divination cards it removes** (advanced setting), also from any Divination chisel or divination card scarab: by default the 3.29 tiers a NeverSink strict filter hides (t4c, t5c, t4 and t5), plus Birth of the Three and Blessing of God.
 - Chaos, Alteration, Gemcutter's, Exalted, Divine, Fracturing and other valuable currencies still drop. Ranked orbs (I–V) are separate item types and always drop, as do valuable scarabs and divination cards, maps, quality and special gems, Abyss and Cluster jewels.
+- When the player leaves an area where Loot Cleanup removed drops, the server log gets one line counting them by category (uniques, gems, gear, jewels and tinctures, currencies, scarabs, cards).
 
 ## Craft Item (test tool)
 
