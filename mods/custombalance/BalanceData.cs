@@ -208,9 +208,13 @@ static class BalanceData
     };
     /// <summary>League mechanic focus (owner, December 21): each of the mechanic's scarabs in the Map Device is a point,
     /// and every <see cref="AtlasStatsPerFocusPoint"/> Atlas stats that change it another; each point adds
-    /// <see cref="FocusBonusPerPoint"/> to the mechanic's own rewards, up to <see cref="MaxFocusPoints"/> points. The points
-    /// also share the Maven's Chisels of Proliferation's bonus between the focused mechanics.</summary>
-    internal const double FocusBonusPerPoint = 0.25, AtlasStatsPerFocusPoint = 4, MaxFocusPoints = 8;
+    /// <see cref="FocusBonusPerPoint"/> plus <see cref="FocusBonusPerPointSquared"/> times its points to the mechanic's own
+    /// rewards (×1.38 at 2 points, ×2.62 at 6, ×3.48 at 8), up to <see cref="MaxFocusPoints"/> points. The points also share
+    /// the Maven's Chisels of Proliferation's bonus between the focused mechanics, and that bonus grows by
+    /// <see cref="MixedChiselBonusPerMechanic"/> for each focused mechanic past the first (owner: a mix of both, one
+    /// mechanic gives more of it, several give more in total).</summary>
+    internal const double FocusBonusPerPoint = 0.15, FocusBonusPerPointSquared = 0.02, AtlasStatsPerFocusPoint = 4,
+        MaxFocusPoints = 8, MixedChiselBonusPerMechanic = 0.5;
     internal static readonly MonsterAffixLoot.Bonus DefaultMonsterAffixBonus = new(0.15, 0.30);
 
     // Per-affix increases are additive within a monster.

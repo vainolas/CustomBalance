@@ -76,10 +76,15 @@ static class MechanicFocus
                     points[i] += 1.0 / BalanceData.AtlasStatsPerFocusPoint;
         }
         double total = points.Sum();
+        // Several mechanics on one map share a larger chisel bonus, so mixing pays in total while one mechanic's own
+        // rewards grow fastest when it alone is focused (its later points are worth more).
+        int mixed = points.Count(p => p >= 1);
+        chiselBonus *= 1 + BalanceData.MixedChiselBonusPerMechanic * Math.Max(0, mixed - 1);
         var multipliers = new double[Mechanics.Length];
         for (int i = 0; i < Mechanics.Length; i++)
         {
-            double focus = 1 + BalanceData.FocusBonusPerPoint * Math.Min(points[i], BalanceData.MaxFocusPoints);
+            double p = Math.Min(points[i], BalanceData.MaxFocusPoints);
+            double focus = 1 + BalanceData.FocusBonusPerPoint * p + BalanceData.FocusBonusPerPointSquared * p * p;
             double chisels = total > 0 ? 1 + chiselBonus / 100 * points[i] / total : 1;
             multipliers[i] = focus * chisels;
         }
