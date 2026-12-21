@@ -179,6 +179,12 @@ static class BalanceData
     /// six-affix T16 scores about 8.3 (×6), with 2 Risk about 22 (×14). It adds no rarity (owner, December 21): rarity
     /// comes from the map's own affixes, the character and Procurement chisels. Encounter chests keep the saturating <see cref="MaxMapDifficultyFactor"/> factors.</summary>
     internal const double DifficultyQuantityPerPoint = 0.6;
+    /// <summary>League mechanic rewards follow the map's difficulty more slowly than its item quantity: the square root of
+    /// the quantity factor, at most <see cref="MaxMechanicDifficultyFactor"/> (owner, December 21: two Risk scarabs scaled
+    /// Beyond's tainted currency fourteen times, about 30 Divine Orbs a map). Two Risk scarabs now give about ×3.</summary>
+    internal const double MaxMechanicDifficultyFactor = 3;
+    internal static double MechanicDifficultyFactor(double points) =>
+        System.Math.Min(MaxMechanicDifficultyFactor, System.Math.Sqrt(System.Math.Max(1, 1 + DifficultyQuantityPerPoint * points)));
     /// <summary>The difficulty quantity factor from which Loot Cleanup runs (owner, December 20): a 2 Risk + Wisps T16
     /// (about ×14) dropped 10,000 items, mostly gear; about ×8 means at least one Risk scarab or very deadly affixes, so a
     /// plain six-affix T16 (about ×6) keeps all its drops.</summary>

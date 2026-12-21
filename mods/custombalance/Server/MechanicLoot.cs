@@ -26,8 +26,8 @@ static class MechanicLoot
         if (roll.Stacks.Count == 0 && roll.Items.Count == 0) return;
         var player = roll.Player;
         if (player.Instance?.Map is not { } map || map.Area.Hash16 != player.Layout.Hash) return;
-        double factor = 1 + BalanceData.DifficultyQuantityPerPoint
-            * MapAffixDifficulty.Points(map.Mods, Game.MapModsOf(player) ?? map.Mods);
+        double factor = BalanceData.MechanicDifficultyFactor(
+            MapAffixDifficulty.Points(map.Mods, Game.MapModsOf(player) ?? map.Mods));
         if (!(factor > 1)) return;
         var rng = Random.Shared;
         for (int i = 0; i < roll.Stacks.Count; i++)
