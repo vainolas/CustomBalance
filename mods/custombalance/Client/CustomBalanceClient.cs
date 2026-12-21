@@ -51,6 +51,7 @@ public sealed class CustomBalanceClient : IClientMod
         RankedShopClient.Register(context, () =>
             settings.Enabled("advancedCrafting", "advancedCrafting") && settings.Enabled("rankedShop", "rankedShop"));
         MapChiselPreview.Register(context);
+        CombinedScarabTooltips.Register(context, () => settings.Enabled("scarabs", "breachScarab"));
         BalanceTooltips.Register(context, () => settings.Enabled("gems", "penanceBrand"));
         context.TrackDisposable(context.Game.Tooltips.RegisterItemTooltipAugmenter(tooltip =>
         {

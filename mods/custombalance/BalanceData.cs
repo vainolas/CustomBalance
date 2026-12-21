@@ -52,6 +52,19 @@ static class BalanceData
         ("ScarabTormentNew4", Stat.Map25PctChanceForRareMonstersToBePossessedUpToXTimes, 1),
         ("ScarabDivinationCardsNew2", Stat.MapDivinationCardDropChancePlusPct, 100),
     ];
+    /// <summary>Combined mechanic scarabs (owner, December 21): a scarab may do several things, rarer the more it pays. The
+    /// Harvest Scarab's grove always grows high tier crops (Cornucopia's old effect). The Harvest Scarab of Cornucopia
+    /// is a whole Harvest in one slot: the grove, high tier crops and doubled Lifeforce. The Beyond Scarab of
+    /// Resurgence opens Beyond itself, so it no longer needs the Beyond Scarab beside it.</summary>
+    internal static readonly IReadOnlyList<(string Scarab, uint Stat, int Bonus)> CombinedScarabStats =
+    [
+        ("ScarabHarvest1", Stat.MapHarvestAlwaysHighTierSeeds, 1),
+        ("ScarabHarvest3", Stat.MapHarvestLeague, 1),
+        ("ScarabHarvest3", Stat.MapChanceForAreaPctToContainHarvest, 100),
+        ("ScarabHarvest3", Stat.MapExtraContentWeighting, 1),
+        ("ScarabHarvest3", Stat.MapHarvestDoubleLifeforceDropped, 1),
+        ("ScarabBeyond4", Stat.MapBeyondRules, 1),
+    ];
     internal const int LegionEmblemChanceBonus = 30;
     internal const int LegionSplinterDuplicationBonus = 20;
 
@@ -211,6 +224,9 @@ static class BalanceData
     {
         ["Metadata/Items/Scarabs/ScarabMercenaries4"] = 0.2,
         ["Metadata/Items/Scarabs/ScarabHarvest2"] = 0.2,
+        // Combined scarabs pay about two quantity scarabs' worth in one slot, so they are rarer (owner, December 21).
+        ["Metadata/Items/Scarabs/ScarabHarvest3"] = 0.3,
+        ["Metadata/Items/Scarabs/ScarabBeyond4"] = 0.3,
     };
     /// <summary>League mechanic focus (owner, December 21): each of the mechanic's scarabs in the Map Device is a point,
     /// and every <see cref="AtlasStatsPerFocusPoint"/> Atlas stats that change it another; each point adds
@@ -226,9 +242,9 @@ static class BalanceData
     /// <summary>Each focus mechanic's own reward multiplier, in <see cref="MechanicFocus.Mechanics"/> order (Harvest, Legion,
     /// Essence, Beyond). A quantity scarab (Instability, Legion, Essence: ten encounters each) pays about what ten breaches
     /// pay in Wombgifts, about 3 Divines at owner prices (owner, December 21): eight times the essences per monster, half
-    /// the splinters and emblems Legion's monsters drop (its chests and hoards drop on the ground, out of reach), more
-    /// Lifeforce.</summary>
-    internal static readonly double[] MechanicRewardFactors = [1.5, 0.5, 8, 1];
+    /// the splinters and emblems Legion's monsters drop (its chests and hoards drop on the ground, out of reach). A Harvest Scarab
+    /// (high tier crops) and a Beyond Scarab pay about as much with four times the Lifeforce and twice the tainted currency.</summary>
+    internal static readonly double[] MechanicRewardFactors = [4, 0.5, 8, 2];
     internal const double FocusBonusPerPoint = 0.15, FocusBonusPerPointSquared = 0.02, AtlasStatsPerFocusPoint = 4,
         MaxFocusPoints = 8, MixedChiselBonusPerMechanic = 0.5;
     internal static readonly MonsterAffixLoot.Bonus DefaultMonsterAffixBonus = new(0.15, 0.30);

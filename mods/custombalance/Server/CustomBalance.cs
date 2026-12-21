@@ -10,6 +10,7 @@ public sealed class CustomBalance : IMod
         {
             BreachScarab.Register(mod);
             AnarchyScarab.Register(mod);
+            CombinedScarabs.Register(mod);
         }
         if (settings.MapChisels) AvariceScaling.Register(mod);
         if (settings.Scarabs) RiskScarab.Register(mod, settings.MapChisels);
