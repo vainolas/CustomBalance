@@ -225,10 +225,11 @@ static class BalanceData
     internal const double ProliferationChiselScale = 0.113;
     /// <summary>Each focus mechanic's own reward multiplier, in <see cref="MechanicFocus.Mechanics"/> order (Harvest, Legion,
     /// Essence, Beyond). A quantity scarab (Instability, Legion, Essence: ten encounters each) pays about what ten breaches
-    /// pay in Wombgifts, about 3 Divines at owner prices (owner, December 21): eight times the essences per monster, half
-    /// the splinters and emblems Legion's monsters drop (its chests and hoards drop on the ground, out of reach), more
+    /// pay in Wombgifts without Breach Atlas passives: about 36 Wombgifts, 2 Divines at owner prices (owner, December 21;
+    /// the owner's Breach passives raise it to about 55). 5.5 times the essences per monster, 0.3 times the splinters and
+    /// emblems Legion's monsters drop (its chests and hoards drop on the ground, out of reach), more
     /// Lifeforce.</summary>
-    internal static readonly double[] MechanicRewardFactors = [1.5, 0.5, 8, 1];
+    internal static readonly double[] MechanicRewardFactors = [1.5, 0.3, 5.5, 1];
     internal const double FocusBonusPerPoint = 0.15, FocusBonusPerPointSquared = 0.02, AtlasStatsPerFocusPoint = 4,
         MaxFocusPoints = 8, MixedChiselBonusPerMechanic = 0.5;
     internal static readonly MonsterAffixLoot.Bonus DefaultMonsterAffixBonus = new(0.15, 0.30);
