@@ -28,19 +28,23 @@ static class MapAndMonsterLoot
         }
 
         var effective = Game.MapModsOf(player) ?? map.Mods;
+        double difficultyQuantity = 1;
         if (settings.AffixLoot)
         {
-            var (difficulty, risk) = MapAffixDifficulty.Factors(map.Mods, effective);
-            double challenge = difficulty * risk;
-            roll.Quantity *= challenge;
-            roll.Rarity *= 1 + (challenge - 1) * BalanceData.MapDifficultyRarityShare;
+            double bonus = BalanceData.DifficultyQuantityPerPoint * MapAffixDifficulty.Points(map.Mods, effective);
+            difficultyQuantity = 1 + bonus;
+            // Quantity only (owner, December 21): difficulty rarity made 8-50 uniques on unchiselled T16s; rarity comes
+            // from the map's own affixes, the character and Procurement chisels.
+            roll.Quantity *= difficultyQuantity;
         }
         if (settings.Scarabs && settings.MapLoot)
             OtherScarabEffects.ApplyDrops(roll, map.Mods, monster);
         double conversionCorrection = settings.AffixLoot && monster is not null
             ? MonsterAffixLoot.Apply(roll, monster) : 1;
+        // The converted drops already hold the difficulty's quantity: the payout's own quantity factor leaves it out
+        // (December 21: one Brine King-touched rare on a 2 Risk map paid 122 Divine Orbs).
         if (touched)
-            PantheonLoot.ApplyConversion(roll, effective, conversionCorrection);
+            PantheonLoot.ApplyConversion(roll, effective, conversionCorrection / difficultyQuantity);
     }
 }
 
@@ -49,6 +53,50 @@ static class MapAffixDifficulty
     sealed record Difficulty(double Map, double Risk);
     static readonly ConditionalWeakTable<MapMods, ConditionalWeakTable<MapMods, Difficulty>> MapDifficulties = new();
 
+    sealed record StockPoints(double Value);
+    static readonly ConditionalWeakTable<MapMods, ConditionalWeakTable<MapMods, StockPoints>> MapPoints = new();
+
+    /// <summary>The map's difficulty points for monster loot (<see cref="BalanceData.DifficultyQuantityPerPoint"/>): each
+    /// explicit affix and each Risk modifier scores its weight plus the magnitude of its stock values (a Risk modifier's
+    /// rolled values are not kept, so its range's middle), never the values the chisels scaled.</summary>
+    internal static double Points(MapMods source, MapMods effective) =>
+        MapPoints.GetOrCreateValue(source).GetValue(effective, current => new(CalculatePoints(source, current))).Value;
+
+    static double CalculatePoints(MapMods source, MapMods effective)
+    {
+        double points = source.ExplicitMods.Sum(affix => AffixPoints(affix.Select(entry => (entry.Key, (double)entry.Value))));
+        int riskAffixes = 0;
+        foreach (string flag in source.ContentFlags)
+        {
+            if (!flag.StartsWith(BalanceData.RiskAffixPrefix, StringComparison.Ordinal) ||
+                !ushort.TryParse(flag.AsSpan(BalanceData.RiskAffixPrefix.Length), System.Globalization.NumberStyles.None,
+                    System.Globalization.CultureInfo.InvariantCulture, out ushort hash))
+                continue;
+
+            riskAffixes++;
+            points += Program.Items.Mods.ByHash(hash) is { } mod
+                ? AffixPoints(Enumerable.Range(0, mod.Stats.Count)
+                    .Select(i => (mod.Stats[i].Id, (mod.RangeAt(i).Min + mod.RangeAt(i).Max) / 2.0)))
+                : BalanceData.DefaultMapAffixWeight;
+        }
+        // Maps opened before Risk stored its affix IDs still get a weight for those mods.
+        points += BalanceData.DefaultMapAffixWeight * Math.Max(0, effective.Get(Stat.MapNumberOfAdditionalMods) - riskAffixes);
+        return points;
+    }
+
+    static double AffixPoints(IEnumerable<(uint Stat, double Value)> stats)
+    {
+        double weight = BalanceData.DefaultMapAffixWeight, magnitude = 0;
+        foreach (var (stat, value) in stats)
+        {
+            if (!BalanceData.MapAffixes.TryGetValue(stat, out var danger)) continue;
+            weight = Math.Max(weight, danger.Weight);
+            magnitude += danger.Magnitude((int)Math.Round(value));
+        }
+        return weight + magnitude;
+    }
+
+    /// <summary>The saturating map and Risk factors encounter chests use (<c>EncounterLoot</c>).</summary>
     internal static (double Map, double Risk) Factors(MapMods source, MapMods effective)
     {
         var result = MapDifficulties.GetOrCreateValue(source)
