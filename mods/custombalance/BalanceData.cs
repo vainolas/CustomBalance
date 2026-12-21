@@ -246,10 +246,12 @@ static class BalanceData
     /// (poe.ninja, August 14 to September 4; owner, December 21: never end-of-league prices). At those prices a Legion
     /// encounter's splinters and emblems are worth about 1 chaos (emblems 1.3-10 chaos), an Imprisoned Monster's two
     /// essences about 1.5 chaos (Wailing to Shrieking, 0.4-2 chaos each), a high tier grove's Lifeforce about 50 chaos and a
-    /// Beyond Scarab's demons about 56 chaos of tainted currency. So Legion's monsters drop 22 times the splinters and
-    /// emblems (its chests and hoards drop on the ground, out of reach), Essence monsters 12 times the essences, Harvest
-    /// 3.5 times the Lifeforce and Beyond demons 3 times the tainted currency.</summary>
-    internal static readonly double[] MechanicRewardFactors = [3.5, 22, 12, 3];
+    /// Beyond Scarab's demons about 56 chaos of tainted currency. So Essence monsters drop 12 times the essences, Harvest
+    /// 3.5 times the Lifeforce and Beyond demons 3 times the tainted currency. Legion's monsters drop 3 times the splinters
+    /// and emblems (its chests and hoards drop on the ground, out of reach): about nine emblems' worth of splinters and two
+    /// whole emblems a scarab. More would rain emblems (owner, December 21: not 40 emblems from worthless splinters); its
+    /// many rare monsters already pay in ordinary loot.</summary>
+    internal static readonly double[] MechanicRewardFactors = [3.5, 3, 12, 3];
     internal const double FocusBonusPerPoint = 0.15, FocusBonusPerPointSquared = 0.02, AtlasStatsPerFocusPoint = 4,
         MaxFocusPoints = 8, MixedChiselBonusPerMechanic = 0.5;
     internal static readonly MonsterAffixLoot.Bonus DefaultMonsterAffixBonus = new(0.15, 0.30);
