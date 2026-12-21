@@ -359868,6 +359868,60 @@
           }
         },
         {
+          "key": "HeadhuntersTrophy",
+          "cloneFromId": "GainRareMonsterModsOnKillUniqueBelt7_",
+          "fields": {
+            "Id": "CustomBalanceHeadhuntersTrophy",
+            "Name": "Headhunter's Trophy",
+            "HASH16": 61180,
+            "StatsKey1": 1939,
+            "Stat1Min": 20000,
+            "Stat1Max": 20000,
+            "SpawnWeight_TagsKeys": [],
+            "SpawnWeight_Values": []
+          }
+        },
+        {
+          "key": "MagebloodsElixirs",
+          "cloneFromId": "MagicUtilityFlasksAlwaysApplyUnique__1",
+          "fields": {
+            "Id": "CustomBalanceMagebloodsElixirs",
+            "Name": "Mageblood's Elixirs",
+            "HASH16": 61201,
+            "StatsKey1": 14937,
+            "Stat1Min": 4,
+            "Stat1Max": 4,
+            "StatsKey2": 14938,
+            "Stat2Min": 1,
+            "Stat2Max": 1,
+            "StatsKey3": 14939,
+            "Stat3Min": 1,
+            "Stat3Max": 1,
+            "SpawnWeight_TagsKeys": [],
+            "SpawnWeight_Values": []
+          }
+        },
+        {
+          "key": "BiscosFortune",
+          "cloneFromId": "SimulatedRampageDexInt6",
+          "fields": {
+            "Id": "CustomBalanceBiscosFortune",
+            "Name": "Bisco's Fortune",
+            "HASH16": 61204,
+            "StatsKey1": 2438,
+            "Stat1Min": 1,
+            "Stat1Max": 1,
+            "StatsKey2": 5453,
+            "Stat2Min": 15,
+            "Stat2Max": 15,
+            "StatsKey3": 153,
+            "Stat3Min": 5,
+            "Stat3Max": 5,
+            "SpawnWeight_TagsKeys": [],
+            "SpawnWeight_Values": []
+          }
+        },
+        {
           "key": "cb2_CustomBalanceJunMasterVeiledReduceGlobalFlatManaCostChannelling__Transcendent4",
           "cloneFromId": "JunMasterVeiledReduceGlobalFlatManaCostChannelling_",
           "fields": {
