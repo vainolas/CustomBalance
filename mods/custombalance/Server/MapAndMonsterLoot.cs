@@ -13,8 +13,6 @@ static class MapAndMonsterLoot
 
     static void ImproveMonsterDrops(DropRoll roll, CustomBalanceSettings settings)
     {
-        if (!(settings.PantheonTouched || settings.AffixLoot || settings.MapLoot)) return;
-
         var player = roll.Player;
         var monster = player.Area.Monsters.GetValueOrDefault(roll.Monster.ObjectId)
             ?? player.Area.DormantMonsters.GetValueOrDefault(roll.Monster.ObjectId);
@@ -162,7 +160,6 @@ static class MapAffixDifficulty
 static class CurrencyWeights
 {
     internal static IReadOnlyDictionary<string, double> NativeWeights => BalanceData.NativeCurrencyWeights;
-
 
     internal static bool IsNative(ItemCatalog.BaseType type) => NativeWeights.ContainsKey(type.Id);
 
