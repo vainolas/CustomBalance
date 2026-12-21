@@ -46,13 +46,10 @@ static class LeagueEncounterRewards
         if (Count("ScarabStrongboxNew1") > 0)
             foreach (var (stat, bonus, withContainment) in BalanceData.AmbushScarabStats)
                 if (withContainment || Count("ScarabStrongboxNew4") == 0) Add(stat, bonus);
-        // Abyss: more pits, every arm magic and more rares in each wave, and no Abyssal Depths (owner, December 22: the pits'
-        // monsters are the money, the Depths pay little). Pits per scarab; the per-pit bonuses once, so value stays linear.
-        if (Count("ScarabAbyssNew1") is var abyss and > 0)
-        {
-            Add(Stat.MapAbyssNumAdditionalPits, BalanceData.AbyssPitsPerScarab * abyss);
+        // Abyss: every arm magic, more rares in each wave and no Abyssal Depths (owner, December 22: the Abysses' monsters are
+        // the money, the Depths pay little). The number of Abysses stays the game's: more scarabs and Atlas passives.
+        if (Count("ScarabAbyssNew1") > 0)
             foreach (var (stat, bonus) in BalanceData.AbyssScarabStats) Add(stat, bonus);
-        }
         // Bestiary: more red beasts, so a valuable craft beast turns up more often (owner, December 22).
         if (Count("ScarabBeastsNew1") > 0)
         {

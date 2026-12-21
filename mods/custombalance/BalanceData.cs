@@ -455,18 +455,20 @@ static class BalanceData
         (Stat.MapStrongboxesMapsAreDuplicated, 1, false),
         (Stat.MapStrongboxesGemsAreDuplicated, 1, false),
     ];
-    /// <summary>Abyss Scarab: extra pits per scarab (one scarab: 3 pits), and once per map every arm magic, 12 more rares in
-    /// each pit's wave and no Abyssal Depths. A pit then holds about 25 magic monsters, 10 normal and 13 rares.</summary>
-    internal const int AbyssPitsPerScarab = 2;
+    /// <summary>Abyss Scarab, once per map: every arm magic, 12 more rares in each Abyss's wave and no Abyssal Depths. An Abyss
+    /// then holds about 25 magic monsters, 10 normal and 13 rares. The number of Abysses stays the game's (owner, December 22:
+    /// many Abysses must come from investment): n Abyss Scarabs give 2n-1 (1, 3, 5, 7, 9 with the limit of 5), plus the Atlas
+    /// passives' extra pit chances.</summary>
     internal static readonly IReadOnlyList<(uint Stat, int Bonus)> AbyssScarabStats =
     [
         (Stat.MapAbyssNumAdditionalRareMonsters, 12),
         (Stat.MapAbyssPctChancePathSpawnsAtLeastMagicMonsters, 100),
         (Stat.MapAbyssDepthsChancePlusPct, -100),
     ];
-    /// <summary>Abyss monsters' item quantity, gear kept as it was: a pit's ordinary drops (about 10 chaos) become about 60,
-    /// three pits about 180.</summary>
-    internal const double AbyssMonsterQuantity = 6;
+    /// <summary>Abyss monsters' item quantity, gear kept as it was: an Abyss's ordinary drops (about 10 chaos at T16) become
+    /// about 120. One scarab (1 Abyss) about 120 chaos, two (3 Abysses) about 360 like two Breach Scarabs of Instability, five
+    /// (9 Abysses) about 1,080.</summary>
+    internal const double AbyssMonsterQuantity = 12;
     /// <summary>Incursion Scarab: every room's monsters magic (Champions' 35% made certain) and 15% larger packs: about 190
     /// magic monsters a room, about 120 chaos for three rooms at area 83.</summary>
     internal static readonly IReadOnlyList<(uint Stat, int Bonus)> IncursionScarabStats =
