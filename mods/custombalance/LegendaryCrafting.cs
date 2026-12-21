@@ -62,6 +62,14 @@ internal static class LegendaryCrafting
     internal const ushort SpiritStrikesTwoHandHash = 61122;
     internal const int Haste = 25;
     internal const ushort EchoingArcanaHash = 61117;
+    // Belts (owner request, December 22): the Headhunter, Mageblood and Bisco's Leash effects, with their stock stats.
+    internal const ushort HeadhuntersTrophyHash = 61180;
+    internal const ushort MagebloodsElixirsHash = 61201;
+    internal const ushort BiscosFortuneHash = 61204;
+    internal const int HeadhunterSeconds = 20;
+    internal const int MagebloodFlasks = 4;
+    internal const int BiscoRampageKills = 15;
+    internal const int BiscoQuantity = 5;
 
     static readonly string[] OneHandMelee =
         ["Claw", "Dagger", "One Hand Sword", "Thrusting One Hand Sword", "One Hand Axe", "One Hand Mace"];
@@ -91,19 +99,26 @@ internal static class LegendaryCrafting
         new(EchoingArcanaHash, "Echoing Arcana", "Spells Repeat an additional Time", Casters),
         new(CataclysmHash, "Cataclysm",
             $"Enemies you Kill have a {CataclysmChance}% chance to Explode for a quarter of their Life as Chaos", Casters),
+        new(HeadhuntersTrophyHash, "Headhunter's Trophy",
+            $"Kill a Rare monster to gain its Modifiers for {HeadhunterSeconds} seconds", ["Belt"]),
+        new(MagebloodsElixirsHash, "Mageblood's Elixirs",
+            $"Leftmost {MagebloodFlasks} Magic Utility Flasks always apply; they cannot be used", ["Belt"]),
+        new(BiscosFortuneHash, "Bisco's Fortune",
+            $"Rampage; 1% Item Rarity per {BiscoRampageKills} Rampage Kills; {BiscoQuantity}% Item Quantity", ["Belt"]),
     ];
 
     internal static bool IsCompatible(string? itemClass, ushort hash) =>
         itemClass is not null && System.Array.Exists(Offers, offer => offer.Hash == hash && System.Array.IndexOf(offer.Classes, itemClass) >= 0);
 
 #if !CUSTOMBALANCE_CLIENT
-    // An optional second stat (StatId2, Value2) follows the first in the mod row, in the same order as the client's Mods row.
+    // Optional second and third stats follow the first in the mod row, in the same order as the client's Mods row.
     readonly record struct Imprint(string Id, string Name, ushort Hash, string Template, uint StatId, int Value,
-        uint StatId2 = 0, int Value2 = 0)
+        uint StatId2 = 0, int Value2 = 0, uint StatId3 = 0, int Value3 = 0)
     {
-        internal ModCatalog.ModStat[] Stats => StatId2 == 0 ? [new(StatId, Value, Value)]
-            : [new(StatId, Value, Value), new(StatId2, Value2, Value2)];
-        internal int[] Values => StatId2 == 0 ? [Value] : [Value, Value2];
+        (uint Stat, int Value)[] Pairs => new[] { (StatId, Value), (StatId2, Value2), (StatId3, Value3) }
+            .Where(pair => pair.Item1 != 0).ToArray();
+        internal ModCatalog.ModStat[] Stats => [.. Pairs.Select(pair => new ModCatalog.ModStat(pair.Stat, pair.Value, pair.Value))];
+        internal int[] Values => [.. Pairs.Select(pair => pair.Value)];
     }
 
     // Every legendary implicit the server knows: the offered ones and the retired ones, kept so items that already
@@ -153,6 +168,15 @@ internal static class LegendaryCrafting
         new("EchoingArcana", "Echoing Arcana", EchoingArcanaHash, "VillageReturningProjectiles", Stat.SkillRepeatCount, 1),
         new("Cataclysm", "Cataclysm", CataclysmHash, "ExplodeOnKillChaosUnique__1",
             Stat.ExplodeEnemiesFor25PctLifeAsChaosOnKillChancePct, CataclysmChance),
+        // Belts: the server already runs these stock stats (StolenMods, Mageblood, Rampage) from any worn item.
+        new("HeadhuntersTrophy", "Headhunter's Trophy", HeadhuntersTrophyHash, "GainRareMonsterModsOnKillUniqueBelt7_",
+            Stat.GainRareMonsterModsOnKillMs, HeadhunterSeconds * 1000),
+        new("MagebloodsElixirs", "Mageblood's Elixirs", MagebloodsElixirsHash, "MagicUtilityFlasksAlwaysApplyUnique__1",
+            Stat.NumMagicUtilityFlasksAlwaysApply, MagebloodFlasks, Stat.MagicUtilityFlasksCannotBeUsed, 1,
+            Stat.MagicUtilityFlasksCannotBeRemoved, 1),
+        new("BiscosFortune", "Bisco's Fortune", BiscosFortuneHash, "SimulatedRampageDexInt6",
+            Stat.PlayerGainRampageStacks, 1, Stat.ItemFoundRarityPlus1PctPerXRampageStacks, BiscoRampageKills,
+            Stat.BaseItemFoundQuantityPlusPct, BiscoQuantity),
         // Retired on December 18 (second pass, too weak for the price); kept so items that carry them still load.
         new("ArcaneBarrage", "Arcane Barrage", ArcaneBarrageHash, "AdditionalProjectilesUnique__1__",
             Stat.NumberOfAdditionalProjectiles, 2),
