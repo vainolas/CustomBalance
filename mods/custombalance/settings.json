@@ -619,6 +619,7 @@
         "Domination Scarab",
         "Domination Scarab of Apparitions",
         "Domination Scarab of Evolution",
+        "Essence Scarab",
         "Essence Scarab of Adaptation",
         "Essence Scarab of Ascent",
         "Essence Scarab of Stability",
@@ -641,6 +642,7 @@
         "Kalguuran Scarab",
         "Kalguuran Scarab of Enriching",
         "Kalguuran Scarab of Guarded Riches",
+        "Legion Scarab",
         "Legion Scarab of Officers",
         "Legion Scarab of Treasures",
         "Ritual Scarab of Abundance",
@@ -670,7 +672,7 @@
         "Ultimatum Scarab of Inscription"
       ],
       "label": "Loot Cleanup: scarabs it removes",
-      "description": "Scarabs and Allflame Embers removed by Loot Cleanup, by exact name. The default is the 3.29 tiers a NeverSink strict filter hides (below tier 2), except the Breach Scarab of Instability, Legion Scarab and Essence Scarab.",
+      "description": "Scarabs and Allflame Embers removed by Loot Cleanup, by exact name. The default is the 3.29 tiers a NeverSink strict filter hides (below tier 2), except Breach Scarab of Instability.",
       "when": {
         "lootCleanup": true
       },
