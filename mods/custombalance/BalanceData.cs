@@ -231,6 +231,12 @@ static class BalanceData
         // Abyss Scarab of Descending always opens the Abyssal Depths (about 100 chaos: a Divine Orb two times in three, four
         // scarabs) for 1 chaos on the market, and dropped in 0.56% of scarabs: now about 0.08%, like the other ~100 chaos ones.
         ["Metadata/Items/Scarabs/ScarabAbyssNew3"] = 0.15,
+        // With the Abyss Scarab's three pits and its monsters' larger drops, each crystal (+100% quantity for later Abyss
+        // monsters) is worth far more: Crystals drops at 0.2 of its weight. The Bestiary Scarab's missions are all red beasts:
+        // Herd's five more red beasts (about 85 chaos of crafts) and Duplicating's copies (about 175) are rarer too.
+        ["Metadata/Items/Scarabs/ScarabAbyssNew4"] = 0.2,
+        ["Metadata/Items/Scarabs/ScarabBeastsNew2"] = 0.15,
+        ["Metadata/Items/Scarabs/ScarabBeastsNew3"] = 0.15,
     };
     /// <summary>League mechanic focus (owner, December 21): each of the mechanic's scarabs in the Map Device is a point,
     /// and every <see cref="AtlasStatsPerFocusPoint"/> Atlas stats that change it another; each point adds
