@@ -224,9 +224,10 @@ static class BalanceData
     {
         ["Metadata/Items/Scarabs/ScarabMercenaries4"] = 0.2,
         ["Metadata/Items/Scarabs/ScarabHarvest2"] = 0.2,
-        // Combined scarabs pay about two quantity scarabs' worth in one slot, so they are rarer (owner, December 21).
-        ["Metadata/Items/Scarabs/ScarabHarvest3"] = 0.3,
-        ["Metadata/Items/Scarabs/ScarabBeyond4"] = 0.3,
+        // Combined scarabs pay two to three mechanic scarabs' worth in one slot, so they drop about as rarely as the
+        // game's 50 chaos scarabs, about 0.06% of scarab drops (owner, December 21: the more a scarab pays, the rarer).
+        // Cornucopia (0.064%) is already there; Resurgence (0.6%) drops a tenth as often.
+        ["Metadata/Items/Scarabs/ScarabBeyond4"] = 0.1,
     };
     /// <summary>League mechanic focus (owner, December 21): each of the mechanic's scarabs in the Map Device is a point,
     /// and every <see cref="AtlasStatsPerFocusPoint"/> Atlas stats that change it another; each point adds
@@ -240,13 +241,15 @@ static class BalanceData
     /// two Risk and Beyond from the Atlas (about 6 Divine Orbs of tainted currency) return about 1.3 times their cost.</summary>
     internal const double ProliferationChiselScale = 0.113;
     /// <summary>Each focus mechanic's own reward multiplier, in <see cref="MechanicFocus.Mechanics"/> order (Harvest, Legion,
-    /// Essence, Beyond). A quantity scarab (Instability, Legion, Essence: ten encounters each) pays about what ten breaches
-    /// pay in Wombgifts without Breach Atlas passives: about 36 Wombgifts, 180 chaos at Allflame mid-league prices
-    /// (poe.ninja, August 14 to September 4: Wombgifts 1-16 chaos, Timeless emblems 4-20 chaos; owner, December 21: never
-    /// end-of-league prices). Legion's monsters drop 2.8 times the splinters and emblems (its chests and hoards drop on the
-    /// ground, out of reach), Essence monsters 2.6 times the essences, a Harvest Scarab's grove (high tier crops) 2.2 times
-    /// the Lifeforce and a Beyond Scarab's demons 1.5 times the tainted currency.</summary>
-    internal static readonly double[] MechanicRewardFactors = [2.2, 2.8, 2.6, 1.5];
+    /// Essence, Beyond). A mechanic scarab pays about what the ten breaches of a Breach Scarab of Instability pay in
+    /// Wombgifts without Breach Atlas passives: about 36 Wombgifts, 180 chaos at Allflame mid-league exchange prices
+    /// (poe.ninja, August 14 to September 4; owner, December 21: never end-of-league prices). At those prices a Legion
+    /// encounter's splinters and emblems are worth about 1 chaos (emblems 1.3-10 chaos), an Imprisoned Monster's two
+    /// essences about 1.5 chaos (Wailing to Shrieking, 0.4-2 chaos each), a high tier grove's Lifeforce about 50 chaos and a
+    /// Beyond Scarab's demons about 56 chaos of tainted currency. So Legion's monsters drop 22 times the splinters and
+    /// emblems (its chests and hoards drop on the ground, out of reach), Essence monsters 12 times the essences, Harvest
+    /// 3.5 times the Lifeforce and Beyond demons 3 times the tainted currency.</summary>
+    internal static readonly double[] MechanicRewardFactors = [3.5, 22, 12, 3];
     internal const double FocusBonusPerPoint = 0.15, FocusBonusPerPointSquared = 0.02, AtlasStatsPerFocusPoint = 4,
         MaxFocusPoints = 8, MixedChiselBonusPerMechanic = 0.5;
     internal static readonly MonsterAffixLoot.Bonus DefaultMonsterAffixBonus = new(0.15, 0.30);
