@@ -438,6 +438,10 @@ static class BalanceData
     internal const double EncounterUpgradeChanceCap = 0.35;
     internal const double EncounterUpgradeChanceFactor = 0.20;
     internal const double EncounterPlayerRarityHalfScore = 400;
+    /// <summary>Player Item Quantity sizes encounter rewards, Item Rarity only upgrades them (owner, December 21):
+    /// quantity / (half score + quantity) of <see cref="EncounterPlayerQuantityShare"/>. Players have far less quantity than
+    /// rarity, so +60% quantity gives what +400% rarity gave before.</summary>
+    internal const double EncounterPlayerQuantityHalfScore = 60;
     internal const double EncounterPlayerQuantityShare = 0.15;
     internal const double EncounterMapDifficultyShare = 0.70;
     internal const double EncounterDifficultyQuantityShare = 0.30;

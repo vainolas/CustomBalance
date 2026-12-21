@@ -262,6 +262,7 @@ Any affix not listed scores 0.10 point.
 ## Encounter Rewards
 
 - Supported chests and encounters can grant extra currency or equipment. Compatible rewards such as Essences, Oils, Expedition artifacts, and splinters can drop in larger stacks. Eligible rewards can also upgrade to a higher tier.
+- The character's Item Quantity adds extra rewards and larger stacks; its Item Rarity raises the chance to upgrade a reward to a higher tier, as in the old game (rarity makes drops better, quantity makes more of them).
 - Eligible rewards can benefit from Eldritch altar duplication. When **Map and Monster Affix Loot** is on, map difficulty also affects the extra rewards.
 
 ## Pantheon-Touched Monsters

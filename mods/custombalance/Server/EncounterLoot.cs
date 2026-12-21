@@ -37,15 +37,20 @@ static class EncounterLoot
         var stats = Game.PlayerStatValues(player);
         double rarity = Math.Max(0, (double)stats.GetValueOrDefault(Stat.BaseItemFoundRarityPlusPct)
             + stats.GetValueOrDefault(Stat.ItemFoundRarityPlusPct));
+        double quantity = Math.Max(0, (double)stats.GetValueOrDefault(Stat.BaseItemFoundQuantityPlusPct)
+            + stats.GetValueOrDefault(Stat.ItemFoundQuantityPlusPct));
         var altar = includeAltar ? EldritchRewardLoot.Stats(player) : null;
-        return RewardBonus(rarity, map, mapDifficulty ? Game.MapRunOf(player)?.Mods ?? map : null,
+        return RewardBonus(rarity, quantity, map, mapDifficulty ? Game.MapRunOf(player)?.Mods ?? map : null,
             altar?.GetValueOrDefault(Stat.MapItemDropQuantityPlusPct) ?? 0,
             altar?.GetValueOrDefault(Stat.MapItemDropRarityPlusPct) ?? 0);
     }
 
-    static Bonus RewardBonus(double playerRarity, MapMods? map, MapMods? source, int altarQuantity, int altarRarity)
+    /// <summary>The character's Item Rarity raises the upgrade chance (Quality) and its Item Quantity the extra rewards and
+    /// stack sizes (Quantity), as in the old game: rarity makes drops better, quantity makes more of them.</summary>
+    static Bonus RewardBonus(double playerRarity, double playerQuantity, MapMods? map, MapMods? source, int altarQuantity, int altarRarity)
     {
         double character = playerRarity / (BalanceData.EncounterPlayerRarityHalfScore + playerRarity);
+        double characterQuantity = playerQuantity / (BalanceData.EncounterPlayerQuantityHalfScore + playerQuantity);
         double rarity = EldritchRewardLoot.EffectiveBonus(map?.Rarity ?? 0, altarRarity);
         double quantity = EldritchRewardLoot.EffectiveBonus(map?.Quantity ?? 0, altarQuantity);
         double challenge = map is null || source is null ? 0 : MapChallenges.GetValue(map, current =>
@@ -55,7 +60,7 @@ static class EncounterLoot
         }).Value;
         return new Bonus(character + rarity / (BalanceData.EncounterMapRarityHalfScore + rarity) * BalanceData.EncounterMapRarityShare + challenge,
             quantity / (BalanceData.EncounterMapQuantityHalfScore + quantity) * BalanceData.EncounterMapQuantityShare
-            + character * BalanceData.EncounterPlayerQuantityShare + challenge * BalanceData.EncounterDifficultyQuantityShare);
+            + characterQuantity * BalanceData.EncounterPlayerQuantityShare + challenge * BalanceData.EncounterDifficultyQuantityShare);
     }
 
     static void ImproveChests(Player player, string kind, string id, List<ItemDrops.Drop> drops, bool mapDifficulty)
