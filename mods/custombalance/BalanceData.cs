@@ -47,10 +47,13 @@ static class BalanceData
 #region Scarabs
 
     /// <summary>Chisels on an Ambush map (<see cref="ChiselStrongboxes"/>): the most share of the boxes the favoured kinds
-    /// reach at the most chisels, the boxes each chisel adds (Proliferation counts twice) and the most boxes added: 200
-    /// chisels give ten more boxes, about fifteen in all.</summary>
-    internal const double ChiselBoxMaxShare = 0.9, ChiselBoxesPerChisel = 0.05;
-    internal const int ChiselBoxMaxExtra = 10;
+    /// reach at the most chisels, the boxes each chisel adds (Proliferation, the box chisel, far more) and the most boxes
+    /// added: 100 Avarice and 100 Proliferation give 17 more boxes, 200 Avarice 4.</summary>
+    internal const double ChiselBoxMaxShare = 0.9, ChiselBoxesPerChisel = 0.02, ChiselBoxesPerProliferation = 0.15;
+    internal const int ChiselBoxMaxExtra = 20;
+    /// <summary>Every map strongbox's stackable rewards (currency, cards, scarabs...) drop this many times their stack
+    /// (December 22: a T16 Ambush map paid about 35 chaos, far under a Breach scarab).</summary>
+    internal const double BoxStackFactor = 2;
     /// <summary>The share of the map's More Currency (Arcanist's boxes) or divination card bonus (Diviner's boxes) a favoured
     /// box's stacks grow by, and the most full stacks one drop becomes.</summary>
     internal const double ChiselBoxContentShare = 0.5;

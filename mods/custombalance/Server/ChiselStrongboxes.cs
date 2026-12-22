@@ -9,7 +9,7 @@ using GameServer.Core.Protocol.Instance;
 /// Diviner's boxes, Avarice chisels Arcanist's boxes, Procurement chisels Jeweller's and Ornate boxes, so a player farming
 /// one card or currency can aim the boxes at it. The more chisels of one kind, the more its boxes dominate, up to
 /// <see cref="BalanceData.ChiselBoxMaxShare"/> of the boxes at <see cref="MapChiselScaling.MaxChisels"/> chisels; several
-/// kinds share that room by their chisel counts. Every chisel also adds boxes, Proliferation chisels twice as many, up to
+/// kinds share that room by their chisel counts. Proliferation chisels add many boxes, the others a few, up to
 /// <see cref="BalanceData.ChiselBoxMaxExtra"/> more. Not with Containment, whose twenty boxes would pay several times a
 /// Breach scarab. Runs after every other map-opening change, so the Atlas passives and the other scarabs are already in
 /// the box weights it steers.
@@ -38,7 +38,8 @@ static class ChiselStrongboxes
         GameEvents.ChestDrops.Add(mod.Manifest.Id, ScaleBoxContents);
     }
 
-    /// <summary>A box of a kind the chisels favour holds more of its own reward: an Arcanist's box's currency stacks and a
+    /// <summary>Every map strongbox drops <see cref="BalanceData.BoxStackFactor"/> times its stackable rewards, and a box of
+    /// a kind the chisels favour holds more of its own reward: an Arcanist's box's currency stacks and a
     /// Diviner's box's cards grow by <see cref="BalanceData.ChiselBoxContentShare"/> of the map's More Currency or divination
     /// card bonus (most of it from the chisels). The encounter rewards' own stack bonus saturates, so without this the boxes
     /// barely followed the chisels (December 22 test: 13 Arcanist's boxes under 100 Chisels of Avarice, about 5 chaos each).</summary>
@@ -51,17 +52,15 @@ static class ChiselStrongboxes
             Boxes + "StrongboxDivination" => (Stat.MapDivinationCardDropChancePlusPct, "DivinationCard"),
             _ => (0, ""),
         };
-        int bonus = reward.Stat == 0 ? 0 : mods.Get(reward.Stat);
-        if (bonus <= 0) return;
-        double factor = 1 + BalanceData.ChiselBoxContentShare * bonus / 100.0;
+        int bonus = reward.Stat == 0 ? 0 : Math.Max(0, mods.Get(reward.Stat));
+        double favoured = 1 + BalanceData.ChiselBoxContentShare * bonus / 100.0;
         var rng = Random.Shared;
         int count = drops.Count;
         for (int i = 0; i < count; i++)
         {
             var drop = drops[i];
-            if (drop.Type.Class != reward.Class || drop.Type.MaxStack <= 1 || drop.Item.Corrupted || drop.Item.Mirrored
-                || drop.Type.Quest is not null)
-                continue;
+            if (drop.Type.MaxStack <= 1 || drop.Item.Corrupted || drop.Item.Mirrored || drop.Type.Quest is not null) continue;
+            double factor = BalanceData.BoxStackFactor * (drop.Type.Class == reward.Class ? favoured : 1);
             double scaled = Math.Max(1, (int)drop.Item.StackSize) * factor;
             long total = Math.Min((long)Math.Floor(scaled) + (rng.NextDouble() < scaled - Math.Floor(scaled) ? 1 : 0), BalanceData.ChiselBoxMaxStacks * (long)drop.Type.MaxStack);
             int step = drop.Type.MaxStack;
@@ -78,7 +77,6 @@ static class ChiselStrongboxes
     static void Steer(MapOpening request)
     {
         if (request.Campaign || request.Opening is not { } opening
-            || !request.Slots.Any(slot => slot.BaseId == Ambush) || request.Slots.Any(slot => slot.BaseId == Containment)
             || request.Slots.FirstOrDefault(slot => slot.IsMap).SourceItem is not { } map)
             return;
         int total = Math.Min(AllKeys.Sum(key => Chisels(map, key)), MapChiselScaling.MaxChisels);
@@ -87,12 +85,28 @@ static class ChiselStrongboxes
         var mods = opening.Mods;
         int Current(uint stat) => mods.Fragments.GetValueOrDefault(stat);
 
-        int extra = Math.Min(BalanceData.ChiselBoxMaxExtra,
-            (int)Math.Round((total + Chisels(map, "mechanic-applications")) * BalanceData.ChiselBoxesPerChisel));
-        if (extra > 0) stats[MapStrongboxes.CountStat] = Current(MapStrongboxes.CountStat) + extra;
+        // The chisels' larger packs already bring many more box guardians: a guardian item quantity bonus (Ambush Scarab of
+        // Potency) shrinks by the same factor, or both multiply (December 22 estimate: T16.5 with 2 Risk and Wisps paid
+        // about 1,700 Divine Orbs a map). Without chisels it stays whole.
+        int quantity = mods.Get(Stat.MapStrongboxMonstersItemQuantityPlusPct);
+        if (quantity > 0)
+        {
+            double pack = 1 + total * BalanceData.PackSizePerChisel / 100;
+            int wanted = Math.Max(0, (int)Math.Round((100 + quantity) / pack) - 100);
+            if (wanted != quantity) stats[Stat.MapStrongboxMonstersItemQuantityPlusPct] = Current(Stat.MapStrongboxMonstersItemQuantityPlusPct) + wanted - quantity;
+        }
 
-        var weights = SteeredWeights(request, opening, map);
-        if (weights is not null) foreach (var (stat, value) in weights) stats[stat] = Current(stat) + value;
+        if (request.Slots.Any(slot => slot.BaseId == Ambush) && !request.Slots.Any(slot => slot.BaseId == Containment))
+        {
+            // Proliferation is the box chisel: the other kinds add a few boxes, so half Proliferation and half Avarice
+            // pays more than 200 Avarice (owner, December 22: more boxes must never pay less).
+            int proliferation = Math.Min(Chisels(map, "mechanic-applications"), total);
+            int extra = Math.Min(BalanceData.ChiselBoxMaxExtra, (int)Math.Round((total - proliferation) * BalanceData.ChiselBoxesPerChisel
+                + proliferation * BalanceData.ChiselBoxesPerProliferation));
+            if (extra > 0) stats[MapStrongboxes.CountStat] = Current(MapStrongboxes.CountStat) + extra;
+            var weights = SteeredWeights(request, opening, map);
+            if (weights is not null) foreach (var (stat, value) in weights) stats[stat] = Current(stat) + value;
+        }
         if (stats.Count > 0) request.Opening = opening with { Mods = mods.WithFragmentStats(stats) };
     }
 
