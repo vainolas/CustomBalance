@@ -1,36 +1,34 @@
 using System.Text;
 
-// Loot Cleanup panel (owner, December 21): the Ranked Harvest look (CbUi modern components), one row per category with
-// its name, what it removes and an ON/OFF toggle chip, then All on / All off buttons.
+// Loot Cleanup panel (owner, December 21; cards December 22): the Ranked Harvest look (CbUi modern components), one
+// clickable card per category with an item icon, its name, what it removes and its ON/OFF state, two cards a row, then
+// All on / All off buttons. The owner asked for a richer, game-like look (December 22 reference screenshots).
 internal static class LootCleanupLayout
 {
     internal const string RootId = "custombalance_lootcleanup";
     private const int Width = 1000;
     private const int X = CbUi.Padding;
     private const int Inner = Width - 2 * CbUi.Padding;
-    private const int RowHeight = 72;
-    private const int ToggleWidth = 120;
+    private const int CardHeight = 146;
 
     internal static string Build()
     {
         var content = new StringBuilder();
         int y = CbUi.ModernContentTop;
 
-        content.Append(CbUi.Caption("categories_heading", X, y, Inner, "REMOVE THESE DROPS"));
-        y += 26;
-        int text = Inner - ToggleWidth - 16;
+        content.Append(CbUi.Caption("categories_heading", X, y, Inner, "CLICK A CARD TO STOP THOSE DROPS"));
+        y += 28;
+        const int gap = 16;
+        int cardWidth = (Inner - gap) / 2;
         for (int i = 0; i < LootCleanupShared.Categories.Length; i++)
         {
-            // The client draws these fonts taller than their nominal size: the name and its one-line description each get
-            // a full line, so a long description never runs into the next category (owner's screenshot, December 22).
-            content.Append(CbUi.Label("cat" + i + "_label", X, y, text, 34, CbUi.BodyFont, CbUi.Gold,
-                "MiddleLeft", LootCleanupShared.Categories[i].Label));
-            content.Append(CbUi.Label("cat" + i + "_text", X, y + 34, text, 32, CbUi.SmallFont, CbUi.Muted,
-                "MiddleLeft", LootCleanupShared.Categories[i].Removes));
-            content.Append(CbUi.Chip("cat" + i, X + Inner - ToggleWidth, y + 14, ToggleWidth, 40));
-            y += RowHeight;
+            int column = i % 2, row = i / 2;
+            var icon = i < LootCleanupIcons.All.Length ? LootCleanupIcons.All[i] : null;
+            content.Append(CbUi.IconCard("cat" + i, X + column * (cardWidth + gap), y + row * (CardHeight + gap), cardWidth, CardHeight,
+                icon?.Sprite, icon?.Width ?? 0, icon?.Height ?? 0,
+                LootCleanupShared.Categories[i].Label, LootCleanupShared.Categories[i].Removes));
         }
-        y += 8;
+        y += (LootCleanupShared.Categories.Length + 1) / 2 * (CardHeight + gap) + 4;
         content.Append(CbUi.Label("gear_note", X, y, Inner, 64, CbUi.SmallFont, CbUi.Text, "TopLeft",
             LootCleanupShared.GearNote + " Items a player drops are never removed. Saved for this character."));
         y += 70;

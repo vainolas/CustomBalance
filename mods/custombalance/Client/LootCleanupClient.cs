@@ -14,11 +14,11 @@ internal sealed class LootCleanupClient(IClientContext context, Func<bool> enabl
     private IUiWindow? window;
     private int mask;
     private string status = "";
+    private bool layoutRegistered;
 
     internal static void Register(IClientContext context, Func<bool> enabled)
     {
         var panel = new LootCleanupClient(context, enabled);
-        context.TrackDisposable(context.Game.Files.RegisterVirtualTextFile(LayoutPath, LootCleanupLayout.Build(), priority: 50));
         context.TrackDisposable(context.Game.Chat.RegisterInterceptor(panel.Receive));
         context.TrackDisposable(panel);
     }
@@ -26,6 +26,11 @@ internal sealed class LootCleanupClient(IClientContext context, Func<bool> enabl
     private void Open()
     {
         if (!enabled() || window is { IsOpen: true }) return;
+        if (!layoutRegistered)
+        {
+            context.TrackDisposable(context.Game.Files.RegisterVirtualTextFile(LayoutPath, LootCleanupLayout.Build(), priority: 50));
+            layoutRegistered = true;
+        }
         var panel = context.Game.Ui.Load(LayoutPath);
         if (panel.NativeHandle == nint.Zero)
         {
@@ -87,7 +92,9 @@ internal sealed class LootCleanupClient(IClientContext context, Func<bool> enabl
             CbUiControls.SetRow(panel, "cat" + i, true, enabledCategory ? "ON" : "OFF", "",
                 enabledCategory ? CbUiControls.RowState.Selected : CbUiControls.RowState.Normal);
             CbUiControls.SetText(panel, "cat" + i + "_name", enabledCategory ? "ON" : "OFF", enabledCategory ? CbUi.Positive : CbUi.Muted);
-            CbUiControls.SetText(panel, "cat" + i + "_label", LootCleanupShared.Categories[i].Label, enabledCategory ? CbUi.Gold : CbUi.Text);
+            CbUiControls.SetText(panel, "cat" + i + "_text", LootCleanupShared.Categories[i].Removes, enabledCategory ? CbUi.Text : CbUi.Muted);
+            CbUiControls.SetText(panel, "cat" + i + "_label", LootCleanupShared.Categories[i].Label, enabledCategory ? CbUi.Gold : CbUi.Muted);
+            panel.Require<IUiControl>("cat" + i + "_shade").Visible = !enabledCategory;
         }
         CbUiControls.SetText(panel, "subtitle", on == 0
             ? "Nothing is removed. Turn a category on to stop those drops from being created."
