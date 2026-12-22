@@ -4,6 +4,12 @@ static class BalanceData
 
     internal const string InstabilityScarabId = "Metadata/Items/Scarabs/ScarabBreachNew3";
     internal const int InstabilityBreaches = 10;
+    /// <summary>Legion and Essence scarabs work like the Breach Scarab of Instability (owner, December 21): ten encounters
+    /// each, up to two in the device, so a map can stack several big mechanics.</summary>
+    internal const string LegionScarabId = "Metadata/Items/Scarabs/ScarabLegionNew1";
+    internal const int LegionScarabEncounters = 10, LegionScarabLimit = 2;
+    internal const string EssenceScarabId = "Metadata/Items/Scarabs/ScarabEssence1";
+    internal const int EssenceScarabMonsters = 10, EssenceScarabLimit = 2;
     /// <summary>Modifiers each Scarab of Risk adds, and how many fit in the device (owner, December 20): 5 each, up to 2,
     /// so a first scarab makes the map a little harder before the full 10.</summary>
     internal const int RiskModifiersPerScarab = 5;

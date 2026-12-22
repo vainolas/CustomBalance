@@ -19,6 +19,12 @@ public sealed class CustomBalanceClient : IClientMod
     [
         (BalanceData.InstabilityScarabId, new(@"(?<=\bArea contains )2(?= additional Unstable Breaches\b)", Options),
             BalanceData.InstabilityBreaches.ToString(CultureInfo.InvariantCulture)),
+        (BalanceData.LegionScarabId, new(@"\ban additional Legion Encounter\b", Options),
+            BalanceData.LegionScarabEncounters.ToString(CultureInfo.InvariantCulture) + " additional Legion Encounters"),
+        (BalanceData.LegionScarabId, LimitLine, BalanceData.LegionScarabLimit.ToString(CultureInfo.InvariantCulture)),
+        (BalanceData.EssenceScarabId, new(@"(?<=\bArea contains )\d+(?= additional Imprisoned Monsters\b)", Options),
+            BalanceData.EssenceScarabMonsters.ToString(CultureInfo.InvariantCulture)),
+        (BalanceData.EssenceScarabId, LimitLine, BalanceData.EssenceScarabLimit.ToString(CultureInfo.InvariantCulture)),
         (BalanceData.RiskScarabId, new(@"(?<=\bArea has )\d+(?= additional random Modifiers?\b)", Options),
             BalanceData.RiskModifiersPerScarab.ToString(CultureInfo.InvariantCulture)),
         (BalanceData.RiskScarabId, LimitLine, BalanceData.RiskScarabLimit.ToString(CultureInfo.InvariantCulture)),
@@ -34,6 +40,8 @@ public sealed class CustomBalanceClient : IClientMod
     [
         (BalanceData.RiskScarabId, BalanceData.RiskScarabLimit),
         (BalanceData.WispsScarabId, BalanceData.WispsScarabLimit),
+        (BalanceData.LegionScarabId, BalanceData.LegionScarabLimit),
+        (BalanceData.EssenceScarabId, BalanceData.EssenceScarabLimit),
     ];
 
     public void Load(IClientContext context)
