@@ -48,8 +48,9 @@ static class BalanceData
 
     /// <summary>Chisels on an Ambush map (<see cref="ChiselStrongboxes"/>): the most share of the boxes the favoured kinds
     /// reach at the most chisels, the boxes each chisel adds (Proliferation, the box chisel, far more) and the most boxes
-    /// added: 100 Avarice and 100 Proliferation give 17 more boxes, 200 Avarice 4.</summary>
-    internal const double ChiselBoxMaxShare = 0.9, ChiselBoxesPerChisel = 0.02, ChiselBoxesPerProliferation = 0.15;
+    /// added: 50 Avarice and 50 Proliferation give 14 more boxes, 100 and 100 the most (20), 200 Avarice 4 (owner test
+    /// December 22: at 0.15 a Proliferation, 50 and 50 only paid back their price).</summary>
+    internal const double ChiselBoxMaxShare = 0.9, ChiselBoxesPerChisel = 0.02, ChiselBoxesPerProliferation = 0.25;
     internal const int ChiselBoxMaxExtra = 20;
     /// <summary>Every map strongbox's stackable rewards (currency, cards, scarabs...) drop this many times their stack
     /// (December 22: a T16 Ambush map paid about 35 chaos, far under a Breach scarab).</summary>
