@@ -203,10 +203,14 @@ static class BalanceData
     /// scarabs, still find more of them.</summary>
     /// <summary>Divination cards dropping far more often than they should, as factors on their drop weight (0: never drops).
     /// Treasures of the Vaal (owner, December 22): a card datamined in 3.16 and never added to the game (poewiki: drop
-    /// disabled), yet the server's drop data gives it a weight (0.0032), so it made about 3% of all cards.</summary>
+    /// disabled), yet the server's drop data gives it a weight (0.0032), so it made about 3% of all cards. Luck of the Vaal
+    /// and The Devastator were never added either, and Blessing of God is drop disabled since 3.15 (owner, December 22).</summary>
     internal static readonly IReadOnlyDictionary<string, double> CardWeightFactors = new Dictionary<string, double>(StringComparer.Ordinal)
     {
         ["Metadata/Items/DivinationCards/DivinationCardTreasuresOfTheVaal"] = 0,
+        ["Metadata/Items/DivinationCards/DivinationCardLuckOfTheVaal"] = 0,
+        ["Metadata/Items/DivinationCards/DivinationCardTheDevastator"] = 0,
+        ["Metadata/Items/DivinationCards/DivinationCardBlessingOfGod"] = 0,
     };
     internal static readonly IReadOnlyDictionary<string, double> ScarabWeightFactors = new Dictionary<string, double>(StringComparer.Ordinal)
     {
