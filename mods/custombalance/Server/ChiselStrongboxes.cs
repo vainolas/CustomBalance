@@ -1,0 +1,114 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
+using GameServer.Core.Protocol.Instance;
+
+/// <summary>
+/// With an Ambush Scarab, the map's chisels choose what its strongboxes hold (owner, December 22): Divination chisels make
+/// Diviner's boxes, Avarice chisels Arcanist's boxes, Procurement chisels Jeweller's and Ornate boxes, so a player farming
+/// one card or currency can aim the boxes at it. The more chisels of one kind, the more its boxes dominate, up to
+/// <see cref="BalanceData.ChiselBoxMaxShare"/> of the boxes at <see cref="MapChiselScaling.MaxChisels"/> chisels; several
+/// kinds share that room by their chisel counts. Every chisel also adds boxes, Proliferation chisels twice as many, up to
+/// <see cref="BalanceData.ChiselBoxMaxExtra"/> more. Not with Containment, whose twenty boxes would pay several times a
+/// Breach scarab. Runs after every other map-opening change, so the Atlas passives and the other scarabs are already in
+/// the box weights it steers.
+/// </summary>
+static class ChiselStrongboxes
+{
+    const string Prefix = "avarice-scaling:";
+    const string Ambush = "Metadata/Items/Scarabs/ScarabStrongboxNew1";
+    const string Containment = "Metadata/Items/Scarabs/ScarabStrongboxNew4";
+    const string Boxes = "Metadata/Chests/StrongBoxes/";
+
+    /// <summary>The chisel kinds that choose boxes: their applications key and the box ids they favour.</summary>
+    static readonly (string Key, string[] Boxes)[] Steering =
+    [
+        ("applications", ["Arcanist"]),
+        ("divination-applications", ["StrongboxDivination"]),
+        ("rarity-applications", ["Jeweller", "Ornate"]),
+    ];
+
+    static readonly string[] AllKeys =
+        ["applications", "rarity-applications", "scarab-applications", "divination-applications", "mechanic-applications"];
+
+    internal static void Register(IModContext mod) => GameEvents.MapOpening.Add(mod.Manifest.Id, Steer);
+
+    static int Chisels(Item map, string key) =>
+        int.TryParse(map.ContentData?.GetValueOrDefault(Prefix + key), NumberStyles.None, CultureInfo.InvariantCulture, out int count)
+            ? Math.Min(count, MapChiselScaling.MaxChisels) : 0;
+
+    static void Steer(MapOpening request)
+    {
+        if (request.Campaign || request.Opening is not { } opening
+            || !request.Slots.Any(slot => slot.BaseId == Ambush) || request.Slots.Any(slot => slot.BaseId == Containment)
+            || request.Slots.FirstOrDefault(slot => slot.IsMap).SourceItem is not { } map)
+            return;
+        int total = Math.Min(AllKeys.Sum(key => Chisels(map, key)), MapChiselScaling.MaxChisels);
+        if (total == 0) return;
+        var stats = new Dictionary<uint, int>();
+        var mods = opening.Mods;
+        int Current(uint stat) => mods.Fragments.GetValueOrDefault(stat);
+
+        int extra = Math.Min(BalanceData.ChiselBoxMaxExtra,
+            (int)Math.Round((total + Chisels(map, "mechanic-applications")) * BalanceData.ChiselBoxesPerChisel));
+        if (extra > 0) stats[MapStrongboxes.CountStat] = Current(MapStrongboxes.CountStat) + extra;
+
+        var weights = SteeredWeights(request, opening, map);
+        if (weights is not null) foreach (var (stat, value) in weights) stats[stat] = Current(stat) + value;
+        if (stats.Count > 0) request.Opening = opening with { Mods = mods.WithFragmentStats(stats) };
+    }
+
+    /// <summary>The stat changes that give each favoured box kind its share: the rare-box multiplier raises Jeweller's and
+    /// Ornate boxes (they have no weight stat of their own), and each box kind with a weight stat is set to the weight it
+    /// should have under that multiplier. The plain boxes have neither, so they keep their weight and anchor the rest.</summary>
+    static Dictionary<uint, int>? SteeredWeights(MapOpening request, MapDevice.Opening opening, Item map)
+    {
+        var counts = Steering.Select(kind => Chisels(map, kind.Key)).ToArray();
+        int steering = counts.Sum();
+        if (steering == 0) return null;
+        int level = opening.Area.Level;
+        bool hardMode = Program.LeagueFor(request.Player).HardMode;
+        var mods = opening.Mods;
+        var types = StrongboxCatalog.All.Select(type => (Type: type, Weight: (double)StrongboxCatalog.Weight(type, level, hardMode, mods)))
+            .Where(entry => entry.Weight > 0).ToArray();
+        int Group(StrongboxCatalog.Definition type)
+        {
+            for (int i = 0; i < Steering.Length; i++)
+                if (counts[i] > 0 && Steering[i].Boxes.Any(box => type.Id == Boxes + box)) return i;
+            return -1;
+        }
+        double all = types.Sum(entry => entry.Weight);
+        double others = types.Where(entry => Group(entry.Type) < 0).Sum(entry => entry.Weight);
+        if (all <= 0 || others <= 0) return null;
+
+        // The favoured kinds together go from their share now to the most share, faster at first: half the chisels give
+        // three quarters of the way.
+        double share = 1 - others / all;
+        double reach = 1 - Math.Pow(1 - (double)Math.Min(steering, MapChiselScaling.MaxChisels) / MapChiselScaling.MaxChisels, 2);
+        double target = share + Math.Max(0, BalanceData.ChiselBoxMaxShare - share) * reach;
+        var factors = new double[Steering.Length];
+        for (int i = 0; i < Steering.Length; i++)
+        {
+            double weight = types.Where(entry => Group(entry.Type) == i).Sum(entry => entry.Weight);
+            factors[i] = counts[i] == 0 || weight <= 0 ? 1 : target * counts[i] / steering / (1 - target) * others / weight;
+        }
+
+        var result = new Dictionary<uint, int>();
+        int gear = Array.FindIndex(Steering, kind => kind.Key == "rarity-applications");
+        int multiplier = Math.Max(1, mods.Get(Stat.MapStrongboxRareBoxesWeightingMultiplier));
+        int newMultiplier = Math.Max(1, (int)Math.Round(multiplier * factors[gear]));
+        if (newMultiplier != multiplier) result[Stat.MapStrongboxRareBoxesWeightingMultiplier] = newMultiplier - Math.Max(0, mods.Get(Stat.MapStrongboxRareBoxesWeightingMultiplier));
+        double rareChange = (double)newMultiplier / multiplier;
+        foreach (var stat in types.Where(entry => entry.Type.RareType && entry.Type.WeightStat is not null).Select(entry => entry.Type.WeightStat!.Value).Distinct())
+        {
+            var type = types.First(entry => entry.Type.WeightStat == stat).Type;
+            int group = Group(type);
+            double factor = (group >= 0 ? factors[group] : 1) / rareChange;
+            long now = 100L + mods.Get(stat);
+            long wanted = (long)Math.Round(Math.Max(0, now) * factor) - 100;
+            if (wanted != now - 100) result[stat] = (int)Math.Clamp(wanted - (now - 100), int.MinValue / 2, int.MaxValue / 2);
+        }
+        return result;
+    }
+}

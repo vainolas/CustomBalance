@@ -46,6 +46,11 @@ static class BalanceData
 
 #region Scarabs
 
+    /// <summary>Chisels on an Ambush map (<see cref="ChiselStrongboxes"/>): the most share of the boxes the favoured kinds
+    /// reach at the most chisels, the boxes each chisel adds (Proliferation counts twice) and the most boxes added: 200
+    /// chisels give ten more boxes, about fifteen in all.</summary>
+    internal const double ChiselBoxMaxShare = 0.9, ChiselBoxesPerChisel = 0.05;
+    internal const int ChiselBoxMaxExtra = 10;
     internal const int AnarchyExtraExiles = 15;
     internal const int NativeRiskModifiers = 2;
     internal const string RiskAffixPrefix = "risk-scarab:affix:";
