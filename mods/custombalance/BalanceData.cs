@@ -56,8 +56,9 @@ static class BalanceData
     /// (December 22: a T16 Ambush map paid about 35 chaos, far under a Breach scarab).</summary>
     internal const double BoxStackFactor = 2;
     /// <summary>The share of the map's More Currency (Arcanist's boxes) or divination card bonus (Diviner's boxes) a favoured
-    /// box's stacks grow by, and the most full stacks one drop becomes.</summary>
-    internal const double ChiselBoxContentShare = 0.5;
+    /// box's stacks grow by, and the most full stacks one drop becomes (owner test December 22: at half the bonus, 50 Avarice
+    /// and 50 Proliferation filled the 20 boxes but added only about their own price, 20 Divine Orbs).</summary>
+    internal const double ChiselBoxContentShare = 1;
     internal const int ChiselBoxMaxStacks = 20;
     internal const int AnarchyExtraExiles = 15;
     internal const int NativeRiskModifiers = 2;
