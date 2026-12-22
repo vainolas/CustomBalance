@@ -38,36 +38,72 @@ static class ChiselStrongboxes
         GameEvents.ChestDrops.Add(mod.Manifest.Id, ScaleBoxContents);
     }
 
-    /// <summary>Every map strongbox drops <see cref="BalanceData.BoxStackFactor"/> times its stackable rewards, and a box of
-    /// a kind the chisels favour holds more of its own reward: an Arcanist's box's currency stacks and a
-    /// Diviner's box's cards grow by <see cref="BalanceData.ChiselBoxContentShare"/> of the map's More Currency or divination
-    /// card bonus (most of it from the chisels). The encounter rewards' own stack bonus saturates, so without this the boxes
-    /// barely followed the chisels (December 22 test: 13 Arcanist's boxes under 100 Chisels of Avarice, about 5 chaos each).</summary>
+    /// <summary>A rare or unique map strongbox drops <see cref="BalanceData.BoxStackFactor"/> times its stackable rewards, and
+    /// one of a kind the chisels favour holds more of its own reward: an Arcanist's box's currency stacks and a Diviner's
+    /// box's cards grow by <see cref="BalanceData.ChiselBoxContentShare"/> of the map's More Currency or divination card
+    /// bonus (most of it from the chisels), while its other stackables (a Diviner's currency, an Arcanist's cards) keep their
+    /// stock count. The encounter rewards' own stack bonus saturates, so without this the boxes barely followed the chisels
+    /// (December 22 test: 13 Arcanist's boxes under 100 Chisels of Avarice, about 5 chaos each). Normal and magic boxes keep
+    /// their stock contents (owner, December 22: a box that is not rare should give next to nothing next to a rare one).</summary>
     static void ScaleBoxContents(Player player, string kind, string id, List<ItemDrops.Drop> drops)
     {
         if (drops.Count == 0 || !kind.Contains("strongbox", StringComparison.Ordinal) || Game.MapModsOf(player) is not { } mods) return;
+        int rarity = OpeningRarity(player, id);
         (uint Stat, string Class) reward = id switch
         {
             Boxes + "Arcanist" => (Stat.MapCurrencyDropChancePlusPctFinalFromUberMod, "StackableCurrency"),
             Boxes + "StrongboxDivination" => (Stat.MapDivinationCardDropChancePlusPct, "DivinationCard"),
             _ => (0, ""),
         };
-        int bonus = reward.Stat == 0 ? 0 : Math.Max(0, mods.Get(reward.Stat));
-        double favoured = 1 + BalanceData.ChiselBoxContentShare * bonus / 100.0;
-        var rng = Random.Shared;
-        int count = drops.Count;
-        for (int i = 0; i < count; i++)
+        var before = Tally(drops);
+        if (rarity >= 2)
         {
-            var drop = drops[i];
-            if (drop.Type.MaxStack <= 1 || drop.Item.Corrupted || drop.Item.Mirrored || drop.Type.Quest is not null) continue;
-            double factor = BalanceData.BoxStackFactor * (drop.Type.Class == reward.Class ? favoured : 1);
-            double scaled = Math.Max(1, (int)drop.Item.StackSize) * factor;
-            long total = Math.Min((long)Math.Floor(scaled) + (rng.NextDouble() < scaled - Math.Floor(scaled) ? 1 : 0), BalanceData.ChiselBoxMaxStacks * (long)drop.Type.MaxStack);
-            int step = drop.Type.MaxStack;
-            drops[i] = drop with { Item = drop.Item with { StackSize = (ushort)Math.Min(total, step) } };
-            for (long left = total - step; left > 0; left -= step)
-                drops.Add(drop with { Item = drop.Item with { StackSize = (ushort)Math.Min(left, step) } });
+            int bonus = reward.Stat == 0 ? 0 : Math.Max(0, mods.Get(reward.Stat));
+            double favoured = 1 + BalanceData.ChiselBoxContentShare * bonus / 100.0;
+            var rng = Random.Shared;
+            int count = drops.Count;
+            for (int i = 0; i < count; i++)
+            {
+                var drop = drops[i];
+                if (drop.Type.MaxStack <= 1 || drop.Item.Corrupted || drop.Item.Mirrored || drop.Type.Quest is not null) continue;
+                double factor = reward.Stat == 0 ? BalanceData.BoxStackFactor
+                    : drop.Type.Class == reward.Class ? BalanceData.BoxStackFactor * favoured : 1;
+                if (factor == 1) continue;
+                double scaled = Math.Max(1, (int)drop.Item.StackSize) * factor;
+                long total = Math.Min((long)Math.Floor(scaled) + (rng.NextDouble() < scaled - Math.Floor(scaled) ? 1 : 0), BalanceData.ChiselBoxMaxStacks * (long)drop.Type.MaxStack);
+                int step = drop.Type.MaxStack;
+                drops[i] = drop with { Item = drop.Item with { StackSize = (ushort)Math.Min(total, step) } };
+                for (long left = total - step; left > 0; left -= step)
+                    drops.Add(drop with { Item = drop.Item with { StackSize = (ushort)Math.Min(left, step) } });
+            }
         }
+        Console.WriteLine($"[custombalance] strongbox {id[Boxes.Length..]} rarity {rarity}: {before} -> {Tally(drops)}");
+    }
+
+    /// <summary>Stackable units by item class, then the other items, for the strongbox log line.</summary>
+    static string Tally(List<ItemDrops.Drop> drops) =>
+        string.Join(", ", drops.GroupBy(d => d.Type.MaxStack > 1 ? d.Type.Class : "other")
+            .Select(g => $"{g.Key} {g.Sum(d => d.Type.MaxStack > 1 ? Math.Max(1, (int)d.Item.StackSize) : 1)}"));
+
+    /// <summary>The boxes whose drops this mod already scaled, by instance (box id, open cycle).</summary>
+    static readonly System.Runtime.CompilerServices.ConditionalWeakTable<object, HashSet<(uint, int)>> Scaled = new();
+
+    /// <summary>The rarity (0 normal, 1 magic, 2 rare, 3 unique) of the <paramref name="id"/> box being opened: the
+    /// strongboxes module marks it opened (phase 2) just before rolling its drops. Rare when it cannot tell.</summary>
+    static int OpeningRarity(Player player, string id)
+    {
+        var state = new System.Text.Json.Nodes.JsonObject();
+        MapStrongboxes.Describe(player, state);
+        if (state["strongboxes"] is not System.Text.Json.Nodes.JsonArray boxes) return 2;
+        var seen = Scaled.GetValue(player.Instance, _ => []);
+        lock (seen)
+            foreach (var node in boxes)
+            {
+                if (node is null || (string?)node["Type"] != id || (int?)node["Phase"] != 2) continue;
+                if (!seen.Add(((uint)node["Id"]!, (int)node["Cycle"]!))) continue;
+                return (int?)node["Rarity"] ?? 2;
+            }
+        return 2;
     }
 
     static int Chisels(Item map, string key) =>

@@ -52,7 +52,7 @@ static class BalanceData
     /// December 22: at 0.15 a Proliferation, 50 and 50 only paid back their price).</summary>
     internal const double ChiselBoxMaxShare = 0.9, ChiselBoxesPerChisel = 0.02, ChiselBoxesPerProliferation = 0.25;
     internal const int ChiselBoxMaxExtra = 20;
-    /// <summary>Every map strongbox's stackable rewards (currency, cards, scarabs...) drop this many times their stack
+    /// <summary>Every rare or unique map strongbox's stackable rewards (currency, cards, scarabs...) drop this many times their stack
     /// (December 22: a T16 Ambush map paid about 35 chaos, far under a Breach scarab).</summary>
     internal const double BoxStackFactor = 2;
     /// <summary>The share of the map's More Currency (Arcanist's boxes) or divination card bonus (Diviner's boxes) a favoured
