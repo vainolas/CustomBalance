@@ -438,16 +438,18 @@ static class BalanceData
     ];
     /// <summary>Blight chests drop this many times their stackable rewards (<see cref="LeagueEncounterRewards"/>).</summary>
     internal const double BlightChestStackFactor = 8;
-    /// <summary>With an Ambush Scarab (once per map): about 78% of boxes are the specific kinds (Arcanist 24%, Diviner 22%,
-    /// Ornate 16%, Jeweller 15%, Gemcutter, Artisan, Cartographer) instead of 12%, more of them rare, with more items and
-    /// their currency, cards, maps and gems duplicated: about 35 chaos a box, 177 a scarab, at area 68 as at 83 (cards do not
-    /// follow the level; mostly Diviner boxes, a lottery: a typical scarab pays about 80). With Containment only the
+    /// <summary>With an Ambush Scarab (once per map): about 87% of boxes are the specific kinds instead of 12%, mostly the ones
+    /// that pay: Arcanist about 33% (currency), Diviner 31% (cards), Cartographer 5% (maps); Ornate, Jeweller, Gemcutter
+    /// and Artisan about 20%, plain boxes 9%. More of them rare, with more items, and their currency, cards, maps and gems
+    /// duplicated. The first weights (Diviner +300%, Arcanist +100%) left about 45% gear boxes (Jeweller, Ornate, plain),
+    /// which Loot Cleanup empties: two test maps paid 70 and 107 chaos (owner, December 22). With Containment only the
     /// entries marked true apply.</summary>
     internal static readonly IReadOnlyList<(uint Stat, int Bonus, bool WithContainment)> AmbushScarabStats =
     [
         (Stat.MapStrongboxRareBoxesWeightingMultiplier, 25, true),
-        (Stat.MapStrongboxesPlusPctChanceToBeDiviners, 300, true),
-        (Stat.MapStrongboxesPlusPctChanceToBeArcanist, 100, true),
+        (Stat.MapStrongboxesPlusPctChanceToBeDiviners, 900, true),
+        (Stat.MapStrongboxesPlusPctChanceToBeArcanist, 400, true),
+        (Stat.MapStrongboxesPlusPctChanceToBeCartographers, 300, true),
         (Stat.MapStrongboxesChanceToBeRarePlusPct, 100, false),
         (Stat.MapStrongboxItemQuantityPlusPct, 75, false),
         (Stat.MapStrongboxesCurrencyIsDuplicated, 1, false),
