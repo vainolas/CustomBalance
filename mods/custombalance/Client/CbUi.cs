@@ -110,6 +110,7 @@ internal static class CbUi
     /// shadow), a centred subtitle label (<c>subtitle</c>, two lines) under it, the close button on the right and a
     /// hairline below. Content starts at
     /// <see cref="ModernContentTop"/>.</summary>
+    // The window body is a dark warm fill, not the grey tiled stone (owner, December 22: the repeating squares look dull).
     internal static string ModernWindow(string id, int width, int height, string title, string content)
     {
         int inner = width - 2 * Padding;
@@ -127,7 +128,7 @@ internal static class CbUi
                     "{{Craft}}VillageCraftLeft", "{{Craft}}VillageCraftRight",
                     "{{Craft}}VillageCraftBottomLeft", "{{Craft}}VillageCraftBottom", "{{Craft}}VillageCraftBottomRight";
                 border_position = outside;
-                background = "{{Craft}}VillageCraftingBorderCentre", tile;
+                background_colour = argb( 250, 16, 13, 11 );
             {{Indent(Label("title_shadow", Padding + 62, 32, inner - 120, 46, TitleFont, Outline, "MiddleCentre", title))}}{{Indent(Label("title", Padding + 60, 30, inner - 120, 46, TitleFont, TitleOrange, "MiddleCentre", title))}}{{Indent(Label("title_bold", Padding + 61, 30, inner - 120, 46, TitleFont, TitleOrange, "MiddleCentre", title))}}{{Indent(Label("subtitle", Padding + 20, 78, inner - 40, 40, SmallFont, Muted, "MiddleCentre"))}}    begin BasicButton
                     id = close;
                     location = {{width - Padding - 41}}, 32;
@@ -214,36 +215,60 @@ internal static class CbUi
             """;
     }
 
-    /// <summary>Clickable item card: a dark body with a hairline border, an icon well on the left (the sprite
+    /// <summary>Clickable item card, built flat in the window (labels nested in a BasicButton were drawn at the window's
+    /// corner, December 22): a dark body with a hairline border, an icon well on the left (the sprite
     /// <paramref name="icon"/>, fitted to <paramref name="iconWidth"/> x <paramref name="iconHeight"/>), a gold name
-    /// (<c>{id}_label</c>), a muted description (<c>{id}_text</c>, up to three lines) and a state word top right
-    /// (<c>{id}_name</c>). Selected: warm fill, gold border and a gold bar on the left. Same child ids as
-    /// <see cref="Chip"/>, so <see cref="CbUiControls.SetRow"/> drives it.</summary>
+    /// (<c>{id}_label</c>), a muted description (<c>{id}_text</c>, up to three lines), a state word top right
+    /// (<c>{id}_name</c>) and, on top, a transparent BasicButton <c>{id}</c> holding the selected and dimmed overlays. Same
+    /// ids as <see cref="Chip"/>, so <see cref="CbUiControls.SetRow"/> drives it.</summary>
     internal static string IconCard(string id, int x, int y, int width, int height, string? icon, int iconWidth, int iconHeight,
         string label, string text)
     {
         const int well = 96, wellX = 14;
         int wellY = (height - well) / 2;
-        string iconFrame = icon is null ? "" : $$"""
-                    begin Frame
-                        id = {{id}}_icon;
-                        location = {{(well - iconWidth) / 2}}, {{(well - iconHeight) / 2}};
-                        size = {{iconWidth}}, {{iconHeight}};
-                        mouse_enabled = false;
-                        background = "{{icon}}", stretch;
-                    end
-
-            """;
         int textX = wellX + well + 18;
         const int stateWidth = 84;
-        return $$"""
+        var result = new StringBuilder();
+        result.Append($$"""
+            begin Frame
+                id = {{id}}_body;
+                location = {{x}}, {{y}};
+                size = {{width}}, {{height}};
+                mouse_enabled = false;
+                background_colour = argb( 225, 13, 12, 11 );
+                pixel_border_colour = {{Hairline}};
+            end
+            begin Frame
+                id = {{id}}_well;
+                location = {{x + wellX}}, {{y + wellY}};
+                size = {{well}}, {{well}};
+                mouse_enabled = false;
+                background_colour = argb( 255, 5, 5, 7 );
+                pixel_border_colour = {{Hairline}};
+            end
+
+            """);
+        if (icon is not null)
+            result.Append($$"""
+                begin Frame
+                    id = {{id}}_art;
+                    location = {{x + wellX + (well - iconWidth) / 2}}, {{y + wellY + (well - iconHeight) / 2}};
+                    size = {{iconWidth}}, {{iconHeight}};
+                    mouse_enabled = false;
+                    background = "{{icon}}", stretch;
+                end
+
+                """);
+        result.Append(Label(id + "_label", x + textX, y + 10, width - textX - stateWidth - 12, 34, BodyFont, Gold, "MiddleLeft", label));
+        result.Append(Label(id + "_text", x + textX, y + 46, width - textX - 14, height - 52, SmallFont, Muted, "TopLeft", text));
+        result.Append(Label(id + "_name", x + width - stateWidth - 12, y + 10, stateWidth, 34, HeadingFont, Muted, "MiddleRight"));
+        result.Append(Label(id + "_tag", x + width - 2, y, 1, 10, TagFont, Muted, "MiddleRight"));
+        result.Append($$"""
             begin BasicButton
                 id = {{id}};
                 location = {{x}}, {{y}};
                 size = {{width}}, {{height}};
                 mouse_enabled = true;
-                background_colour = argb( 225, 13, 12, 11 );
-                pixel_border_colour = {{Hairline}};
                 begin Frame
                     id = {{id}}_selected;
                     location = 0, 0;
@@ -252,13 +277,6 @@ internal static class CbUi
                     visible = false;
                     background_colour = argb( 46, 227, 194, 146 );
                     pixel_border_colour = {{GoldLine}};
-                    begin Frame
-                        id = {{id}}_bar;
-                        location = 0, 0;
-                        size = 4, {{height}};
-                        mouse_enabled = false;
-                        background_colour = {{GoldLine}};
-                    end
                 end
                 begin Frame
                     id = {{id}}_dimmed;
@@ -268,17 +286,10 @@ internal static class CbUi
                     visible = false;
                     background_colour = argb( 150, 8, 8, 10 );
                 end
-                begin Frame
-                    id = {{id}}_well;
-                    location = {{wellX}}, {{wellY}};
-                    size = {{well}}, {{well}};
-                    mouse_enabled = false;
-                    background_colour = argb( 255, 5, 5, 7 );
-                    pixel_border_colour = {{Hairline}};
-            {{iconFrame}}        end
-            {{Indent(Label(id + "_label", textX, 10, width - textX - stateWidth - 12, 34, BodyFont, Gold, "MiddleLeft", label))}}{{Indent(Label(id + "_text", textX, 46, width - textX - 14, height - 52, SmallFont, Muted, "TopLeft", text))}}{{Indent(Label(id + "_name", width - stateWidth - 12, 10, stateWidth, 34, HeadingFont, Muted, "MiddleRight"))}}{{Indent(Label(id + "_tag", width - 2, 0, 1, 10, TagFont, Muted, "MiddleRight"))}}end
+            end
 
-            """;
+            """);
+        return result.ToString();
     }
 
     /// <summary>Summary card: dark body, hairline border and a gold accent bar on the left.</summary>

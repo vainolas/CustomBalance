@@ -14,11 +14,11 @@ internal sealed class LootCleanupClient(IClientContext context, Func<bool> enabl
     private IUiWindow? window;
     private int mask;
     private string status = "";
+    private bool layoutRegistered;
 
     internal static void Register(IClientContext context, Func<bool> enabled)
     {
         var panel = new LootCleanupClient(context, enabled);
-        context.TrackDisposable(context.Game.Files.RegisterVirtualTextFile(LayoutPath, LootCleanupLayout.Build(LootCleanupIcons.Register(context)), priority: 50));
         context.TrackDisposable(context.Game.Chat.RegisterInterceptor(panel.Receive));
         context.TrackDisposable(panel);
     }
@@ -26,6 +26,13 @@ internal sealed class LootCleanupClient(IClientContext context, Func<bool> enabl
     private void Open()
     {
         if (!enabled() || window is { IsOpen: true }) return;
+        // The layout is built at the first opening: the icons need the game files, not ready when the mod loads.
+        if (!layoutRegistered)
+        {
+            context.TrackDisposable(context.Game.Files.RegisterVirtualTextFile(LayoutPath,
+                LootCleanupLayout.Build(LootCleanupIcons.Register(context)), priority: 50));
+            layoutRegistered = true;
+        }
         var panel = context.Game.Ui.Load(LayoutPath);
         if (panel.NativeHandle == nint.Zero)
         {
