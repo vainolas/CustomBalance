@@ -38,13 +38,13 @@ static class ChiselStrongboxes
         GameEvents.ChestDrops.Add(mod.Manifest.Id, ScaleBoxContents);
     }
 
-    /// <summary>A rare or unique map strongbox drops <see cref="BalanceData.BoxStackFactor"/> times its stackable rewards, and
-    /// one of a kind the chisels favour holds more of its own reward: an Arcanist's box's currency stacks and a Diviner's
+    /// <summary>A map strongbox drops up to <see cref="BalanceData.BoxStackFactor"/> times its stackable rewards, and one of a kind the chisels favour holds more of its own reward: an Arcanist's box's currency stacks and a Diviner's
     /// box's cards grow by <see cref="BalanceData.ChiselBoxContentShare"/> of the map's More Currency or divination card
     /// bonus (most of it from the chisels), while its other stackables (a Diviner's currency, an Arcanist's cards) keep their
     /// stock count. The encounter rewards' own stack bonus saturates, so without this the boxes barely followed the chisels
-    /// (December 22 test: 13 Arcanist's boxes under 100 Chisels of Avarice, about 5 chaos each). Normal and magic boxes keep
-    /// their stock contents (owner, December 22: a box that is not rare should give next to nothing next to a rare one).</summary>
+    /// (December 22 test: 13 Arcanist's boxes under 100 Chisels of Avarice, about 5 chaos each). The box's rarity weighs that
+    /// gain (<see cref="BalanceData.BoxRarityWeights"/>, owner December 22: normal boxes keep their stock contents, magic ones
+    /// gain less than rare ones, rare ones less than corrupted ones).</summary>
     static void ScaleBoxContents(Player player, string kind, string id, List<ItemDrops.Drop> drops)
     {
         if (drops.Count == 0 || !kind.Contains("strongbox", StringComparison.Ordinal) || Game.MapModsOf(player) is not { } mods) return;
@@ -56,7 +56,9 @@ static class ChiselStrongboxes
             _ => (0, ""),
         };
         var before = Tally(drops);
-        if (rarity >= 2)
+        double weight = BalanceData.BoxRarityWeights[Math.Clamp(rarity, 0, 3)]
+            * (kind.StartsWith("corrupted", StringComparison.Ordinal) ? BalanceData.CorruptedBoxWeight : 1);
+        if (weight > 0)
         {
             int bonus = reward.Stat == 0 ? 0 : Math.Max(0, mods.Get(reward.Stat));
             double favoured = 1 + BalanceData.ChiselBoxContentShare * bonus / 100.0;
@@ -66,8 +68,9 @@ static class ChiselStrongboxes
             {
                 var drop = drops[i];
                 if (drop.Type.MaxStack <= 1 || drop.Item.Corrupted || drop.Item.Mirrored || drop.Type.Quest is not null) continue;
-                double factor = reward.Stat == 0 ? BalanceData.BoxStackFactor
+                double full = reward.Stat == 0 ? BalanceData.BoxStackFactor
                     : drop.Type.Class == reward.Class ? BalanceData.BoxStackFactor * favoured : 1;
+                double factor = 1 + weight * (full - 1);
                 if (factor == 1) continue;
                 double scaled = Math.Max(1, (int)drop.Item.StackSize) * factor;
                 long total = Math.Min((long)Math.Floor(scaled) + (rng.NextDouble() < scaled - Math.Floor(scaled) ? 1 : 0), BalanceData.ChiselBoxMaxStacks * (long)drop.Type.MaxStack);
@@ -77,7 +80,7 @@ static class ChiselStrongboxes
                     drops.Add(drop with { Item = drop.Item with { StackSize = (ushort)Math.Min(left, step) } });
             }
         }
-        Console.WriteLine($"[custombalance] strongbox {id[Boxes.Length..]} rarity {rarity}: {before} -> {Tally(drops)}");
+        Console.WriteLine($"[custombalance] {kind} {id[Boxes.Length..]} rarity {rarity} weight {weight:0.##}: {before} -> {Tally(drops)}");
     }
 
     /// <summary>Stackable units by item class, then the other items, for the strongbox log line.</summary>

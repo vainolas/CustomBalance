@@ -55,6 +55,11 @@ static class BalanceData
     /// <summary>Every rare or unique map strongbox's stackable rewards (currency, cards, scarabs...) drop this many times their stack
     /// (December 22: a T16 Ambush map paid about 35 chaos, far under a Breach scarab).</summary>
     internal const double BoxStackFactor = 2;
+    /// <summary>How much of a strongbox's gain (<see cref="BoxStackFactor"/> and the chisel growth) it gets by rarity (normal,
+    /// magic, rare, unique), and the factor on that for a corrupted box (owner, December 22: normal boxes keep their stock
+    /// contents, magic ones gain less than rare ones, rare ones less than corrupted ones).</summary>
+    internal static readonly double[] BoxRarityWeights = [0, 0.35, 1, 1];
+    internal const double CorruptedBoxWeight = 1.5;
     /// <summary>The share of the map's More Currency (Arcanist's boxes) or divination card bonus (Diviner's boxes) a favoured
     /// box's stacks grow by, and the most full stacks one drop becomes (owner test December 22: at half the bonus, 50 Avarice
     /// and 50 Proliferation filled the 20 boxes but added only about their own price, 20 Divine Orbs).</summary>
