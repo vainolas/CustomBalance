@@ -440,8 +440,8 @@ static class BalanceData
     internal const double BlightChestStackFactor = 8;
     /// <summary>With an Ambush Scarab (once per map): about 87% of boxes are the specific kinds instead of 12%, mostly the ones
     /// that pay: Arcanist about 33% (currency), Diviner 31% (cards), Cartographer 5% (maps); Ornate, Jeweller, Gemcutter
-    /// and Artisan about 20%, plain boxes 9%. More of them rare, with more items, and their currency, cards, maps and gems
-    /// duplicated. The first weights (Diviner +300%, Arcanist +100%) left about 45% gear boxes (Jeweller, Ornate, plain),
+    /// and Artisan about 20%, plain boxes 9%. More of them rare, with more items. No duplication: the Atlas passives Backup
+    /// Cache, Vault of Mysteries and Concealed Logistics do that, so the tree stays worth taking (owner, December 22). The first weights (Diviner +300%, Arcanist +100%) left about 45% gear boxes (Jeweller, Ornate, plain),
     /// which Loot Cleanup empties: two test maps paid 70 and 107 chaos (owner, December 22). With Containment only the
     /// entries marked true apply.</summary>
     internal static readonly IReadOnlyList<(uint Stat, int Bonus, bool WithContainment)> AmbushScarabStats =
@@ -452,10 +452,6 @@ static class BalanceData
         (Stat.MapStrongboxesPlusPctChanceToBeCartographers, 300, true),
         (Stat.MapStrongboxesChanceToBeRarePlusPct, 100, false),
         (Stat.MapStrongboxItemQuantityPlusPct, 75, false),
-        (Stat.MapStrongboxesCurrencyIsDuplicated, 1, false),
-        (Stat.MapStrongboxesDivinationCardsAreDuplicated, 1, false),
-        (Stat.MapStrongboxesMapsAreDuplicated, 1, false),
-        (Stat.MapStrongboxesGemsAreDuplicated, 1, false),
     ];
     /// <summary>Abyss Scarab, once per map: 2 more Abysses, every arm magic, 4 more rares in each Abyss's wave and no Abyssal
     /// Depths. n scarabs give the game's 2n-1 Abysses plus these 2: 3, 5, 7, 9, 11 (owner, December 22: one or two scarabs
