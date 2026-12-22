@@ -44,7 +44,8 @@ static class ChiselStrongboxes
     /// stock count. The encounter rewards' own stack bonus saturates, so without this the boxes barely followed the chisels
     /// (December 22 test: 13 Arcanist's boxes under 100 Chisels of Avarice, about 5 chaos each). The box's rarity weighs that
     /// gain (<see cref="BalanceData.BoxRarityWeights"/>, owner December 22: normal boxes keep their stock contents, magic ones
-    /// gain less than rare ones, rare ones less than corrupted ones).</summary>
+    /// gain less than rare ones; a corrupted box gains as much as an uncorrupted one, since corruption only corrupts its
+    /// items).</summary>
     static void ScaleBoxContents(Player player, string kind, string id, List<ItemDrops.Drop> drops)
     {
         if (drops.Count == 0 || !kind.Contains("strongbox", StringComparison.Ordinal) || Game.MapModsOf(player) is not { } mods) return;
@@ -56,8 +57,7 @@ static class ChiselStrongboxes
             _ => (0, ""),
         };
         var before = Tally(drops);
-        double weight = BalanceData.BoxRarityWeights[Math.Clamp(rarity, 0, 3)]
-            * (rarity >= 2 && kind.StartsWith("corrupted", StringComparison.Ordinal) ? BalanceData.CorruptedBoxWeight : 1);
+        double weight = BalanceData.BoxRarityWeights[Math.Clamp(rarity, 0, 3)];
         if (weight > 0)
         {
             int bonus = reward.Stat == 0 ? 0 : Math.Max(0, mods.Get(reward.Stat));
