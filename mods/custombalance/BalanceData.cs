@@ -18,6 +18,10 @@ static class BalanceData
     internal const int WispsScarabLimit = 1;
     internal const string RiskScarabId = "Metadata/Items/Scarabs/ScarabMapsNew2";
     internal const string WispsScarabId = "Metadata/Items/Scarabs/ScarabMisc8";
+    /// <summary>Ambush Scarab of Potency also brings back the old Sextant mod (owner, December 22): strongbox guardians are
+    /// Enraged, with 500% increased item quantity and 25% increased attack speed. The device takes one Potency.</summary>
+    internal const string PotencyScarabId = "Metadata/Items/Scarabs/ScarabStrongboxNew3";
+    internal const int PotencyGuardianQuantity = 500, PotencyGuardianAttackSpeed = 25;
     /// <summary>Wildwood Wisps of a stock Scarab of Wisps, for its tooltip.</summary>
     internal const int NativeWildwoodWisps = 2000;
     /// <summary>Wildwood Wisps the mod adds to each Scarab of Wisps (6,000 in all).</summary>
@@ -52,6 +56,9 @@ static class BalanceData
     internal static readonly IReadOnlyList<(string Scarab, uint Stat, int Bonus)> ScarabFragmentBonuses =
     [
         ("ScarabStrongboxNew1", Stat.MapNumExtraStrongboxes, 1),
+        ("ScarabStrongboxNew3", Stat.MapStrongboxMonstersItemQuantityPlusPct, PotencyGuardianQuantity),
+        ("ScarabStrongboxNew3", Stat.MapStrongboxMonstersAttackSpeedPlusPct, PotencyGuardianAttackSpeed),
+        ("ScarabStrongboxNew3", Stat.MapDisplayStrongboxMonstersAreEnraged, 1),
         ("ScarabTormentNew1", Stat.MapSpawnExtraTormentSpirits, 1),
         ("ScarabTormentNew1", Stat.MapTormentedSpiritReleaseChance, 25),
         ("ScarabAbyssNew2", Stat.MapAbyssMonsterSpawnAmountPlusPct, 75),
