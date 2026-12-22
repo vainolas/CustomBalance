@@ -32,7 +32,7 @@ public sealed class CustomBalanceClient : IClientMod
         (BalanceData.WispsScarabId, new(@"(?<=\bEmpowered by )2,?000(?= Wildwood Wisps\b)", Options),
             (BalanceData.NativeWildwoodWisps + BalanceData.ExtraWildwoodWisps).ToString(CultureInfo.InvariantCulture)),
         (BalanceData.PotencyScarabId, new(@"(?<=\bModifiers on Strongboxes in Area)(?!\n)", Options),
-            "\nStrongboxes in Area are Corrupted\nStrongbox Monsters are Enraged\nStrongbox Monsters have " + BalanceData.PotencyGuardianQuantity.ToString(CultureInfo.InvariantCulture)
+            "\nStrongbox Monsters are Enraged\nStrongbox Monsters have " + BalanceData.PotencyGuardianQuantity.ToString(CultureInfo.InvariantCulture)
             + "% increased Item Quantity\nStrongbox Monsters have " + BalanceData.PotencyGuardianAttackSpeed.ToString(CultureInfo.InvariantCulture)
             + "% increased Attack Speed"),
     ];
