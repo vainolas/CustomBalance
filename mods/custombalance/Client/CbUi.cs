@@ -12,6 +12,9 @@ using System.Text;
 //   such as "implicit_list";
 // - every window needs its own root id: a closed window stays loaded, and LECE refuses a second one with that id;
 // - sprites are stretched with Frame + background = "...", stretch (Picture ignores size);
+// - a .ui file may name only sprites the game read at startup: one added with Files.RegisterSprite while playing is
+//   unknown and crashed ui_create_window (same RVA 0x18380C9, December 22). Show item art with CreateItemPreview instead;
+// - check a new layout with the LECE UiLayoutLinter before testing it in game.
 // - Labels and overlays inside a clickable BasicButton set mouse_enabled = false so the whole row stays clickable.
 // - In-game text is wider than the nominal font size suggests: size labels for two lines whenever a text can be long.
 internal static class CbUi
@@ -110,7 +113,9 @@ internal static class CbUi
     /// shadow), a centred subtitle label (<c>subtitle</c>, two lines) under it, the close button on the right and a
     /// hairline below. Content starts at
     /// <see cref="ModernContentTop"/>.</summary>
-    // The window body is a dark warm fill, not the grey tiled stone (owner, December 22: the repeating squares look dull).
+    // The window body is the stock stash panel's dark stone (its rounded, transparent edges over an opaque fill), stretched
+    // once and warmed by a translucent tint (owner, December 22: the grey repeating squares looked dull, and a flat fill
+    // looked cheap).
     internal static string ModernWindow(string id, int width, int height, string title, string content)
     {
         int inner = width - 2 * Padding;
@@ -128,7 +133,21 @@ internal static class CbUi
                     "{{Craft}}VillageCraftLeft", "{{Craft}}VillageCraftRight",
                     "{{Craft}}VillageCraftBottomLeft", "{{Craft}}VillageCraftBottom", "{{Craft}}VillageCraftBottomRight";
                 border_position = outside;
-                background_colour = argb( 250, 16, 13, 11 );
+                background_colour = argb( 255, 14, 11, 9 );
+                begin Frame
+                    id = window_stone;
+                    location = 0, 0;
+                    size = {{width}}, {{height}};
+                    mouse_enabled = false;
+                    background = "{{Art}}InGame/Console/StashPanelBackground", stretch;
+                end
+                begin Frame
+                    id = window_tint;
+                    location = 0, 0;
+                    size = {{width}}, {{height}};
+                    mouse_enabled = false;
+                    background_colour = argb( 120, 18, 11, 6 );
+                end
             {{Indent(Label("title_shadow", Padding + 62, 32, inner - 120, 46, TitleFont, Outline, "MiddleCentre", title))}}{{Indent(Label("title", Padding + 60, 30, inner - 120, 46, TitleFont, TitleOrange, "MiddleCentre", title))}}{{Indent(Label("title_bold", Padding + 61, 30, inner - 120, 46, TitleFont, TitleOrange, "MiddleCentre", title))}}{{Indent(Label("subtitle", Padding + 20, 78, inner - 40, 40, SmallFont, Muted, "MiddleCentre"))}}    begin BasicButton
                     id = close;
                     location = {{width - Padding - 41}}, 32;
@@ -216,13 +235,13 @@ internal static class CbUi
     }
 
     /// <summary>Clickable item card, built flat in the window (labels nested in a BasicButton were drawn at the window's
-    /// corner, December 22): a dark body with a hairline border, an icon well on the left (the sprite
-    /// <paramref name="icon"/>, fitted to <paramref name="iconWidth"/> x <paramref name="iconHeight"/>), a gold name
+    /// corner, December 22): a dark body with a hairline border, an empty icon well on the left (<c>{id}_well</c>, 96 px: fill it
+    /// after the load with <c>IUiService.CreateItemPreview</c>; a sprite registered at runtime is unknown to the game and
+    /// crashed the window load), a gold name
     /// (<c>{id}_label</c>), a muted description (<c>{id}_text</c>, up to three lines), a state word top right
     /// (<c>{id}_name</c>) and, on top, a transparent BasicButton <c>{id}</c> holding the selected and dimmed overlays. Same
     /// ids as <see cref="Chip"/>, so <see cref="CbUiControls.SetRow"/> drives it.</summary>
-    internal static string IconCard(string id, int x, int y, int width, int height, string? icon, int iconWidth, int iconHeight,
-        string label, string text)
+    internal static string IconCard(string id, int x, int y, int width, int height, string label, string text)
     {
         const int well = 96, wellX = 14;
         int wellY = (height - well) / 2;
@@ -235,7 +254,7 @@ internal static class CbUi
                 location = {{x}}, {{y}};
                 size = {{width}}, {{height}};
                 mouse_enabled = false;
-                background_colour = argb( 225, 13, 12, 11 );
+                background_colour = argb( 185, 10, 8, 7 );
                 pixel_border_colour = {{Hairline}};
             end
             begin Frame
@@ -248,17 +267,6 @@ internal static class CbUi
             end
 
             """);
-        if (icon is not null)
-            result.Append($$"""
-                begin Frame
-                    id = {{id}}_art;
-                    location = {{x + wellX + (well - iconWidth) / 2}}, {{y + wellY + (well - iconHeight) / 2}};
-                    size = {{iconWidth}}, {{iconHeight}};
-                    mouse_enabled = false;
-                    background = "{{icon}}", stretch;
-                end
-
-                """);
         result.Append(Label(id + "_label", x + textX, y + 10, width - textX - stateWidth - 12, 34, BodyFont, Gold, "MiddleLeft", label));
         result.Append(Label(id + "_text", x + textX, y + 46, width - textX - 14, height - 52, SmallFont, Muted, "TopLeft", text));
         result.Append(Label(id + "_name", x + width - stateWidth - 12, y + 10, stateWidth, 34, HeadingFont, Muted, "MiddleRight"));

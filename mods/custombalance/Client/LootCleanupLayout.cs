@@ -11,7 +11,7 @@ internal static class LootCleanupLayout
     private const int Inner = Width - 2 * CbUi.Padding;
     private const int CardHeight = 132;
 
-    internal static string Build(LootCleanupIcons.Icon?[] icons)
+    internal static string Build()
     {
         var content = new StringBuilder();
         int y = CbUi.ModernContentTop;
@@ -23,9 +23,7 @@ internal static class LootCleanupLayout
         for (int i = 0; i < LootCleanupShared.Categories.Length; i++)
         {
             int column = i % 2, row = i / 2;
-            var icon = i < icons.Length ? icons[i] : null;
             content.Append(CbUi.IconCard("cat" + i, X + column * (cardWidth + gap), y + row * (CardHeight + gap), cardWidth, CardHeight,
-                icon?.Sprite, icon?.Width ?? 0, icon?.Height ?? 0,
                 LootCleanupShared.Categories[i].Label, LootCleanupShared.Categories[i].Removes));
         }
         y += (LootCleanupShared.Categories.Length + 1) / 2 * (CardHeight + gap) + 4;

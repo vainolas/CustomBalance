@@ -1,64 +1,52 @@
 using System;
+using System.Linq;
 using LocalExile.Client.Sdk;
 using LocalExile.Client.Sdk.Engine;
 
 /// <summary>
-/// The Loot Cleanup cards' icons: one stock item per category, read from the player's own client at load and registered
-/// as a UI sprite, so the mod ships no game art. An icon that cannot be read leaves its card without one.
+/// The Loot Cleanup cards' icons: one stock item per category, shown with the game's own item-art preview inside each
+/// card's well once the window has loaded, so the mod ships no game art. A sprite registered while playing is unknown to
+/// the game and crashed the window load (December 22). An icon that cannot be resolved leaves its card without one.
 /// </summary>
 internal static class LootCleanupIcons
 {
-    internal sealed record Icon(string Sprite, int Width, int Height);
+    /// <summary>Preview size in the card's 96-pixel well.</summary>
+    private const float Size = 92;
 
-    private const string SpriteFolder = "Art/2DArt/UIImages/Mods/CustomBalance/LootCleanup/";
-    /// <summary>Largest icon side inside the card's 96-pixel well.</summary>
-    private const int MaxSide = 80;
-
-    /// <summary>A stock item icon for each category, in <see cref="LootCleanupShared.Categories"/> order (the
-    /// <c>ItemVisualIdentity.DDSFile</c> of Plate Vest, Coral Ring, Iron Hat, Goldrim, Fireball, Viridian Jewel, Orb of
+    /// <summary>A stock item for each category, in <see cref="LootCleanupShared.Categories"/> order: its base item,
+    /// then its icon file as a fallback (Plate Vest, Coral Ring, Iron Hat, Goldrim, Fireball, Viridian Jewel, Orb of
     /// Transmutation, Ambush Scarab and a divination card).</summary>
-    private static readonly string[] Icons =
+    private static readonly string[][] Items =
     [
-        "Art/2DItems/Armours/BodyArmours/BodyStr1A.dds",
-        "Art/2DItems/Rings/Ring2.dds",
-        "Art/2DItems/Armours/Helmets/HelmetStr1.dds",
-        "Art/2DItems/Armours/Helmets/Goldrim2.dds",
-        "Art/2DItems/Gems/Fireball.dds",
-        "Art/2DItems/Jewels/basicdex.dds",
-        "Art/2DItems/Currency/CurrencyUpgradeToMagic.dds",
-        "Art/2DItems/Currency/Scarabs/LesserScarabStrongboxes.dds",
-        "Art/2DItems/Divination/InventoryIcon.dds",
+        ["Metadata/Items/Armours/BodyArmours/BodyStr1", "Art/2DItems/Armours/BodyArmours/BodyStr1A.dds"],
+        ["Metadata/Items/Rings/Ring2", "Art/2DItems/Rings/Ring2.dds"],
+        ["Metadata/Items/Armours/Helmets/HelmetStr1", "Art/2DItems/Armours/Helmets/HelmetStr1.dds"],
+        ["Goldrim", "Art/2DItems/Armours/Helmets/Goldrim2.dds"],
+        ["Metadata/Items/Gems/SkillGemFireball", "Art/2DItems/Gems/Fireball.dds"],
+        ["Metadata/Items/Jewels/JewelDex", "Art/2DItems/Jewels/basicdex.dds"],
+        ["Metadata/Items/Currency/CurrencyUpgradeToMagic", "Art/2DItems/Currency/CurrencyUpgradeToMagic.dds"],
+        ["Metadata/Items/Scarabs/ScarabStrongboxNew1", "Art/2DItems/Currency/Scarabs/LesserScarabStrongboxes.dds"],
+        ["Metadata/Items/DivinationCards/DivinationCardRainOfChaos", "Art/2DItems/Divination/InventoryIcon.dds"],
     ];
 
-    /// <summary>Reads each icon's size from its DDS header and registers it as a sprite. Called at the panel's first
-    /// opening, when the game files are ready.</summary>
-    internal static Icon?[] Register(IClientContext context)
+    /// <summary>Puts each category's item art in its card's well (<c>cat{i}_well</c>).</summary>
+    internal static void Show(IClientContext context, IUiWindow panel)
     {
-        var icons = new Icon?[LootCleanupShared.Categories.Length];
-        for (int i = 0; i < icons.Length && i < Icons.Length; i++)
+        int shown = 0;
+        for (int i = 0; i < LootCleanupShared.Categories.Length && i < Items.Length; i++)
         {
-            string path = Icons[i];
             try
             {
-                byte[]? dds = context.Game.Files.ReadStockGameFile(path);
-                if (dds is null || dds.Length < 20)
-                {
-                    context.Logger.Warn($"Loot Cleanup: icon {path} not found.");
-                    continue;
-                }
-                int height = BitConverter.ToInt32(dds, 12), width = BitConverter.ToInt32(dds, 16);
-                if (width <= 0 || height <= 0) continue;
-                string sprite = SpriteFolder + LootCleanupShared.Categories[i].Id;
-                context.TrackDisposable(context.Game.Files.RegisterSprite(sprite, path, 0, 0, width - 1, height - 1, width, height));
-                double scale = (double)MaxSide / Math.Max(width, height);
-                icons[i] = new Icon(sprite, Math.Max(1, (int)Math.Round(width * scale)), Math.Max(1, (int)Math.Round(height * scale)));
-                context.Logger.Info($"Loot Cleanup: icon {path} {width}x{height} as {sprite}.");
+                var preview = context.Game.Ui.CreateItemPreview(panel.Require<IUiControl>($"cat{i}_well"), "",
+                    new UiItemPreviewOptions { Size = Size }, $"cat{i}_icon");
+                preview.Visible = Items[i].Any(preview.TrySetItem);
+                if (preview.Visible) shown++;
             }
             catch (Exception e)
             {
-                context.Logger.Warn($"Loot Cleanup: no icon {path}: {e.Message}");
+                context.Logger.Warn($"Loot Cleanup: no icon for {LootCleanupShared.Categories[i].Id}: {e.Message}");
             }
         }
-        return icons;
+        context.Logger.Info($"Loot Cleanup: {shown} of {LootCleanupShared.Categories.Length} icons shown.");
     }
 }
