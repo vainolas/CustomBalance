@@ -212,8 +212,16 @@ static class BalanceData
     /// investment. Without card investment they weigh <see cref="AreaCardBaseFactor"/>; the map's divination card bonus
     /// (Divination chisels, quality, scarabs, Atlas) raises it toward <see cref="AreaCardMaxFactor"/>, half way at
     /// <see cref="AreaCardHalfBonus"/>%, so card chisels pay back about 1.1-1.6x on a good card map (Cage, Vaal Pyramid)
-    /// at 25-100 chisels, at 200 chaos a Divine.</summary>
-    internal const double AreaCardBaseFactor = 0.02, AreaCardMaxFactor = 0.4, AreaCardHalfBonus = 200;
+    /// at 25-100 chisels, at 200 chaos a Divine. Owner, December 23: 0.02 made The Fortunate too rare in Dunes; 0.05 is
+    /// about the real game's rate.</summary>
+    internal const double AreaCardBaseFactor = 0.05, AreaCardMaxFactor = 0.4, AreaCardHalfBonus = 200;
+    /// <summary>Drop-restricted cards the server's data lists for no area, so it drops them in every map: they drop only in
+    /// these maps (as their area cards) and nowhere else in maps (owner, December 23: about 22 The Hive of Knowledge, 47
+    /// chaos each, in every juiced map). Areas as the map's id without "MapWorlds".</summary>
+    internal static readonly IReadOnlyDictionary<string, string[]> RestrictedCards = new Dictionary<string, string[]>(StringComparer.Ordinal)
+    {
+        ["The Hive of Knowledge"] = ["Maze", "VaalPyramid", "VaalTemple"],
+    };
     /// <summary>Further factors on area cards worth far more than their weight suggests (owner, December 21): their maps
     /// (Tower and The Vinktar Square, Primordial Blocks and Relic Chambers) paid 3-4x the chisels' price.</summary>
     internal static readonly IReadOnlyDictionary<string, double> AreaCardExtraFactors = new Dictionary<string, double>(StringComparer.Ordinal)

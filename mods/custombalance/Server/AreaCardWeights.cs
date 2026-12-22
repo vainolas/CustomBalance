@@ -23,9 +23,27 @@ static class AreaCardWeights
         {
             if (Game.MapRunOf(roll.Player) is not { } run || Game.MapModsOf(roll.Player) is not { } mods) return;
             double factor = Factor(mods);
-            Apply(mod, roll, run.Area.DivinationCardArea ?? roll.Player.Layout.Id, factor);
+            string area = run.Area.DivinationCardArea ?? roll.Player.Layout.Id;
+            Apply(mod, roll, area, factor);
             if (run.Area.SecondaryDivinationCardArea is { } second) Apply(mod, roll, second, factor);
+            ApplyRestricted(roll, area, run.Area.SecondaryDivinationCardArea, factor);
         });
+
+    static (string Id, HashSet<string> Areas)[]? restricted;
+
+    /// <summary><see cref="BalanceData.RestrictedCards"/>: an area card in their own maps, no weight in any other map.</summary>
+    static void ApplyRestricted(DropRoll roll, string area, string? second, double factor)
+    {
+        restricted ??= [.. BalanceData.RestrictedCards
+            .Select(card => (Type: Program.Items.Find(card.Key), Areas: new HashSet<string>(card.Value.Select(Key), StringComparer.Ordinal)))
+            .Where(card => card.Type is { Class: "DivinationCard" })
+            .Select(card => (card.Type!.Id, card.Areas))];
+        foreach (var (id, areas) in restricted)
+        {
+            bool own = areas.Contains(Key(area)) || second is not null && areas.Contains(Key(second));
+            roll.Weights.Items[id] = own ? roll.Weights.Item(id) * factor : 0;
+        }
+    }
 
     /// <summary>The area cards' factor from the map's divination card bonus.</summary>
     static double Factor(MapMods mods)
