@@ -236,7 +236,7 @@ internal static class CbUi
     /// corner, December 22): a dark body with a hairline border, an icon well on the left (<c>{id}_well</c>, <see cref="IconCardWell"/> px) showing the
     /// stock sprite <paramref name="icon"/> fitted and centred (never a sprite registered while playing: unknown to the
     /// game, it crashed the window load), a gold name
-    /// (<c>{id}_label</c>), a muted description (<c>{id}_text</c>, up to three lines), a state word under the
+    /// (<c>{id}_label</c>), a muted description (<c>{id}_text</c>, up to three lines: give the card about 146 px), a state word under the
     /// well (<c>{id}_name</c>, so a long name keeps the card's full width), a shade over the icon (<c>{id}_shade</c>,
     /// hidden: show it for an inactive card) and, on top, a transparent BasicButton <c>{id}</c> holding the selected overlay (a gold
     /// hairline and a gold bar on the left over the dark body: a warm fill over the whole card looked muddy, December 22)
@@ -294,8 +294,8 @@ internal static class CbUi
                 """);
         }
         result.Append(Label(id + "_label", x + textX, y + 10, width - textX - 12, 34, BodyFont, Gold, "MiddleLeft", label));
-        result.Append(Label(id + "_text", x + textX, y + 46, width - textX - 14, height - 52, SmallFont, Muted, "TopLeft", text));
-        result.Append(Label(id + "_name", x + wellX, y + wellY + well + 4, well, height - wellY - well - 8, HeadingFont, Muted, "MiddleCentre"));
+        result.Append(Label(id + "_text", x + textX, y + 42, width - textX - 14, height - 50, SmallFont, Muted, "TopLeft", text));
+        result.Append(Label(id + "_name", x + wellX, y + wellY + well + 4, well, 28, HeadingFont, Muted, "MiddleCentre"));
         result.Append(Label(id + "_tag", x + width - 2, y, 1, 10, TagFont, Muted, "MiddleRight"));
         result.Append($$"""
             begin BasicButton

@@ -9,7 +9,7 @@ internal static class LootCleanupLayout
     private const int Width = 1000;
     private const int X = CbUi.Padding;
     private const int Inner = Width - 2 * CbUi.Padding;
-    private const int CardHeight = 132;
+    private const int CardHeight = 146;
 
     internal static string Build()
     {
