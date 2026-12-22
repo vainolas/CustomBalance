@@ -44,7 +44,6 @@ internal static class CbUi
     internal const int InputHeight = 34;
 
     private const string Art = "Art/2DArt/UIImages/";
-    private const string Craft = Art + "InGame/Village/RecombinateCrafting/";
 
     /// <summary>Text label. Alignment: MiddleLeft, MiddleCentre, MiddleRight, TopLeft...</summary>
     internal static string Label(string id, int x, int y, int width, int height, string font, string colour,
@@ -111,7 +110,8 @@ internal static class CbUi
     /// <summary>Window title colour of the modern header: a warm orange, drawn twice 1 px apart for weight.</summary>
     internal const string TitleOrange = "rgb( 255, 158, 56 )";
 
-    /// <summary>The stock Kingsmarch frame with a modern header: centred bold orange title (drawn twice 1 px apart over a
+    /// <summary>A stone window with a bronze hairline (no outer frame: the Kingsmarch crafting border's dark patterned
+    /// tiles looked dated around the new body, owner, December 22) and a modern header: centred bold orange title (drawn twice 1 px apart over a
     /// shadow), a centred subtitle label (<c>subtitle</c>, two lines) under it, the close button on the right and a
     /// hairline below. Content starts at
     /// <see cref="ModernContentTop"/>.</summary>
@@ -130,23 +130,19 @@ internal static class CbUi
                 size = {{width}}, {{height}};
                 mouse_enabled = true;
                 propagate_properties = false;
-                border = normal,
-                    "{{Craft}}VillageCraftTopLeft", "{{Craft}}VillageCraftTop", "{{Craft}}VillageCraftTopRight",
-                    "{{Craft}}VillageCraftLeft", "{{Craft}}VillageCraftRight",
-                    "{{Craft}}VillageCraftBottomLeft", "{{Craft}}VillageCraftBottom", "{{Craft}}VillageCraftBottomRight";
-                border_position = outside;
                 background_colour = argb( 255, 14, 11, 9 );
+                pixel_border_colour = argb( 220, 150, 110, 66 );
                 begin Frame
                     id = window_stone;
-                    location = 0, 0;
-                    size = {{width}}, {{height}};
+                    location = 1, 1;
+                    size = {{width - 2}}, {{height - 2}};
                     mouse_enabled = false;
                     background = "{{Art}}InGame/Console/StashPanelBackground", stretch;
                 end
                 begin Frame
                     id = window_tint;
-                    location = 0, 0;
-                    size = {{width}}, {{height}};
+                    location = 1, 1;
+                    size = {{width - 2}}, {{height - 2}};
                     mouse_enabled = false;
                     background_colour = argb( 120, 18, 11, 6 );
                 end
