@@ -5,10 +5,10 @@ using System.Text;
 internal static class LootCleanupLayout
 {
     internal const string RootId = "custombalance_lootcleanup";
-    private const int Width = 760;
+    private const int Width = 1000;
     private const int X = CbUi.Padding;
     private const int Inner = Width - 2 * CbUi.Padding;
-    private const int RowHeight = 58;
+    private const int RowHeight = 72;
     private const int ToggleWidth = 120;
 
     internal static string Build()
@@ -21,17 +21,19 @@ internal static class LootCleanupLayout
         int text = Inner - ToggleWidth - 16;
         for (int i = 0; i < LootCleanupShared.Categories.Length; i++)
         {
-            content.Append(CbUi.Label("cat" + i + "_label", X, y + 2, text, 26, CbUi.BodyFont, CbUi.Gold,
+            // The client draws these fonts taller than their nominal size: the name and its one-line description each get
+            // a full line, so a long description never runs into the next category (owner's screenshot, December 22).
+            content.Append(CbUi.Label("cat" + i + "_label", X, y, text, 34, CbUi.BodyFont, CbUi.Gold,
                 "MiddleLeft", LootCleanupShared.Categories[i].Label));
-            content.Append(CbUi.Label("cat" + i + "_text", X, y + 26, text, 24, CbUi.SmallFont, CbUi.Muted,
+            content.Append(CbUi.Label("cat" + i + "_text", X, y + 34, text, 32, CbUi.SmallFont, CbUi.Muted,
                 "MiddleLeft", LootCleanupShared.Categories[i].Removes));
-            content.Append(CbUi.Chip("cat" + i, X + Inner - ToggleWidth, y + 6, ToggleWidth, 40));
+            content.Append(CbUi.Chip("cat" + i, X + Inner - ToggleWidth, y + 14, ToggleWidth, 40));
             y += RowHeight;
         }
-        y += 4;
-        content.Append(CbUi.Label("gear_note", X, y, Inner, 40, CbUi.SmallFont, CbUi.Text, "TopLeft",
+        y += 8;
+        content.Append(CbUi.Label("gear_note", X, y, Inner, 64, CbUi.SmallFont, CbUi.Text, "TopLeft",
             LootCleanupShared.GearNote + " Items a player drops are never removed. Saved for this character."));
-        y += 44;
+        y += 70;
 
         content.Append(CbUi.Rule("footer_rule", X, y, Inner));
         y += 14;
