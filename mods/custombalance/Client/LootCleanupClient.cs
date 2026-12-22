@@ -93,7 +93,8 @@ internal sealed class LootCleanupClient(IClientContext context, Func<bool> enabl
                 enabledCategory ? CbUiControls.RowState.Selected : CbUiControls.RowState.Normal);
             CbUiControls.SetText(panel, "cat" + i + "_name", enabledCategory ? "ON" : "OFF", enabledCategory ? CbUi.Positive : CbUi.Muted);
             CbUiControls.SetText(panel, "cat" + i + "_text", LootCleanupShared.Categories[i].Removes, enabledCategory ? CbUi.Text : CbUi.Muted);
-            CbUiControls.SetText(panel, "cat" + i + "_label", LootCleanupShared.Categories[i].Label, enabledCategory ? CbUi.Gold : CbUi.Text);
+            CbUiControls.SetText(panel, "cat" + i + "_label", LootCleanupShared.Categories[i].Label, enabledCategory ? CbUi.Gold : CbUi.Muted);
+            panel.Require<IUiControl>("cat" + i + "_shade").Visible = !enabledCategory;
         }
         CbUiControls.SetText(panel, "subtitle", on == 0
             ? "Nothing is removed. Turn a category on to stop those drops from being created."

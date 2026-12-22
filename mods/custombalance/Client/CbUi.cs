@@ -241,7 +241,10 @@ internal static class CbUi
     /// stock sprite <paramref name="icon"/> fitted and centred (never a sprite registered while playing: unknown to the
     /// game, it crashed the window load), a gold name
     /// (<c>{id}_label</c>), a muted description (<c>{id}_text</c>, up to three lines), a state word under the
-    /// well (<c>{id}_name</c>, so a long name keeps the card's full width) and, on top, a transparent BasicButton <c>{id}</c> holding the selected and dimmed overlays. Same
+    /// well (<c>{id}_name</c>, so a long name keeps the card's full width), a shade over the icon (<c>{id}_shade</c>,
+    /// hidden: show it for an inactive card) and, on top, a transparent BasicButton <c>{id}</c> holding the selected overlay (a gold
+    /// hairline and a gold bar on the left over the dark body: a warm fill over the whole card looked muddy, December 22)
+    /// and the dimmed one. Same
     /// ids as <see cref="Chip"/>, so <see cref="CbUiControls.SetRow"/> drives it.</summary>
     internal const int IconCardWell = 84;
 
@@ -283,6 +286,14 @@ internal static class CbUi
                     mouse_enabled = false;
                     background = "{{icon}}", stretch;
                 end
+                begin Frame
+                    id = {{id}}_shade;
+                    location = {{x + wellX + 1}}, {{y + wellY + 1}};
+                    size = {{well - 2}}, {{well - 2}};
+                    mouse_enabled = false;
+                    visible = false;
+                    background_colour = argb( 165, 6, 5, 4 );
+                end
 
                 """);
         }
@@ -302,8 +313,15 @@ internal static class CbUi
                     size = {{width}}, {{height}};
                     mouse_enabled = false;
                     visible = false;
-                    background_colour = argb( 46, 227, 194, 146 );
+                    background_colour = argb( 12, 227, 194, 146 );
                     pixel_border_colour = {{GoldLine}};
+                    begin Frame
+                        id = {{id}}_bar;
+                        location = 0, 0;
+                        size = 4, {{height}};
+                        mouse_enabled = false;
+                        background_colour = {{GoldLine}};
+                    end
                 end
                 begin Frame
                     id = {{id}}_dimmed;
