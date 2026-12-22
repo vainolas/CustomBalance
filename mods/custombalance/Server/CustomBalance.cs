@@ -26,7 +26,7 @@ public sealed class CustomBalance : IMod
         if (settings.AdvancedCrafting && settings.RankedShop) RankedShop.Register(mod);
         if (settings.MapLoot) RareJackpots.Register(mod);
         // Before ground stacking: a discarded drop never joins a stack.
-        if (settings.LootCleanup) LootCleanup.Register(mod, settings.AffixLoot, settings.JunkUniqueBases,
+        if (settings.LootCleanup) LootCleanup.Register(mod, settings.JunkUniqueBases,
             settings.JunkCurrencies, settings.JunkScarabs, settings.JunkDivinationCards);
         if (settings.GroundStacking) GroundStacking.Register(mod);
         if (settings.CraftItem) CraftItem.Register(mod);

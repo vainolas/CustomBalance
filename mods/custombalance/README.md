@@ -26,6 +26,7 @@ tooltip and loot weight mods before enabling their Custom Balance counterparts.
 |---|---|---|
 | `/rh` | Ranked Harvest Crafts | opens the Ranked Harvest panel; `/rh augment\|reforge\|remove <type> <I-V>` crafts from the chat |
 | `/cbshop` | Custom Balance Shop | opens the shop panel |
+| `/cleanup [<category>\|all on\|off]` | Loot Cleanup | opens the Loot Cleanup panel (or lists the categories in the chat); `/cleanup <category> on\|off` picks the drops never created for this character |
 | `/chisel <count\|max> [avarice\|procurement\|scarabs\|divination]` | Map Chisel Changes | puts that many Maven's Chisels on every map in the inventory (up to 200 per map), paid from the inventory, then the stash |
 | `/cbcraft` | Craft Item (test tool) | opens Craft Item while Faustus's Currency Exchange is open |
 | `/importitem`, `/createitem` | Craft Item (test tool) | creates the item copied in game or in Path of Building |
@@ -50,7 +51,7 @@ values you change in `data/mods/custombalance.json`. A change reloads the mod; m
 | `rankedHarvest` | Ranked Harvest Crafts | on |
 | `rankedShop` | Custom Balance Shop | on |
 | `groundStacking` | Ground Currency Stacking | on |
-| `lootCleanup` | Loot Cleanup | on |
+| `lootCleanup` | Loot Cleanup: the `/cleanup` command and panel (each character picks what to remove; off until then) | on |
 | `junkUniqueBases` | Loot Cleanup: unique bases it removes (advanced) | a NeverSink strict filter's hidden bases |
 | `junkCurrencies` | Loot Cleanup: currencies it removes (advanced) | 24 cheap currencies |
 | `junkScarabs` | Loot Cleanup: scarabs it removes (advanced) | 97 low-tier scarabs and embers |
@@ -202,20 +203,19 @@ Requires **Currency Crafting**. On by default.
 
 ## Loot Cleanup
 
-- Only in a map with at least **+1,000% More Currency** (about 25 Chisels of Avarice on a typical T16), or a map whose difficulty multiplies monster item quantity by 8 or more (at least one Risk scarab, or very deadly affixes; needs Map and Monster Affix Loot). Below that, only the earlier junk listed further down goes.
-- Drops nobody picks up are never created, so neither the server nor the loot filter handles thousands of labels after every pack:
-  - normal, magic and rare weapons, armour, jewellery and flasks, except influenced, fractured, synthesised and six-linked items;
-  - skill and support gems without quality, except corrupted, Vaal, Awakened and exceptional (Enlighten, Empower, Enhance) gems;
-  - non-unique jewels (Abyss and Cluster jewels are kept) and non-unique tinctures;
-  - uniques whose base is in **Junk unique bases** (advanced setting; by default the bases a NeverSink strict filter hides), except corrupted and Foulborn ones;
-  - currencies in **Loot Cleanup: currencies it removes** (advanced setting): by default the cheap ones a player needs thousands of to be worth anything, namely Scrolls of Wisdom, Portal Scrolls, Orbs of Transmutation, Augmentation, Chance, Regal, Alchemy, Fusing, Scouring, Regret, Binding, Horizons and Unmaking, Jeweller's, Chromatic, Blessed, Vaal, Instilling and Enkindling Orbs, Blacksmith's Whetstones, Armourer's Scraps, Glassblower's Baubles, Cartographer's Chisels and Rogue's Markers.
-  - scarabs in **Loot Cleanup: scarabs it removes** (advanced setting): by default the 3.29 tiers a NeverSink strict filter hides (below tier 2), except Breach Scarab of Instability;
-- Some junk goes earlier, from a lightly juiced map: at least +100% More Currency, or a difficulty of ×3 (about any rare map with four or more affixes):
-  - the plain normal, magic and rare gear above (influenced, fractured, synthesised and six-linked items are still kept);
-  - the scarabs in **Loot Cleanup: scarabs it removes**;
-  - the cards in **Loot Cleanup: divination cards it removes** (advanced setting), also from any Divination chisel or divination card scarab: by default the 3.29 tiers a NeverSink strict filter hides (t4c, t5c, t4 and t5), plus Birth of the Three and Blessing of God.
-- Chaos, Alteration, Gemcutter's, Exalted, Divine, Fracturing and other valuable currencies still drop. Ranked orbs (I–V) are separate item types and always drop, as do valuable scarabs and divination cards, maps, quality and special gems, Abyss and Cluster jewels.
-- When the player leaves an area where Loot Cleanup removed drops, the server log gets one line counting them by category (uniques, gems, gear, jewels and tinctures, currencies, scarabs, cards).
+- When you reach the endgame, if drops make the game lag or freeze, type `/cleanup` and pick the categories to remove: removed items are never created, instead of lying on the ground.
+- Off for every character: nothing is removed until you turn a category on. Choices are per character, apply at once, work wherever the drops fall (not only in maps) and are saved on the server in `data/custombalance/loot-cleanup.json`, so they survive restarts.
+- `/cleanup` opens a panel with one ON/OFF toggle per category (client add-on). Without the add-on it lists the categories and their state in the chat; `/cleanup <category> on|off` or `/cleanup all on|off` changes them (categories by id, or by number 1–9 in this order: normal, magic, rare, uniques, gems, jewels, currencies, scarabs, cards).
+- Categories:
+  - `normal`, `magic`, `rare`: weapons, armour, jewellery and flasks of that rarity, except influenced, fractured, synthesised and six-linked items;
+  - `uniques`: uniques whose base is in **Junk unique bases** (advanced setting; by default the bases a NeverSink strict filter hides), except corrupted and Foulborn ones;
+  - `gems`: skill and support gems without quality, except corrupted, Vaal, Awakened and exceptional (Enlighten, Empower, Enhance) gems;
+  - `jewels`: non-unique jewels and tinctures (Abyss and Cluster jewels are kept);
+  - `currencies`: the currencies in **Loot Cleanup: currencies it removes** (advanced setting): by default the cheap ones a player needs thousands of to be worth anything, namely Scrolls of Wisdom, Portal Scrolls, Orbs of Transmutation, Augmentation, Chance, Regal, Alchemy, Fusing, Scouring, Regret, Binding, Horizons and Unmaking, Jeweller's, Chromatic, Blessed, Vaal, Instilling and Enkindling Orbs, Blacksmith's Whetstones, Armourer's Scraps, Glassblower's Baubles, Cartographer's Chisels and Rogue's Markers;
+  - `scarabs`: the scarabs in **Loot Cleanup: scarabs it removes** (advanced setting): by default the 3.29 tiers a NeverSink strict filter hides (below tier 2), except Breach Scarab of Instability;
+  - `cards`: the cards in **Loot Cleanup: divination cards it removes** (advanced setting): by default the 3.29 tiers a NeverSink strict filter hides (t4c, t5c, t4 and t5), plus Birth of the Three and Blessing of God.
+- Items a player drops are never removed. Chaos, Alteration, Gemcutter's, Exalted, Divine, Fracturing and other valuable currencies still drop. Ranked orbs (I–V) are separate item types and always drop, as do valuable scarabs and divination cards, maps, quality and special gems, Abyss and Cluster jewels.
+- When the player leaves an area where Loot Cleanup removed drops, the server log gets one line counting them by category.
 
 ## Craft Item (test tool)
 
