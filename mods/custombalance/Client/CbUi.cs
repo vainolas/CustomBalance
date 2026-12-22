@@ -1,3 +1,4 @@
+using System;
 using System.Text;
 
 // Custom Balance UI kit: one look for every Custom Balance panel, built only from stock 3.29.3d controls (Frame, Label,
@@ -13,7 +14,8 @@ using System.Text;
 // - every window needs its own root id: a closed window stays loaded, and LECE refuses a second one with that id;
 // - sprites are stretched with Frame + background = "...", stretch (Picture ignores size);
 // - a .ui file may name only sprites the game read at startup: one added with Files.RegisterSprite while playing is
-//   unknown and crashed ui_create_window (same RVA 0x18380C9, December 22). Show item art with CreateItemPreview instead;
+//   unknown and crashed ui_create_window (same RVA 0x18380C9, December 22). CreateItemPreview draws at the item's own
+//   size from its corner whatever size it gets, so it cannot fit a small slot: use a stock sprite in a stretched Frame;
 // - check a new layout with the LECE UiLayoutLinter before testing it in game.
 // - Labels and overlays inside a clickable BasicButton set mouse_enabled = false so the whole row stays clickable.
 // - In-game text is wider than the nominal font size suggests: size labels for two lines whenever a text can be long.
@@ -235,15 +237,16 @@ internal static class CbUi
     }
 
     /// <summary>Clickable item card, built flat in the window (labels nested in a BasicButton were drawn at the window's
-    /// corner, December 22): a dark body with a hairline border, an empty icon well on the left (<c>{id}_well</c>, <see cref="IconCardWell"/> px: fill it
-    /// after the load with <c>IUiService.CreateItemPreview</c>; a sprite registered at runtime is unknown to the game and
-    /// crashed the window load), a gold name
+    /// corner, December 22): a dark body with a hairline border, an icon well on the left (<c>{id}_well</c>, <see cref="IconCardWell"/> px) showing the
+    /// stock sprite <paramref name="icon"/> fitted and centred (never a sprite registered while playing: unknown to the
+    /// game, it crashed the window load), a gold name
     /// (<c>{id}_label</c>), a muted description (<c>{id}_text</c>, up to three lines), a state word under the
     /// well (<c>{id}_name</c>, so a long name keeps the card's full width) and, on top, a transparent BasicButton <c>{id}</c> holding the selected and dimmed overlays. Same
     /// ids as <see cref="Chip"/>, so <see cref="CbUiControls.SetRow"/> drives it.</summary>
     internal const int IconCardWell = 84;
 
-    internal static string IconCard(string id, int x, int y, int width, int height, string label, string text)
+    internal static string IconCard(string id, int x, int y, int width, int height, string? icon, int iconWidth, int iconHeight,
+        string label, string text)
     {
         const int well = IconCardWell, wellX = 14, wellY = 12;
         int textX = wellX + well + 16;
@@ -267,6 +270,22 @@ internal static class CbUi
             end
 
             """);
+        if (icon is not null && iconWidth > 0 && iconHeight > 0)
+        {
+            // A stock sprite only (one the game read at startup), fitted inside the well and centred.
+            double scale = (double)(well - 14) / Math.Max(iconWidth, iconHeight);
+            int w = (int)Math.Round(iconWidth * scale), h = (int)Math.Round(iconHeight * scale);
+            result.Append($$"""
+                begin Frame
+                    id = {{id}}_art;
+                    location = {{x + wellX + (well - w) / 2}}, {{y + wellY + (well - h) / 2}};
+                    size = {{w}}, {{h}};
+                    mouse_enabled = false;
+                    background = "{{icon}}", stretch;
+                end
+
+                """);
+        }
         result.Append(Label(id + "_label", x + textX, y + 10, width - textX - 12, 34, BodyFont, Gold, "MiddleLeft", label));
         result.Append(Label(id + "_text", x + textX, y + 46, width - textX - 14, height - 52, SmallFont, Muted, "TopLeft", text));
         result.Append(Label(id + "_name", x + wellX, y + wellY + well + 4, well, height - wellY - well - 8, HeadingFont, Muted, "MiddleCentre"));
