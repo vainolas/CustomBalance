@@ -32,7 +32,44 @@ static class ChiselStrongboxes
     static readonly string[] AllKeys =
         ["applications", "rarity-applications", "scarab-applications", "divination-applications", "mechanic-applications"];
 
-    internal static void Register(IModContext mod) => GameEvents.MapOpening.Add(mod.Manifest.Id, Steer);
+    internal static void Register(IModContext mod)
+    {
+        GameEvents.MapOpening.Add(mod.Manifest.Id, Steer);
+        GameEvents.ChestDrops.Add(mod.Manifest.Id, ScaleBoxContents);
+    }
+
+    /// <summary>A box of a kind the chisels favour holds more of its own reward: an Arcanist's box's currency stacks and a
+    /// Diviner's box's cards grow by <see cref="BalanceData.ChiselBoxContentShare"/> of the map's More Currency or divination
+    /// card bonus (most of it from the chisels). The encounter rewards' own stack bonus saturates, so without this the boxes
+    /// barely followed the chisels (December 22 test: 13 Arcanist's boxes under 100 Chisels of Avarice, about 5 chaos each).</summary>
+    static void ScaleBoxContents(Player player, string kind, string id, List<ItemDrops.Drop> drops)
+    {
+        if (drops.Count == 0 || !kind.Contains("strongbox", StringComparison.Ordinal) || Game.MapModsOf(player) is not { } mods) return;
+        (uint Stat, string Class) reward = id switch
+        {
+            Boxes + "Arcanist" => (Stat.MapCurrencyDropChancePlusPctFinalFromUberMod, "StackableCurrency"),
+            Boxes + "StrongboxDivination" => (Stat.MapDivinationCardDropChancePlusPct, "DivinationCard"),
+            _ => (0, ""),
+        };
+        int bonus = reward.Stat == 0 ? 0 : mods.Get(reward.Stat);
+        if (bonus <= 0) return;
+        double factor = 1 + BalanceData.ChiselBoxContentShare * bonus / 100.0;
+        var rng = Random.Shared;
+        int count = drops.Count;
+        for (int i = 0; i < count; i++)
+        {
+            var drop = drops[i];
+            if (drop.Type.Class != reward.Class || drop.Type.MaxStack <= 1 || drop.Item.Corrupted || drop.Item.Mirrored
+                || drop.Type.Quest is not null)
+                continue;
+            double scaled = Math.Max(1, (int)drop.Item.StackSize) * factor;
+            long total = Math.Min((long)Math.Floor(scaled) + (rng.NextDouble() < scaled - Math.Floor(scaled) ? 1 : 0), BalanceData.ChiselBoxMaxStacks * (long)drop.Type.MaxStack);
+            int step = drop.Type.MaxStack;
+            drops[i] = drop with { Item = drop.Item with { StackSize = (ushort)Math.Min(total, step) } };
+            for (long left = total - step; left > 0; left -= step)
+                drops.Add(drop with { Item = drop.Item with { StackSize = (ushort)Math.Min(left, step) } });
+        }
+    }
 
     static int Chisels(Item map, string key) =>
         int.TryParse(map.ContentData?.GetValueOrDefault(Prefix + key), NumberStyles.None, CultureInfo.InvariantCulture, out int count)

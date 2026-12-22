@@ -51,6 +51,10 @@ static class BalanceData
     /// chisels give ten more boxes, about fifteen in all.</summary>
     internal const double ChiselBoxMaxShare = 0.9, ChiselBoxesPerChisel = 0.05;
     internal const int ChiselBoxMaxExtra = 10;
+    /// <summary>The share of the map's More Currency (Arcanist's boxes) or divination card bonus (Diviner's boxes) a favoured
+    /// box's stacks grow by, and the most full stacks one drop becomes.</summary>
+    internal const double ChiselBoxContentShare = 0.5;
+    internal const int ChiselBoxMaxStacks = 20;
     internal const int AnarchyExtraExiles = 15;
     internal const int NativeRiskModifiers = 2;
     internal const string RiskAffixPrefix = "risk-scarab:affix:";
