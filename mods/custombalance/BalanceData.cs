@@ -201,12 +201,12 @@ static class BalanceData
     /// and Breach dropped 22-42 Trarthan Scarabs of Surprising Alliances (174 chaos each) and 33-39 Harvest Scarabs of
     /// Doubling, more than the map's currency. A lower weight makes them rarer among scarabs; Scarab chisels, which add
     /// scarabs, still find more of them.</summary>
-    /// <summary>Divination cards dropping far more often than their worth allows, as factors on their drop weight. Treasures
-    /// of the Vaal (owner, December 22): its weight (0.0032) is a wiki estimate, and a map's card pool on this server is small,
-    /// so it took about 3% of all cards, 5-9 per juiced map, for a lottery on Vaal unique jewels (Glorious Vanity...).</summary>
+    /// <summary>Divination cards dropping far more often than they should, as factors on their drop weight (0: never drops).
+    /// Treasures of the Vaal (owner, December 22): a card datamined in 3.16 and never added to the game (poewiki: drop
+    /// disabled), yet the server's drop data gives it a weight (0.0032), so it made about 3% of all cards.</summary>
     internal static readonly IReadOnlyDictionary<string, double> CardWeightFactors = new Dictionary<string, double>(StringComparer.Ordinal)
     {
-        ["Metadata/Items/DivinationCards/DivinationCardTreasuresOfTheVaal"] = 0.1,
+        ["Metadata/Items/DivinationCards/DivinationCardTreasuresOfTheVaal"] = 0,
     };
     internal static readonly IReadOnlyDictionary<string, double> ScarabWeightFactors = new Dictionary<string, double>(StringComparer.Ordinal)
     {
