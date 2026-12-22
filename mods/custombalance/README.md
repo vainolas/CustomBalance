@@ -2,7 +2,7 @@
 
 Custom Balance adds independent balance categories to [LocalExile](https://github.com/LocalExile/LocalExile): gem and
 scarab changes, map chisel scaling, map and monster loot, encounter rewards, Pantheon-touched monsters, ranked crafting
-currencies (I–V), ranked Harvest crafts, a shop for the ranked orbs, ground currency stacking, Legendary implicits, and
+currencies (I–V), ranked Harvest crafts, a shop for the ranked orbs, ground currency stacking, Faustus at Allflame mid-league prices, Legendary implicits, and
 two test tools (Craft Item and `/pob` build import). Each category is a switch in Waypoint's settings.
 
 ## Installation
@@ -57,6 +57,7 @@ values you change in `data/mods/custombalance.json`. A change reloads the mod; m
 | `junkDivinationCards` | Loot Cleanup: divination cards it removes (advanced) | 289 low-tier cards |
 | `craftItem` | Craft Item (test tool) | on |
 | `pobImport` | /pob build import (test tool) | on |
+| `allflameEconomy` | Allflame Mid-League Economy | on |
 
 To play with Pantheon-touched as your only custom mechanic, enable **Pantheon-Touched Monsters** and turn off the other categories.
 
@@ -192,6 +193,12 @@ Requires **Currency Crafting**. On by default.
 - A pile that drops within 5 metres of an identical stack already on the ground joins that stack, up to its max stack size.
 - Only identical items merge: never a ranked orb with its base orb, or two different currencies. Stacks held for another party member and items a player dropped are left alone.
 - Loot is unchanged: the same orbs drop, in fewer piles. Loot filter rules on stack size see the merged stack.
+
+## Allflame Mid-League Economy
+
+- Faustus's Currency Exchange trades at Allflame (3.29) mid-league prices, frozen: poe.ninja's exchange medians from August 14 to September 4 (`allflame-prices.json`, by item name). The mod's balance is priced on the same values, so loot and what it buys stay in step. Items Allflame's exchange did not list (mostly rare divination cards) keep the live league's price, converted at its Divine Orb rate.
+- Stock is unlimited: every order at the market's ratio fills at once, for any quantity. An order asking more than the market gives never fills (the prices never move), and a waiting order fills at most at the price itself, so buying and selling inside the spread earns nothing.
+- Live Economy publishes its own prices every hour: turn it off (`/mod_disable liveeconomy`) to use these. While it is on, this category does nothing and says so in the server log.
 
 ## Loot Cleanup
 

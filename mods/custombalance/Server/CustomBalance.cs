@@ -33,6 +33,7 @@ public sealed class CustomBalance : IMod
         GemLevelDisplay.Register(mod);
         StatRefreshAfterReload.Register(mod);
         if (settings.PobImport) PobImport.Register(mod);
+        if (settings.AllflameEconomy) AllflameEconomy.Register(mod);
 
         if (settings.Gems)
             GameEvents.GemLevelStats.Add(mod.Manifest.Id, (effect, _, stats) =>
@@ -65,4 +66,5 @@ public sealed class CustomBalanceSettings
     public List<string> JunkDivinationCards { get; set; } = [];
     public bool CraftItem { get; set; }
     public bool PobImport { get; set; }
+    public bool AllflameEconomy { get; set; }
 }
