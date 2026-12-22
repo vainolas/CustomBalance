@@ -10,6 +10,8 @@ static class RareJackpots
             roll.Changes.Add(Thin);
             foreach (var (id, factor) in BalanceData.ScarabWeightFactors)
                 roll.Weights.Items[id] = roll.Weights.Item(id) * factor;
+            foreach (var (id, factor) in BalanceData.CardWeightFactors)
+                roll.Weights.Items[id] = roll.Weights.Item(id) * factor;
         });
 
     static readonly Func<ItemDrops.Drop, Random, IEnumerable<ItemDrops.Drop>> Thin = static (drop, rng) =>
