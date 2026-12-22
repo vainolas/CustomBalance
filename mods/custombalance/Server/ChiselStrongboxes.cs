@@ -57,7 +57,7 @@ static class ChiselStrongboxes
         };
         var before = Tally(drops);
         double weight = BalanceData.BoxRarityWeights[Math.Clamp(rarity, 0, 3)]
-            * (kind.StartsWith("corrupted", StringComparison.Ordinal) ? BalanceData.CorruptedBoxWeight : 1);
+            * (rarity >= 2 && kind.StartsWith("corrupted", StringComparison.Ordinal) ? BalanceData.CorruptedBoxWeight : 1);
         if (weight > 0)
         {
             int bonus = reward.Stat == 0 ? 0 : Math.Max(0, mods.Get(reward.Stat));
