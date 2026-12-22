@@ -115,9 +115,9 @@ internal static class CbUi
     /// shadow), a centred subtitle label (<c>subtitle</c>, two lines) under it, the close button on the right and a
     /// hairline below. Content starts at
     /// <see cref="ModernContentTop"/>.</summary>
-    // The window body is the stock stash panel's dark stone (its rounded, transparent edges over an opaque fill), stretched
-    // once and warmed by a translucent tint (owner, December 22: the grey repeating squares looked dull, and a flat fill
-    // looked cheap).
+    // The window body is the stock tutorial panel's warm brown stone, opaque to its edges, stretched once under a light
+    // tint (owner, December 22: the grey repeating squares looked dull, a flat fill looked cheap, and the stash panel
+    // stone left dark bands: its edges are rounded and its lower part fades out).
     internal static string ModernWindow(string id, int width, int height, string title, string content)
     {
         int inner = width - 2 * Padding;
@@ -137,14 +137,14 @@ internal static class CbUi
                     location = 1, 1;
                     size = {{width - 2}}, {{height - 2}};
                     mouse_enabled = false;
-                    background = "{{Art}}InGame/Console/StashPanelBackground", stretch;
+                    background = "{{Art}}InGame/TutorialPictures/TutorialPanelBackgroundSmall", stretch;
                 end
                 begin Frame
                     id = window_tint;
                     location = 1, 1;
                     size = {{width - 2}}, {{height - 2}};
                     mouse_enabled = false;
-                    background_colour = argb( 120, 18, 11, 6 );
+                    background_colour = argb( 70, 14, 9, 5 );
                 end
             {{Indent(Label("title_shadow", Padding + 62, 32, inner - 120, 46, TitleFont, Outline, "MiddleCentre", title))}}{{Indent(Label("title", Padding + 60, 30, inner - 120, 46, TitleFont, TitleOrange, "MiddleCentre", title))}}{{Indent(Label("title_bold", Padding + 61, 30, inner - 120, 46, TitleFont, TitleOrange, "MiddleCentre", title))}}{{Indent(Label("subtitle", Padding + 20, 78, inner - 40, 40, SmallFont, Muted, "MiddleCentre"))}}    begin BasicButton
                     id = close;
