@@ -235,18 +235,18 @@ internal static class CbUi
     }
 
     /// <summary>Clickable item card, built flat in the window (labels nested in a BasicButton were drawn at the window's
-    /// corner, December 22): a dark body with a hairline border, an empty icon well on the left (<c>{id}_well</c>, 96 px: fill it
+    /// corner, December 22): a dark body with a hairline border, an empty icon well on the left (<c>{id}_well</c>, <see cref="IconCardWell"/> px: fill it
     /// after the load with <c>IUiService.CreateItemPreview</c>; a sprite registered at runtime is unknown to the game and
     /// crashed the window load), a gold name
-    /// (<c>{id}_label</c>), a muted description (<c>{id}_text</c>, up to three lines), a state word top right
-    /// (<c>{id}_name</c>) and, on top, a transparent BasicButton <c>{id}</c> holding the selected and dimmed overlays. Same
+    /// (<c>{id}_label</c>), a muted description (<c>{id}_text</c>, up to three lines), a state word under the
+    /// well (<c>{id}_name</c>, so a long name keeps the card's full width) and, on top, a transparent BasicButton <c>{id}</c> holding the selected and dimmed overlays. Same
     /// ids as <see cref="Chip"/>, so <see cref="CbUiControls.SetRow"/> drives it.</summary>
+    internal const int IconCardWell = 84;
+
     internal static string IconCard(string id, int x, int y, int width, int height, string label, string text)
     {
-        const int well = 96, wellX = 14;
-        int wellY = (height - well) / 2;
-        int textX = wellX + well + 18;
-        const int stateWidth = 84;
+        const int well = IconCardWell, wellX = 14, wellY = 12;
+        int textX = wellX + well + 16;
         var result = new StringBuilder();
         result.Append($$"""
             begin Frame
@@ -267,9 +267,9 @@ internal static class CbUi
             end
 
             """);
-        result.Append(Label(id + "_label", x + textX, y + 10, width - textX - stateWidth - 12, 34, BodyFont, Gold, "MiddleLeft", label));
+        result.Append(Label(id + "_label", x + textX, y + 10, width - textX - 12, 34, BodyFont, Gold, "MiddleLeft", label));
         result.Append(Label(id + "_text", x + textX, y + 46, width - textX - 14, height - 52, SmallFont, Muted, "TopLeft", text));
-        result.Append(Label(id + "_name", x + width - stateWidth - 12, y + 10, stateWidth, 34, HeadingFont, Muted, "MiddleRight"));
+        result.Append(Label(id + "_name", x + wellX, y + wellY + well + 4, well, height - wellY - well - 8, HeadingFont, Muted, "MiddleCentre"));
         result.Append(Label(id + "_tag", x + width - 2, y, 1, 10, TagFont, Muted, "MiddleRight"));
         result.Append($$"""
             begin BasicButton
