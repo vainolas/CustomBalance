@@ -18,7 +18,7 @@ internal sealed class LootCleanupClient(IClientContext context, Func<bool> enabl
     internal static void Register(IClientContext context, Func<bool> enabled)
     {
         var panel = new LootCleanupClient(context, enabled);
-        context.TrackDisposable(context.Game.Files.RegisterVirtualTextFile(LayoutPath, LootCleanupLayout.Build(), priority: 50));
+        context.TrackDisposable(context.Game.Files.RegisterVirtualTextFile(LayoutPath, LootCleanupLayout.Build(LootCleanupIcons.Register(context)), priority: 50));
         context.TrackDisposable(context.Game.Chat.RegisterInterceptor(panel.Receive));
         context.TrackDisposable(panel);
     }
@@ -87,6 +87,7 @@ internal sealed class LootCleanupClient(IClientContext context, Func<bool> enabl
             CbUiControls.SetRow(panel, "cat" + i, true, enabledCategory ? "ON" : "OFF", "",
                 enabledCategory ? CbUiControls.RowState.Selected : CbUiControls.RowState.Normal);
             CbUiControls.SetText(panel, "cat" + i + "_name", enabledCategory ? "ON" : "OFF", enabledCategory ? CbUi.Positive : CbUi.Muted);
+            CbUiControls.SetText(panel, "cat" + i + "_text", LootCleanupShared.Categories[i].Removes, enabledCategory ? CbUi.Text : CbUi.Muted);
             CbUiControls.SetText(panel, "cat" + i + "_label", LootCleanupShared.Categories[i].Label, enabledCategory ? CbUi.Gold : CbUi.Text);
         }
         CbUiControls.SetText(panel, "subtitle", on == 0

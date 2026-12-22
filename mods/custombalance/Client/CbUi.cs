@@ -214,6 +214,73 @@ internal static class CbUi
             """;
     }
 
+    /// <summary>Clickable item card: a dark body with a hairline border, an icon well on the left (the sprite
+    /// <paramref name="icon"/>, fitted to <paramref name="iconWidth"/> x <paramref name="iconHeight"/>), a gold name
+    /// (<c>{id}_label</c>), a muted description (<c>{id}_text</c>, up to three lines) and a state word top right
+    /// (<c>{id}_name</c>). Selected: warm fill, gold border and a gold bar on the left. Same child ids as
+    /// <see cref="Chip"/>, so <see cref="CbUiControls.SetRow"/> drives it.</summary>
+    internal static string IconCard(string id, int x, int y, int width, int height, string? icon, int iconWidth, int iconHeight,
+        string label, string text)
+    {
+        const int well = 96, wellX = 14;
+        int wellY = (height - well) / 2;
+        string iconFrame = icon is null ? "" : $$"""
+                    begin Frame
+                        id = {{id}}_icon;
+                        location = {{(well - iconWidth) / 2}}, {{(well - iconHeight) / 2}};
+                        size = {{iconWidth}}, {{iconHeight}};
+                        mouse_enabled = false;
+                        background = "{{icon}}", stretch;
+                    end
+
+            """;
+        int textX = wellX + well + 18;
+        const int stateWidth = 84;
+        return $$"""
+            begin BasicButton
+                id = {{id}};
+                location = {{x}}, {{y}};
+                size = {{width}}, {{height}};
+                mouse_enabled = true;
+                background_colour = argb( 225, 13, 12, 11 );
+                pixel_border_colour = {{Hairline}};
+                begin Frame
+                    id = {{id}}_selected;
+                    location = 0, 0;
+                    size = {{width}}, {{height}};
+                    mouse_enabled = false;
+                    visible = false;
+                    background_colour = argb( 46, 227, 194, 146 );
+                    pixel_border_colour = {{GoldLine}};
+                    begin Frame
+                        id = {{id}}_bar;
+                        location = 0, 0;
+                        size = 4, {{height}};
+                        mouse_enabled = false;
+                        background_colour = {{GoldLine}};
+                    end
+                end
+                begin Frame
+                    id = {{id}}_dimmed;
+                    location = 0, 0;
+                    size = {{width}}, {{height}};
+                    mouse_enabled = false;
+                    visible = false;
+                    background_colour = argb( 150, 8, 8, 10 );
+                end
+                begin Frame
+                    id = {{id}}_well;
+                    location = {{wellX}}, {{wellY}};
+                    size = {{well}}, {{well}};
+                    mouse_enabled = false;
+                    background_colour = argb( 255, 5, 5, 7 );
+                    pixel_border_colour = {{Hairline}};
+            {{iconFrame}}        end
+            {{Indent(Label(id + "_label", textX, 10, width - textX - stateWidth - 12, 34, BodyFont, Gold, "MiddleLeft", label))}}{{Indent(Label(id + "_text", textX, 46, width - textX - 14, height - 52, SmallFont, Muted, "TopLeft", text))}}{{Indent(Label(id + "_name", width - stateWidth - 12, 10, stateWidth, 34, HeadingFont, Muted, "MiddleRight"))}}{{Indent(Label(id + "_tag", width - 2, 0, 1, 10, TagFont, Muted, "MiddleRight"))}}end
+
+            """;
+    }
+
     /// <summary>Summary card: dark body, hairline border and a gold accent bar on the left.</summary>
     internal static string AccentCard(string id, int x, int y, int width, int height, string content) => $$"""
         begin Frame
