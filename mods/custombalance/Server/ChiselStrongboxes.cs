@@ -59,7 +59,7 @@ static class ChiselStrongboxes
         (uint Stat, string Class, double Share) reward = id switch
         {
             Boxes + "Arcanist" => (Stat.MapCurrencyDropChancePlusPctFinalFromUberMod, "StackableCurrency", BalanceData.ChiselBoxContentShare),
-            Boxes + "StrongboxDivination" => (Stat.MapDivinationCardDropChancePlusPct, "DivinationCard", BalanceData.ChiselBoxContentShare),
+            Boxes + "StrongboxDivination" => (Stat.MapDivinationCardDropChancePlusPct, "DivinationCard", BalanceData.DivinerBoxContentShare),
             Boxes + "StrongboxScarab" or Boxes + "StrongboxScarabHardMode" => (Stat.MapScarabDropChancePlusPctFinalFromUberMod, "MapFragment", BalanceData.ScarabBoxContentShare),
             _ => (0, "", 0),
         };
