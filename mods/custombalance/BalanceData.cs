@@ -246,10 +246,17 @@ static class BalanceData
     internal static readonly double[] MechanicUninvestedFactors = [3.5, 3, 1, 2.2];
     /// <summary>Further factors on single mechanic rewards worth far more than the rest (owner, December 21: the more it
     /// pays, the rarer). A Volatile Vaal Orb (Beyond) sold for about 1,300 chaos at Allflame mid-league, six Divine Orbs:
-    /// at its own weight it was most of Beyond's value (four in one test map, about 24 Divine Orbs). It stays a lucky drop.</summary>
+    /// at its own weight it was most of Beyond's value (four in one test map, about 24 Divine Orbs). It stays a lucky drop.
+    /// The four corrupted-only essences (Horror, Hysteria, Insanity, Delirium, about 18-23 chaos) skip the essences' own
+    /// factor of 6 (December 23: a T16.5 with Calcification, 2 Risk and Wisps, every monolith corrupted, dropped 191 Essences
+    /// of Horror and 192 of Hysteria, 37 of its 149 Divine Orbs); focus, chisels and difficulty still scale them.</summary>
     internal static readonly IReadOnlyDictionary<string, double> MechanicItemFactors = new Dictionary<string, double>(StringComparer.Ordinal)
     {
         ["Metadata/Items/Currency/CurrencyHellscapeModValues"] = 0.1,
+        ["Metadata/Items/Currency/CurrencyEssenceHorror1"] = 1.0 / 6,
+        ["Metadata/Items/Currency/CurrencyEssenceHysteria1"] = 1.0 / 6,
+        ["Metadata/Items/Currency/CurrencyEssenceInsanity1"] = 1.0 / 6,
+        ["Metadata/Items/Currency/CurrencyEssenceDelirium1"] = 1.0 / 6,
     };
     internal const double FocusBonusPerPoint = 0.15, FocusBonusPerPointSquared = 0.02, AtlasStatsPerFocusPoint = 4,
         MaxFocusPoints = 8, MixedChiselBonusPerMechanic = 0.5;
