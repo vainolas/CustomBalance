@@ -120,7 +120,7 @@ static class ChiselStrongboxes
     static void Steer(MapOpening request)
     {
         if (request.Campaign || request.Opening is not { } opening
-            || request.Slots.FirstOrDefault(slot => slot.IsMap).SourceItem is not { } map)
+            || request.Slots.FirstOrDefault(slot => slot.IsMap).SourceItem is not { } map || !AvariceScaling.IsT165(map))
             return;
         int total = Math.Min(AllKeys.Sum(key => Chisels(map, key)), MapChiselScaling.MaxChisels);
         if (total == 0) return;
