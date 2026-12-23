@@ -101,11 +101,12 @@ static class BalanceData
 #region Map chisels
 
     /// <summary>Most reward bonus a kind of special chisel adds (percent).</summary>
-    internal const int MaxRewardBonus = 20_000;
+    internal const int MaxRewardBonus = 30_000;
     /// <summary>Reward of the first chisel on a map (percent).</summary>
     internal const double RewardFirstChisel = 41.4;
-    /// <summary>How much each chisel already on the map lowers the next one's reward (percent).</summary>
-    internal const double RewardSlope = 0.0976;
+    /// <summary>How much each chisel already on the map lowers the next one's reward (percent). Owner, December 21: 0.03
+    /// (was 0.0976), so the 101st to 200th chisels still pay for themselves instead of adding almost nothing.</summary>
+    internal const double RewardSlope = 0.03;
 
     /// <summary>The reward bonus from <paramref name="chisels"/> chisels of one kind (Avarice: More Currency, Procurement:
     /// rarity, Scarabs: more scarabs, Divination: more cards) on a map holding <paramref name="total"/> special chisels of
@@ -206,9 +207,37 @@ static class BalanceData
     /// <summary>Monster item quantity each point of map difficulty adds (owner, December 20), linear so every affix and
     /// every Risk modifier counts: the map's own affixes and Risk's, scored at their stock values (weight plus magnitude,
     /// as <c>MapAffixDifficulty</c> scores them; the chisels' scaling pays through the chisel reward instead). A typical
-    /// six-affix T16 scores about 8.3 (×6), with 2 Risk about 22 (×14). It adds no rarity (owner, December 21): rarity
+    /// six-affix T16 scores about 8.3 (×3.1), with 2 Risk about 22 (×6.5). It adds no rarity (owner, December 21): rarity
     /// comes from the map's own affixes, the character and Procurement chisels. Encounter chests keep the saturating <see cref="MaxMapDifficultyFactor"/> factors.</summary>
-    internal const double DifficultyQuantityPerPoint = 0.6;
+    internal const double DifficultyQuantityPerPoint = 0.25;
+    /// <summary>Factors on <see cref="ChiselBonus"/> per chisel kind (owner, December 21: every kind should return about the
+    /// same per Divine Orb spent, and never more than a fair profit). <see cref="DifficultyQuantityPerPoint"/> went from 0.6
+    /// to 0.25 because a 2 Risk + Wisps T16 without chisels paid about 21 Divine Orbs. First calibrated at Faustus's old
+    /// live Standard prices, where 100 Avarice on such a map returned about 1.3 times their cost (2.8 times on a T16.5 with
+    /// 2 Risk), and Divination the same on a map scried for its area cards (Cage, Cemetery, Vaal Pyramid). Then kept at the
+    /// same returns at Allflame mid-league prices (Faustus now trades at them): Avarice costs 0.29 Divine Orb instead of
+    /// 1.85 while the currency it multiplies is worth about 1.3 times more in Divine Orbs, Divination 0.28 instead of 0.1
+    /// while cards are worth about half the earlier estimate; Scarabs follow Divination by price (52 chaos against 60).
+    /// Procurement (20 chaos, about as much in Divine Orbs as before) is not scaled. Avarice went from 0.11 to 0.22 on
+    /// December 23: 50 Avarice alone on a T16 with an Ambush Scarab, 2 Risk and Wisps paid about 9 Divine Orbs for 14.4
+    /// (owner: on a T16 with little investment Avarice must at least pay for itself, and harder maps must pay more).
+    /// Scarabs went from 0.57 to 0.055 the same day, once measured: 50 Scarab chisels gave about +2,100% More Scarabs, and
+    /// every kill drops that many more scarabs (worth about 30 chaos each), so a T16 with 50 Scarab and 50 Proliferation
+    /// chisels paid about 320 Divine Orbs, mostly from monsters. At 0.055 (about +200%) that map paid 82 Divine Orbs for
+    /// 18.7 of chisels, against 64 for 20.9 with 50 Avarice and 50 Proliferation, so Scarabs went to 0.045 to bring both
+    /// kinds closer per Divine Orb spent. Then chisels became T16.5 only (owner, December 23), where a 2 Risk map always
+    /// reaches the top share: Avarice back to 0.11, which paid about what a Breach T16.5 does (76 against 81 Divine Orbs
+    /// gross, December 22), and Scarabs halved with it to 0.022.</summary>
+    internal const double QuantityChiselScale = 0.11, DivinationChiselScale = 0.65, ScarabChiselScale = 0.022;
+    /// <summary>The difficulty quantity factor from which Loot Cleanup runs (owner, December 20): a 2 Risk + Wisps T16
+    /// (about ×14) dropped 10,000 items, mostly gear; about ×8 means at least one Risk scarab or very deadly affixes, so a
+    /// plain six-affix T16 (about ×6) keeps all its drops.</summary>
+    internal const double LootCleanupDifficultyFactor = 8;
+    /// <summary>A lightly juiced map: this difficulty quantity factor (about any rare T16) or this More Currency factor.
+    /// Junk divination cards (owner, December 21; also any divination card bonus), junk scarabs and plain gear (December 22:
+    /// an alch-and-go Breach T16 left 250-960 gear pieces and 270-420 junk scarabs for the filter to hide) go from there.</summary>
+    internal const double LightJuiceDifficultyFactor = 3;
+    internal const double LightJuiceMoreCurrencyFactor = 2;
     /// <summary>The share of the stock chance kept for the rare "jackpot" drops (owner, December 22): world.db's GlobalRare
     /// rows (Valdo's Puzzle Box about 1 per 90 T16 maps, Voidborn Reliquary Key about 1 per 200) scale with item quantity,
     /// so a 2 Risk + Wisps T16 dropped 8-12 boxes. A lower weight keeps them a lucky drop on any map, early ones

@@ -162,10 +162,10 @@ static class AvariceScaling
         // Each kind's bonus goes on its own count line (owner, December 23), not in the map's header.
         int[] bonuses =
         [
-            Reward(Applications(item, CurrencyApplications), total, share),
+            Reward(Applications(item, CurrencyApplications), total, share, BalanceData.QuantityChiselScale),
             Reward(Applications(item, RarityApplications), total, share),
-            Reward(Applications(item, ScarabApplications), total, share),
-            Reward(Applications(item, DivinationApplications), total, share),
+            Reward(Applications(item, ScarabApplications), total, share, BalanceData.ScarabChiselScale),
+            Reward(Applications(item, DivinationApplications), total, share, BalanceData.DivinationChiselScale),
         ];
         for (int kind = 0; kind < bonuses.Length; kind++)
             if (bonuses[kind] > 0)
@@ -248,10 +248,10 @@ static class AvariceScaling
         // The map's own affixes decide how much of the chisel reward it earns (owner, December 20): the same chisels on
         // easy affixes pay much less than on deadly ones.
         double share = DifficultyShare(mods.ExplicitMods, steps);
-        AddReward(Stat.MapCurrencyDropChancePlusPctFinalFromUberMod, Reward(currency, count, share));
+        AddReward(Stat.MapCurrencyDropChancePlusPctFinalFromUberMod, Reward(currency, count, share, BalanceData.QuantityChiselScale));
         AddReward(Stat.MapItemDropRarityPlusPct, Reward(rarity, count, share));
-        AddReward(Stat.MapScarabDropChancePlusPctFinalFromUberMod, Reward(scarabs, count, share));
-        AddReward(Stat.MapDivinationCardDropChancePlusPct, Reward(cards, count, share));
+        AddReward(Stat.MapScarabDropChancePlusPctFinalFromUberMod, Reward(scarabs, count, share, BalanceData.ScarabChiselScale));
+        AddReward(Stat.MapDivinationCardDropChancePlusPct, Reward(cards, count, share, BalanceData.DivinationChiselScale));
 
         // Leave room for the server's conversion from a bonus to a percentage of base pack size.
         long packSizeRoom = Math.Max(0L, (long)int.MaxValue - 100 - mods.PackSize);
@@ -391,8 +391,8 @@ static class AvariceScaling
         return totals;
     }
 
-    static int Reward(BigInteger chisels, BigInteger total, double share) =>
-        (int)Math.Round(BalanceData.ChiselBonus(chisels, total) * share);
+    static int Reward(BigInteger chisels, BigInteger total, double share, double scale = 1) =>
+        (int)Math.Round(Math.Min(BalanceData.MaxRewardBonus, BalanceData.ChiselBonus(chisels, total) * scale) * share);
 
     /// <summary>The map item's explicit affixes as (stat, stock value) lists, for the tooltip.</summary>
     static List<IReadOnlyDictionary<uint, int>> ItemAffixes(Item item)
@@ -450,3 +450,4 @@ static class AvariceScaling
         return MapChiselScaling.Scale(id, value, steps);
     }
 }
+
