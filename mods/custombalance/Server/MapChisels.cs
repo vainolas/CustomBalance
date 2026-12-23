@@ -150,6 +150,24 @@ static class AvariceScaling
         return map with { ContentData = data };
     }
 
+    /// <summary>The map item's tooltip shows the chisels' own bonus; in the map it adds to the map's own More Currency
+    /// affix, the Atlas and the device's other sources (owner, December 23: the tooltip alone did not say what the map
+    /// gets). When the device opens, the chat gives the bonuses the map really has, from every source.</summary>
+    static void TellApplied(Player player, MapMods mods, BigInteger currency, BigInteger rarity, BigInteger scarabs, BigInteger cards)
+    {
+        var parts = new List<string>();
+        void Part(bool used, string label, uint stat)
+        {
+            if (used && mods.Get(stat) is var value and > 0) parts.Add($"{label} +{value.ToString("N0", CultureInfo.InvariantCulture)}%");
+        }
+        Part(!currency.IsZero, "More Currency", Stat.MapCurrencyDropChancePlusPctFinalFromUberMod);
+        Part(!rarity.IsZero, "Item Rarity", Stat.MapItemDropRarityPlusPct);
+        Part(!scarabs.IsZero, "More Scarabs", Stat.MapScarabDropChancePlusPctFinalFromUberMod);
+        Part(!cards.IsZero, "More Divination Cards", Stat.MapDivinationCardDropChancePlusPct);
+        if (parts.Count == 0) return;
+        _ = Program.PlayerOf(player).Tell("This map: " + string.Join(", ", parts) + ".");
+    }
+
     static IReadOnlyList<ItemMod>? ChiselTooltipMods(Item item)
     {
         if (item.ContentData is null ||
@@ -268,6 +286,7 @@ static class AvariceScaling
         if (!scarabs.IsZero) updated = updated.WithContentFlags([ScarabChiselFlag]);
         if (!cards.IsZero) updated = updated.WithContentFlags([DivinationChiselFlag]);
         context.Opening = opening with { Mods = updated };
+        TellApplied(context.Player, updated, currency, rarity, scarabs, cards);
 
         void AddReward(uint stat, int bonus)
         {
