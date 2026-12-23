@@ -40,9 +40,9 @@ static class LeagueEncounterRewards
         void Add(uint stat, int bonus) => bonuses[stat] = bonuses.GetValueOrDefault(stat) + bonus;
         int Count(string scarab) => request.Slots.Count(slot => slot.BaseId == "Metadata/Items/Scarabs/" + scarab);
         foreach (var (stat, bonus) in BalanceData.EncounterMapStats) Add(stat, bonus);
-        // Ambush: the boxes are mostly the specific ones (Diviner, Arcanist, Jeweller, Ornate...), not the plain ones. Once per
-        // map, not per scarab: the box count already grows with the scarabs. With Containment's twenty boxes only the box
-        // kinds change, or that scarab would pay several times a Breach scarab.
+        // Ambush: more rare boxes with more items, the box kinds left to investment. Once per map, not per scarab: the box
+        // count already grows with the scarabs. Not with Containment's twenty boxes, or that scarab would pay several times
+        // a Breach scarab.
         if (Count("ScarabStrongboxNew1") > 0)
             foreach (var (stat, bonus, withContainment) in BalanceData.AmbushScarabStats)
                 if (withContainment || Count("ScarabStrongboxNew4") == 0) Add(stat, bonus);

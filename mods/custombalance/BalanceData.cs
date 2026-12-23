@@ -438,18 +438,14 @@ static class BalanceData
     ];
     /// <summary>Blight chests drop this many times their stackable rewards (<see cref="LeagueEncounterRewards"/>).</summary>
     internal const double BlightChestStackFactor = 8;
-    /// <summary>With an Ambush Scarab (once per map): about 87% of boxes are the specific kinds instead of 12%, mostly the ones
-    /// that pay: Arcanist about 33% (currency), Diviner 31% (cards), Cartographer 5% (maps); Ornate, Jeweller, Gemcutter
-    /// and Artisan about 20%, plain boxes 9%. More of them rare, with more items. No duplication: the Atlas passives Backup
-    /// Cache, Vault of Mysteries and Concealed Logistics do that, so the tree stays worth taking (owner, December 22). The first weights (Diviner +300%, Arcanist +100%) left about 45% gear boxes (Jeweller, Ornate, plain),
-    /// which Loot Cleanup empties: two test maps paid 70 and 107 chaos (owner, December 22). With Containment only the
-    /// entries marked true apply.</summary>
+    /// <summary>With an Ambush Scarab (once per map): more of the boxes rare, with more items. The box kinds stay the game's
+    /// own (owner, December 23: Arcanist's and Diviner's boxes must come from investment, the Atlas passives or the chisels,
+    /// not from the scarab alone; the earlier +900% Diviner, +400% Arcanist, +300% Cartographer and rare-box weighting x25
+    /// made about 87% of the boxes specific kinds). No duplication: the Atlas passives Backup Cache, Vault of Mysteries
+    /// and Concealed Logistics do that, so the tree stays worth taking (owner, December 22). Not with Containment, whose
+    /// twenty boxes would pay several times a Breach scarab (entries marked true would apply with it).</summary>
     internal static readonly IReadOnlyList<(uint Stat, int Bonus, bool WithContainment)> AmbushScarabStats =
     [
-        (Stat.MapStrongboxRareBoxesWeightingMultiplier, 25, true),
-        (Stat.MapStrongboxesPlusPctChanceToBeDiviners, 900, true),
-        (Stat.MapStrongboxesPlusPctChanceToBeArcanist, 400, true),
-        (Stat.MapStrongboxesPlusPctChanceToBeCartographers, 300, true),
         (Stat.MapStrongboxesChanceToBeRarePlusPct, 100, false),
         (Stat.MapStrongboxItemQuantityPlusPct, 75, false),
     ];
