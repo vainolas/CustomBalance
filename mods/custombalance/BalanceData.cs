@@ -215,6 +215,12 @@ static class BalanceData
     /// six-affix T16 scores about 8.3 (×3.1), with 2 Risk about 22 (×6.5). It adds no rarity (owner, December 21): rarity
     /// comes from the map's own affixes, the character and Procurement chisels. Encounter chests keep the saturating <see cref="MaxMapDifficultyFactor"/> factors.</summary>
     internal const double DifficultyQuantityPerPoint = 0.25;
+    /// <summary>League mechanic rewards follow the map's difficulty more slowly than its item quantity: the square root of
+    /// the quantity factor, at most <see cref="MaxMechanicDifficultyFactor"/> (owner, December 21: two Risk scarabs scaled
+    /// Beyond's tainted currency fourteen times, about 30 Divine Orbs a map). Two Risk scarabs now give about ×3.</summary>
+    internal const double MaxMechanicDifficultyFactor = 3;
+    internal static double MechanicDifficultyFactor(double points) =>
+        System.Math.Min(MaxMechanicDifficultyFactor, System.Math.Sqrt(System.Math.Max(1, 1 + DifficultyQuantityPerPoint * points)));
     /// <summary>Factors on <see cref="ChiselBonus"/> per chisel kind (owner, December 21: every kind should return about the
     /// same per Divine Orb spent, and never more than a fair profit). <see cref="DifficultyQuantityPerPoint"/> went from 0.6
     /// to 0.25 because a 2 Risk + Wisps T16 without chisels paid about 21 Divine Orbs. First calibrated at Faustus's old
@@ -263,6 +269,54 @@ static class BalanceData
         ["Metadata/Items/Scarabs/ScarabMercenaries4"] = 0.2,
         ["Metadata/Items/Scarabs/ScarabHarvest2"] = 0.2,
     };
+    /// <summary>League mechanic focus (owner, December 21): each of the mechanic's scarabs in the Map Device is a point,
+    /// and every <see cref="AtlasStatsPerFocusPoint"/> Atlas stats that change it another; each point adds
+    /// <see cref="FocusBonusPerPoint"/> plus <see cref="FocusBonusPerPointSquared"/> times its points to the mechanic's own
+    /// rewards (×1.38 at 2 points, ×2.62 at 6, ×3.48 at 8), up to <see cref="MaxFocusPoints"/> points. The points also share
+    /// the Maven's Chisels of Proliferation's bonus between the focused mechanics, and that bonus grows by
+    /// <see cref="MixedChiselBonusPerMechanic"/> for each focused mechanic past the first (owner: a mix of both, one
+    /// mechanic gives more of it, several give more in total).</summary>
+    /// <summary>Factor on the Maven's Chisels of Proliferation's bonus (owner, December 21: every chisel kind should return
+    /// about the same per Divine Orb spent). 100 on a T16 with two Risk and Beyond from the Atlas returned about 1.3 times
+    /// their cost at Faustus's old prices (157 chaos, 0.2 Divine Orb). At Allflame mid-league prices a chisel costs 0.13
+    /// Divine Orb while that map's Beyond rewards (with <see cref="MechanicRewardFactors"/>) are worth about 1.15 times
+    /// more, so the factor went from 0.113 to 0.063 for the same return.</summary>
+    internal const double ProliferationChiselScale = 0.063;
+    /// <summary>Each focus mechanic's own reward multiplier, in <see cref="MechanicFocus.Mechanics"/> order (Harvest, Legion,
+    /// Essence, Beyond). A mechanic scarab pays about what the ten breaches of a Breach Scarab of Instability pay in
+    /// Wombgifts without Breach Atlas passives: about 36 Wombgifts, 180 chaos at Allflame mid-league exchange prices
+    /// (poe.ninja, August 14 to September 4; owner, December 21: never end-of-league prices). At those prices a Legion
+    /// encounter's splinters and emblems are worth about 1 chaos (emblems 1.3-10 chaos), an Imprisoned Monster's two
+    /// essences about 1.5 chaos (Wailing to Shrieking, 0.4-2 chaos each), a high tier grove's Lifeforce about 50 chaos and a
+    /// Beyond Scarab's demons about 81 chaos of tainted currency (Volatile Vaal Orbs at a tenth, see
+    /// <see cref="MechanicItemFactors"/>). So Essence monsters drop 6 times the essences (12 before December 23: with the
+    /// map's difficulty and the encounter quantity on top, one monster dropped about 50 of each essence, so ten were worth
+    /// about twice a Breach Scarab), Harvest 3.5 times the Lifeforce
+    /// and Beyond demons 2.2 times the tainted currency. Legion's monsters drop 3 times the splinters
+    /// and emblems (its chests and hoards drop on the ground, out of reach): about nine emblems' worth of splinters and two
+    /// whole emblems a scarab. More would rain emblems (owner, December 21: not 40 emblems from worthless splinters); its
+    /// many rare monsters already pay in ordinary loot.</summary>
+    internal static readonly double[] MechanicRewardFactors = [3.5, 3, 6, 2.2];
+    /// <summary>The same factors on a map that does not invest in the mechanic (no scarab, no Atlas passive for it). Owner,
+    /// December 23: an essence found in a map without an Essence scarab dropped about 50 of each essence; a mechanic pays
+    /// well only when invested in.</summary>
+    internal static readonly double[] MechanicUninvestedFactors = [3.5, 3, 1, 2.2];
+    /// <summary>Further factors on single mechanic rewards worth far more than the rest (owner, December 21: the more it
+    /// pays, the rarer). A Volatile Vaal Orb (Beyond) sold for about 1,300 chaos at Allflame mid-league, six Divine Orbs:
+    /// at its own weight it was most of Beyond's value (four in one test map, about 24 Divine Orbs). It stays a lucky drop.
+    /// The four corrupted-only essences (Horror, Hysteria, Insanity, Delirium, about 18-23 chaos) skip the essences' own
+    /// factor of 6 (December 23: a T16.5 with Calcification, 2 Risk and Wisps, every monolith corrupted, dropped 191 Essences
+    /// of Horror and 192 of Hysteria, 37 of its 149 Divine Orbs); focus, chisels and difficulty still scale them.</summary>
+    internal static readonly IReadOnlyDictionary<string, double> MechanicItemFactors = new Dictionary<string, double>(StringComparer.Ordinal)
+    {
+        ["Metadata/Items/Currency/CurrencyHellscapeModValues"] = 0.1,
+        ["Metadata/Items/Currency/CurrencyEssenceHorror1"] = 1.0 / 6,
+        ["Metadata/Items/Currency/CurrencyEssenceHysteria1"] = 1.0 / 6,
+        ["Metadata/Items/Currency/CurrencyEssenceInsanity1"] = 1.0 / 6,
+        ["Metadata/Items/Currency/CurrencyEssenceDelirium1"] = 1.0 / 6,
+    };
+    internal const double FocusBonusPerPoint = 0.15, FocusBonusPerPointSquared = 0.02, AtlasStatsPerFocusPoint = 4,
+        MaxFocusPoints = 8, MixedChiselBonusPerMechanic = 0.5;
     /// <summary>Area divination cards' weight in a map's card pick (owner, December 21). The server keeps only about a
     /// sixth of the card weight in a map's pool (it leaves out every card listed for some area), so a map's own cards
     /// dropped far too often: 52 The Fortunate in a juiced Dunes, an Apothecary every 3-4 Cage maps without any card
