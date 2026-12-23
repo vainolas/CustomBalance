@@ -190,15 +190,13 @@ static class BalanceData
     /// while cards are worth about half the earlier estimate; Scarabs follow Divination by price (52 chaos against 60).
     /// Procurement (20 chaos, about as much in Divine Orbs as before) is not scaled. Avarice went from 0.11 to 0.22 on
     /// December 23: 50 Avarice alone on a T16 with an Ambush Scarab, 2 Risk and Wisps paid about 9 Divine Orbs for 14.4
-    /// (owner: on a T16 with little investment Avarice must at least pay for itself, and harder maps must pay more). Then
-    /// 0.25 once the share only counts the map item's affixes: a T16 should return about 1.3 times the chisels' cost, a
-    /// T16.5 much more.
+    /// (owner: on a T16 with little investment Avarice must at least pay for itself, and harder maps must pay more).
     /// Scarabs went from 0.57 to 0.055 the same day, once measured: 50 Scarab chisels gave about +2,100% More Scarabs, and
     /// every kill drops that many more scarabs (worth about 30 chaos each), so a T16 with 50 Scarab and 50 Proliferation
     /// chisels paid about 320 Divine Orbs, mostly from monsters. At 0.055 (about +200%) that map paid 82 Divine Orbs for
     /// 18.7 of chisels, against 64 for 20.9 with 50 Avarice and 50 Proliferation, so Scarabs went to 0.045 to bring both
     /// kinds closer per Divine Orb spent.</summary>
-    internal const double QuantityChiselScale = 0.25, DivinationChiselScale = 0.65, ScarabChiselScale = 0.045;
+    internal const double QuantityChiselScale = 0.22, DivinationChiselScale = 0.65, ScarabChiselScale = 0.045;
     /// <summary>The difficulty quantity factor from which Loot Cleanup runs (owner, December 20): a 2 Risk + Wisps T16
     /// (about ×14) dropped 10,000 items, mostly gear; about ×8 means at least one Risk scarab or very deadly affixes, so a
     /// plain six-affix T16 (about ×6) keeps all its drops.</summary>
