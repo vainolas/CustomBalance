@@ -68,6 +68,36 @@ static class MechanicFocus
             else if (flag.StartsWith(ChiselBonusFlag, StringComparison.Ordinal)
                 && double.TryParse(flag[ChiselBonusFlag.Length..], NumberStyles.Float, CultureInfo.InvariantCulture, out double bonus))
                 chiselBonus = bonus;
+        AddAtlasPoints(player, points);
+        var chiselShares = ChiselShares(points, chiselBonus);
+        var multipliers = new double[Mechanics.Length];
+        for (int i = 0; i < Mechanics.Length; i++)
+        {
+            double p = Math.Min(points[i], BalanceData.MaxFocusPoints);
+            double focus = 1 + BalanceData.FocusBonusPerPoint * p + BalanceData.FocusBonusPerPointSquared * p * p;
+            multipliers[i] = focus * (1 + chiselShares[i] / 100);
+        }
+        return multipliers;
+    });
+
+    /// <summary>Each focused mechanic's part of the Proliferation chisels' bonus (percent) on a map opened with these device
+    /// items, for the chat when it opens.</summary>
+    internal static List<(string Name, int Percent)> ChiselBonuses(Player player, IEnumerable<string> deviceBaseIds, double chiselBonus)
+    {
+        var points = new double[Mechanics.Length];
+        foreach (string id in deviceBaseIds)
+            for (int i = 0; i < Mechanics.Length; i++)
+                if (id.StartsWith(Mechanics[i].Scarabs, StringComparison.Ordinal)) points[i]++;
+        AddAtlasPoints(player, points);
+        var shares = ChiselShares(points, chiselBonus);
+        var bonuses = new List<(string, int)>();
+        for (int i = 0; i < Mechanics.Length; i++)
+            if ((int)Math.Round(shares[i]) is var percent and > 0) bonuses.Add((Mechanics[i].Name, percent));
+        return bonuses;
+    }
+
+    static void AddAtlasPoints(Player player, double[] points)
+    {
         foreach (var (stat, value) in Game.AtlasStats(player))
         {
             if (value == 0 || Program.Stats.Name(stat) is not { } name) continue;
@@ -75,19 +105,19 @@ static class MechanicFocus
                 if (name.Contains(Mechanics[i].StatWord, StringComparison.Ordinal))
                     points[i] += 1.0 / BalanceData.AtlasStatsPerFocusPoint;
         }
+    }
+
+    /// <summary>Each mechanic's part of the chisel bonus (percent), by its focus points.</summary>
+    static double[] ChiselShares(double[] points, double chiselBonus)
+    {
         double total = points.Sum();
         // Several mechanics on one map share a larger chisel bonus, so mixing pays in total while one mechanic's own
         // rewards grow fastest when it alone is focused (its later points are worth more).
         int mixed = points.Count(p => p >= 1);
         chiselBonus *= 1 + BalanceData.MixedChiselBonusPerMechanic * Math.Max(0, mixed - 1);
-        var multipliers = new double[Mechanics.Length];
-        for (int i = 0; i < Mechanics.Length; i++)
-        {
-            double p = Math.Min(points[i], BalanceData.MaxFocusPoints);
-            double focus = 1 + BalanceData.FocusBonusPerPoint * p + BalanceData.FocusBonusPerPointSquared * p * p;
-            double chisels = total > 0 ? 1 + chiselBonus / 100 * points[i] / total : 1;
-            multipliers[i] = focus * chisels;
-        }
-        return multipliers;
-    });
+        var shares = new double[points.Length];
+        if (total > 0)
+            for (int i = 0; i < points.Length; i++) shares[i] = chiselBonus * points[i] / total;
+        return shares;
+    }
 }

@@ -4,6 +4,12 @@ static class BalanceData
 
     internal const string InstabilityScarabId = "Metadata/Items/Scarabs/ScarabBreachNew3";
     internal const int InstabilityBreaches = 10;
+    /// <summary>Legion and Essence scarabs work like the Breach Scarab of Instability (owner, December 21): ten encounters
+    /// each, up to two in the device, so a map can stack several big mechanics.</summary>
+    internal const string LegionScarabId = "Metadata/Items/Scarabs/ScarabLegionNew1";
+    internal const int LegionScarabEncounters = 10, LegionScarabLimit = 2;
+    internal const string EssenceScarabId = "Metadata/Items/Scarabs/ScarabEssence1";
+    internal const int EssenceScarabMonsters = 10, EssenceScarabLimit = 2;
     /// <summary>Modifiers each Scarab of Risk adds, and how many fit in the device (owner, December 20): 5 each, up to 2,
     /// so a first scarab makes the map a little harder before the full 10.</summary>
     internal const int RiskModifiersPerScarab = 5;
@@ -18,10 +24,6 @@ static class BalanceData
     internal const int ExtraWildwoodWisps = 4000;
     internal const int PenanceBrandIntervalMs = 750;
     internal const int PenanceBrandMoreDamagePerEnergy = 30;
-    internal const ushort CurrencyChiselDisplayHash = 50763;
-    internal const ushort ScarabChiselDisplayHash = 35948;
-    internal const ushort RarityChiselDisplayHash = 60326;
-    internal const ushort DivinationChiselDisplayHash = 38396;
 
 #endregion
 
@@ -40,6 +42,34 @@ static class BalanceData
 
 #region Scarabs
 
+    /// <summary>Chisels on an Ambush map (<see cref="ChiselStrongboxes"/>): the most share of the boxes the favoured kinds
+    /// reach at the most chisels, the boxes each chisel adds (Proliferation, the box chisel, far more) and the most boxes
+    /// added: 50 Avarice and 50 Proliferation give 14 more boxes, 100 and 100 the most (20), 200 Avarice 4 (owner test
+    /// December 22: at 0.15 a Proliferation, 50 and 50 only paid back their price).</summary>
+    internal const double ChiselBoxMaxShare = 0.9, ChiselBoxesPerChisel = 0.02, ChiselBoxesPerProliferation = 0.25;
+    internal const int ChiselBoxMaxExtra = 20;
+    /// <summary>Every rare or unique map strongbox's stackable rewards (currency, cards, scarabs...) drop this many times their stack
+    /// (December 22: a T16 Ambush map paid about 35 chaos, far under a Breach scarab).</summary>
+    internal const double BoxStackFactor = 2;
+    /// <summary>How much of a strongbox's gain (<see cref="BoxStackFactor"/> and the chisel growth) it gets by rarity (normal,
+    /// magic, rare, unique). Owner, December 22: normal boxes keep their stock contents and magic ones gain less than rare
+    /// ones; a corrupted box (Tamper-Proof) counts as its rarity, since corruption only corrupts the items it drops.</summary>
+    internal static readonly double[] BoxRarityWeights = [0, 0.35, 1, 1];
+    /// <summary>The share of its stackable rewards a strongbox keeps by rarity (normal, magic, rare, unique); a single
+    /// Divine Orb stays with that chance. Owner, December 23: a normal box dropped Divine Orbs and rare boxes must really
+    /// beat magic and normal ones, so filling a map with normal boxes does not pay.</summary>
+    internal static readonly double[] BoxRarityKeep = [0.25, 0.5, 1, 1];
+    /// <summary>The share of the map's More Currency (Arcanist's boxes) or divination card bonus (Diviner's boxes) a favoured
+    /// box's stacks grow by, and the most full stacks one drop becomes (owner test December 22: at half the bonus, 50 Avarice
+    /// and 50 Proliferation filled the 20 boxes but added only about their own price, 20 Divine Orbs).</summary>
+    internal const double ChiselBoxContentShare = 1;
+    /// <summary>The share of the map's More Scarabs bonus an Operative's box's scarabs grow by, like the currency and card
+    /// boxes. It was 0.012 while the Scarab chisels gave about +2,100% More Scarabs (December 23: a rare box went from 60
+    /// to 2,666 scarabs); with their factor cut to about +200% the whole bonus applied again, but a T16.5 with 50 Scarab and
+    /// 50 Proliferation chisels then paid 234 Divine Orbs, 2,057 of its scarabs from 11 Operative's boxes, against 106 for
+    /// 50 Avarice and 50 Proliferation: a scarab is worth about 25 times an average currency unit, so its boxes get a tenth.</summary>
+    internal const double ScarabBoxContentShare = 0.1;
+    internal const int ChiselBoxMaxStacks = 20;
     internal const int AnarchyExtraExiles = 15;
     internal const int NativeRiskModifiers = 2;
     internal const string RiskAffixPrefix = "risk-scarab:affix:";
@@ -71,11 +101,12 @@ static class BalanceData
 #region Map chisels
 
     /// <summary>Most reward bonus a kind of special chisel adds (percent).</summary>
-    internal const int MaxRewardBonus = 20_000;
+    internal const int MaxRewardBonus = 30_000;
     /// <summary>Reward of the first chisel on a map (percent).</summary>
     internal const double RewardFirstChisel = 41.4;
-    /// <summary>How much each chisel already on the map lowers the next one's reward (percent).</summary>
-    internal const double RewardSlope = 0.0976;
+    /// <summary>How much each chisel already on the map lowers the next one's reward (percent). Owner, December 21: 0.03
+    /// (was 0.0976), so the 101st to 200th chisels still pay for themselves instead of adding almost nothing.</summary>
+    internal const double RewardSlope = 0.03;
 
     /// <summary>The reward bonus from <paramref name="chisels"/> chisels of one kind (Avarice: More Currency, Procurement:
     /// rarity, Scarabs: more scarabs, Divination: more cards) on a map holding <paramref name="total"/> special chisels of
@@ -176,15 +207,34 @@ static class BalanceData
     /// <summary>Monster item quantity each point of map difficulty adds (owner, December 20), linear so every affix and
     /// every Risk modifier counts: the map's own affixes and Risk's, scored at their stock values (weight plus magnitude,
     /// as <c>MapAffixDifficulty</c> scores them; the chisels' scaling pays through the chisel reward instead). A typical
-    /// six-affix T16 scores about 8.3 (×6), with 2 Risk about 22 (×14). It adds no rarity (owner, December 21): rarity
+    /// six-affix T16 scores about 8.3 (×3.1), with 2 Risk about 22 (×6.5). It adds no rarity (owner, December 21): rarity
     /// comes from the map's own affixes, the character and Procurement chisels. Encounter chests keep the saturating <see cref="MaxMapDifficultyFactor"/> factors.</summary>
-    internal const double DifficultyQuantityPerPoint = 0.6;
+    internal const double DifficultyQuantityPerPoint = 0.25;
     /// <summary>League mechanic rewards follow the map's difficulty more slowly than its item quantity: the square root of
     /// the quantity factor, at most <see cref="MaxMechanicDifficultyFactor"/> (owner, December 21: two Risk scarabs scaled
     /// Beyond's tainted currency fourteen times, about 30 Divine Orbs a map). Two Risk scarabs now give about ×3.</summary>
     internal const double MaxMechanicDifficultyFactor = 3;
     internal static double MechanicDifficultyFactor(double points) =>
         System.Math.Min(MaxMechanicDifficultyFactor, System.Math.Sqrt(System.Math.Max(1, 1 + DifficultyQuantityPerPoint * points)));
+    /// <summary>Factors on <see cref="ChiselBonus"/> per chisel kind (owner, December 21: every kind should return about the
+    /// same per Divine Orb spent, and never more than a fair profit). <see cref="DifficultyQuantityPerPoint"/> went from 0.6
+    /// to 0.25 because a 2 Risk + Wisps T16 without chisels paid about 21 Divine Orbs. First calibrated at Faustus's old
+    /// live Standard prices, where 100 Avarice on such a map returned about 1.3 times their cost (2.8 times on a T16.5 with
+    /// 2 Risk), and Divination the same on a map scried for its area cards (Cage, Cemetery, Vaal Pyramid). Then kept at the
+    /// same returns at Allflame mid-league prices (Faustus now trades at them): Avarice costs 0.29 Divine Orb instead of
+    /// 1.85 while the currency it multiplies is worth about 1.3 times more in Divine Orbs, Divination 0.28 instead of 0.1
+    /// while cards are worth about half the earlier estimate; Scarabs follow Divination by price (52 chaos against 60).
+    /// Procurement (20 chaos, about as much in Divine Orbs as before) is not scaled. Avarice went from 0.11 to 0.22 on
+    /// December 23: 50 Avarice alone on a T16 with an Ambush Scarab, 2 Risk and Wisps paid about 9 Divine Orbs for 14.4
+    /// (owner: on a T16 with little investment Avarice must at least pay for itself, and harder maps must pay more).
+    /// Scarabs went from 0.57 to 0.055 the same day, once measured: 50 Scarab chisels gave about +2,100% More Scarabs, and
+    /// every kill drops that many more scarabs (worth about 30 chaos each), so a T16 with 50 Scarab and 50 Proliferation
+    /// chisels paid about 320 Divine Orbs, mostly from monsters. At 0.055 (about +200%) that map paid 82 Divine Orbs for
+    /// 18.7 of chisels, against 64 for 20.9 with 50 Avarice and 50 Proliferation, so Scarabs went to 0.045 to bring both
+    /// kinds closer per Divine Orb spent. Then chisels became T16.5 only (owner, December 23), where a 2 Risk map always
+    /// reaches the top share: Avarice back to 0.11, which paid about what a Breach T16.5 does (76 against 81 Divine Orbs
+    /// gross, December 22), and Scarabs halved with it to 0.022.</summary>
+    internal const double QuantityChiselScale = 0.11, DivinationChiselScale = 0.65, ScarabChiselScale = 0.022;
     /// <summary>The difficulty quantity factor from which Loot Cleanup runs (owner, December 20): a 2 Risk + Wisps T16
     /// (about ×14) dropped 10,000 items, mostly gear; about ×8 means at least one Risk scarab or very deadly affixes, so a
     /// plain six-affix T16 (about ×6) keeps all its drops.</summary>
@@ -421,6 +471,31 @@ static class BalanceData
         [Stat.MapMonstersPhysicalDamagePctToAddAsRandomElement] = new(0.90, 80),
         [Stat.MapMonstersMovementSpeedPlusPct] = new(0.75, 50),
         [Stat.MapUberSawbladesAmbush] = new(2.25),
+        // Uber (T16.5 and Nightmare) affixes that had no score (December 23), weighted like the other uber affixes by how
+        // much they threaten a build; the weak ground patches share the T16 grounds' stats and stay at the default weight.
+        [Stat.MapSupporterUnionOfSouls] = new(1.50),
+        [Stat.MapUberMapPlayerDamageCycle] = new(1.20),
+        [Stat.MapPetrificiationStatueAmbush] = new(1.60),
+        [Stat.MapAreaContainsXAdditionalClustersOfVolatileBarrels] = new(0.90, 35),
+        [Stat.MapPlayersCannotGainPowerCharges] = new(1.20),
+        [Stat.MapPlayersCannotGainFrenzyCharges] = new(1.20),
+        [Stat.MapPlayersCannotGainEnduranceCharges] = new(1.20),
+        [Stat.MapPlayerCannotBlock] = new(1.40),
+        [Stat.MapPlayerCannotSuppressSpellDamage] = new(1.40),
+        [Stat.MapMonsterCurseEffectOnSelfPlusPct] = new(0.80),
+        [Stat.MapPlayerActionSpeedPlusPctPerRecentSkillUse] = new(1.20),
+        [Stat.MapPlayerDeathMarkOnRareUniqueKillMs] = new(1.10),
+        [Stat.MapRareUniqueMonstersRemovePctLifeManaEsOnHit] = new(1.60),
+        [Stat.MapUberSirusMeteorAmbush] = new(1.80),
+        [Stat.MapGroundOrionMeteor] = new(1.40),
+        [Stat.MapNumberOfAdditionalTotemsAllowed] = new(0.40),
+        [Stat.MapNumberOfAdditionalTrapsToThrow] = new(0.40),
+        [Stat.MapNumberOfAdditionalMinesToPlace] = new(0.40),
+        [Stat.MapMinionAttackSpeedPlusPct] = new(0.50),
+        [Stat.MapMinionCastSpeedPlusPct] = new(0.50),
+        [Stat.MapMinionMovementSpeedPlusPct] = new(0.50),
+        [Stat.MapDamageRemovedFromPlayerLifeBeforeTotemLifePct] = new(0.40),
+        [Stat.MapDamageTakenPlusPctPerNearbyAlly] = new(0.60),
         [Stat.MapMonstersCannotBeStunned] = new(0.70),
         [Stat.MapMonsterActionSpeedCannotBeReducedBelowBase] = new(1.05),
         [Stat.MapMonsterMovementSpeedCannotBeReducedBelowBase] = new(0.75),
