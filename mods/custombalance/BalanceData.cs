@@ -67,12 +67,10 @@ static class BalanceData
     /// box's stacks grow by, and the most full stacks one drop becomes (owner test December 22: at half the bonus, 50 Avarice
     /// and 50 Proliferation filled the 20 boxes but added only about their own price, 20 Divine Orbs).</summary>
     internal const double ChiselBoxContentShare = 1;
-    /// <summary>The share of the map's More Scarabs bonus an Operative's box's scarabs grow by. That bonus is far larger
-    /// than the currency one (about +2,100% under 50 Scarab chisels) and scarabs are worth about 30 chaos each, so at the
-    /// whole bonus a T16 with 50 Scarab and 50 Proliferation chisels paid 486 Divine Orbs (December 23: a rare box went
-    /// from 60 to 2,666 scarabs). At this share a rare box holds about 2.5 times its scarabs and the map pays about what
-    /// the same map with Avarice does.</summary>
-    internal const double ScarabBoxContentShare = 0.012;
+    /// <summary>The share of the map's More Scarabs bonus an Operative's box's scarabs grow by, like the currency and card
+    /// boxes. It was 0.012 while the Scarab chisels gave about +2,100% More Scarabs (December 23: a rare box went from 60
+    /// to 2,666 scarabs); with their factor cut to about +200% the whole bonus applies again.</summary>
+    internal const double ScarabBoxContentShare = 1;
     internal const int ChiselBoxMaxStacks = 20;
     internal const int AnarchyExtraExiles = 15;
     internal const int NativeRiskModifiers = 2;
