@@ -215,6 +215,12 @@ static class BalanceData
     /// six-affix T16 scores about 8.3 (×3.1), with 2 Risk about 22 (×6.5). It adds no rarity (owner, December 21): rarity
     /// comes from the map's own affixes, the character and Procurement chisels. Encounter chests keep the saturating <see cref="MaxMapDifficultyFactor"/> factors.</summary>
     internal const double DifficultyQuantityPerPoint = 0.25;
+    /// <summary>Power on a juiced map's loot factors for Breach monsters (<c>BreachMonsterLoot</c>, owner, December 23):
+    /// 0.5, the square root, as league rewards already take the difficulty.</summary>
+    internal const double BreachMonsterJuicePower = 0.5;
+    /// <summary>The difficulty quantity Breach monsters keep whole: a typical six-affix T16 (about 8.3 points, ×3.1), so
+    /// an alch-and-go Breach map pays as before.</summary>
+    internal const double BreachMonsterDifficultyFloor = 1 + DifficultyQuantityPerPoint * 8.3;
     /// <summary>Factors on <see cref="ChiselBonus"/> per chisel kind (owner, December 21: every kind should return about the
     /// same per Divine Orb spent, and never more than a fair profit). <see cref="DifficultyQuantityPerPoint"/> went from 0.6
     /// to 0.25 because a 2 Risk + Wisps T16 without chisels paid about 21 Divine Orbs. First calibrated at Faustus's old

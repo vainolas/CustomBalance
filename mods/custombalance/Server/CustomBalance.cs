@@ -17,6 +17,7 @@ public sealed class CustomBalance : IMod
             GameEvents.MapOpening.Add(mod.Manifest.Id, PantheonLoot.BlockAddedTouchedMonsters);
         }
         MapAndMonsterLoot.Register(mod, settings);
+        if (settings.AffixLoot || settings.MapChisels) BreachMonsterLoot.Register(mod);
         EncounterLoot.Register(mod, settings);
         ItemQuantityAffix.Register(mod);
         LegacyQuantityUniques.Register(mod);
