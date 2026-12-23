@@ -130,7 +130,8 @@ static class AvariceScaling
         "Metadata/Items/Maps/MapWorldsSanctuary", "Metadata/Items/Maps/MapWorldsZiggurat",
     };
 
-    /// <summary>A map the chisels work on: a Tier 16.5 map (a map item with an uber modifier, <c>MapUber...</c>) or a
+    /// <summary>A map the chisels work on: a Tier 16.5 map (a map item with an uber modifier, <c>MapUber...</c>, not a
+    /// scarab craft's <c>MapUberScarabCraft...</c> content modifier, which a T16 can carry) or a
     /// Nightmare map. Chisels are an endgame system and only work on these maps (owner, December 23): on a T16 with two
     /// Risk scarabs they paid as much as on a T16.5, while a T16 should earn from its quantity and scarabs, and the
     /// chisels' big profits belong to the hardest maps. Nightmare maps are not balanced apart: their poor layouts and
@@ -138,7 +139,8 @@ static class AvariceScaling
     internal static bool IsT165(Item map) =>
         Program.Items.ByHash(map.TypeHash)?.Id is { } id && NightmareMaps.Contains(id)
         || map.Mods.Any(mod => mod.Section == ModSection.Explicit
-            && Program.Items.Mods.ByHash(mod.Hash)?.Id.StartsWith("MapUber", StringComparison.Ordinal) == true);
+            && Program.Items.Mods.ByHash(mod.Hash)?.Id is { } modId && modId.StartsWith("MapUber", StringComparison.Ordinal)
+            && !modId.StartsWith("MapUberScarabCraft", StringComparison.Ordinal));
 
     static Item AddApplications(Item map, string key, int count)
     {
