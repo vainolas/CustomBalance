@@ -168,10 +168,15 @@ static class AvariceScaling
         Part(!rarity.IsZero, "Item Rarity", Stat.MapItemDropRarityPlusPct);
         Part(!scarabs.IsZero, "More Scarabs", Stat.MapScarabDropChancePlusPctFinalFromUberMod);
         Part(!cards.IsZero, "More Divination Cards", Stat.MapDivinationCardDropChancePlusPct);
+        // With an Ambush Scarab the chisels add strongboxes, Proliferation the most; its bonus also goes to the focused
+        // league mechanics.
+        int boxes = context.Slots.FirstOrDefault(slot => slot.IsMap).SourceItem is { } map ? ChiselStrongboxes.ExtraBoxes(context, map) : 0;
+        if (boxes > 0) parts.Add($"+{boxes} Strongboxes");
         if (!mechanic.IsZero)
         {
             var bonuses = MechanicFocus.ChiselBonuses(player, context.Slots.Select(slot => slot.BaseId), mechanicBonus);
-            if (bonuses.Count == 0) parts.Add("Proliferation: no focused league mechanic, no bonus");
+            if (bonuses.Count == 0 && boxes == 0)
+                parts.Add("Proliferation: no Ambush Scarab or focused league mechanic, no bonus");
             foreach (var (name, percent) in bonuses)
                 parts.Add($"{name} rewards +{percent.ToString("N0", CultureInfo.InvariantCulture)}%");
         }
