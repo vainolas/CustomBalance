@@ -121,13 +121,23 @@ static class AvariceScaling
         await who.Tell($"Put {total} Maven's Chisel{(total == 1 ? "" : "s")} of {kind.Label} on {plan.Count} map{(plan.Count == 1 ? "" : "s")}.{capped}");
     }
 
-    internal const string T165Only = "Maven's Chisels only work on Tier 16.5 maps (maps with uber modifiers).";
+    internal const string T165Only = "Maven's Chisels only work on Tier 16.5 maps (maps with uber modifiers) and Nightmare maps.";
 
-    /// <summary>A Tier 16.5 map: a map item with an uber modifier (<c>MapUber...</c>). Chisels are an endgame system and
-    /// only work on these maps (owner, December 23): on a T16 with two Risk scarabs they paid as much as on a T16.5, while a
-    /// T16 should earn from its quantity and scarabs, and the chisels' big profits belong to the hardest maps.</summary>
+    /// <summary>The Tier 17 Nightmare maps' bases.</summary>
+    static readonly HashSet<string> NightmareMaps = new(StringComparer.Ordinal)
+    {
+        "Metadata/Items/Maps/MapWorldsAbomination", "Metadata/Items/Maps/MapWorldsCitadel", "Metadata/Items/Maps/MapWorldsFortress",
+        "Metadata/Items/Maps/MapWorldsSanctuary", "Metadata/Items/Maps/MapWorldsZiggurat",
+    };
+
+    /// <summary>A map the chisels work on: a Tier 16.5 map (a map item with an uber modifier, <c>MapUber...</c>) or a
+    /// Nightmare map. Chisels are an endgame system and only work on these maps (owner, December 23): on a T16 with two
+    /// Risk scarabs they paid as much as on a T16.5, while a T16 should earn from its quantity and scarabs, and the
+    /// chisels' big profits belong to the hardest maps. Nightmare maps are not balanced apart: their poor layouts and
+    /// harder monsters offset what they may pay more.</summary>
     internal static bool IsT165(Item map) =>
-        map.Mods.Any(mod => mod.Section == ModSection.Explicit
+        Program.Items.ByHash(map.TypeHash)?.Id is { } id && NightmareMaps.Contains(id)
+        || map.Mods.Any(mod => mod.Section == ModSection.Explicit
             && Program.Items.Mods.ByHash(mod.Hash)?.Id.StartsWith("MapUber", StringComparison.Ordinal) == true);
 
     static Item AddApplications(Item map, string key, int count)
