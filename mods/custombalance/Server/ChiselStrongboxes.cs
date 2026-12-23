@@ -27,6 +27,7 @@ static class ChiselStrongboxes
         ("applications", ["Arcanist"]),
         ("divination-applications", ["StrongboxDivination"]),
         ("rarity-applications", ["Jeweller", "Ornate"]),
+        ("scarab-applications", ["StrongboxScarab", "StrongboxScarabHardMode"]),
     ];
 
     static readonly string[] AllKeys =
@@ -39,7 +40,8 @@ static class ChiselStrongboxes
     }
 
     /// <summary>A map strongbox drops up to <see cref="BalanceData.BoxStackFactor"/> times its stackable rewards, and one of a kind the chisels favour holds more of its own reward: an Arcanist's box's currency stacks and a Diviner's
-    /// box's cards grow by <see cref="BalanceData.ChiselBoxContentShare"/> of the map's More Currency or divination card
+    /// box's cards and an Operative's box's scarabs grow by <see cref="BalanceData.ChiselBoxContentShare"/> of the map's More
+    /// Currency, divination card or More Scarabs
     /// bonus (most of it from the chisels), while its other stackables (a Diviner's currency, an Arcanist's cards) keep their
     /// stock count. The encounter rewards' own stack bonus saturates, so without this the boxes barely followed the chisels
     /// (December 22 test: 13 Arcanist's boxes under 100 Chisels of Avarice, about 5 chaos each). The box's rarity weighs that
@@ -55,6 +57,7 @@ static class ChiselStrongboxes
         {
             Boxes + "Arcanist" => (Stat.MapCurrencyDropChancePlusPctFinalFromUberMod, "StackableCurrency"),
             Boxes + "StrongboxDivination" => (Stat.MapDivinationCardDropChancePlusPct, "DivinationCard"),
+            Boxes + "StrongboxScarab" or Boxes + "StrongboxScarabHardMode" => (Stat.MapScarabDropChancePlusPctFinalFromUberMod, "MapFragment"),
             _ => (0, ""),
         };
         var before = Tally(drops);
@@ -189,6 +192,15 @@ static class ChiselStrongboxes
         }
 
         var result = new Dictionary<uint, int>();
+        // Operative's boxes (the scarab box) have no spawn weight: only map_strongboxes_chance_to_be_operatives_% places one,
+        // before the weighted roll. Their share of the favoured boxes becomes that chance; the other kinds' factors already
+        // give their share of the boxes that remain.
+        int operative = Array.FindIndex(Steering, kind => kind.Key == "scarab-applications");
+        if (counts[operative] > 0)
+        {
+            int chance = (int)Math.Round(100 * target * counts[operative] / steering);
+            if (chance > 0) result[Stat.MapStrongboxesChanceToBeOperativesPct] = chance;
+        }
         int gear = Array.FindIndex(Steering, kind => kind.Key == "rarity-applications");
         int multiplier = Math.Max(1, mods.Get(Stat.MapStrongboxRareBoxesWeightingMultiplier));
         int newMultiplier = Math.Max(1, (int)Math.Round(multiplier * factors[gear]));
