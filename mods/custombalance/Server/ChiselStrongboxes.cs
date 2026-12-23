@@ -53,19 +53,19 @@ static class ChiselStrongboxes
     {
         if (drops.Count == 0 || !kind.Contains("strongbox", StringComparison.Ordinal) || Game.MapModsOf(player) is not { } mods) return;
         int rarity = OpeningRarity(player, id);
-        (uint Stat, string Class) reward = id switch
+        (uint Stat, string Class, double Share) reward = id switch
         {
-            Boxes + "Arcanist" => (Stat.MapCurrencyDropChancePlusPctFinalFromUberMod, "StackableCurrency"),
-            Boxes + "StrongboxDivination" => (Stat.MapDivinationCardDropChancePlusPct, "DivinationCard"),
-            Boxes + "StrongboxScarab" or Boxes + "StrongboxScarabHardMode" => (Stat.MapScarabDropChancePlusPctFinalFromUberMod, "MapFragment"),
-            _ => (0, ""),
+            Boxes + "Arcanist" => (Stat.MapCurrencyDropChancePlusPctFinalFromUberMod, "StackableCurrency", BalanceData.ChiselBoxContentShare),
+            Boxes + "StrongboxDivination" => (Stat.MapDivinationCardDropChancePlusPct, "DivinationCard", BalanceData.ChiselBoxContentShare),
+            Boxes + "StrongboxScarab" or Boxes + "StrongboxScarabHardMode" => (Stat.MapScarabDropChancePlusPctFinalFromUberMod, "MapFragment", BalanceData.ScarabBoxContentShare),
+            _ => (0, "", 0),
         };
         var before = Tally(drops);
         double weight = BalanceData.BoxRarityWeights[Math.Clamp(rarity, 0, 3)];
         double keep = BalanceData.BoxRarityKeep[Math.Clamp(rarity, 0, 3)];
         {
             int bonus = reward.Stat == 0 ? 0 : Math.Max(0, mods.Get(reward.Stat));
-            double favoured = 1 + BalanceData.ChiselBoxContentShare * bonus / 100.0;
+            double favoured = 1 + reward.Share * bonus / 100.0;
             var rng = Random.Shared;
             int count = drops.Count;
             var empty = new List<int>();
