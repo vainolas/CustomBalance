@@ -1,35 +1,49 @@
 using GameServer.Core.Protocol.Instance;
 
+/// <summary>Scarabs whose encounter count the mod sets: the Breach Scarab of Instability, the Legion Scarab and the
+/// Essence Scarab, each replacing its catalog amount with the mod's.</summary>
 static class BreachScarab
 {
+    static readonly (string Name, string Id, uint Stat, int PerScarab)[] Counted =
+    [
+        ("Breach Scarab of Instability", BalanceData.InstabilityScarabId, Stat.MapContainsAdditionalUnstableBreaches, BalanceData.InstabilityBreaches),
+        ("Legion Scarab", BalanceData.LegionScarabId, Stat.MapLegionLeagueExtraSpawns, BalanceData.LegionScarabEncounters),
+        ("Essence Scarab", BalanceData.EssenceScarabId, Stat.MapExtraMonoliths, BalanceData.EssenceScarabMonsters),
+    ];
+
     internal static void Register(IModContext mod)
     {
         GameEvents.MapOpening.Add(mod.Manifest.Id, request =>
         {
-            if (request.Campaign || request.Opening is not { } opening)
+            if (request.Campaign || request.Opening is null)
                 return;
             var slots = request.ConsumeSlots is { } consumed
                 ? consumed.Where(index => (uint)index < (uint)request.Slots.Count).Select(index => request.Slots[index])
                 : request.Slots;
             var deviceSlots = slots.ToArray();
-            var scarabs = deviceSlots.Where(slot => slot.BaseId == BalanceData.InstabilityScarabId).ToArray();
-            if (scarabs.Length == 0)
-                return;
-            const uint stat = Stat.MapContainsAdditionalUnstableBreaches;
-            var mapDevice = global::Game.MapDevices;
-            var catalog = Program.Items.Mods;
-            int catalogValue = mapDevice.ModsOf(scarabs, catalog).Fragments.GetValueOrDefault(stat);
-            var otherSlots = deviceSlots.Where(slot => !slot.IsMap && slot.BaseId != BalanceData.InstabilityScarabId).ToArray();
-            int otherFragments = mapDevice.ModsOf(otherSlots, catalog).Fragments.GetValueOrDefault(stat);
-            int current = opening.Mods.Fragments.GetValueOrDefault(stat);
-            // Replace the amount still present after the preceding map-opening handlers.
-            int native = Math.Clamp(current - otherFragments, 0, Math.Max(0, catalogValue));
-            int configured = BalanceData.InstabilityBreaches * scarabs.Length;
-            int total = current - native + configured;
-            opening = opening with { Mods = opening.Mods.WithFragmentStats(new Dictionary<uint, int> { [stat] = total }) };
-            request.Opening = opening;
-            mod.Log($"Breach Scarab of Instability: {scarabs.Length} scarab(s), catalog scarab {catalogValue}, replaced scarab {native}, configured scarab {configured}, fragments {current} -> {total}");
+            foreach (var (name, id, stat, perScarab) in Counted)
+                Replace(mod, request, deviceSlots, name, id, stat, perScarab);
         });
+    }
+
+    static void Replace(IModContext mod, MapOpening request, MapDevice.Slot[] deviceSlots, string name, string id, uint stat, int perScarab)
+    {
+        if (request.Opening is not { } opening) return;
+        var scarabs = deviceSlots.Where(slot => slot.BaseId == id).ToArray();
+        if (scarabs.Length == 0)
+            return;
+        var mapDevice = global::Game.MapDevices;
+        var catalog = Program.Items.Mods;
+        int catalogValue = mapDevice.ModsOf(scarabs, catalog).Fragments.GetValueOrDefault(stat);
+        var otherSlots = deviceSlots.Where(slot => !slot.IsMap && slot.BaseId != id).ToArray();
+        int otherFragments = mapDevice.ModsOf(otherSlots, catalog).Fragments.GetValueOrDefault(stat);
+        int current = opening.Mods.Fragments.GetValueOrDefault(stat);
+        // Replace the amount still present after the preceding map-opening handlers.
+        int native = Math.Clamp(current - otherFragments, 0, Math.Max(0, catalogValue));
+        int configured = perScarab * scarabs.Length;
+        int total = current - native + configured;
+        request.Opening = opening with { Mods = opening.Mods.WithFragmentStats(new Dictionary<uint, int> { [stat] = total }) };
+        mod.Log($"{name}: {scarabs.Length} scarab(s), catalog scarab {catalogValue}, replaced scarab {native}, configured scarab {configured}, fragments {current} -> {total}");
     }
 }
 
@@ -79,10 +93,14 @@ static class RiskScarab
         if (device.GetType().GetField("_runs", Private)?.GetValue(device) is not { } runs
             || runs.GetType().GetField("_fragments", Private)?.GetValue(runs) is not Dictionary<int, MapRunCatalog.Fragment> fragments)
         {
-            mod.Log("Scarab limits: the map device's fragment limits were not found; Risk and Wisps keep the client's limits.");
+            mod.Log("Scarab limits: the map device's fragment limits were not found; Risk, Wisps, Legion and Essence keep the client's limits.");
             return;
         }
-        foreach (var (id, limit) in new[] { (ScarabId, BalanceData.RiskScarabLimit), (BalanceData.WispsScarabId, BalanceData.WispsScarabLimit) })
+        foreach (var (id, limit) in new[]
+        {
+            (ScarabId, BalanceData.RiskScarabLimit), (BalanceData.WispsScarabId, BalanceData.WispsScarabLimit),
+            (BalanceData.LegionScarabId, BalanceData.LegionScarabLimit), (BalanceData.EssenceScarabId, BalanceData.EssenceScarabLimit),
+        })
         {
             if (Program.Items.ById(id) is { } type && fragments.TryGetValue(type.Row, out var fragment))
                 fragments[type.Row] = fragment with { Limit = limit };
