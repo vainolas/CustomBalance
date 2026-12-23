@@ -4,6 +4,12 @@ static class BalanceData
 
     internal const string InstabilityScarabId = "Metadata/Items/Scarabs/ScarabBreachNew3";
     internal const int InstabilityBreaches = 10;
+    /// <summary>Legion and Essence scarabs work like the Breach Scarab of Instability (owner, December 21): ten encounters
+    /// each, up to two in the device, so a map can stack several big mechanics.</summary>
+    internal const string LegionScarabId = "Metadata/Items/Scarabs/ScarabLegionNew1";
+    internal const int LegionScarabEncounters = 10, LegionScarabLimit = 2;
+    internal const string EssenceScarabId = "Metadata/Items/Scarabs/ScarabEssence1";
+    internal const int EssenceScarabMonsters = 10, EssenceScarabLimit = 2;
     /// <summary>Modifiers each Scarab of Risk adds, and how many fit in the device (owner, December 20): 5 each, up to 2,
     /// so a first scarab makes the map a little harder before the full 10.</summary>
     internal const int RiskModifiersPerScarab = 5;
@@ -18,10 +24,6 @@ static class BalanceData
     internal const int ExtraWildwoodWisps = 4000;
     internal const int PenanceBrandIntervalMs = 750;
     internal const int PenanceBrandMoreDamagePerEnergy = 30;
-    internal const ushort CurrencyChiselDisplayHash = 50763;
-    internal const ushort ScarabChiselDisplayHash = 35948;
-    internal const ushort RarityChiselDisplayHash = 60326;
-    internal const ushort DivinationChiselDisplayHash = 38396;
 
 #endregion
 
@@ -40,6 +42,34 @@ static class BalanceData
 
 #region Scarabs
 
+    /// <summary>Chisels on an Ambush map (<see cref="ChiselStrongboxes"/>): the most share of the boxes the favoured kinds
+    /// reach at the most chisels, the boxes each chisel adds (Proliferation, the box chisel, far more) and the most boxes
+    /// added: 50 Avarice and 50 Proliferation give 14 more boxes, 100 and 100 the most (20), 200 Avarice 4 (owner test
+    /// December 22: at 0.15 a Proliferation, 50 and 50 only paid back their price).</summary>
+    internal const double ChiselBoxMaxShare = 0.9, ChiselBoxesPerChisel = 0.02, ChiselBoxesPerProliferation = 0.25;
+    internal const int ChiselBoxMaxExtra = 20;
+    /// <summary>Every rare or unique map strongbox's stackable rewards (currency, cards, scarabs...) drop this many times their stack
+    /// (December 22: a T16 Ambush map paid about 35 chaos, far under a Breach scarab).</summary>
+    internal const double BoxStackFactor = 2;
+    /// <summary>How much of a strongbox's gain (<see cref="BoxStackFactor"/> and the chisel growth) it gets by rarity (normal,
+    /// magic, rare, unique). Owner, December 22: normal boxes keep their stock contents and magic ones gain less than rare
+    /// ones; a corrupted box (Tamper-Proof) counts as its rarity, since corruption only corrupts the items it drops.</summary>
+    internal static readonly double[] BoxRarityWeights = [0, 0.35, 1, 1];
+    /// <summary>The share of its stackable rewards a strongbox keeps by rarity (normal, magic, rare, unique); a single
+    /// Divine Orb stays with that chance. Owner, December 23: a normal box dropped Divine Orbs and rare boxes must really
+    /// beat magic and normal ones, so filling a map with normal boxes does not pay.</summary>
+    internal static readonly double[] BoxRarityKeep = [0.25, 0.5, 1, 1];
+    /// <summary>The share of the map's More Currency (Arcanist's boxes) or divination card bonus (Diviner's boxes) a favoured
+    /// box's stacks grow by, and the most full stacks one drop becomes (owner test December 22: at half the bonus, 50 Avarice
+    /// and 50 Proliferation filled the 20 boxes but added only about their own price, 20 Divine Orbs).</summary>
+    internal const double ChiselBoxContentShare = 1;
+    /// <summary>The share of the map's More Scarabs bonus an Operative's box's scarabs grow by, like the currency and card
+    /// boxes. It was 0.012 while the Scarab chisels gave about +2,100% More Scarabs (December 23: a rare box went from 60
+    /// to 2,666 scarabs); with their factor cut to about +200% the whole bonus applied again, but a T16.5 with 50 Scarab and
+    /// 50 Proliferation chisels then paid 234 Divine Orbs, 2,057 of its scarabs from 11 Operative's boxes, against 106 for
+    /// 50 Avarice and 50 Proliferation: a scarab is worth about 25 times an average currency unit, so its boxes get a tenth.</summary>
+    internal const double ScarabBoxContentShare = 0.1;
+    internal const int ChiselBoxMaxStacks = 20;
     internal const int AnarchyExtraExiles = 15;
     internal const int NativeRiskModifiers = 2;
     internal const string RiskAffixPrefix = "risk-scarab:affix:";
@@ -422,6 +452,31 @@ static class BalanceData
         [Stat.MapMonstersPhysicalDamagePctToAddAsRandomElement] = new(0.90, 80),
         [Stat.MapMonstersMovementSpeedPlusPct] = new(0.75, 50),
         [Stat.MapUberSawbladesAmbush] = new(2.25),
+        // Uber (T16.5 and Nightmare) affixes that had no score (December 23), weighted like the other uber affixes by how
+        // much they threaten a build; the weak ground patches share the T16 grounds' stats and stay at the default weight.
+        [Stat.MapSupporterUnionOfSouls] = new(1.50),
+        [Stat.MapUberMapPlayerDamageCycle] = new(1.20),
+        [Stat.MapPetrificiationStatueAmbush] = new(1.60),
+        [Stat.MapAreaContainsXAdditionalClustersOfVolatileBarrels] = new(0.90, 35),
+        [Stat.MapPlayersCannotGainPowerCharges] = new(1.20),
+        [Stat.MapPlayersCannotGainFrenzyCharges] = new(1.20),
+        [Stat.MapPlayersCannotGainEnduranceCharges] = new(1.20),
+        [Stat.MapPlayerCannotBlock] = new(1.40),
+        [Stat.MapPlayerCannotSuppressSpellDamage] = new(1.40),
+        [Stat.MapMonsterCurseEffectOnSelfPlusPct] = new(0.80),
+        [Stat.MapPlayerActionSpeedPlusPctPerRecentSkillUse] = new(1.20),
+        [Stat.MapPlayerDeathMarkOnRareUniqueKillMs] = new(1.10),
+        [Stat.MapRareUniqueMonstersRemovePctLifeManaEsOnHit] = new(1.60),
+        [Stat.MapUberSirusMeteorAmbush] = new(1.80),
+        [Stat.MapGroundOrionMeteor] = new(1.40),
+        [Stat.MapNumberOfAdditionalTotemsAllowed] = new(0.40),
+        [Stat.MapNumberOfAdditionalTrapsToThrow] = new(0.40),
+        [Stat.MapNumberOfAdditionalMinesToPlace] = new(0.40),
+        [Stat.MapMinionAttackSpeedPlusPct] = new(0.50),
+        [Stat.MapMinionCastSpeedPlusPct] = new(0.50),
+        [Stat.MapMinionMovementSpeedPlusPct] = new(0.50),
+        [Stat.MapDamageRemovedFromPlayerLifeBeforeTotemLifePct] = new(0.40),
+        [Stat.MapDamageTakenPlusPctPerNearbyAlly] = new(0.60),
         [Stat.MapMonstersCannotBeStunned] = new(0.70),
         [Stat.MapMonsterActionSpeedCannotBeReducedBelowBase] = new(1.05),
         [Stat.MapMonsterMovementSpeedCannotBeReducedBelowBase] = new(0.75),
