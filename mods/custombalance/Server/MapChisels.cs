@@ -159,10 +159,19 @@ static class AvariceScaling
         var total = TotalApplications(item);
         int steps = AffixSteps(total);
         double share = steps > 0 ? DifficultyShare(ItemAffixes(item), steps) : 1;
-        Add(BalanceData.CurrencyChiselDisplayHash, Reward(Applications(item, CurrencyApplications), total, share));
-        Add(BalanceData.RarityChiselDisplayHash, Reward(Applications(item, RarityApplications), total, share));
-        Add(BalanceData.ScarabChiselDisplayHash, Reward(Applications(item, ScarabApplications), total, share));
-        Add(BalanceData.DivinationChiselDisplayHash, Reward(Applications(item, DivinationApplications), total, share));
+        // Each kind's bonus goes on its own count line (owner, December 23), not in the map's header.
+        int[] bonuses =
+        [
+            Reward(Applications(item, CurrencyApplications), total, share),
+            Reward(Applications(item, RarityApplications), total, share),
+            Reward(Applications(item, ScarabApplications), total, share),
+            Reward(Applications(item, DivinationApplications), total, share),
+        ];
+        for (int kind = 0; kind < bonuses.Length; kind++)
+            if (bonuses[kind] > 0)
+                display.Add(new ItemMod(ModSection.Hidden, MapChiselScaling.PreviewHash,
+                    [MapChiselScaling.KindBonusMarker - kind * MapChiselScaling.KindBonusStride
+                        - Math.Min(bonuses[kind], MapChiselScaling.KindBonusStride - 1)]));
         if (steps > 0)
             display.Add(new ItemMod(ModSection.Hidden, MapChiselScaling.PreviewHash,
                 [MapChiselScaling.PreviewMarker - steps]));
@@ -175,11 +184,6 @@ static class AvariceScaling
                     [MapChiselScaling.KindCountMarker - kind * 1_000 - count]));
         }
         return display.Count > 0 ? display : null;
-
-        void Add(ushort hash, int bonus)
-        {
-            if (bonus > 0) display.Add(new ItemMod(ModSection.Hidden, hash, [bonus]));
-        }
     }
 
     static Task UseChisel(CurrencyUseContext context)

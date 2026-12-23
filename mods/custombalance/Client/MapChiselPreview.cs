@@ -46,12 +46,16 @@ internal sealed class MapChiselPreview(IClientContext context) : IDisposable
         var inventory = context.Game.Inventory;
         int steps = 0;
         var kinds = new int[MapChiselScaling.ChiselKindNames.Length];
-        int cardBonus = 0;
+        var bonuses = new int[MapChiselScaling.ChiselKindNames.Length];
         foreach (var mod in inventory.GetItemMods(tooltip.Item.EntityHandle, ItemModKindMask.Hidden))
         {
-            if (mod.Values is not [var value]) continue;
-            if (mod.Hash16 == BalanceData.DivinationChiselDisplayHash) { cardBonus = value; continue; }
-            if (mod.Hash16 != MapChiselScaling.PreviewHash) continue;
+            if (mod.Values is not [var value] || mod.Hash16 != MapChiselScaling.PreviewHash) continue;
+            int bonusOffset = MapChiselScaling.KindBonusMarker - value;
+            if (bonusOffset > 0 && bonusOffset / MapChiselScaling.KindBonusStride < bonuses.Length)
+            {
+                bonuses[bonusOffset / MapChiselScaling.KindBonusStride] = bonusOffset % MapChiselScaling.KindBonusStride;
+                continue;
+            }
             if (value >= MapChiselScaling.PreviewMarker - MapChiselScaling.MaxChisels &&
                 value < MapChiselScaling.PreviewMarker)
                 steps = MapChiselScaling.PreviewMarker - value;
@@ -60,12 +64,12 @@ internal sealed class MapChiselPreview(IClientContext context) : IDisposable
                 kinds[offset / 1_000] = count;
         }
         if (steps == 0) return [];
-        // The header already shows each kind's bonus but the cards', which has no header line.
+        // Each kind's line gives its bonus from the map's own affixes; the chat gives the whole bonus when the map opens.
         var countLines = new List<TooltipLine> { new($"Chisels: {steps} / {MapChiselScaling.MaxChisels}") };
         for (int kind = 0; kind < kinds.Length; kind++)
             if (kinds[kind] > 0)
                 countLines.Add(new TooltipLine($"  {MapChiselScaling.ChiselKindNames[kind]}: {kinds[kind]}"
-                    + (kind == 3 && cardBonus > 0 ? $" ({cardBonus}% more Divination Cards)" : "")));
+                    + (bonuses[kind] > 0 ? $" (+{bonuses[kind]}% {MapChiselScaling.ChiselKindBonuses[kind]})" : "")));
         IReadOnlyList<TooltipSection> chiselCount = [new TooltipSection(countLines)];
         if (!tooltip.Item.IsIdentified) return chiselCount;
 

@@ -24,10 +24,6 @@ static class BalanceData
     internal const int ExtraWildwoodWisps = 4000;
     internal const int PenanceBrandIntervalMs = 750;
     internal const int PenanceBrandMoreDamagePerEnergy = 30;
-    internal const ushort CurrencyChiselDisplayHash = 50763;
-    internal const ushort ScarabChiselDisplayHash = 35948;
-    internal const ushort RarityChiselDisplayHash = 60326;
-    internal const ushort DivinationChiselDisplayHash = 38396;
 
 #endregion
 
