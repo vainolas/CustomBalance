@@ -46,6 +46,28 @@ static class BalanceData
 
 #region Scarabs
 
+    /// <summary>Chisels on an Ambush map (<see cref="ChiselStrongboxes"/>): the most share of the boxes the favoured kinds
+    /// reach at the most chisels, the boxes each chisel adds (Proliferation, the box chisel, far more) and the most boxes
+    /// added: 50 Avarice and 50 Proliferation give 14 more boxes, 100 and 100 the most (20), 200 Avarice 4 (owner test
+    /// December 22: at 0.15 a Proliferation, 50 and 50 only paid back their price).</summary>
+    internal const double ChiselBoxMaxShare = 0.9, ChiselBoxesPerChisel = 0.02, ChiselBoxesPerProliferation = 0.25;
+    internal const int ChiselBoxMaxExtra = 20;
+    /// <summary>Every rare or unique map strongbox's stackable rewards (currency, cards, scarabs...) drop this many times their stack
+    /// (December 22: a T16 Ambush map paid about 35 chaos, far under a Breach scarab).</summary>
+    internal const double BoxStackFactor = 2;
+    /// <summary>How much of a strongbox's gain (<see cref="BoxStackFactor"/> and the chisel growth) it gets by rarity (normal,
+    /// magic, rare, unique). Owner, December 22: normal boxes keep their stock contents and magic ones gain less than rare
+    /// ones; a corrupted box (Tamper-Proof) counts as its rarity, since corruption only corrupts the items it drops.</summary>
+    internal static readonly double[] BoxRarityWeights = [0, 0.35, 1, 1];
+    /// <summary>The share of its stackable rewards a strongbox keeps by rarity (normal, magic, rare, unique); a single
+    /// Divine Orb stays with that chance. Owner, December 23: a normal box dropped Divine Orbs and rare boxes must really
+    /// beat magic and normal ones, so filling a map with normal boxes does not pay.</summary>
+    internal static readonly double[] BoxRarityKeep = [0.25, 0.5, 1, 1];
+    /// <summary>The share of the map's More Currency (Arcanist's boxes) or divination card bonus (Diviner's boxes) a favoured
+    /// box's stacks grow by, and the most full stacks one drop becomes (owner test December 22: at half the bonus, 50 Avarice
+    /// and 50 Proliferation filled the 20 boxes but added only about their own price, 20 Divine Orbs).</summary>
+    internal const double ChiselBoxContentShare = 1;
+    internal const int ChiselBoxMaxStacks = 20;
     internal const int AnarchyExtraExiles = 15;
     internal const int NativeRiskModifiers = 2;
     internal const string RiskAffixPrefix = "risk-scarab:affix:";

@@ -34,6 +34,8 @@ public sealed class CustomBalance : IMod
         StatRefreshAfterReload.Register(mod);
         if (settings.PobImport) PobImport.Register(mod);
         if (settings.AllflameEconomy) AllflameEconomy.Register(mod);
+        // Last of the map-opening changes: it steers the box weights every other change set.
+        if (settings.Scarabs && settings.MapChisels) ChiselStrongboxes.Register(mod);
 
         if (settings.Gems)
             GameEvents.GemLevelStats.Add(mod.Manifest.Id, (effect, _, stats) =>
