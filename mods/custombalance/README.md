@@ -79,7 +79,7 @@ To play with Pantheon-touched as your only custom mechanic, enable **Pantheon-To
 
 ## Map Chisel Changes
 
-- **Maven's Chisels only work on Tier 16.5 maps** (maps with uber modifiers) **and Nightmare maps** (Abomination, Citadel, Fortress, Sanctuary, Ziggurat): they are an endgame system, and the big profits belong to the hardest maps. A chisel used on another map is refused; a map that already holds chisels opens without them (the chat says so). A T16 earns from its quantity, scarabs and Atlas.
+- **Maven's Chisels only work on Tier 16.5 maps** (Originator Influenced Tier 16 maps, whatever their modifiers) **and Nightmare Maps**: they are an endgame system, and the big profits belong to the hardest maps. A chisel used on another map is refused; a map that already holds chisels opens without them (the chat says so). A T16 earns from its quantity, scarabs and Atlas.
 - The special chisels for currency, rarity, and scarabs add their respective reward bonuses and 2.5% increased pack size each (+500% at 200 chisels). Applications stack on the same map.
 - A map takes at most **200 special chisels** (Avarice, Procurement, Scarabs and Divination), all kinds together. Every chisel-scaled affix grows from its rolled value to its cap over those 200 chisels, so each chisel makes the map harder and every map is equally hard at the same count. A chisel past 200 is refused and not consumed. With ClientExtender installed, the map tooltip shows `Chisels: N / 200`.
 - `/chisel 100 avarice` puts 100 Chisels of Avarice on every map in the inventory at once; `/chisel max scarabs` fills them up to 200. Same rules as a click: corrupted and mirrored maps are skipped, each map stops at 200, and the chisels come from the inventory, then the stash, all or nothing.

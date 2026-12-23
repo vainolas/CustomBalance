@@ -121,26 +121,27 @@ static class AvariceScaling
         await who.Tell($"Put {total} Maven's Chisel{(total == 1 ? "" : "s")} of {kind.Label} on {plan.Count} map{(plan.Count == 1 ? "" : "s")}.{capped}");
     }
 
-    internal const string T165Only = "Maven's Chisels only work on Tier 16.5 maps (maps with uber modifiers) and Nightmare maps.";
+    internal const string T165Only = "Maven's Chisels only work on Tier 16.5 maps (Originator Influenced) and Nightmare Maps.";
 
-    /// <summary>The Tier 17 Nightmare maps' bases.</summary>
-    static readonly HashSet<string> NightmareMaps = new(StringComparer.Ordinal)
-    {
-        "Metadata/Items/Maps/MapWorldsAbomination", "Metadata/Items/Maps/MapWorldsCitadel", "Metadata/Items/Maps/MapWorldsFortress",
-        "Metadata/Items/Maps/MapWorldsSanctuary", "Metadata/Items/Maps/MapWorldsZiggurat",
-    };
-
-    /// <summary>A map the chisels work on: a Tier 16.5 map (a map item with an uber modifier, <c>MapUber...</c>, not a
-    /// scarab craft's <c>MapUberScarabCraft...</c> content modifier, which a T16 can carry) or a
-    /// Nightmare map. Chisels are an endgame system and only work on these maps (owner, December 23): on a T16 with two
-    /// Risk scarabs they paid as much as on a T16.5, while a T16 should earn from its quantity and scarabs, and the
-    /// chisels' big profits belong to the hardest maps. Nightmare maps are not balanced apart: their poor layouts and
+    /// <summary>A map the chisels work on: a Tier 16.5 map (a "Map (Tier 16)" key with the Originator's
+    /// <c>MapZanaInfluenced</c> implicit, "Area is Influenced by the Originator's Memories", whatever its affixes; or a map
+    /// item with an uber affix, <c>MapUber...</c>, scarab-craft content modifiers excluded) or the tier-17 Nightmare Map
+    /// key, influenced or not. Chisels are an endgame system and only work on these maps (owner, December 23): on a T16
+    /// with two Risk scarabs they paid as much as on a T16.5, while a T16 should earn from its quantity and scarabs, and
+    /// the chisels' big profits belong to the hardest maps. Nightmare maps are not balanced apart: their poor layouts and
     /// harder monsters offset what they may pay more.</summary>
-    internal static bool IsT165(Item map) =>
-        Program.Items.ByHash(map.TypeHash)?.Id is { } id && NightmareMaps.Contains(id)
-        || map.Mods.Any(mod => mod.Section == ModSection.Explicit
-            && Program.Items.Mods.ByHash(mod.Hash)?.Id is { } modId && modId.StartsWith("MapUber", StringComparison.Ordinal)
-            && !modId.StartsWith("MapUberScarabCraft", StringComparison.Ordinal));
+    internal static bool IsT165(Item map)
+    {
+        string? id = Program.Items.ByHash(map.TypeHash)?.Id;
+        if (id == "Metadata/Items/Maps/MapKeyNightmareBoss") return true;
+        foreach (var mod in map.Mods)
+            if (Program.Items.Mods.ByHash(mod.Hash)?.Id is { } modId
+                && (modId == "MapZanaInfluenced" && id == "Metadata/Items/Maps/MapKeyTier16"
+                    || mod.Section == ModSection.Explicit && modId.StartsWith("MapUber", StringComparison.Ordinal)
+                        && !modId.StartsWith("MapUberScarabCraft", StringComparison.Ordinal)))
+                return true;
+        return false;
+    }
 
     static Item AddApplications(Item map, string key, int count)
     {
