@@ -188,8 +188,10 @@ static class BalanceData
     /// same returns at Allflame mid-league prices (Faustus now trades at them): Avarice costs 0.29 Divine Orb instead of
     /// 1.85 while the currency it multiplies is worth about 1.3 times more in Divine Orbs, Divination 0.28 instead of 0.1
     /// while cards are worth about half the earlier estimate; Scarabs follow Divination by price (52 chaos against 60).
-    /// Procurement (20 chaos, about as much in Divine Orbs as before) is not scaled.</summary>
-    internal const double QuantityChiselScale = 0.11, DivinationChiselScale = 0.65, ScarabChiselScale = 0.57;
+    /// Procurement (20 chaos, about as much in Divine Orbs as before) is not scaled. Avarice went from 0.11 to 0.22 on
+    /// December 23: 50 Avarice alone on a T16 with an Ambush Scarab, 2 Risk and Wisps paid about 9 Divine Orbs for 14.4
+    /// (owner: on a T16 with little investment Avarice must at least pay for itself, and harder maps must pay more).</summary>
+    internal const double QuantityChiselScale = 0.22, DivinationChiselScale = 0.65, ScarabChiselScale = 0.57;
     /// <summary>The difficulty quantity factor from which Loot Cleanup runs (owner, December 20): a 2 Risk + Wisps T16
     /// (about ×14) dropped 10,000 items, mostly gear; about ×8 means at least one Risk scarab or very deadly affixes, so a
     /// plain six-affix T16 (about ×6) keeps all its drops.</summary>
