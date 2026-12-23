@@ -4,7 +4,8 @@ public sealed class CustomBalance : IMod
     {
         var settings = mod.Settings<CustomBalanceSettings>();
         // First of the drop handlers: it scales only the rewards the league modules added to a kill.
-        if (settings.AffixLoot) MechanicLoot.Register(mod);
+        MechanicLoot.Register(mod, settings.AffixLoot);
+        if (settings.MapChisels) MechanicFocus.Register(mod);
         if (settings.Scarabs)
         {
             BreachScarab.Register(mod);
@@ -28,13 +29,16 @@ public sealed class CustomBalance : IMod
         if (settings.AdvancedCrafting && settings.RankedShop) RankedShop.Register(mod);
         if (settings.MapLoot) RareJackpots.Register(mod);
         // Before ground stacking: a discarded drop never joins a stack.
-        if (settings.LootCleanup) LootCleanup.Register(mod, settings.AffixLoot, settings.JunkUniqueBases,
+        if (settings.LootCleanup) LootCleanup.Register(mod, settings.JunkUniqueBases,
             settings.JunkCurrencies, settings.JunkScarabs, settings.JunkDivinationCards);
         if (settings.GroundStacking) GroundStacking.Register(mod);
         if (settings.CraftItem) CraftItem.Register(mod);
         GemLevelDisplay.Register(mod);
         StatRefreshAfterReload.Register(mod);
         if (settings.PobImport) PobImport.Register(mod);
+        if (settings.AllflameEconomy) AllflameEconomy.Register(mod);
+        // Last of the map-opening changes: it steers the box weights every other change set.
+        if (settings.Scarabs && settings.MapChisels) ChiselStrongboxes.Register(mod);
 
         if (settings.Gems)
             GameEvents.GemLevelStats.Add(mod.Manifest.Id, (effect, _, stats) =>
@@ -67,4 +71,5 @@ public sealed class CustomBalanceSettings
     public List<string> JunkDivinationCards { get; set; } = [];
     public bool CraftItem { get; set; }
     public bool PobImport { get; set; }
+    public bool AllflameEconomy { get; set; }
 }
