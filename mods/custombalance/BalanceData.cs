@@ -232,8 +232,10 @@ static class BalanceData
     /// 18.7 of chisels, against 64 for 20.9 with 50 Avarice and 50 Proliferation, so Scarabs went to 0.045 to bring both
     /// kinds closer per Divine Orb spent. Then chisels became T16.5 only (owner, December 23), where a 2 Risk map always
     /// reaches the top share: Avarice back to 0.11, which paid about what a Breach T16.5 does (76 against 81 Divine Orbs
-    /// gross, December 22), and Scarabs halved with it to 0.022.</summary>
-    internal const double QuantityChiselScale = 0.11, DivinationChiselScale = 0.65, ScarabChiselScale = 0.022;
+    /// gross, December 22), and Scarabs halved with it to 0.022. Divination, first measured the same evening on a Dunes
+    /// T16.5 (50 Divination and 50 Proliferation, +2,496% More Divination Cards), paid 82 Divine Orbs of area cards even with
+    /// Diviner's boxes at three tenths of the bonus (201 in all, against 106 for the Avarice mix), so it went to 0.3.</summary>
+    internal const double QuantityChiselScale = 0.11, DivinationChiselScale = 0.3, ScarabChiselScale = 0.022;
     /// <summary>The difficulty quantity factor from which Loot Cleanup runs (owner, December 20): a 2 Risk + Wisps T16
     /// (about ×14) dropped 10,000 items, mostly gear; about ×8 means at least one Risk scarab or very deadly affixes, so a
     /// plain six-affix T16 (about ×6) keeps all its drops.</summary>
