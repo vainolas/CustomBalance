@@ -22,8 +22,10 @@ static class MechanicLoot
     internal static void Register(IModContext mod, bool difficultyLoot) =>
         GameEvents.Drops.Add(mod.Manifest.Id, roll => Scale(roll, difficultyLoot));
 
-    /// <summary>The map's difficulty quantity (with Map Affix Difficulty), times the reward's mechanic focus and mechanic
-    /// chisels (<see cref="MechanicFocus"/>).</summary>
+    /// <summary>The map's difficulty quantity (with Map Affix Difficulty), times the reward's mechanic factor
+    /// (<see cref="BalanceData.MechanicRewardFactors"/>, or <see cref="BalanceData.MechanicUninvestedFactors"/> when the map
+    /// does not focus the mechanic: a focus multiplier of 1 means no scarab and no Atlas passive for it), focus and
+    /// mechanic chisels (<see cref="MechanicFocus"/>).</summary>
     static void Scale(DropRoll roll, bool difficultyLoot)
     {
         if (roll.Stacks.Count == 0 && roll.Items.Count == 0) return;
@@ -32,21 +34,25 @@ static class MechanicLoot
         var mods = Game.MapModsOf(player) ?? map.Mods;
         double difficulty = difficultyLoot ? BalanceData.MechanicDifficultyFactor(MapAffixDifficulty.Points(map.Mods, mods)) : 1;
         var focus = MechanicFocus.MultipliersOf(player, mods);
-        double Factor(string id) => difficulty * (MechanicFocus.MechanicOf(id) is var mechanic and >= 0 ? focus[mechanic] : 1);
+        double Factor(string id) => difficulty * (MechanicFocus.MechanicOf(id) is var mechanic and >= 0
+            ? (focus[mechanic] > 1 ? BalanceData.MechanicRewardFactors : BalanceData.MechanicUninvestedFactors)[mechanic] * focus[mechanic] * BalanceData.MechanicItemFactors.GetValueOrDefault(id, 1) : 1);
         var rng = Random.Shared;
-        for (int i = 0; i < roll.Stacks.Count; i++)
+        // A factor below 1 (Legion's) can round a reward away.
+        for (int i = roll.Stacks.Count - 1; i >= 0; i--)
         {
             var (item, count) = roll.Stacks[i];
-            if (ScalableId(item) is { } id && Factor(id) is var factor and > 1) roll.Stacks[i] = (item, Scaled(count, factor, rng));
+            if (ScalableId(item) is not { } id || Factor(id) is not (var factor and not 1)) continue;
+            if (Scaled(count, factor, rng) is var scaled and > 0) roll.Stacks[i] = (item, scaled);
+            else roll.Stacks.RemoveAt(i);
         }
         // A single stackable reward (an essence, a scarab, a Stacked Deck) becomes a stack of the scaled count; other
         // items (uniques, the Sacred Blossom) stay single.
         for (int i = roll.Items.Count - 1; i >= 0; i--)
         {
             string item = roll.Items[i];
-            if (ScalableId(item) is not { } id || Factor(id) is not (var factor and > 1)) continue;
+            if (ScalableId(item) is not { } id || Factor(id) is not (var factor and not 1)) continue;
             roll.Items.RemoveAt(i);
-            roll.Stacks.Add((id, Scaled(1, factor, rng)));
+            if (Scaled(1, factor, rng) is var scaled and > 0) roll.Stacks.Add((id, scaled));
         }
     }
 
