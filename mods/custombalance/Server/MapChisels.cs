@@ -128,9 +128,9 @@ static class AvariceScaling
         return map with { ContentData = data };
     }
 
-    /// <summary>The map item's tooltip shows the chisel bonus from its own affixes only; in the map the device's scarabs
-    /// (Risk's extra affixes) and the Atlas change it (owner, December 23: a tooltip read +388% More Currency). When the
-    /// device opens, the chat gives the bonuses the map really has, from every source.</summary>
+    /// <summary>The map item's tooltip shows the chisels' own bonus; in the map it adds to the map's own More Currency
+    /// affix, the Atlas and the device's other sources (owner, December 23: the tooltip alone did not say what the map
+    /// gets). When the device opens, the chat gives the bonuses the map really has, from every source.</summary>
     static void TellApplied(Player player, MapMods mods, BigInteger currency, BigInteger rarity, BigInteger scarabs, BigInteger cards)
     {
         var parts = new List<string>();
@@ -143,7 +143,7 @@ static class AvariceScaling
         Part(!scarabs.IsZero, "More Scarabs", Stat.MapScarabDropChancePlusPctFinalFromUberMod);
         Part(!cards.IsZero, "More Divination Cards", Stat.MapDivinationCardDropChancePlusPct);
         if (parts.Count == 0) return;
-        _ = Program.PlayerOf(player).Tell("This map, with its scarabs: " + string.Join(", ", parts) + ".");
+        _ = Program.PlayerOf(player).Tell("This map: " + string.Join(", ", parts) + ".");
     }
 
     static IReadOnlyList<ItemMod>? ChiselTooltipMods(Item item)
