@@ -27,6 +27,7 @@ static class ChiselStrongboxes
         ("applications", ["Arcanist"]),
         ("divination-applications", ["StrongboxDivination"]),
         ("rarity-applications", ["Jeweller", "Ornate"]),
+        ("scarab-applications", ["StrongboxScarab", "StrongboxScarabHardMode"]),
     ];
 
     static readonly string[] AllKeys =
@@ -39,7 +40,8 @@ static class ChiselStrongboxes
     }
 
     /// <summary>A map strongbox drops up to <see cref="BalanceData.BoxStackFactor"/> times its stackable rewards, and one of a kind the chisels favour holds more of its own reward: an Arcanist's box's currency stacks and a Diviner's
-    /// box's cards grow by <see cref="BalanceData.ChiselBoxContentShare"/> of the map's More Currency or divination card
+    /// box's cards and an Operative's box's scarabs grow by <see cref="BalanceData.ChiselBoxContentShare"/> of the map's More
+    /// Currency, divination card or More Scarabs
     /// bonus (most of it from the chisels), while its other stackables (a Diviner's currency, an Arcanist's cards) keep their
     /// stock count. The encounter rewards' own stack bonus saturates, so without this the boxes barely followed the chisels
     /// (December 22 test: 13 Arcanist's boxes under 100 Chisels of Avarice, about 5 chaos each). The box's rarity weighs that
@@ -51,18 +53,19 @@ static class ChiselStrongboxes
     {
         if (drops.Count == 0 || !kind.Contains("strongbox", StringComparison.Ordinal) || Game.MapModsOf(player) is not { } mods) return;
         int rarity = OpeningRarity(player, id);
-        (uint Stat, string Class) reward = id switch
+        (uint Stat, string Class, double Share) reward = id switch
         {
-            Boxes + "Arcanist" => (Stat.MapCurrencyDropChancePlusPctFinalFromUberMod, "StackableCurrency"),
-            Boxes + "StrongboxDivination" => (Stat.MapDivinationCardDropChancePlusPct, "DivinationCard"),
-            _ => (0, ""),
+            Boxes + "Arcanist" => (Stat.MapCurrencyDropChancePlusPctFinalFromUberMod, "StackableCurrency", BalanceData.ChiselBoxContentShare),
+            Boxes + "StrongboxDivination" => (Stat.MapDivinationCardDropChancePlusPct, "DivinationCard", BalanceData.ChiselBoxContentShare),
+            Boxes + "StrongboxScarab" or Boxes + "StrongboxScarabHardMode" => (Stat.MapScarabDropChancePlusPctFinalFromUberMod, "MapFragment", BalanceData.ScarabBoxContentShare),
+            _ => (0, "", 0),
         };
         var before = Tally(drops);
         double weight = BalanceData.BoxRarityWeights[Math.Clamp(rarity, 0, 3)];
         double keep = BalanceData.BoxRarityKeep[Math.Clamp(rarity, 0, 3)];
         {
             int bonus = reward.Stat == 0 ? 0 : Math.Max(0, mods.Get(reward.Stat));
-            double favoured = 1 + BalanceData.ChiselBoxContentShare * bonus / 100.0;
+            double favoured = 1 + reward.Share * bonus / 100.0;
             var rng = Random.Shared;
             int count = drops.Count;
             var empty = new List<int>();
@@ -120,7 +123,7 @@ static class ChiselStrongboxes
     static void Steer(MapOpening request)
     {
         if (request.Campaign || request.Opening is not { } opening
-            || request.Slots.FirstOrDefault(slot => slot.IsMap).SourceItem is not { } map)
+            || request.Slots.FirstOrDefault(slot => slot.IsMap).SourceItem is not { } map || !AvariceScaling.IsT165(map))
             return;
         int total = Math.Min(AllKeys.Sum(key => Chisels(map, key)), MapChiselScaling.MaxChisels);
         if (total == 0) return;
@@ -189,6 +192,15 @@ static class ChiselStrongboxes
         }
 
         var result = new Dictionary<uint, int>();
+        // Operative's boxes (the scarab box) have no spawn weight: only map_strongboxes_chance_to_be_operatives_% places one,
+        // before the weighted roll. Their share of the favoured boxes becomes that chance; the other kinds' factors already
+        // give their share of the boxes that remain.
+        int operative = Array.FindIndex(Steering, kind => kind.Key == "scarab-applications");
+        if (counts[operative] > 0)
+        {
+            int chance = (int)Math.Round(100 * target * counts[operative] / steering);
+            if (chance > 0) result[Stat.MapStrongboxesChanceToBeOperativesPct] = chance;
+        }
         int gear = Array.FindIndex(Steering, kind => kind.Key == "rarity-applications");
         int multiplier = Math.Max(1, mods.Get(Stat.MapStrongboxRareBoxesWeightingMultiplier));
         int newMultiplier = Math.Max(1, (int)Math.Round(multiplier * factors[gear]));
