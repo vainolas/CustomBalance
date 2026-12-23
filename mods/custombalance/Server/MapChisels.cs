@@ -210,8 +210,11 @@ static class AvariceScaling
         var mods = opening.Mods;
         var contributions = new Dictionary<uint, int>();
         // The map's own affixes decide how much of the chisel reward it earns (owner, December 20): the same chisels on
-        // easy affixes pay much less than on deadly ones.
-        double share = DifficultyShare(mods.ExplicitMods, steps);
+        // easy affixes pay much less than on deadly ones. Only the map item's affixes, as its tooltip shows them: the ten
+        // affixes of two Risk scarabs raised a T16 to the T16.5 share (December 23: 50 Avarice paid 3.3 times their cost
+        // on a T16, where the owner wants about 30% profit and big profits only on T16.5). Risk still pays through the
+        // map's quantity.
+        double share = DifficultyShare(ItemAffixes(map), steps);
         AddReward(Stat.MapCurrencyDropChancePlusPctFinalFromUberMod, Reward(currency, count, share, BalanceData.QuantityChiselScale));
         AddReward(Stat.MapItemDropRarityPlusPct, Reward(rarity, count, share));
         AddReward(Stat.MapScarabDropChancePlusPctFinalFromUberMod, Reward(scarabs, count, share, BalanceData.ScarabChiselScale));
