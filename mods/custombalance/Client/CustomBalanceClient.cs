@@ -34,7 +34,8 @@ public sealed class CustomBalanceClient : IClientMod
         (BalanceData.PotencyScarabId, new(@"(?<=\bModifiers on Strongboxes in Area)(?!\n)", Options),
             "\nStrongbox Monsters are Enraged\nStrongbox Monsters have " + BalanceData.PotencyGuardianQuantity.ToString(CultureInfo.InvariantCulture)
             + "% increased Item Quantity\nStrongbox Monsters have " + BalanceData.PotencyGuardianAttackSpeed.ToString(CultureInfo.InvariantCulture)
-            + "% increased Attack Speed"),
+            + "% increased Attack Speed\nStrongboxes in Area have " + BalanceData.PotencyBoxQuantity.ToString(CultureInfo.InvariantCulture)
+            + "% increased Item Quantity"),
     ];
 
     private static readonly Regex LimitLabel = new(@"^\s*Limit:?\s*$", Options);
