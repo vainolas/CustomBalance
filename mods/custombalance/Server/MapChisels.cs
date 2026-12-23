@@ -73,7 +73,7 @@ static class AvariceScaling
             if (left <= 0) break;
             var map = entry.Item;
             if (map is { Corrupted: true } or { Mirrored: true } or { Vestigial: true }
-                || catalog.ByHash(map.TypeHash) is not { } type || !CurrencyEffects.IsMap(map, type))
+                || catalog.ByHash(map.TypeHash) is not { } type || !CurrencyEffects.IsMap(map, type) || !IsT165(map))
                 continue;
             long room = MapChiselScaling.MaxChisels - (long)BigInteger.Min(TotalApplications(map), MapChiselScaling.MaxChisels);
             int count = (int)Math.Min(Math.Min(room, wanted), left);
@@ -84,7 +84,7 @@ static class AvariceScaling
         if (plan.Count == 0)
         {
             await who.Tell(owned == 0 ? $"You have no Maven's Chisel of {kind.Label} in your inventory or stash."
-                : "No map in your inventory can take more chisels (corrupted, mirrored or already at 200).");
+                : "No map in your inventory can take more chisels (only uncorrupted Tier 16.5 maps below 200 can).");
             return;
         }
 
@@ -121,6 +121,28 @@ static class AvariceScaling
         await who.Tell($"Put {total} Maven's Chisel{(total == 1 ? "" : "s")} of {kind.Label} on {plan.Count} map{(plan.Count == 1 ? "" : "s")}.{capped}");
     }
 
+    internal const string T165Only = "Maven's Chisels only work on Tier 16.5 maps (Originator Influenced) and Nightmare Maps.";
+
+    /// <summary>A map the chisels work on: a Tier 16.5 map (a "Map (Tier 16)" key with the Originator's
+    /// <c>MapZanaInfluenced</c> implicit, "Area is Influenced by the Originator's Memories", whatever its affixes; or a map
+    /// item with an uber affix, <c>MapUber...</c>, scarab-craft content modifiers excluded) or the tier-17 Nightmare Map
+    /// key, influenced or not. Chisels are an endgame system and only work on these maps (owner, December 23): on a T16
+    /// with two Risk scarabs they paid as much as on a T16.5, while a T16 should earn from its quantity and scarabs, and
+    /// the chisels' big profits belong to the hardest maps. Nightmare maps are not balanced apart: their poor layouts and
+    /// harder monsters offset what they may pay more.</summary>
+    internal static bool IsT165(Item map)
+    {
+        string? id = Program.Items.ByHash(map.TypeHash)?.Id;
+        if (id == "Metadata/Items/Maps/MapKeyNightmareBoss") return true;
+        foreach (var mod in map.Mods)
+            if (Program.Items.Mods.ByHash(mod.Hash)?.Id is { } modId
+                && (modId == "MapZanaInfluenced" && id == "Metadata/Items/Maps/MapKeyTier16"
+                    || mod.Section == ModSection.Explicit && modId.StartsWith("MapUber", StringComparison.Ordinal)
+                        && !modId.StartsWith("MapUberScarabCraft", StringComparison.Ordinal)))
+                return true;
+        return false;
+    }
+
     static Item AddApplications(Item map, string key, int count)
     {
         var data = map.ContentData?.ToDictionary() ?? new Dictionary<string, string>();
@@ -131,7 +153,7 @@ static class AvariceScaling
     static IReadOnlyList<ItemMod>? ChiselTooltipMods(Item item)
     {
         if (item.ContentData is null ||
-            !item.Components.Contains("Map") && !item.Components.Contains("MapKey")) return null;
+            !item.Components.Contains("Map") && !item.Components.Contains("MapKey") || !IsT165(item)) return null;
 
         List<ItemMod> display = [];
         var total = TotalApplications(item);
@@ -176,6 +198,11 @@ static class AvariceScaling
             || !CurrencyEffects.IsMap(context.Target, targetType))
             return Task.CompletedTask;
 
+        if (!IsT165(context.Target))
+        {
+            context.Refusal = T165Only;
+            return Task.CompletedTask;
+        }
         if (TotalApplications(context.Target) >= MapChiselScaling.MaxChisels)
         {
             context.Refusal = $"This map already holds the maximum of {MapChiselScaling.MaxChisels} chisels.";
@@ -205,6 +232,11 @@ static class AvariceScaling
         var cards = Applications(map, DivinationApplications);
         var count = currency + rarity + scarabs + cards;
         if (count.IsZero) return;
+        if (!IsT165(map))
+        {
+            _ = Program.PlayerOf(context.Player).Tell(T165Only + " This map's chisels do nothing.");
+            return;
+        }
 
         int steps = AffixSteps(count);
         var mods = opening.Mods;
@@ -310,7 +342,7 @@ static class AvariceScaling
     public static void ScaleRiskAffixes(Item map, MapMods mods, Dictionary<uint, int> riskStats)
     {
         var count = TotalApplications(map);
-        if (count.IsZero) return;
+        if (count.IsZero || !IsT165(map)) return;
 
         int steps = AffixSteps(count);
         var existing = ExplicitAffixValues(mods);
