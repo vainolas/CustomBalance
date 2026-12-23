@@ -18,7 +18,9 @@ static class AreaCardWeights
     static readonly ConcurrentDictionary<string, (string Id, double Extra)[]> ByArea = new(StringComparer.OrdinalIgnoreCase);
     static readonly ConcurrentDictionary<string, bool> Unresolved = new(StringComparer.OrdinalIgnoreCase);
 
-    internal static void Register(IModContext mod) =>
+    internal static void Register(IModContext mod)
+    {
+        GameEvents.ChestDrops.Add(mod.Manifest.Id, ReplaceRestrictedChestCards);
         GameEvents.Drops.Add(mod.Manifest.Id, roll =>
         {
             if (Game.MapRunOf(roll.Player) is not { } run || Game.MapModsOf(roll.Player) is not { } mods) return;
@@ -28,20 +30,46 @@ static class AreaCardWeights
             if (run.Area.SecondaryDivinationCardArea is { } second) Apply(mod, roll, second, factor);
             ApplyRestricted(roll, area, run.Area.SecondaryDivinationCardArea, factor);
         });
+    }
 
     static (string Id, HashSet<string> Areas)[]? restricted;
+
+    static (string Id, HashSet<string> Areas)[] Restricted() => restricted ??= [.. BalanceData.RestrictedCards
+            .Select(card => (Type: Program.Items.Find(card.Key), Areas: new HashSet<string>(card.Value.Select(Key), StringComparer.Ordinal)))
+            .Where(card => card.Type is { Class: "DivinationCard" })
+            .Select(card => (card.Type!.Id, card.Areas))];
+
+    static bool Own(HashSet<string> areas, string area, string? second) =>
+        areas.Contains(Key(area)) || second is not null && areas.Contains(Key(second));
 
     /// <summary><see cref="BalanceData.RestrictedCards"/>: an area card in their own maps, no weight in any other map.</summary>
     static void ApplyRestricted(DropRoll roll, string area, string? second, double factor)
     {
-        restricted ??= [.. BalanceData.RestrictedCards
-            .Select(card => (Type: Program.Items.Find(card.Key), Areas: new HashSet<string>(card.Value.Select(Key), StringComparer.Ordinal)))
-            .Where(card => card.Type is { Class: "DivinationCard" })
-            .Select(card => (card.Type!.Id, card.Areas))];
-        foreach (var (id, areas) in restricted)
+        foreach (var (id, areas) in Restricted())
         {
-            bool own = areas.Contains(Key(area)) || second is not null && areas.Contains(Key(second));
-            roll.Weights.Items[id] = own ? roll.Weights.Item(id) * factor : 0;
+            roll.Weights.Items[id] = Own(areas, area, second) ? roll.Weights.Item(id) * factor : 0;
+        }
+    }
+
+    /// <summary>Strongboxes and other chests pick their cards without the kill's weights (December 23: a Diviner's box in
+    /// Dunes dropped three Hive of Knowledge): outside its own maps a restricted card becomes another card of the same
+    /// chest, at the same stack size, or is removed when the chest has no other card.</summary>
+    static void ReplaceRestrictedChestCards(Player player, string kind, string id, List<ItemDrops.Drop> drops)
+    {
+        if (drops.Count == 0 || Game.MapRunOf(player) is not { } run) return;
+        string area = run.Area.DivinationCardArea ?? player.Layout.Id;
+        string? second = run.Area.SecondaryDivinationCardArea;
+        var banned = Restricted().Where(card => !Own(card.Areas, area, second)).Select(card => card.Id).ToHashSet(StringComparer.Ordinal);
+        if (banned.Count == 0) return;
+        var others = drops.Where(drop => drop.Type.Class == "DivinationCard" && !banned.Contains(drop.Type.Id)).Select(drop => drop.Type).ToArray();
+        for (int i = drops.Count - 1; i >= 0; i--)
+        {
+            var drop = drops[i];
+            if (!banned.Contains(drop.Type.Id)) continue;
+            if (others.Length == 0) { drops.RemoveAt(i); continue; }
+            var type = others[Random.Shared.Next(others.Length)];
+            int stack = Math.Clamp((int)drop.Item.StackSize, 1, Math.Max(1, (int)type.MaxStack));
+            drops[i] = new ItemDrops.Drop(ItemCatalog.Create(type) with { ItemLevel = drop.Item.ItemLevel, StackSize = (ushort)stack }, type);
         }
     }
 
