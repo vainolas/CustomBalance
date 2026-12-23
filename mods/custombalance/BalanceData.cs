@@ -63,6 +63,11 @@ static class BalanceData
     /// box's stacks grow by, and the most full stacks one drop becomes (owner test December 22: at half the bonus, 50 Avarice
     /// and 50 Proliferation filled the 20 boxes but added only about their own price, 20 Divine Orbs).</summary>
     internal const double ChiselBoxContentShare = 1;
+    /// <summary>The share of the map's divination card bonus a Diviner's box's cards grow by. December 23: a Dunes T16.5
+    /// with 50 Divination and 50 Proliferation chisels (+2,496% More Divination Cards) paid 192 Divine Orbs, about 129 of
+    /// them in its area cards (600 The Fortunate), mostly from 7 rare Diviner's boxes of 3,200-4,200 cards each, against
+    /// 106 for 50 Avarice and 50 Proliferation. Cards are worth far more than an average currency unit, like scarabs.</summary>
+    internal const double DivinerBoxContentShare = 0.3;
     /// <summary>The share of the map's More Scarabs bonus an Operative's box's scarabs grow by, like the currency and card
     /// boxes. It was 0.012 while the Scarab chisels gave about +2,100% More Scarabs (December 23: a rare box went from 60
     /// to 2,666 scarabs); with their factor cut to about +200% the whole bonus applied again, but a T16.5 with 50 Scarab and
