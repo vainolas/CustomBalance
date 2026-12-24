@@ -29,6 +29,14 @@ public sealed class CustomBalanceClient : IClientMod
             BalanceData.RiskModifiersPerScarab.ToString(CultureInfo.InvariantCulture)),
         (BalanceData.RiskScarabId, LimitLine, BalanceData.RiskScarabLimit.ToString(CultureInfo.InvariantCulture)),
         (BalanceData.WispsScarabId, LimitLine, BalanceData.WispsScarabLimit.ToString(CultureInfo.InvariantCulture)),
+        // Combined scarabs (BalanceData.CombinedScarabStats): the effects the server adds join the scarab's own blue modifier
+        // lines, after its last stock line. The lookahead keeps a redrawn tooltip from getting them twice.
+        ("Metadata/Items/Scarabs/ScarabHarvest1", new(@"(?<=\bArea contains the Sacred Grove)(?!\n)", Options),
+            "\nHarvest Crops are always high tier"),
+        ("Metadata/Items/Scarabs/ScarabHarvest3", new(@"(?<=\bif possible)(?!\n)", Options),
+            "\nArea contains the Sacred Grove\nLifeforce dropped by Harvest Monsters is Doubled"),
+        ("Metadata/Items/Scarabs/ScarabBeyond4", new(@"(?<=\bchance to spawn a Unique Boss)(?!\n)", Options),
+            "\nSlaying Enemies close together can attract monsters from Beyond"),
         (BalanceData.WispsScarabId, new(@"(?<=\bEmpowered by )2,?000(?= Wildwood Wisps\b)", Options),
             (BalanceData.NativeWildwoodWisps + BalanceData.ExtraWildwoodWisps).ToString(CultureInfo.InvariantCulture)),
     ];
