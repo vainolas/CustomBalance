@@ -13,6 +13,8 @@ public sealed class CustomBalance : IMod
         }
         if (settings.MapChisels) AvariceScaling.Register(mod);
         if (settings.Scarabs) RiskScarab.Register(mod, settings.MapChisels);
+        // After the Risk scarabs, whose modifiers count toward the map's difficulty.
+        if (settings.AffixLoot) WombgiftDifficulty.Register(mod);
 
         if (settings.PantheonTouched)
         {
