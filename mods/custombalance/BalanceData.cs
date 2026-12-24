@@ -661,7 +661,7 @@ static class BalanceData
         (Stat.MapUltimatumRewardDuplicatedChancePct, 25),
     ];
     /// <summary>Blight chests drop this many times their stackable rewards (<see cref="LeagueEncounterRewards"/>).</summary>
-    internal const double BlightChestStackFactor = 8;
+    internal const double BlightChestStackFactor = 24;
     /// <summary>With an Ambush Scarab (once per map): more of the boxes rare, with more items. The box kinds stay the game's
     /// own (owner, December 23: Arcanist's and Diviner's boxes must come from investment, the Atlas passives or the chisels,
     /// not from the scarab alone; the earlier +900% Diviner, +400% Arcanist, +300% Cartographer and rare-box weighting x25

@@ -13,7 +13,8 @@ using GameServer.Core.Protocol.Instance;
 /// <item>Blight: about 28 chaos of chest loot, plus Mirror Shards: Harbinger lanes picked their three shards uniformly
 /// among eleven, so a Mirror Shard (about 3,250 chaos) came from one Blight Scarab in eleven. Shards now follow the
 /// Harbinger shard weights (Mirror 0.15 of about 1,050), and the chests' stackable rewards (oils, currency, scarabs,
-/// cards, essences, shards) drop eight times as many: about 170 chaos.</item>
+/// cards, essences, shards) drop 24 times as many (8 before December 24, when the test bot measured about 7 Divine Orbs
+/// an hour against the owner's 20).</item>
 /// <item>Strongboxes, Abyss, Bestiary and Incursion (December 22, from the server's code; ordinary kills are worth
 /// about 0.05 chaos for a normal monster, 0.19 for a magic one and 0.25 for a rare on a plain T16): an Ambush Scarab's five
 /// boxes paid about 7 chaos, an Abyss Scarab about 10, a Bestiary Scarab one red beast (about 17 chaos of crafts) and an
