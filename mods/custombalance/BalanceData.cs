@@ -352,7 +352,8 @@ static class BalanceData
     /// of Horror and 192 of Hysteria, 37 of its 149 Divine Orbs); focus, chisels and difficulty still scale them.</summary>
     internal static readonly IReadOnlyDictionary<string, double> MechanicItemFactors = new Dictionary<string, double>(StringComparer.Ordinal)
     {
-        ["Metadata/Items/Currency/CurrencyHellscapeModValues"] = 0.1,
+        // 0.055 since December 24: 0.1 at the old ×2.2 Beyond factor, kept as often with ×4 (0.1 × 2.2 / 4).
+        ["Metadata/Items/Currency/CurrencyHellscapeModValues"] = 0.055,
         ["Metadata/Items/Currency/CurrencyEssenceHorror1"] = 1.0 / 6,
         ["Metadata/Items/Currency/CurrencyEssenceHysteria1"] = 1.0 / 6,
         ["Metadata/Items/Currency/CurrencyEssenceInsanity1"] = 1.0 / 6,
