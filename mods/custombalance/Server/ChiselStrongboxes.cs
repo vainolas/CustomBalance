@@ -33,8 +33,11 @@ static class ChiselStrongboxes
     static readonly string[] AllKeys =
         ["applications", "rarity-applications", "scarab-applications", "divination-applications", "mechanic-applications"];
 
+    static bool enabled;
+
     internal static void Register(IModContext mod)
     {
+        enabled = true;
         GameEvents.MapOpening.Add(mod.Manifest.Id, Steer);
         GameEvents.ChestDrops.Add(mod.Manifest.Id, ScaleBoxContents);
     }
@@ -120,6 +123,25 @@ static class ChiselStrongboxes
         int.TryParse(map.ContentData?.GetValueOrDefault(Prefix + key), NumberStyles.None, CultureInfo.InvariantCulture, out int count)
             ? Math.Min(count, MapChiselScaling.MaxChisels) : 0;
 
+    /// <summary>The strongboxes the chisels add to a map opened with an Ambush Scarab and no Ambush Scarab of Containment.</summary>
+    static int ExtraBoxes(Item map, int total)
+    {
+        // Proliferation is the box chisel: the other kinds add a few boxes, so half Proliferation and half Avarice
+        // pays more than 200 Avarice (owner, December 22: more boxes must never pay less).
+        int proliferation = Math.Min(Chisels(map, "mechanic-applications"), total);
+        return Math.Min(BalanceData.ChiselBoxMaxExtra, (int)Math.Round((total - proliferation) * BalanceData.ChiselBoxesPerChisel
+            + proliferation * BalanceData.ChiselBoxesPerProliferation));
+    }
+
+    /// <summary>The strongboxes the chisels add to this map (0 without an Ambush Scarab), for the chat when it opens.</summary>
+    internal static int ExtraBoxes(MapOpening request, Item map)
+    {
+        if (!enabled || request.Campaign || !AvariceScaling.IsT165(map) || !request.Slots.Any(slot => slot.BaseId == Ambush)
+            || request.Slots.Any(slot => slot.BaseId == Containment))
+            return 0;
+        return ExtraBoxes(map, Math.Min(AllKeys.Sum(key => Chisels(map, key)), MapChiselScaling.MaxChisels));
+    }
+
     static void Steer(MapOpening request)
     {
         if (request.Campaign || request.Opening is not { } opening
@@ -144,11 +166,7 @@ static class ChiselStrongboxes
 
         if (request.Slots.Any(slot => slot.BaseId == Ambush) && !request.Slots.Any(slot => slot.BaseId == Containment))
         {
-            // Proliferation is the box chisel: the other kinds add a few boxes, so half Proliferation and half Avarice
-            // pays more than 200 Avarice (owner, December 22: more boxes must never pay less).
-            int proliferation = Math.Min(Chisels(map, "mechanic-applications"), total);
-            int extra = Math.Min(BalanceData.ChiselBoxMaxExtra, (int)Math.Round((total - proliferation) * BalanceData.ChiselBoxesPerChisel
-                + proliferation * BalanceData.ChiselBoxesPerProliferation));
+            int extra = ExtraBoxes(map, total);
             if (extra > 0) stats[MapStrongboxes.CountStat] = Current(MapStrongboxes.CountStat) + extra;
             var weights = SteeredWeights(request, opening, map);
             if (weights is not null) foreach (var (stat, value) in weights) stats[stat] = Current(stat) + value;
