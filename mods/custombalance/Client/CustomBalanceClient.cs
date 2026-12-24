@@ -29,6 +29,14 @@ public sealed class CustomBalanceClient : IClientMod
             BalanceData.RiskModifiersPerScarab.ToString(CultureInfo.InvariantCulture)),
         (BalanceData.RiskScarabId, LimitLine, BalanceData.RiskScarabLimit.ToString(CultureInfo.InvariantCulture)),
         (BalanceData.WispsScarabId, LimitLine, BalanceData.WispsScarabLimit.ToString(CultureInfo.InvariantCulture)),
+        // Combined scarabs (BalanceData.CombinedScarabStats): the effects the server adds join the scarab's own blue modifier
+        // lines, after its last stock line. The lookahead keeps a redrawn tooltip from getting them twice.
+        ("Metadata/Items/Scarabs/ScarabHarvest1", new(@"(?<=\bArea contains the Sacred Grove)(?!\n)", Options),
+            "\nHarvest Crops are always high tier"),
+        ("Metadata/Items/Scarabs/ScarabHarvest3", new(@"(?<=\bif possible)(?!\n)", Options),
+            "\nArea contains the Sacred Grove\nLifeforce dropped by Harvest Monsters is Doubled"),
+        ("Metadata/Items/Scarabs/ScarabBeyond4", new(@"(?<=\bchance to spawn a Unique Boss)(?!\n)", Options),
+            "\nSlaying Enemies close together can attract monsters from Beyond"),
         (BalanceData.WispsScarabId, new(@"(?<=\bEmpowered by )2,?000(?= Wildwood Wisps\b)", Options),
             (BalanceData.NativeWildwoodWisps + BalanceData.ExtraWildwoodWisps).ToString(CultureInfo.InvariantCulture)),
         (BalanceData.PotencyScarabId, new(@"(?<=\bModifiers on Strongboxes in Area)(?!\n)", Options),
@@ -36,6 +44,13 @@ public sealed class CustomBalanceClient : IClientMod
             + "% increased Item Quantity\nStrongbox Monsters have " + BalanceData.PotencyGuardianAttackSpeed.ToString(CultureInfo.InvariantCulture)
             + "% increased Attack Speed\nStrongboxes in Area have " + BalanceData.PotencyBoxQuantity.ToString(CultureInfo.InvariantCulture)
             + "% increased Item Quantity"),
+    ];
+
+    private const string ProliferationChiselId = "Metadata/Items/Currency/CurrencyMapQualityPackSize";
+    /// <summary>Chisel tooltip lines the mod changes: Proliferation boosts league mechanic rewards, not pack size.</summary>
+    private static readonly (string Item, Regex Line, string Value)[] ChiselLines =
+    [
+        (ProliferationChiselId, new(@"\benhancing Pack Size\b", Options), "enhancing League Mechanic rewards"),
     ];
 
     private static readonly Regex LimitLabel = new(@"^\s*Limit:?\s*$", Options);
@@ -69,8 +84,10 @@ public sealed class CustomBalanceClient : IClientMod
         context.TrackDisposable(context.Game.Tooltips.RegisterItemTooltipAugmenter(tooltip =>
         {
             string item = tooltip.Item.MetadataPath;
-            var lines = Array.FindAll(ScarabLines, line => string.Equals(line.Item, item, StringComparison.OrdinalIgnoreCase));
-            if (lines.Length == 0 || !settings.Enabled("scarabs", "breachScarab") ||
+            bool chisel = string.Equals(item, ProliferationChiselId, StringComparison.OrdinalIgnoreCase);
+            var lines = Array.FindAll(chisel ? ChiselLines : ScarabLines,
+                line => string.Equals(line.Item, item, StringComparison.OrdinalIgnoreCase));
+            if (lines.Length == 0 || !(chisel ? settings.Enabled("mapChisels", "mapChisels") : settings.Enabled("scarabs", "breachScarab")) ||
                 context.Game.Ui.WrapControl(tooltip.PopupHandle) is not { } popup)
                 return [];
 

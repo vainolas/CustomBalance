@@ -30,10 +30,6 @@ static class BalanceData
     internal const int ExtraWildwoodWisps = 4000;
     internal const int PenanceBrandIntervalMs = 750;
     internal const int PenanceBrandMoreDamagePerEnergy = 30;
-    internal const ushort CurrencyChiselDisplayHash = 50763;
-    internal const ushort ScarabChiselDisplayHash = 35948;
-    internal const ushort RarityChiselDisplayHash = 60326;
-    internal const ushort DivinationChiselDisplayHash = 38396;
 
 #endregion
 
@@ -52,6 +48,39 @@ static class BalanceData
 
 #region Scarabs
 
+    /// <summary>Chisels on an Ambush map (<see cref="ChiselStrongboxes"/>): the most share of the boxes the favoured kinds
+    /// reach at the most chisels, the boxes each chisel adds (Proliferation, the box chisel, far more) and the most boxes
+    /// added: 50 Avarice and 50 Proliferation give 14 more boxes, 100 and 100 the most (20), 200 Avarice 4 (owner test
+    /// December 22: at 0.15 a Proliferation, 50 and 50 only paid back their price).</summary>
+    internal const double ChiselBoxMaxShare = 0.9, ChiselBoxesPerChisel = 0.02, ChiselBoxesPerProliferation = 0.25;
+    internal const int ChiselBoxMaxExtra = 20;
+    /// <summary>Every rare or unique map strongbox's stackable rewards (currency, cards, scarabs...) drop this many times their stack
+    /// (December 22: a T16 Ambush map paid about 35 chaos, far under a Breach scarab).</summary>
+    internal const double BoxStackFactor = 2;
+    /// <summary>How much of a strongbox's gain (<see cref="BoxStackFactor"/> and the chisel growth) it gets by rarity (normal,
+    /// magic, rare, unique). Owner, December 22: normal boxes keep their stock contents and magic ones gain less than rare
+    /// ones; a corrupted box (Tamper-Proof) counts as its rarity, since corruption only corrupts the items it drops.</summary>
+    internal static readonly double[] BoxRarityWeights = [0, 0.35, 1, 1];
+    /// <summary>The share of its stackable rewards a strongbox keeps by rarity (normal, magic, rare, unique); a single
+    /// Divine Orb stays with that chance. Owner, December 23: a normal box dropped Divine Orbs and rare boxes must really
+    /// beat magic and normal ones, so filling a map with normal boxes does not pay.</summary>
+    internal static readonly double[] BoxRarityKeep = [0.25, 0.5, 1, 1];
+    /// <summary>The share of the map's More Currency (Arcanist's boxes) or divination card bonus (Diviner's boxes) a favoured
+    /// box's stacks grow by, and the most full stacks one drop becomes (owner test December 22: at half the bonus, 50 Avarice
+    /// and 50 Proliferation filled the 20 boxes but added only about their own price, 20 Divine Orbs).</summary>
+    internal const double ChiselBoxContentShare = 1;
+    /// <summary>The share of the map's divination card bonus a Diviner's box's cards grow by. December 23: a Dunes T16.5
+    /// with 50 Divination and 50 Proliferation chisels (+2,496% More Divination Cards) paid 192 Divine Orbs, about 129 of
+    /// them in its area cards (600 The Fortunate), mostly from 7 rare Diviner's boxes of 3,200-4,200 cards each, against
+    /// 106 for 50 Avarice and 50 Proliferation. Cards are worth far more than an average currency unit, like scarabs.</summary>
+    internal const double DivinerBoxContentShare = 0.3;
+    /// <summary>The share of the map's More Scarabs bonus an Operative's box's scarabs grow by, like the currency and card
+    /// boxes. It was 0.012 while the Scarab chisels gave about +2,100% More Scarabs (December 23: a rare box went from 60
+    /// to 2,666 scarabs); with their factor cut to about +200% the whole bonus applied again, but a T16.5 with 50 Scarab and
+    /// 50 Proliferation chisels then paid 234 Divine Orbs, 2,057 of its scarabs from 11 Operative's boxes, against 106 for
+    /// 50 Avarice and 50 Proliferation: a scarab is worth about 25 times an average currency unit, so its boxes get a tenth.</summary>
+    internal const double ScarabBoxContentShare = 0.1;
+    internal const int ChiselBoxMaxStacks = 20;
     internal const int AnarchyExtraExiles = 15;
     internal const int NativeRiskModifiers = 2;
     internal const string RiskAffixPrefix = "risk-scarab:affix:";
@@ -67,6 +96,19 @@ static class BalanceData
         ("ScarabAbyssNew2", Stat.MapAbyssMonsterSpawnAmountPlusPct, 75),
         ("ScarabTormentNew4", Stat.Map25PctChanceForRareMonstersToBePossessedUpToXTimes, 1),
         ("ScarabDivinationCardsNew2", Stat.MapDivinationCardDropChancePlusPct, 100),
+    ];
+    /// <summary>Combined mechanic scarabs (owner, December 21): a scarab may do several things, rarer the more it pays. The
+    /// Harvest Scarab's grove always grows high tier crops (Cornucopia's old effect). The Harvest Scarab of Cornucopia
+    /// is a whole Harvest in one slot: the grove, high tier crops and doubled Lifeforce. The Beyond Scarab of
+    /// Resurgence opens Beyond itself, so it no longer needs the Beyond Scarab beside it.</summary>
+    internal static readonly IReadOnlyList<(string Scarab, uint Stat, int Bonus)> CombinedScarabStats =
+    [
+        ("ScarabHarvest1", Stat.MapHarvestAlwaysHighTierSeeds, 1),
+        ("ScarabHarvest3", Stat.MapHarvestLeague, 1),
+        ("ScarabHarvest3", Stat.MapChanceForAreaPctToContainHarvest, 100),
+        ("ScarabHarvest3", Stat.MapExtraContentWeighting, 1),
+        ("ScarabHarvest3", Stat.MapHarvestDoubleLifeforceDropped, 1),
+        ("ScarabBeyond4", Stat.MapBeyondRules, 1),
     ];
     internal const int LegionEmblemChanceBonus = 30;
     internal const int LegionSplinterDuplicationBonus = 20;
@@ -87,11 +129,12 @@ static class BalanceData
 #region Map chisels
 
     /// <summary>Most reward bonus a kind of special chisel adds (percent).</summary>
-    internal const int MaxRewardBonus = 20_000;
+    internal const int MaxRewardBonus = 30_000;
     /// <summary>Reward of the first chisel on a map (percent).</summary>
     internal const double RewardFirstChisel = 41.4;
-    /// <summary>How much each chisel already on the map lowers the next one's reward (percent).</summary>
-    internal const double RewardSlope = 0.0976;
+    /// <summary>How much each chisel already on the map lowers the next one's reward (percent). Owner, December 21: 0.03
+    /// (was 0.0976), so the 101st to 200th chisels still pay for themselves instead of adding almost nothing.</summary>
+    internal const double RewardSlope = 0.03;
 
     /// <summary>The reward bonus from <paramref name="chisels"/> chisels of one kind (Avarice: More Currency, Procurement:
     /// rarity, Scarabs: more scarabs, Divination: more cards) on a map holding <paramref name="total"/> special chisels of
@@ -192,9 +235,51 @@ static class BalanceData
     /// <summary>Monster item quantity each point of map difficulty adds (owner, December 20), linear so every affix and
     /// every Risk modifier counts: the map's own affixes and Risk's, scored at their stock values (weight plus magnitude,
     /// as <c>MapAffixDifficulty</c> scores them; the chisels' scaling pays through the chisel reward instead). A typical
-    /// six-affix T16 scores about 8.3 (×6), with 2 Risk about 22 (×14). It adds no rarity (owner, December 21): rarity
+    /// six-affix T16 scores about 8.3 (×3.1), with 2 Risk about 22 (×6.5). It adds no rarity (owner, December 21): rarity
     /// comes from the map's own affixes, the character and Procurement chisels. Encounter chests keep the saturating <see cref="MaxMapDifficultyFactor"/> factors.</summary>
-    internal const double DifficultyQuantityPerPoint = 0.6;
+    internal const double DifficultyQuantityPerPoint = 0.25;
+    /// <summary>Power on a juiced map's loot factors for Breach monsters (<c>BreachMonsterLoot</c>, owner, December 23):
+    /// 0.5, the square root, as league rewards already take the difficulty.</summary>
+    internal const double BreachMonsterJuicePower = 0.5;
+    /// <summary>The difficulty quantity Breach monsters keep whole: a typical six-affix T16 (about 8.3 points, ×3.1), so
+    /// an alch-and-go Breach map pays as before.</summary>
+    internal const double BreachMonsterDifficultyFloor = 1 + DifficultyQuantityPerPoint * 8.3;
+    /// <summary>League mechanic rewards follow the map's difficulty more slowly than its item quantity: the square root of
+    /// the quantity factor, at most <see cref="MaxMechanicDifficultyFactor"/> (owner, December 21: two Risk scarabs scaled
+    /// Beyond's tainted currency fourteen times, about 30 Divine Orbs a map). Two Risk scarabs now give about ×3.</summary>
+    internal const double MaxMechanicDifficultyFactor = 3;
+    internal static double MechanicDifficultyFactor(double points) =>
+        System.Math.Min(MaxMechanicDifficultyFactor, System.Math.Sqrt(System.Math.Max(1, 1 + DifficultyQuantityPerPoint * points)));
+    /// <summary>Factors on <see cref="ChiselBonus"/> per chisel kind (owner, December 21: every kind should return about the
+    /// same per Divine Orb spent, and never more than a fair profit). <see cref="DifficultyQuantityPerPoint"/> went from 0.6
+    /// to 0.25 because a 2 Risk + Wisps T16 without chisels paid about 21 Divine Orbs. First calibrated at Faustus's old
+    /// live Standard prices, where 100 Avarice on such a map returned about 1.3 times their cost (2.8 times on a T16.5 with
+    /// 2 Risk), and Divination the same on a map scried for its area cards (Cage, Cemetery, Vaal Pyramid). Then kept at the
+    /// same returns at Allflame mid-league prices (Faustus now trades at them): Avarice costs 0.29 Divine Orb instead of
+    /// 1.85 while the currency it multiplies is worth about 1.3 times more in Divine Orbs, Divination 0.28 instead of 0.1
+    /// while cards are worth about half the earlier estimate; Scarabs follow Divination by price (52 chaos against 60).
+    /// Procurement (20 chaos, about as much in Divine Orbs as before) is not scaled. Avarice went from 0.11 to 0.22 on
+    /// December 23: 50 Avarice alone on a T16 with an Ambush Scarab, 2 Risk and Wisps paid about 9 Divine Orbs for 14.4
+    /// (owner: on a T16 with little investment Avarice must at least pay for itself, and harder maps must pay more).
+    /// Scarabs went from 0.57 to 0.055 the same day, once measured: 50 Scarab chisels gave about +2,100% More Scarabs, and
+    /// every kill drops that many more scarabs (worth about 30 chaos each), so a T16 with 50 Scarab and 50 Proliferation
+    /// chisels paid about 320 Divine Orbs, mostly from monsters. At 0.055 (about +200%) that map paid 82 Divine Orbs for
+    /// 18.7 of chisels, against 64 for 20.9 with 50 Avarice and 50 Proliferation, so Scarabs went to 0.045 to bring both
+    /// kinds closer per Divine Orb spent. Then chisels became T16.5 only (owner, December 23), where a 2 Risk map always
+    /// reaches the top share: Avarice back to 0.11, which paid about what a Breach T16.5 does (76 against 81 Divine Orbs
+    /// gross, December 22), and Scarabs halved with it to 0.022. Divination, first measured the same evening on a Dunes
+    /// T16.5 (50 Divination and 50 Proliferation, +2,496% More Divination Cards), paid 82 Divine Orbs of area cards even with
+    /// Diviner's boxes at three tenths of the bonus (201 in all, against 106 for the Avarice mix), so it went to 0.3.</summary>
+    internal const double QuantityChiselScale = 0.11, DivinationChiselScale = 0.3, ScarabChiselScale = 0.022;
+    /// <summary>The difficulty quantity factor from which Loot Cleanup runs (owner, December 20): a 2 Risk + Wisps T16
+    /// (about ×14) dropped 10,000 items, mostly gear; about ×8 means at least one Risk scarab or very deadly affixes, so a
+    /// plain six-affix T16 (about ×6) keeps all its drops.</summary>
+    internal const double LootCleanupDifficultyFactor = 8;
+    /// <summary>A lightly juiced map: this difficulty quantity factor (about any rare T16) or this More Currency factor.
+    /// Junk divination cards (owner, December 21; also any divination card bonus), junk scarabs and plain gear (December 22:
+    /// an alch-and-go Breach T16 left 250-960 gear pieces and 270-420 junk scarabs for the filter to hide) go from there.</summary>
+    internal const double LightJuiceDifficultyFactor = 3;
+    internal const double LightJuiceMoreCurrencyFactor = 2;
     /// <summary>The share of the stock chance kept for the rare "jackpot" drops (owner, December 22): world.db's GlobalRare
     /// rows (Valdo's Puzzle Box about 1 per 90 T16 maps, Voidborn Reliquary Key about 1 per 200) scale with item quantity,
     /// so a 2 Risk + Wisps T16 dropped 8-12 boxes. A lower weight keeps them a lucky drop on any map, early ones
@@ -212,6 +297,90 @@ static class BalanceData
     {
         ["Metadata/Items/Scarabs/ScarabMercenaries4"] = 0.2,
         ["Metadata/Items/Scarabs/ScarabHarvest2"] = 0.2,
+        // Combined scarabs pay two to three mechanic scarabs' worth in one slot, so they drop about as rarely as the
+        // game's 50 chaos scarabs, about 0.06% of scarab drops (owner, December 21: the more a scarab pays, the rarer).
+        // Cornucopia (0.064%) is already there; Resurgence (0.6%) drops a tenth as often.
+        ["Metadata/Items/Scarabs/ScarabBeyond4"] = 0.1,
+        // Abyss Scarab of Descending always opens the Abyssal Depths (about 100 chaos: a Divine Orb two times in three, four
+        // scarabs) for 1 chaos on the market, and dropped in 0.56% of scarabs: now about 0.08%, like the other ~100 chaos ones.
+        ["Metadata/Items/Scarabs/ScarabAbyssNew3"] = 0.15,
+        // With the Abyss Scarab's three pits and its monsters' larger drops, each crystal (+100% quantity for later Abyss
+        // monsters) is worth far more: Crystals drops at 0.2 of its weight. The Bestiary Scarab's missions are all red beasts:
+        // Herd's five more red beasts (about 85 chaos of crafts) and Duplicating's copies (about 175) are rarer too.
+        ["Metadata/Items/Scarabs/ScarabAbyssNew4"] = 0.2,
+        ["Metadata/Items/Scarabs/ScarabBeastsNew2"] = 0.15,
+        ["Metadata/Items/Scarabs/ScarabBeastsNew3"] = 0.15,
+    };
+    /// <summary>League mechanic focus (owner, December 21): each of the mechanic's scarabs in the Map Device is a point,
+    /// and every <see cref="AtlasStatsPerFocusPoint"/> Atlas stats that change it another; each point adds
+    /// <see cref="FocusBonusPerPoint"/> plus <see cref="FocusBonusPerPointSquared"/> times its points to the mechanic's own
+    /// rewards (×1.38 at 2 points, ×2.62 at 6, ×3.48 at 8), up to <see cref="MaxFocusPoints"/> points. The points also share
+    /// the Maven's Chisels of Proliferation's bonus between the focused mechanics, and that bonus grows by
+    /// <see cref="MixedChiselBonusPerMechanic"/> for each focused mechanic past the first (owner: a mix of both, one
+    /// mechanic gives more of it, several give more in total).</summary>
+    /// <summary>Factor on the Maven's Chisels of Proliferation's bonus (owner, December 21: every chisel kind should return
+    /// about the same per Divine Orb spent). 100 on a T16 with two Risk and Beyond from the Atlas returned about 1.3 times
+    /// their cost at Faustus's old prices (157 chaos, 0.2 Divine Orb). At Allflame mid-league prices a chisel costs 0.13
+    /// Divine Orb while that map's Beyond rewards (with <see cref="MechanicRewardFactors"/>) are worth about 1.15 times
+    /// more, so the factor went from 0.113 to 0.063 for the same return.</summary>
+    internal const double ProliferationChiselScale = 0.063;
+    /// <summary>Each focus mechanic's own reward multiplier, in <see cref="MechanicFocus.Mechanics"/> order (Harvest, Legion,
+    /// Essence, Beyond). A mechanic scarab pays about what the ten breaches of a Breach Scarab of Instability pay in
+    /// Wombgifts without Breach Atlas passives: about 36 Wombgifts, 180 chaos at Allflame mid-league exchange prices
+    /// (poe.ninja, August 14 to September 4; owner, December 21: never end-of-league prices). At those prices a Legion
+    /// encounter's splinters and emblems are worth about 1 chaos (emblems 1.3-10 chaos), an Imprisoned Monster's two
+    /// essences about 1.5 chaos (Wailing to Shrieking, 0.4-2 chaos each), a high tier grove's Lifeforce about 50 chaos and a
+    /// Beyond Scarab's demons about 81 chaos of tainted currency (Volatile Vaal Orbs at a tenth, see
+    /// <see cref="MechanicItemFactors"/>). So Essence monsters drop 6 times the essences (12 before December 23: with the
+    /// map's difficulty and the encounter quantity on top, one monster dropped about 50 of each essence, so ten were worth
+    /// about twice a Breach Scarab), Harvest 3.5 times the Lifeforce
+    /// and Beyond demons 2.2 times the tainted currency. Legion's monsters drop 3 times the splinters
+    /// and emblems (its chests and hoards drop on the ground, out of reach): about nine emblems' worth of splinters and two
+    /// whole emblems a scarab. More would rain emblems (owner, December 21: not 40 emblems from worthless splinters); its
+    /// many rare monsters already pay in ordinary loot.</summary>
+    internal static readonly double[] MechanicRewardFactors = [3.5, 3, 6, 2.2];
+    /// <summary>The same factors on a map that does not invest in the mechanic (no scarab, no Atlas passive for it). Owner,
+    /// December 23: an essence found in a map without an Essence scarab dropped about 50 of each essence; a mechanic pays
+    /// well only when invested in.</summary>
+    internal static readonly double[] MechanicUninvestedFactors = [3.5, 3, 1, 2.2];
+    /// <summary>Further factors on single mechanic rewards worth far more than the rest (owner, December 21: the more it
+    /// pays, the rarer). A Volatile Vaal Orb (Beyond) sold for about 1,300 chaos at Allflame mid-league, six Divine Orbs:
+    /// at its own weight it was most of Beyond's value (four in one test map, about 24 Divine Orbs). It stays a lucky drop.
+    /// The four corrupted-only essences (Horror, Hysteria, Insanity, Delirium, about 18-23 chaos) skip the essences' own
+    /// factor of 6 (December 23: a T16.5 with Calcification, 2 Risk and Wisps, every monolith corrupted, dropped 191 Essences
+    /// of Horror and 192 of Hysteria, 37 of its 149 Divine Orbs); focus, chisels and difficulty still scale them.</summary>
+    internal static readonly IReadOnlyDictionary<string, double> MechanicItemFactors = new Dictionary<string, double>(StringComparer.Ordinal)
+    {
+        ["Metadata/Items/Currency/CurrencyHellscapeModValues"] = 0.1,
+        ["Metadata/Items/Currency/CurrencyEssenceHorror1"] = 1.0 / 6,
+        ["Metadata/Items/Currency/CurrencyEssenceHysteria1"] = 1.0 / 6,
+        ["Metadata/Items/Currency/CurrencyEssenceInsanity1"] = 1.0 / 6,
+        ["Metadata/Items/Currency/CurrencyEssenceDelirium1"] = 1.0 / 6,
+    };
+    internal const double FocusBonusPerPoint = 0.15, FocusBonusPerPointSquared = 0.02, AtlasStatsPerFocusPoint = 4,
+        MaxFocusPoints = 8, MixedChiselBonusPerMechanic = 0.5;
+    /// <summary>Area divination cards' weight in a map's card pick (owner, December 21). The server keeps only about a
+    /// sixth of the card weight in a map's pool (it leaves out every card listed for some area), so a map's own cards
+    /// dropped far too often: 52 The Fortunate in a juiced Dunes, an Apothecary every 3-4 Cage maps without any card
+    /// investment. Without card investment they weigh <see cref="AreaCardBaseFactor"/>; the map's divination card bonus
+    /// (Divination chisels, quality, scarabs, Atlas) raises it toward <see cref="AreaCardMaxFactor"/>, half way at
+    /// <see cref="AreaCardHalfBonus"/>%, so card chisels pay back about 1.1-1.6x on a good card map (Cage, Vaal Pyramid)
+    /// at 25-100 chisels, at 200 chaos a Divine. Owner, December 23: 0.02 made The Fortunate too rare in Dunes; 0.05 is
+    /// about the real game's rate.</summary>
+    internal const double AreaCardBaseFactor = 0.05, AreaCardMaxFactor = 0.4, AreaCardHalfBonus = 200;
+    /// <summary>Drop-restricted cards the server's data lists for no area, so it drops them in every map: they drop only in
+    /// these maps (as their area cards) and nowhere else in maps (owner, December 23: about 22 The Hive of Knowledge, 47
+    /// chaos each, in every juiced map). Areas as the map's id without "MapWorlds".</summary>
+    internal static readonly IReadOnlyDictionary<string, string[]> RestrictedCards = new Dictionary<string, string[]>(StringComparer.Ordinal)
+    {
+        ["The Hive of Knowledge"] = ["Maze", "VaalPyramid", "VaalTemple"],
+    };
+    /// <summary>Further factors on area cards worth far more than their weight suggests (owner, December 21): their maps
+    /// (Tower and The Vinktar Square, Primordial Blocks and Relic Chambers) paid 3-4x the chisels' price.</summary>
+    internal static readonly IReadOnlyDictionary<string, double> AreaCardExtraFactors = new Dictionary<string, double>(StringComparer.Ordinal)
+    {
+        ["Energy Sword"] = 1 / 3.0,
+        ["Reflection of the Heart"] = 1 / 3.0,
     };
     internal static readonly MonsterAffixLoot.Bonus DefaultMonsterAffixBonus = new(0.15, 0.30);
 
@@ -409,6 +578,31 @@ static class BalanceData
         [Stat.MapMonstersPhysicalDamagePctToAddAsRandomElement] = new(0.90, 80),
         [Stat.MapMonstersMovementSpeedPlusPct] = new(0.75, 50),
         [Stat.MapUberSawbladesAmbush] = new(2.25),
+        // Uber (T16.5 and Nightmare) affixes that had no score (December 23), weighted like the other uber affixes by how
+        // much they threaten a build; the weak ground patches share the T16 grounds' stats and stay at the default weight.
+        [Stat.MapSupporterUnionOfSouls] = new(1.50),
+        [Stat.MapUberMapPlayerDamageCycle] = new(1.20),
+        [Stat.MapPetrificiationStatueAmbush] = new(1.60),
+        [Stat.MapAreaContainsXAdditionalClustersOfVolatileBarrels] = new(0.90, 35),
+        [Stat.MapPlayersCannotGainPowerCharges] = new(1.20),
+        [Stat.MapPlayersCannotGainFrenzyCharges] = new(1.20),
+        [Stat.MapPlayersCannotGainEnduranceCharges] = new(1.20),
+        [Stat.MapPlayerCannotBlock] = new(1.40),
+        [Stat.MapPlayerCannotSuppressSpellDamage] = new(1.40),
+        [Stat.MapMonsterCurseEffectOnSelfPlusPct] = new(0.80),
+        [Stat.MapPlayerActionSpeedPlusPctPerRecentSkillUse] = new(1.20),
+        [Stat.MapPlayerDeathMarkOnRareUniqueKillMs] = new(1.10),
+        [Stat.MapRareUniqueMonstersRemovePctLifeManaEsOnHit] = new(1.60),
+        [Stat.MapUberSirusMeteorAmbush] = new(1.80),
+        [Stat.MapGroundOrionMeteor] = new(1.40),
+        [Stat.MapNumberOfAdditionalTotemsAllowed] = new(0.40),
+        [Stat.MapNumberOfAdditionalTrapsToThrow] = new(0.40),
+        [Stat.MapNumberOfAdditionalMinesToPlace] = new(0.40),
+        [Stat.MapMinionAttackSpeedPlusPct] = new(0.50),
+        [Stat.MapMinionCastSpeedPlusPct] = new(0.50),
+        [Stat.MapMinionMovementSpeedPlusPct] = new(0.50),
+        [Stat.MapDamageRemovedFromPlayerLifeBeforeTotemLifePct] = new(0.40),
+        [Stat.MapDamageTakenPlusPctPerNearbyAlly] = new(0.60),
         [Stat.MapMonstersCannotBeStunned] = new(0.70),
         [Stat.MapMonsterActionSpeedCannotBeReducedBelowBase] = new(1.05),
         [Stat.MapMonsterMovementSpeedCannotBeReducedBelowBase] = new(0.75),
