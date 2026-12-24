@@ -215,6 +215,12 @@ static class BalanceData
     /// six-affix T16 scores about 8.3 (×3.1), with 2 Risk about 22 (×6.5). It adds no rarity (owner, December 21): rarity
     /// comes from the map's own affixes, the character and Procurement chisels. Encounter chests keep the saturating <see cref="MaxMapDifficultyFactor"/> factors.</summary>
     internal const double DifficultyQuantityPerPoint = 0.25;
+    /// <summary>Power on a juiced map's loot factors for Breach monsters (<c>BreachMonsterLoot</c>, owner, December 23):
+    /// 0.5, the square root, as league rewards already take the difficulty.</summary>
+    internal const double BreachMonsterJuicePower = 0.5;
+    /// <summary>The difficulty quantity Breach monsters keep whole: a typical six-affix T16 (about 8.3 points, ×3.1), so
+    /// an alch-and-go Breach map pays as before.</summary>
+    internal const double BreachMonsterDifficultyFloor = 1 + DifficultyQuantityPerPoint * 8.3;
     /// <summary>League mechanic rewards follow the map's difficulty more slowly than its item quantity: the square root of
     /// the quantity factor, at most <see cref="MaxMechanicDifficultyFactor"/> (owner, December 21: two Risk scarabs scaled
     /// Beyond's tainted currency fourteen times, about 30 Divine Orbs a map). Two Risk scarabs now give about ×3.</summary>
