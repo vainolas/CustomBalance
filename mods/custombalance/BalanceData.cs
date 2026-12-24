@@ -241,6 +241,12 @@ static class BalanceData
     /// <summary>Power on a juiced map's loot factors for Breach monsters (<c>BreachMonsterLoot</c>, owner, December 23):
     /// 0.5, the square root, as league rewards already take the difficulty.</summary>
     internal const double BreachMonsterJuicePower = 0.5;
+    /// <summary>Breach's alch-and-go share (owner, December 24: every mechanic within 10-20% per hour, Breach brought down
+    /// to about 20 Divine Orbs an hour rather than the others up to its 30). Measured by the test bot, T16 Dunes, alch, one
+    /// scarab, no Atlas passives: a Breach Scarab of Instability map paid about 4.0 Divine Orbs, 3.4 above a map without
+    /// mechanic, in about 8 minutes of play. Breach monsters' item quantity and the map's Wombgifts both take this factor
+    /// (about 2.7 Divine Orbs a map).</summary>
+    internal const double BreachShare = 0.62;
     /// <summary>The difficulty quantity Breach monsters keep whole: a typical six-affix T16 (about 8.3 points, ×3.1), so
     /// an alch-and-go Breach map pays as before.</summary>
     internal const double BreachMonsterDifficultyFloor = 1 + DifficultyQuantityPerPoint * 8.3;

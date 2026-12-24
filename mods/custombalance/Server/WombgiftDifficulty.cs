@@ -13,9 +13,10 @@ static class WombgiftDifficulty
     static void Scale(MapOpening request)
     {
         if (request.Campaign || request.Opening is not { } opening) return;
-        double factor = BalanceData.MechanicDifficultyFactor(MapAffixDifficulty.Points(opening.Mods, opening.Mods));
+        // BreachShare brings Breach's alch-and-go Wombgifts down with its monsters' loot.
+        double factor = BalanceData.BreachShare * BalanceData.MechanicDifficultyFactor(MapAffixDifficulty.Points(opening.Mods, opening.Mods));
         int bonus = (int)Math.Round((factor - 1) * 100);
-        if (bonus <= 0) return;
+        if (bonus == 0) return;
         const uint stat = Stat.MapBreachWombgiftQuantityPlusPct;
         request.Opening = opening with
         {
