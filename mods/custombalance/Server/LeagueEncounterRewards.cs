@@ -9,7 +9,8 @@ using GameServer.Core.Protocol.Instance;
 /// above the others). Estimates from the installed server's code at area level 83 (December 21):
 /// <list type="bullet">
 /// <item>Ritual: about 2,700 tribute an encounter buys about 80 chaos of favours; +250% tribute buys about 165.</item>
-/// <item>Ultimatum: about 150 chaos over ten rounds; a 25% chance to duplicate each banked reward gives about 185.</item>
+/// <item>Ultimatum: about 150 chaos over ten rounds; every banked reward is duplicated (25% before December 24, when the
+/// test bot measured about 14 Divine Orbs an hour against the owner's 20).</item>
 /// <item>Blight: about 28 chaos of chest loot, plus Mirror Shards: Harbinger lanes picked their three shards uniformly
 /// among eleven, so a Mirror Shard (about 3,250 chaos) came from one Blight Scarab in eleven. Shards now follow the
 /// Harbinger shard weights (Mirror 0.15 of about 1,050), and the chests' stackable rewards (oils, currency, scarabs,

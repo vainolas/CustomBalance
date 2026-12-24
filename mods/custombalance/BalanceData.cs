@@ -658,7 +658,7 @@ static class BalanceData
     internal static readonly IReadOnlyList<(uint Stat, int Bonus)> EncounterMapStats =
     [
         (Stat.MapRitualTributePlusPct, 250),
-        (Stat.MapUltimatumRewardDuplicatedChancePct, 25),
+        (Stat.MapUltimatumRewardDuplicatedChancePct, 100),
     ];
     /// <summary>Blight chests drop this many times their stackable rewards (<see cref="LeagueEncounterRewards"/>).</summary>
     internal const double BlightChestStackFactor = 8;
