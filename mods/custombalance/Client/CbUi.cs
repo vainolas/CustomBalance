@@ -1,3 +1,4 @@
+using System;
 using System.Text;
 
 // Custom Balance UI kit: one look for every Custom Balance panel, built only from stock 3.29.3d controls (Frame, Label,
@@ -12,6 +13,10 @@ using System.Text;
 //   such as "implicit_list";
 // - every window needs its own root id: a closed window stays loaded, and LECE refuses a second one with that id;
 // - sprites are stretched with Frame + background = "...", stretch (Picture ignores size);
+// - a .ui file may name only sprites the game read at startup: one added with Files.RegisterSprite while playing is
+//   unknown and crashed ui_create_window (same RVA 0x18380C9, December 22). CreateItemPreview draws at the item's own
+//   size from its corner whatever size it gets, so it cannot fit a small slot: use a stock sprite in a stretched Frame;
+// - check a new layout with the LECE UiLayoutLinter before testing it in game.
 // - Labels and overlays inside a clickable BasicButton set mouse_enabled = false so the whole row stays clickable.
 // - In-game text is wider than the nominal font size suggests: size labels for two lines whenever a text can be long.
 internal static class CbUi
@@ -39,7 +44,6 @@ internal static class CbUi
     internal const int InputHeight = 34;
 
     private const string Art = "Art/2DArt/UIImages/";
-    private const string Craft = Art + "InGame/Village/RecombinateCrafting/";
 
     /// <summary>Text label. Alignment: MiddleLeft, MiddleCentre, MiddleRight, TopLeft...</summary>
     internal static string Label(string id, int x, int y, int width, int height, string font, string colour,
@@ -106,10 +110,14 @@ internal static class CbUi
     /// <summary>Window title colour of the modern header: a warm orange, drawn twice 1 px apart for weight.</summary>
     internal const string TitleOrange = "rgb( 255, 158, 56 )";
 
-    /// <summary>The stock Kingsmarch frame with a modern header: centred bold orange title (drawn twice 1 px apart over a
+    /// <summary>A stone window with a bronze hairline (no outer frame: the Kingsmarch crafting border's dark patterned
+    /// tiles looked dated around the new body, owner, December 22) and a modern header: centred bold orange title (drawn twice 1 px apart over a
     /// shadow), a centred subtitle label (<c>subtitle</c>, two lines) under it, the close button on the right and a
     /// hairline below. Content starts at
     /// <see cref="ModernContentTop"/>.</summary>
+    // The window body is the stock tutorial panel's warm brown stone, opaque to its edges, stretched once under a light
+    // tint (owner, December 22: the grey repeating squares looked dull, a flat fill looked cheap, and the stash panel
+    // stone left dark bands: its edges are rounded and its lower part fades out).
     internal static string ModernWindow(string id, int width, int height, string title, string content)
     {
         int inner = width - 2 * Padding;
@@ -122,12 +130,22 @@ internal static class CbUi
                 size = {{width}}, {{height}};
                 mouse_enabled = true;
                 propagate_properties = false;
-                border = normal,
-                    "{{Craft}}VillageCraftTopLeft", "{{Craft}}VillageCraftTop", "{{Craft}}VillageCraftTopRight",
-                    "{{Craft}}VillageCraftLeft", "{{Craft}}VillageCraftRight",
-                    "{{Craft}}VillageCraftBottomLeft", "{{Craft}}VillageCraftBottom", "{{Craft}}VillageCraftBottomRight";
-                border_position = outside;
-                background = "{{Craft}}VillageCraftingBorderCentre", tile;
+                background_colour = argb( 255, 14, 11, 9 );
+                pixel_border_colour = argb( 220, 150, 110, 66 );
+                begin Frame
+                    id = window_stone;
+                    location = 1, 1;
+                    size = {{width - 2}}, {{height - 2}};
+                    mouse_enabled = false;
+                    background = "{{Art}}InGame/TutorialPictures/TutorialPanelBackgroundSmall", stretch;
+                end
+                begin Frame
+                    id = window_tint;
+                    location = 1, 1;
+                    size = {{width - 2}}, {{height - 2}};
+                    mouse_enabled = false;
+                    background_colour = argb( 70, 14, 9, 5 );
+                end
             {{Indent(Label("title_shadow", Padding + 62, 32, inner - 120, 46, TitleFont, Outline, "MiddleCentre", title))}}{{Indent(Label("title", Padding + 60, 30, inner - 120, 46, TitleFont, TitleOrange, "MiddleCentre", title))}}{{Indent(Label("title_bold", Padding + 61, 30, inner - 120, 46, TitleFont, TitleOrange, "MiddleCentre", title))}}{{Indent(Label("subtitle", Padding + 20, 78, inner - 40, 40, SmallFont, Muted, "MiddleCentre"))}}    begin BasicButton
                     id = close;
                     location = {{width - Padding - 41}}, 32;
@@ -212,6 +230,107 @@ internal static class CbUi
             {{accentBar}}{{Indent(Label(id + "_name", 4, 0, width - 8, height - (accent is null ? 0 : 4), BodyFont, Gold, "MiddleCentre"))}}{{Indent(Label(id + "_tag", width - 2, 0, 1, height, TagFont, Muted, "MiddleRight"))}}end
 
             """;
+    }
+
+    /// <summary>Clickable item card, built flat in the window (labels nested in a BasicButton were drawn at the window's
+    /// corner, December 22): a dark body with a hairline border, an icon well on the left (<c>{id}_well</c>, <see cref="IconCardWell"/> px) showing the
+    /// stock sprite <paramref name="icon"/> fitted and centred (never a sprite registered while playing: unknown to the
+    /// game, it crashed the window load), a gold name
+    /// (<c>{id}_label</c>), a muted description (<c>{id}_text</c>, up to three lines: give the card about 146 px), a state word under the
+    /// well (<c>{id}_name</c>, so a long name keeps the card's full width), a shade over the icon (<c>{id}_shade</c>,
+    /// hidden: show it for an inactive card) and, on top, a transparent BasicButton <c>{id}</c> holding the selected overlay (a gold
+    /// hairline and a gold bar on the left over the dark body: a warm fill over the whole card looked muddy, December 22)
+    /// and the dimmed one. Same
+    /// ids as <see cref="Chip"/>, so <see cref="CbUiControls.SetRow"/> drives it.</summary>
+    internal const int IconCardWell = 84;
+
+    internal static string IconCard(string id, int x, int y, int width, int height, string? icon, int iconWidth, int iconHeight,
+        string label, string text)
+    {
+        const int well = IconCardWell, wellX = 14, wellY = 12;
+        int textX = wellX + well + 16;
+        var result = new StringBuilder();
+        result.Append($$"""
+            begin Frame
+                id = {{id}}_body;
+                location = {{x}}, {{y}};
+                size = {{width}}, {{height}};
+                mouse_enabled = false;
+                background_colour = argb( 185, 10, 8, 7 );
+                pixel_border_colour = {{Hairline}};
+            end
+            begin Frame
+                id = {{id}}_well;
+                location = {{x + wellX}}, {{y + wellY}};
+                size = {{well}}, {{well}};
+                mouse_enabled = false;
+                background_colour = argb( 255, 5, 5, 7 );
+                pixel_border_colour = {{Hairline}};
+            end
+
+            """);
+        if (icon is not null && iconWidth > 0 && iconHeight > 0)
+        {
+            // A stock sprite only (one the game read at startup), fitted inside the well and centred.
+            double scale = (double)(well - 14) / Math.Max(iconWidth, iconHeight);
+            int w = (int)Math.Round(iconWidth * scale), h = (int)Math.Round(iconHeight * scale);
+            result.Append($$"""
+                begin Frame
+                    id = {{id}}_art;
+                    location = {{x + wellX + (well - w) / 2}}, {{y + wellY + (well - h) / 2}};
+                    size = {{w}}, {{h}};
+                    mouse_enabled = false;
+                    background = "{{icon}}", stretch;
+                end
+                begin Frame
+                    id = {{id}}_shade;
+                    location = {{x + wellX + 1}}, {{y + wellY + 1}};
+                    size = {{well - 2}}, {{well - 2}};
+                    mouse_enabled = false;
+                    visible = false;
+                    background_colour = argb( 165, 6, 5, 4 );
+                end
+
+                """);
+        }
+        result.Append(Label(id + "_label", x + textX, y + 10, width - textX - 12, 34, BodyFont, Gold, "MiddleLeft", label));
+        result.Append(Label(id + "_text", x + textX, y + 42, width - textX - 14, height - 50, SmallFont, Muted, "TopLeft", text));
+        result.Append(Label(id + "_name", x + wellX, y + wellY + well + 4, well, 28, HeadingFont, Muted, "MiddleCentre"));
+        result.Append(Label(id + "_tag", x + width - 2, y, 1, 10, TagFont, Muted, "MiddleRight"));
+        result.Append($$"""
+            begin BasicButton
+                id = {{id}};
+                location = {{x}}, {{y}};
+                size = {{width}}, {{height}};
+                mouse_enabled = true;
+                begin Frame
+                    id = {{id}}_selected;
+                    location = 0, 0;
+                    size = {{width}}, {{height}};
+                    mouse_enabled = false;
+                    visible = false;
+                    background_colour = argb( 12, 227, 194, 146 );
+                    pixel_border_colour = {{GoldLine}};
+                    begin Frame
+                        id = {{id}}_bar;
+                        location = 0, 0;
+                        size = 4, {{height}};
+                        mouse_enabled = false;
+                        background_colour = {{GoldLine}};
+                    end
+                end
+                begin Frame
+                    id = {{id}}_dimmed;
+                    location = 0, 0;
+                    size = {{width}}, {{height}};
+                    mouse_enabled = false;
+                    visible = false;
+                    background_colour = argb( 150, 8, 8, 10 );
+                end
+            end
+
+            """);
+        return result.ToString();
     }
 
     /// <summary>Summary card: dark body, hairline border and a gold accent bar on the left.</summary>

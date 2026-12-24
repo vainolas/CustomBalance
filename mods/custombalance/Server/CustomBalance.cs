@@ -14,6 +14,8 @@ public sealed class CustomBalance : IMod
         }
         if (settings.MapChisels) AvariceScaling.Register(mod);
         if (settings.Scarabs) RiskScarab.Register(mod, settings.MapChisels);
+        // After the Risk scarabs, whose modifiers count toward the map's difficulty.
+        if (settings.AffixLoot) WombgiftDifficulty.Register(mod);
 
         if (settings.PantheonTouched)
         {
@@ -21,6 +23,7 @@ public sealed class CustomBalance : IMod
             GameEvents.MapOpening.Add(mod.Manifest.Id, PantheonLoot.BlockAddedTouchedMonsters);
         }
         MapAndMonsterLoot.Register(mod, settings);
+        if (settings.AffixLoot || settings.MapChisels) BreachMonsterLoot.Register(mod);
         EncounterLoot.Register(mod, settings);
         ItemQuantityAffix.Register(mod);
         LegacyQuantityUniques.Register(mod);
@@ -29,14 +32,18 @@ public sealed class CustomBalance : IMod
         if (settings.AdvancedCrafting && settings.RankedHarvest) HarvestRanked.Register(mod);
         if (settings.AdvancedCrafting && settings.RankedShop) RankedShop.Register(mod);
         if (settings.MapLoot) RareJackpots.Register(mod);
+        if (settings.MapLoot) AreaCardWeights.Register(mod);
         // Before ground stacking: a discarded drop never joins a stack.
-        if (settings.LootCleanup) LootCleanup.Register(mod, settings.AffixLoot, settings.JunkUniqueBases,
+        if (settings.LootCleanup) LootCleanup.Register(mod, settings.JunkUniqueBases,
             settings.JunkCurrencies, settings.JunkScarabs, settings.JunkDivinationCards);
         if (settings.GroundStacking) GroundStacking.Register(mod);
         if (settings.CraftItem) CraftItem.Register(mod);
         GemLevelDisplay.Register(mod);
         StatRefreshAfterReload.Register(mod);
         if (settings.PobImport) PobImport.Register(mod);
+        if (settings.AllflameEconomy) AllflameEconomy.Register(mod);
+        // Last of the map-opening changes: it steers the box weights every other change set.
+        if (settings.Scarabs && settings.MapChisels) ChiselStrongboxes.Register(mod);
 
         if (settings.Gems)
             GameEvents.GemLevelStats.Add(mod.Manifest.Id, (effect, _, stats) =>
@@ -69,4 +76,5 @@ public sealed class CustomBalanceSettings
     public List<string> JunkDivinationCards { get; set; } = [];
     public bool CraftItem { get; set; }
     public bool PobImport { get; set; }
+    public bool AllflameEconomy { get; set; }
 }

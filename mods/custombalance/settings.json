@@ -83,7 +83,7 @@
       "type": "bool",
       "default": true,
       "label": "Loot Cleanup",
-      "description": "In a map with at least +1,000% More Currency, or hard enough (Risk scarabs, deadly affixes) that its difficulty multiplies monster item quantity by 8 or more, drops nobody picks up are never created: normal, magic and rare weapons, armour, jewellery and flasks (influenced, fractured, synthesised and six-linked ones are kept), gems without quality (Vaal, Awakened, exceptional and corrupted ones are kept), non-unique jewels (not Abyss or Cluster) and tinctures, uniques whose base is in the junk list, the cheap currencies in the currency junk list, and the low-tier scarabs in their junk list. Junk divination cards go earlier, from a lightly juiced map: any Divination chisel or card scarab, at least +100% More Currency, or a difficulty of ×3 (about any rare T16). Ranked orbs always drop."
+      "description": "Adds the /cleanup command (a panel with the client add-on, chat text without it). Each character picks the drop categories it never wants created, wherever they drop: normal, magic or rare gear (influenced, fractured, synthesised and six-linked items are kept), cheap uniques, gems without quality, non-unique jewels and tinctures, and the cheap currencies, scarabs and divination cards in the lists below. Off for every character until it turns a category on; choices are saved per character. Ranked orbs always drop."
     },
     "junkUniqueBases": {
       "type": "list",
@@ -975,7 +975,7 @@
         "When Currents Blaze"
       ],
       "label": "Loot Cleanup: divination cards it removes",
-      "description": "Divination cards removed by Loot Cleanup, by exact name, from a lightly juiced map on. The default is the 3.29 tiers a NeverSink strict filter hides (t4c, t5c, t4 and t5).",
+      "description": "Divination cards removed by Loot Cleanup (Cheap divination cards category), by exact name. The default is the 3.29 tiers a NeverSink strict filter hides (t4c, t5c, t4 and t5).",
       "when": {
         "lootCleanup": true
       },
@@ -992,6 +992,12 @@
       "default": true,
       "label": "/pob build import (test tool)",
       "description": "/pob <pobb.in or poe.ninja link> turns the current character into a Path of Building build (class, level, ascendancy, passives, gear with exact rolls, gems, jewels) after /pob confirm and a new login. The gear it replaces goes into the inventory; the server keeps a backup of the old build."
+    },
+    "allflameEconomy": {
+      "type": "bool",
+      "default": true,
+      "label": "Allflame Mid-League Economy",
+      "description": "Faustus's Currency Exchange trades at Allflame (3.29) mid-league prices, frozen (poe.ninja exchange medians, August 14 to September 4), with unlimited stock: every order fills at once. Turn Live Economy off (/mod_disable liveeconomy): it replaces the prices every hour."
     }
   }
 }

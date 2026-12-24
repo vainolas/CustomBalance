@@ -23,7 +23,9 @@ static class MechanicLoot
         GameEvents.Drops.Add(mod.Manifest.Id, roll => Scale(roll, difficultyLoot));
 
     /// <summary>The map's difficulty quantity (with Map Affix Difficulty), times the reward's mechanic factor
-    /// (<see cref="BalanceData.MechanicRewardFactors"/>), focus and mechanic chisels (<see cref="MechanicFocus"/>).</summary>
+    /// (<see cref="BalanceData.MechanicRewardFactors"/>, or <see cref="BalanceData.MechanicUninvestedFactors"/> when the map
+    /// does not focus the mechanic: a focus multiplier of 1 means no scarab and no Atlas passive for it), focus and
+    /// mechanic chisels (<see cref="MechanicFocus"/>).</summary>
     static void Scale(DropRoll roll, bool difficultyLoot)
     {
         if (roll.Stacks.Count == 0 && roll.Items.Count == 0) return;
@@ -33,7 +35,7 @@ static class MechanicLoot
         double difficulty = difficultyLoot ? BalanceData.MechanicDifficultyFactor(MapAffixDifficulty.Points(map.Mods, mods)) : 1;
         var focus = MechanicFocus.MultipliersOf(player, mods);
         double Factor(string id) => difficulty * (MechanicFocus.MechanicOf(id) is var mechanic and >= 0
-            ? BalanceData.MechanicRewardFactors[mechanic] * focus[mechanic] * BalanceData.MechanicItemFactors.GetValueOrDefault(id, 1) : 1);
+            ? (focus[mechanic] > 1 ? BalanceData.MechanicRewardFactors : BalanceData.MechanicUninvestedFactors)[mechanic] * focus[mechanic] * BalanceData.MechanicItemFactors.GetValueOrDefault(id, 1) : 1);
         var rng = Random.Shared;
         // A factor below 1 (Legion's) can round a reward away.
         for (int i = roll.Stacks.Count - 1; i >= 0; i--)
