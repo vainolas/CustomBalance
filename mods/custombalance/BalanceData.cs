@@ -653,6 +653,47 @@ static class BalanceData
 #endregion
 
 #region Encounter rewards
+    /// <summary>Map stats every map opens with, for league encounters that do not pay in kills
+    /// (<see cref="LeagueEncounterRewards"/>): Ritual tribute and a chance for Ultimatum to duplicate each banked reward.</summary>
+    internal static readonly IReadOnlyList<(uint Stat, int Bonus)> EncounterMapStats =
+    [
+        (Stat.MapRitualTributePlusPct, 250),
+        (Stat.MapUltimatumRewardDuplicatedChancePct, 25),
+    ];
+    /// <summary>Blight chests drop this many times their stackable rewards (<see cref="LeagueEncounterRewards"/>).</summary>
+    internal const double BlightChestStackFactor = 8;
+    /// <summary>With an Ambush Scarab (once per map): more of the boxes rare, with more items. The box kinds stay the game's
+    /// own (owner, December 23: Arcanist's and Diviner's boxes must come from investment, the Atlas passives or the chisels,
+    /// not from the scarab alone; the earlier +900% Diviner, +400% Arcanist, +300% Cartographer and rare-box weighting x25
+    /// made about 87% of the boxes specific kinds). No duplication: the Atlas passives Backup Cache, Vault of Mysteries
+    /// and Concealed Logistics do that, so the tree stays worth taking (owner, December 22). Not with Containment, whose
+    /// twenty boxes would pay several times a Breach scarab (entries marked true would apply with it).</summary>
+    internal static readonly IReadOnlyList<(uint Stat, int Bonus, bool WithContainment)> AmbushScarabStats =
+    [
+        (Stat.MapStrongboxesChanceToBeRarePlusPct, 100, false),
+        (Stat.MapStrongboxItemQuantityPlusPct, 75, false),
+    ];
+    /// <summary>Abyss Scarab, once per map: 2 more Abysses, every arm magic, 4 more rares in each Abyss's wave and no Abyssal
+    /// Depths. n scarabs give the game's 2n-1 Abysses plus these 2: 3, 5, 7, 9, 11 (owner, December 22: one or two scarabs
+    /// must be enough, more still comes from investment), plus the Atlas passives' extra pit chances. Only 4 rares, not
+    /// more: each rare costs the server a stat rebuild, and 12 made the map freeze (owner's test, December 22, 16:50).</summary>
+    internal const int AbyssExtraPits = 2;
+    internal static readonly IReadOnlyList<(uint Stat, int Bonus)> AbyssScarabStats =
+    [
+        (Stat.MapAbyssNumAdditionalRareMonsters, 4),
+        (Stat.MapAbyssPctChancePathSpawnsAtLeastMagicMonsters, 100),
+        (Stat.MapAbyssDepthsChancePlusPct, -100),
+    ];
+    /// <summary>Abyss monsters' item quantity, gear kept as it was: an Abyss's ordinary drops (about 7 chaos at T16) become
+    /// about 70. One scarab (3 Abysses) about 210 chaos, two (5) about 350 like two Breach Scarabs of Instability.</summary>
+    internal const double AbyssMonsterQuantity = 10;
+    /// <summary>Incursion Scarab: every room's monsters magic (Champions' 35% made certain) and 15% larger packs: about 190
+    /// magic monsters a room, about 120 chaos for three rooms at area 83.</summary>
+    internal static readonly IReadOnlyList<(uint Stat, int Bonus)> IncursionScarabStats =
+    [
+        (Stat.MapIncursionAllMonsterPacksMagicAndAllowRareChancePct, 100),
+        (Stat.MapIncursionPackSizePlusPct, 15),
+    ];
 
     internal const int EncounterRewardMinimumAreaLevel = 68;
     internal const double EncounterUpgradeChanceCap = 0.35;

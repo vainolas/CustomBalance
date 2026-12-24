@@ -25,6 +25,7 @@ public sealed class CustomBalance : IMod
         MapAndMonsterLoot.Register(mod, settings);
         if (settings.AffixLoot || settings.MapChisels) BreachMonsterLoot.Register(mod);
         EncounterLoot.Register(mod, settings);
+        if (settings.EncounterRewards) LeagueEncounterRewards.Register(mod);
         ItemQuantityAffix.Register(mod);
         LegacyQuantityUniques.Register(mod);
         if (settings.AdvancedCrafting) CurrencyCrafting.Register(mod);
