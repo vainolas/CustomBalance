@@ -19,30 +19,40 @@ static class MechanicLoot
     /// <summary>Per stack or item id or name: the type's id when it scales, else null (looked up once).</summary>
     static readonly ConcurrentDictionary<string, string?> Scalable = new(StringComparer.Ordinal);
 
-    internal static void Register(IModContext mod) => GameEvents.Drops.Add(mod.Manifest.Id, Scale);
+    internal static void Register(IModContext mod, bool difficultyLoot) =>
+        GameEvents.Drops.Add(mod.Manifest.Id, roll => Scale(roll, difficultyLoot));
 
-    static void Scale(DropRoll roll)
+    /// <summary>The map's difficulty quantity (with Map Affix Difficulty), times the reward's mechanic factor
+    /// (<see cref="BalanceData.MechanicRewardFactors"/>, or <see cref="BalanceData.MechanicUninvestedFactors"/> when the map
+    /// does not focus the mechanic: a focus multiplier of 1 means no scarab and no Atlas passive for it), focus and
+    /// mechanic chisels (<see cref="MechanicFocus"/>).</summary>
+    static void Scale(DropRoll roll, bool difficultyLoot)
     {
         if (roll.Stacks.Count == 0 && roll.Items.Count == 0) return;
         var player = roll.Player;
         if (player.Instance?.Map is not { } map || map.Area.Hash16 != player.Layout.Hash) return;
-        double factor = BalanceData.MechanicDifficultyFactor(
-            MapAffixDifficulty.Points(map.Mods, Game.MapModsOf(player) ?? map.Mods));
-        if (!(factor > 1)) return;
+        var mods = Game.MapModsOf(player) ?? map.Mods;
+        double difficulty = difficultyLoot ? BalanceData.MechanicDifficultyFactor(MapAffixDifficulty.Points(map.Mods, mods)) : 1;
+        var focus = MechanicFocus.MultipliersOf(player, mods);
+        double Factor(string id) => difficulty * (MechanicFocus.MechanicOf(id) is var mechanic and >= 0
+            ? (focus[mechanic] > 1 ? BalanceData.MechanicRewardFactors : BalanceData.MechanicUninvestedFactors)[mechanic] * focus[mechanic] * BalanceData.MechanicItemFactors.GetValueOrDefault(id, 1) : 1);
         var rng = Random.Shared;
-        for (int i = 0; i < roll.Stacks.Count; i++)
+        // A factor below 1 (Legion's) can round a reward away.
+        for (int i = roll.Stacks.Count - 1; i >= 0; i--)
         {
             var (item, count) = roll.Stacks[i];
-            if (ScalableId(item) is not null) roll.Stacks[i] = (item, Scaled(count, factor, rng));
+            if (ScalableId(item) is not { } id || Factor(id) is not (var factor and not 1)) continue;
+            if (Scaled(count, factor, rng) is var scaled and > 0) roll.Stacks[i] = (item, scaled);
+            else roll.Stacks.RemoveAt(i);
         }
         // A single stackable reward (an essence, a scarab, a Stacked Deck) becomes a stack of the scaled count; other
         // items (uniques, the Sacred Blossom) stay single.
         for (int i = roll.Items.Count - 1; i >= 0; i--)
         {
             string item = roll.Items[i];
-            if (ScalableId(item) is not { } id) continue;
+            if (ScalableId(item) is not { } id || Factor(id) is not (var factor and not 1)) continue;
             roll.Items.RemoveAt(i);
-            roll.Stacks.Add((id, Scaled(1, factor, rng)));
+            if (Scaled(1, factor, rng) is var scaled and > 0) roll.Stacks.Add((id, scaled));
         }
     }
 
@@ -51,7 +61,8 @@ static class MechanicLoot
 
     /// <summary>League currency-like rewards and scarabs; not other fragments (the Sacred Blossom stays a single rare drop).</summary>
     static bool Stackable(ItemCatalog.BaseType type) => type.Class is "StackableCurrency" or "DelveStackableSocketableCurrency"
-        || type.Class == "MapFragment" && type.Id.StartsWith("Metadata/Items/Scarabs/", StringComparison.Ordinal);
+        || type.Class == "MapFragment" && (type.Id.StartsWith("Metadata/Items/Scarabs/", StringComparison.Ordinal)
+            || type.Id.StartsWith("Metadata/Items/MapFragments/CurrencyLegionFragment", StringComparison.Ordinal));
 
     /// <summary>The count times the factor, the fraction rounded at random so the average is exact.</summary>
     static int Scaled(int count, double factor, Random rng)

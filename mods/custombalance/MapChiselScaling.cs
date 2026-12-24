@@ -9,7 +9,13 @@ internal static class MapChiselScaling
     /// <summary>Hidden marker for one chisel kind's count on a map: <c>KindCountMarker - kind × 1,000 - count</c>, kind as in
     /// <see cref="ChiselKindNames"/>.</summary>
     internal const int KindCountMarker = -30_000;
-    internal static readonly string[] ChiselKindNames = ["Avarice", "Procurement", "Scarabs", "Divination"];
+    internal static readonly string[] ChiselKindNames = ["Avarice", "Procurement", "Scarabs", "Divination", "Proliferation"];
+    /// <summary>What each chisel kind adds, as the tooltip names it after the kind's count.</summary>
+    internal static readonly string[] ChiselKindBonuses = ["More Currency", "Item Rarity", "More Scarabs", "More Divination Cards",
+        "League Mechanic rewards"];
+    /// <summary>Hidden marker for one chisel kind's bonus on a map: <c>KindBonusMarker - kind × KindBonusStride - bonus</c>.
+    /// The stride is above the largest bonus (<c>BalanceData.MaxRewardBonus</c>).</summary>
+    internal const int KindBonusMarker = -1_000_000, KindBonusStride = 100_000;
 
     internal const int DefaultAffixCap = 10_000;
     /// <summary>Most special chisels a map takes, all kinds together. Every scaled affix reaches its cap at this count,

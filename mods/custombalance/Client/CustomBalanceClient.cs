@@ -19,12 +19,25 @@ public sealed class CustomBalanceClient : IClientMod
     [
         (BalanceData.InstabilityScarabId, new(@"(?<=\bArea contains )2(?= additional Unstable Breaches\b)", Options),
             BalanceData.InstabilityBreaches.ToString(CultureInfo.InvariantCulture)),
+        (BalanceData.LegionScarabId, new(@"\ban additional Legion Encounter\b", Options),
+            BalanceData.LegionScarabEncounters.ToString(CultureInfo.InvariantCulture) + " additional Legion Encounters"),
+        (BalanceData.LegionScarabId, LimitLine, BalanceData.LegionScarabLimit.ToString(CultureInfo.InvariantCulture)),
+        (BalanceData.EssenceScarabId, new(@"(?<=\bArea contains )\d+(?= additional Imprisoned Monsters\b)", Options),
+            BalanceData.EssenceScarabMonsters.ToString(CultureInfo.InvariantCulture)),
+        (BalanceData.EssenceScarabId, LimitLine, BalanceData.EssenceScarabLimit.ToString(CultureInfo.InvariantCulture)),
         (BalanceData.RiskScarabId, new(@"(?<=\bArea has )\d+(?= additional random Modifiers?\b)", Options),
             BalanceData.RiskModifiersPerScarab.ToString(CultureInfo.InvariantCulture)),
         (BalanceData.RiskScarabId, LimitLine, BalanceData.RiskScarabLimit.ToString(CultureInfo.InvariantCulture)),
         (BalanceData.WispsScarabId, LimitLine, BalanceData.WispsScarabLimit.ToString(CultureInfo.InvariantCulture)),
         (BalanceData.WispsScarabId, new(@"(?<=\bEmpowered by )2,?000(?= Wildwood Wisps\b)", Options),
             (BalanceData.NativeWildwoodWisps + BalanceData.ExtraWildwoodWisps).ToString(CultureInfo.InvariantCulture)),
+    ];
+
+    private const string ProliferationChiselId = "Metadata/Items/Currency/CurrencyMapQualityPackSize";
+    /// <summary>Chisel tooltip lines the mod changes: Proliferation boosts league mechanic rewards, not pack size.</summary>
+    private static readonly (string Item, Regex Line, string Value)[] ChiselLines =
+    [
+        (ProliferationChiselId, new(@"\benhancing Pack Size\b", Options), "enhancing League Mechanic rewards"),
     ];
 
     private static readonly Regex LimitLabel = new(@"^\s*Limit:?\s*$", Options);
@@ -34,6 +47,8 @@ public sealed class CustomBalanceClient : IClientMod
     [
         (BalanceData.RiskScarabId, BalanceData.RiskScarabLimit),
         (BalanceData.WispsScarabId, BalanceData.WispsScarabLimit),
+        (BalanceData.LegionScarabId, BalanceData.LegionScarabLimit),
+        (BalanceData.EssenceScarabId, BalanceData.EssenceScarabLimit),
     ];
 
     public void Load(IClientContext context)
@@ -50,13 +65,16 @@ public sealed class CustomBalanceClient : IClientMod
             && settings.Enabled("rankedShop", "rankedShop") && settings.Enabled("craftItem", "craftItem"));
         RankedShopClient.Register(context, () =>
             settings.Enabled("advancedCrafting", "advancedCrafting") && settings.Enabled("rankedShop", "rankedShop"));
+        LootCleanupClient.Register(context, () => settings.Enabled("lootCleanup", "lootCleanup"));
         MapChiselPreview.Register(context);
         BalanceTooltips.Register(context, () => settings.Enabled("gems", "penanceBrand"));
         context.TrackDisposable(context.Game.Tooltips.RegisterItemTooltipAugmenter(tooltip =>
         {
             string item = tooltip.Item.MetadataPath;
-            var lines = Array.FindAll(ScarabLines, line => string.Equals(line.Item, item, StringComparison.OrdinalIgnoreCase));
-            if (lines.Length == 0 || !settings.Enabled("scarabs", "breachScarab") ||
+            bool chisel = string.Equals(item, ProliferationChiselId, StringComparison.OrdinalIgnoreCase);
+            var lines = Array.FindAll(chisel ? ChiselLines : ScarabLines,
+                line => string.Equals(line.Item, item, StringComparison.OrdinalIgnoreCase));
+            if (lines.Length == 0 || !(chisel ? settings.Enabled("mapChisels", "mapChisels") : settings.Enabled("scarabs", "breachScarab")) ||
                 context.Game.Ui.WrapControl(tooltip.PopupHandle) is not { } popup)
                 return [];
 
