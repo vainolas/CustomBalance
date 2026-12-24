@@ -39,6 +39,11 @@ public sealed class CustomBalanceClient : IClientMod
             "\nSlaying Enemies close together can attract monsters from Beyond"),
         (BalanceData.WispsScarabId, new(@"(?<=\bEmpowered by )2,?000(?= Wildwood Wisps\b)", Options),
             (BalanceData.NativeWildwoodWisps + BalanceData.ExtraWildwoodWisps).ToString(CultureInfo.InvariantCulture)),
+        (BalanceData.PotencyScarabId, new(@"(?<=\bModifiers on Strongboxes in Area)(?!\n)", Options),
+            "\nStrongbox Monsters are Enraged\nStrongbox Monsters have " + BalanceData.PotencyGuardianQuantity.ToString(CultureInfo.InvariantCulture)
+            + "% increased Item Quantity\nStrongbox Monsters have " + BalanceData.PotencyGuardianAttackSpeed.ToString(CultureInfo.InvariantCulture)
+            + "% increased Attack Speed\nStrongboxes in Area have " + BalanceData.PotencyBoxQuantity.ToString(CultureInfo.InvariantCulture)
+            + "% increased Item Quantity"),
     ];
 
     private const string ProliferationChiselId = "Metadata/Items/Currency/CurrencyMapQualityPackSize";
