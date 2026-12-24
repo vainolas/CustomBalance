@@ -236,6 +236,10 @@ internal static class BalanceTooltips
         (LegendaryCrafting.EchoingArcanaHash, new(@"\bRepeat an additional Time\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)),
         (LegendaryCrafting.WindborneHasteOneHandHash, new(@"\bincreased Action Speed\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)),
         (LegendaryCrafting.SpiritStrikesTwoHandHash, new(@"\bStrike Skills target \d+ additional nearby Enem", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)),
+        (LegendaryCrafting.HeadhuntersTrophyHash, new(@"\bgain its Modifiers\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)),
+        (LegendaryCrafting.MagebloodsElixirsHash, new(@"\bMagic Utility Flask", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)),
+        (LegendaryCrafting.BiscosFortuneHash, new(@"\bRampage\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)),
+        (LegendaryCrafting.BiscosFortuneHash, new(@"\b5% increased Quantity of Items found\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)),
     ];
 
     // Custom mechanics borrow a dead stock stat (the client does not load the mod's own stat descriptions), so the

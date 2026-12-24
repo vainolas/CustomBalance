@@ -11,7 +11,7 @@ using GameServer.Core.Protocol.Instance;
 ///
 /// A stackable item (currency, ranked orbs, shards, divination cards, splinters…) dropped by a monster or a container is
 /// held back while its player keeps killing: once nothing new is held for 1.5 seconds (at the latest 5 seconds after the
-/// first, or when the player leaves the area), the held items drop in one go, merged into full stacks at the spots where
+/// first, or when the player leaves the area), the held items drop together (at most 40 piles per area frame), merged into full stacks at the spots where
 /// they fell. A pack of fifty kills then makes one pile per currency instead of hundreds of labels at once, which froze the
 /// client in heavily chiselled maps. Each pile also joins an identical stack already within 5 metres, up to the max stack
 /// size. Only identical items merge (the same base, never a ranked orb with its base orb). Loot is unchanged: the same
@@ -27,6 +27,9 @@ static class GroundStacking
     const double RadiusCells = 50;
     const long QuietMilliseconds = 1_500;
     const long MaxHoldMilliseconds = 5_000;
+    /// <summary>Piles shown per area tick. A juiced map's release can make hundreds of full stacks at once (December 20: 300
+    /// stacks of junk cards every 5 seconds held the tick for up to 500 ms); the rest follow on the next ticks.</summary>
+    const int PilesPerTick = 40;
 
     sealed class Pending
     {
@@ -40,6 +43,9 @@ static class GroundStacking
         public readonly List<WorldItemObject> Drops = [];
         public InstanceGround? Ground;
         public long First, Last;
+        /// <summary>Released piles still to show, on <see cref="OutGround"/>. Key null: shown as is, joins no stack.</summary>
+        public readonly Queue<(WorldItemObject Pile, string? Key, int MaxStack)> Outgoing = new();
+        public InstanceGround? OutGround;
     }
 
     // The old stacks whose removal is still to be sent, by ground (one per instance).
@@ -60,7 +66,11 @@ static class GroundStacking
         GameEvents.AreaTick.Add(mod.Manifest.Id, GameEvents.Always(Tick));
         GameEvents.PlayerLeaving.Add(mod.Manifest.Id, (player, _) =>
         {
-            if (HeldDrops.TryGetValue(player, out var held)) Release(player, held, leaving: true);
+            if (HeldDrops.TryGetValue(player, out var held))
+            {
+                Release(player, held);
+                Show(player, held, int.MaxValue, leaving: true);
+            }
             return Task.CompletedTask;
         });
     }
@@ -78,6 +88,7 @@ static class GroundStacking
         long now = Environment.TickCount64;
         lock (held.Gate)
         {
+            if (held.Outgoing.Count > 0 && !ReferenceEquals(held.OutGround, instance.Ground)) return false;
             if (held.Drops.Count == 0) (held.Ground, held.First) = (instance.Ground, now);
             else if (!ReferenceEquals(held.Ground, instance.Ground)) return false;
             held.Drops.Add(drop);
@@ -94,13 +105,14 @@ static class GroundStacking
             bool due;
             lock (held.Gate)
                 due = held.Drops.Count > 0 && (now - held.Last >= QuietMilliseconds || now - held.First >= MaxHoldMilliseconds);
-            if (due) Release(player, held, leaving: false);
+            if (due) Release(player, held);
+            Show(player, held, PilesPerTick, leaving: false);
         }
         await SendRemovals(player);
     }
 
-    /// <summary>Drops everything held, merged into full stacks at the spots where the items fell.</summary>
-    static void Release(Player player, Held held, bool leaving)
+    /// <summary>Queues everything held, merged into full stacks at the spots where the items fell.</summary>
+    static void Release(Player player, Held held)
     {
         List<WorldItemObject> drops;
         InstanceGround ground;
@@ -112,13 +124,14 @@ static class GroundStacking
             held.Drops.Clear();
             held.Ground = null;
         }
+        var piles = new List<(WorldItemObject Pile, string? Key, int MaxStack)>();
         foreach (var group in drops.GroupBy(drop => (drop.Item.TypeHash, Key: Key(drop.Item))))
         {
             var spots = group.ToList();
             int maxStack = Math.Min(ushort.MaxValue, Stackable(player, spots[0].Item)?.MaxStack ?? 1);
             if (group.Key.Key.Length == 0 || maxStack <= 1)
             {
-                foreach (var drop in spots) Put(drop);
+                foreach (var drop in spots) piles.Add((drop, null, maxStack));
                 continue;
             }
             long total = spots.Sum(drop => (long)drop.Item.StackSize);
@@ -129,12 +142,36 @@ static class GroundStacking
                 var at = spots[spot % spots.Count];
                 var pile = new WorldItemObject(at.GridX, at.GridY, spots[0].Item with { StackSize = (ushort)size });
                 Keys.AddOrUpdate(pile.Item, group.Key.Key);
-                if (leaving || !JoinNearby(player, ground, pile, maxStack, group.Key.Key)) Put(pile);
+                piles.Add((pile, group.Key.Key, maxStack));
             }
         }
+        // Earlier piles of another ground (the player moved on before they were shown) go down at once.
+        if (!ReferenceEquals(held.OutGround, ground)) Show(player, held, int.MaxValue, leaving: true);
+        lock (held.Gate)
+        {
+            held.OutGround = ground;
+            foreach (var pile in piles) held.Outgoing.Enqueue(pile);
+        }
+    }
 
-        void Put(WorldItemObject item) =>
-            Publish(player, ground.Redrop(item, player, shared: true, GameEvents.AllocateGroundItem(player, item)), item);
+    /// <summary>Shows up to <paramref name="budget"/> queued piles: each joins an identical stack nearby, or lies on its own.
+    /// Leaving, they only lie down (no stack the player sees is taken).</summary>
+    static void Show(Player player, Held held, int budget, bool leaving)
+    {
+        List<(WorldItemObject Pile, string? Key, int MaxStack)> batch;
+        InstanceGround? ground;
+        lock (held.Gate)
+        {
+            if (held.Outgoing.Count == 0) return;
+            ground = held.OutGround;
+            batch = new(Math.Min(budget, held.Outgoing.Count));
+            while (budget-- > 0 && held.Outgoing.TryDequeue(out var entry)) batch.Add(entry);
+            if (held.Outgoing.Count == 0) held.OutGround = null;
+        }
+        if (ground is null) return;
+        foreach (var (pile, key, maxStack) in batch)
+            if (key is null || leaving || !JoinNearby(player, ground, pile, maxStack, key))
+                Publish(player, ground.Redrop(pile, player, shared: true, GameEvents.AllocateGroundItem(player, pile)), pile);
     }
 
     /// <summary>Shows a re-dropped item to the area: <see cref="InstanceGround.Redrop"/> only stores it, and its caller

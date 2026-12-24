@@ -2,7 +2,7 @@
 
 Custom Balance adds independent balance categories to [LocalExile](https://github.com/LocalExile/LocalExile): gem and
 scarab changes, map chisel scaling, map and monster loot, encounter rewards, Pantheon-touched monsters, ranked crafting
-currencies (I–V), ranked Harvest crafts, a shop for the ranked orbs, ground currency stacking, Legendary implicits, and
+currencies (I–V), ranked Harvest crafts, a shop for the ranked orbs, ground currency stacking, Faustus at Allflame mid-league prices, Legendary implicits, and
 two test tools (Craft Item and `/pob` build import). Each category is a switch in Waypoint's settings.
 
 ## Installation
@@ -26,7 +26,8 @@ tooltip and loot weight mods before enabling their Custom Balance counterparts.
 |---|---|---|
 | `/rh` | Ranked Harvest Crafts | opens the Ranked Harvest panel; `/rh augment\|reforge\|remove <type> <I-V>` crafts from the chat |
 | `/cbshop` | Custom Balance Shop | opens the shop panel |
-| `/chisel <count\|max> [avarice\|procurement\|scarabs\|divination]` | Map Chisel Changes | puts that many Maven's Chisels on every map in the inventory (up to 200 per map), paid from the inventory, then the stash |
+| `/cleanup [<category>\|all on\|off]` | Loot Cleanup | opens the Loot Cleanup panel (or lists the categories in the chat); `/cleanup <category> on\|off` picks the drops never created for this character |
+| `/chisel <count\|max> [avarice\|procurement\|scarabs\|divination\|proliferation]` | Map Chisel Changes | puts that many Maven's Chisels on every map in the inventory (up to 200 per map), paid from the inventory, then the stash |
 | `/cbcraft` | Craft Item (test tool) | opens Craft Item while Faustus's Currency Exchange is open |
 | `/importitem`, `/createitem` | Craft Item (test tool) | creates the item copied in game or in Path of Building |
 | `/pob <link>`, `/pob confirm` | /pob build import (test tool) | describes, then applies, a Path of Building build |
@@ -50,15 +51,14 @@ values you change in `data/mods/custombalance.json`. A change reloads the mod; m
 | `rankedHarvest` | Ranked Harvest Crafts | on |
 | `rankedShop` | Custom Balance Shop | on |
 | `groundStacking` | Ground Currency Stacking | on |
-| `lootCleanup` | Loot Cleanup | on |
+| `lootCleanup` | Loot Cleanup: the `/cleanup` command and panel (each character picks what to remove; off until then) | on |
 | `junkUniqueBases` | Loot Cleanup: unique bases it removes (advanced) | a NeverSink strict filter's hidden bases |
 | `junkCurrencies` | Loot Cleanup: currencies it removes (advanced) | 24 cheap currencies |
 | `junkScarabs` | Loot Cleanup: scarabs it removes (advanced) | 97 low-tier scarabs and embers |
 | `junkDivinationCards` | Loot Cleanup: divination cards it removes (advanced) | 289 low-tier cards |
 | `craftItem` | Craft Item (test tool) | on |
 | `pobImport` | /pob build import (test tool) | on |
-
-Open **Mods → Custom Balance → Settings** in Waypoint to choose which categories apply, then select **Save**. Map-opening changes apply to new maps. Return to this **Overview** tab for the details below.
+| `allflameEconomy` | Allflame Mid-League Economy | on |
 
 To play with Pantheon-touched as your only custom mechanic, enable **Pantheon-Touched Monsters** and turn off the other categories.
 
@@ -71,190 +71,76 @@ To play with Pantheon-touched as your only custom mechanic, enable **Pantheon-To
 ## Scarab Changes
 
 - **Breach Scarab of Instability** adds ten Unstable Breaches. A map can generate more Breaches from other sources. ClientExtender updates the English tooltip for this scarab.
+- **Breach monsters take a juiced map's bonuses more slowly:** they bring hundreds of monsters, so on a chiselled 2 Risk map they multiplied far more loot than any other mechanic. Each Breach monster gets the square root of the map's More Currency, More Scarabs and More Divination Cards, and of the difficulty quantity above a typical six-affix T16. An alch-and-go Breach map pays as before, and the map's own monsters keep every bonus.
+- **Legion Scarab** adds ten Legion encounters and **Essence Scarab** ten Imprisoned Monsters, like the Breach Scarab of Instability; two of each fit in the map device (the game allows five). A small map may have room for fewer. With ClientExtender installed, their tooltips show the mod's values.
 - **Anarchy Scarab** adds extra Rogue Exiles.
+- **Ambush Scarab of Potency** also makes strongbox monsters Enraged, with 500% increased item quantity and 25% increased attack speed (the old Sextant modifier), and gives strongboxes 30% increased item quantity. The device takes one.
+- **Combined scarabs** do several things at once and are rarer for it: the **Harvest Scarab of Cornucopia** is a whole Harvest in one slot (the Sacred Grove, high tier crops and doubled Lifeforce; already among the rarest scarabs), and the **Beyond Scarab of Resurgence** opens Beyond itself, without a Beyond Scarab (0.1 times its weight). The **Abyss Scarab of Descending**, which always opens the Abyssal Depths, drops at 0.15 times its weight. Abyss Scarab of Crystals drops at 0.2 times its weight, Bestiary Scarabs of the Herd and of Duplicating at 0.15. The plain **Harvest Scarab**'s grove always grows high tier crops. ClientExtender adds these effects to their tooltips; the item names are the game's, so loot filters still find them.
 - **Scarab of Risk** rolls 5 more map modifiers, and two fit in the map device (10 modifiers), so a first scarab makes the map a little harder before the full set. These count as scarab effects and use the special chisel scaling when **Map Chisel Changes** is enabled.
 - **Scarab of Wisps** empowers monsters with 6,000 Wildwood Wisps instead of 2,000, and only one fits in the map device (the game allows two). With ClientExtender installed, the Breach Instability, Risk and Wisps tooltips show the mod's values.
 - With **Map Loot Progression** enabled as well, additional scarab rules affect Strongboxes, Tormented Spirits, Abyss monsters, Divination Scarab of Plenty, Legion splinters and emblems, and Wildwood Wisps. The combination also adjusts drops from Glittering, Titanic, Blight Invigoration, Sulphite Fumes, and wisp-empowered monsters.
 
 ## Map Chisel Changes
 
+- **Maven's Chisels only work on Tier 16.5 maps** (Originator Influenced Tier 16 maps, whatever their modifiers) **and Nightmare Maps**: they are an endgame system, and the big profits belong to the hardest maps. A chisel used on another map is refused; a map that already holds chisels opens without them (the chat says so). A T16 earns from its quantity, scarabs and Atlas.
 - The special chisels for currency, rarity, and scarabs add their respective reward bonuses and 2.5% increased pack size each (+500% at 200 chisels). Applications stack on the same map.
-- A map takes at most **200 special chisels** (Avarice, Procurement, Scarabs and Divination), all kinds together. Every chisel-scaled affix grows from its rolled value to its cap over those 200 chisels, so each chisel makes the map harder and every map is equally hard at the same count. A chisel past 200 is refused and not consumed. With ClientExtender installed, the map tooltip shows `Chisels: N / 200`.
+- A map takes at most **200 special chisels** (Avarice, Procurement, Scarabs, Divination and Proliferation), all kinds together. Every chisel-scaled affix grows from its rolled value to its cap over those 200 chisels, so each chisel makes the map harder and every map is equally hard at the same count. A chisel past 200 is refused and not consumed. With ClientExtender installed, the map tooltip shows `Chisels: N / 200`, then each kind's count with its bonus from the map's own affixes, such as `Avarice: 50 (+420% More Currency)`.
 - `/chisel 100 avarice` puts 100 Chisels of Avarice on every map in the inventory at once; `/chisel max scarabs` fills them up to 200. Same rules as a click: corrupted and mirrored maps are skipped, each map stops at 200, and the chisels come from the inventory, then the stash, all or nothing.
-- Each special chisel adds its reward (Avarice: More Currency, Procurement: item rarity, Scarabs: more scarabs, Divination: more divination cards) at a rate that falls slowly with the map's total chisel count: 41.4% − 0.0976% × total per chisel. Every kind shows the same percentage: on a map as hard as a typical six-affix T16, 50 chisels give about +1,800%, 100 about +3,200% and 200 about +4,400%. The bonus shown is the one applied: chisels multiply what the map already drops, so they pay most on juiced maps (Risk, Wisps, Breaches...) and on hard affixes.
+- Each special chisel adds its reward (Avarice: More Currency, Procurement: item rarity, Scarabs: more scarabs, Divination: more divination cards, Proliferation: league mechanic rewards) at a rate that falls slowly with the map's total chisel count: 41.4% − 0.03% × total per chisel, times a factor per kind set so that every kind returns about the same per Divine Orb spent at Allflame mid-league prices: Avarice ×0.11, Divination ×0.3, Scarabs ×0.022 (each kill's scarabs grow with the whole bonus and scarabs are worth about 30 chaos), Procurement ×1. On a map as hard as a typical six-affix T16, 100 Chisels of Avarice give about +420% More Currency and 200 about +780%. The tooltip shows the chisels' bonus; when the device opens, the chat gives the whole bonus the map has, with its own More Currency affix and the Atlas. Chisels multiply what the map already drops, so they pay most on juiced maps (Risk, Wisps, Breaches...) and on hard affixes.
+- **Maven's Chisel of Proliferation is the league mechanic chisel**: instead of its pack size quality, its bonus goes to the map's focused league mechanics' own rewards (Harvest Lifeforce, Legion splinters and emblems, essences, Beyond tainted currency). A mechanic's focus is its scarabs in the Map Device (one point each) and the Atlas passives that change it (one point per four of their stats); its points raise that mechanic's rewards, the later ones more (×1.38 at 2 points, ×2.62 at 6, ×3.48 at the 8 point cap). The chisels' bonus is shared between the focused mechanics by their points (2 Harvest scarabs and 1 Essence scarab give Harvest two thirds of it), and grows by half for each focused mechanic past the first: one mechanic gives the most of its own rewards, several give more in total. A map without a focused mechanic gets nothing from them. With ClientExtender installed, its tooltip reads "enhancing League Mechanic rewards" instead of Pack Size. So that each mechanic scarab pays about like the ten breaches of a Breach Scarab of Instability at mid-league prices, Essence monsters drop ×6 essences (only on a map with an Essence scarab or Essence Atlas passive: an essence found elsewhere keeps its stock count; the corrupted-only Essences of Horror, Hysteria, Insanity and Delirium skip that ×6), Harvest ×3.5 Lifeforce and Beyond demons ×2.2 tainted currency (Volatile Vaal Orbs, about six Divine Orbs each, at a tenth of that). Legion monsters drop ×3 splinters and emblems (its chests and hoards are unchanged): its many rare monsters already pay in ordinary loot, so a scarab gives a mix of splinters and a few emblems rather than dozens of emblems. Mechanics whose rewards do not come from kills (Ritual, Breach Hiveblood, Expedition, Delirium, Ultimatum rounds) are not covered.
 - The map's own affixes decide how much of that reward it earns. Their danger, scaled by the chisels, is compared with a typical six-affix chaos-rolled T16 at the same count, then squared: more affixes earn more, and at the same count hard affixes earn much more than dodged ones. A four-affix map earns about a third, six affixes dodging the hardest about three quarters, the hardest T16 rolls about twice the reward, and T16.5 affixes up to twice. Scarabs such as Risk and Wisps keep paying on their own without chisels.
+- **Why the tooltip and the chat often show the same bonus:** both use the same calculation, and the difficulty factor stops at twice the reward. A juiced T16.5 usually reaches that limit from its own affixes, so the modifiers Risk adds at opening cannot raise the chisels' bonus further. They still pay: every point of difficulty adds item quantity to all monster loot (see Map and Monster Affix Loot), and that quantity has no limit. More chisels also still raise the bonus, since the limit applies to the difficulty factor, not to the chisel count. The limit keeps chisels from counting the difficulty twice, once through quantity and once through the bonus.
 - Each application strengthens eligible monster modifiers up to their individual limits. Monster attack and cast speed stop at +150% and extra maximum charges at +10, since more lags or freezes the game; what the caps take comes back as more monster damage (the lost speed exactly; for maximum charges a more damage growing with every chisel up to +400% at 200), so the map stays as hard. With **Scarab Changes** enabled, eligible modifiers added by Risk follow the same scaling.
 - A Scarab Chisel can add extra scarab rolls when the scarab bonus exceeds one guaranteed roll.
+- With an **Ambush Scarab** (and **Scarab Changes** enabled), the chisels choose the strongboxes: Divination chisels favour Diviner's boxes, Avarice chisels Arcanist's boxes, Scarab chisels Operative's boxes (the scarab box), Procurement chisels Jeweller's and Ornate boxes. Half the 200 chisels of one kind make about three quarters of the boxes that kind, 200 about 90%; several kinds share by their counts. Proliferation is the box chisel: each adds 0.25 boxes, every other chisel 0.02, up to 20 more boxes (50 Avarice and 50 Proliferation: 14 more; 100 and 100: 20; 200 Avarice: 4), so mixing pays more than one kind alone. Every rare or unique map strongbox drops twice its stackable rewards (magic boxes get 35% of the gains below, normal boxes none; a corrupted box counts as its rarity), while magic boxes keep only half their stackable rewards and normal boxes a quarter (a lone Divine Orb stays with that chance), so only rare boxes really pay, and a guardian item quantity bonus (Ambush Scarab of Potency) shrinks by the chisels' pack size, since their larger packs already bring more guardians. Likewise weighted by rarity, Arcanist's boxes' currency stacks grow by the map's whole More Currency bonus Diviner's boxes' cards by three tenths of its divination card bonus (cards are worth more than an average currency unit), and Operative's boxes' scarabs by a tenth of its More Scarabs bonus (a scarab is worth far more than an average currency unit) (at most 20 full stacks a drop), while their other stackables (a Diviner's currency, an Arcanist's cards) keep their stock count: Avarice never grows cards, Divination never grows currency. Not with Strongbox Scarab of Containment.
 - With ClientExtender installed, recognized affix lines on identified maps show their chisel-scaled values directly. Atlas and scarab effects are applied when the map opens.
 
 ## Map and Monster Affix Loot
 
 - Monster affixes grant item quantity and rarity bonuses based on their individual weights. On supported stock LocalExile 0.9.1-beta, the mod offsets the generic rare affix-count bonus before applying its weighted affix rewards. Gold has its own correction for the native caps and rarity curve.
-- Every map modifier and every modifier added by Risk increases map monster loot: each point of difficulty (an average affix scores about 1.4, scored at its stock values) adds +60% item quantity (no rarity: rarity comes from the map's own affixes, the character and Procurement chisels). A typical six-affix T16 drops about six times as much, with two Risk scarabs about fourteen times.
+- Every map modifier and every modifier added by Risk increases map monster loot: each point of difficulty (an average affix scores about 1.4, scored at its stock values) adds +25% item quantity (no rarity: rarity comes from the map's own affixes, the character and Procurement chisels). A typical six-affix T16 drops about 3.1 times as much, with two Risk scarabs about 6.5 times: difficulty raises the profit, and the chisels make a juiced map pay.
+- The map's difficulty also scales the league rewards a monster drops, which the game never scales by quantity, but more slowly (the square root of the quantity factor, at most ×3: about ×3 with two Risk scarabs): Harvest Lifeforce, Legion splinters, Breach Wombgifts, Beyond tainted currency, essences, the Trialmaster's catalysts, scarabs and Stacked Decks from scarab packs. Single rare items (the Sacred Blossom, uniques) stay single, and ordinary currency a mechanic adds (the Eldritch altars' orbs) is left as it is. Rewards that do not come from a kill (Ritual tribute, Breach Hiveblood, Expedition artifacts, Delirium splinters, league chests) are not scaled yet.
 - When **Encounter Rewards** is enabled, map difficulty also contributes to supported encounter rewards.
 
 ## Map Guide: When Chisels Pay
 
-Chisels are an endgame tool: they multiply what a map already drops, so they pay only on maps your build can clear with Risk scarabs or T16.5 affixes. Estimates per map with a Scarab of Wisps, from test maps (one chisel valued at 1.85 Divine Orbs, net of its cost):
-
-| Map | No chisel | 10 chisels | 50 chisels | 100 chisels | 200 chisels |
-|---|---|---|---|---|---|
-| T16, no Risk | ~0.6 Div | loss | loss | loss | loss |
-| T16 + 1 Risk | ~1.7 Div | loss | loss | loss | loss |
-| T16 + 2 Risk, easy affixes | ~4 Div | loss | loss | loss | loss |
-| T16 + 2 Risk, average affixes | ~4 Div | ≈ even | +8 Div | +39 Div | +82 Div |
-| T16.5 + 1 Risk | ~3 Div | +8 Div | +64 Div | +167 Div | +339 Div |
-| T16.5 + 2 Risk | ~5 Div | +26 Div | +169 Div | +401 Div | +811 Div |
+Chisels are an endgame tool: they multiply what a map already drops, so they pay only on maps that already drop a lot. Estimates from December 21 test maps (Divine Orbs at Allflame mid-league prices; a Chisel of Avarice costs about 0.29): 100 Chisels of Avarice return about 1.3 times their cost on a T16 with two Risk scarabs and Wisps (about +37 Divine Orbs for 29) and about 3 times on a T16.5 with two Risk; on a T16 with one Risk or with few scarabs they lose money. Each extra chisel still pays up to 200, a little less each time.
 
 - **Progression:** start with T16 + 1 Risk + Wisps without chisels, add the second Risk when the build holds, then chisel T16 with 2 Risk and hard affixes, or any T16.5 with at least one Risk.
-- **One kind per map:** every kind shows the same percentage and shares the 200-chisel limit, so mixing kinds splits the bonus. Avarice (More Currency) is the money chisel; Scarabs and Divination pay in scarabs and cards; Procurement (rarity) is for uniques, but rarity gives less and less above about +12,000% in total.
+- **One kind per map:** the kinds share the 200-chisel limit, so mixing kinds splits the bonus. Avarice (More Currency) is the money chisel; Scarabs and Divination pay in scarabs and cards; Procurement (rarity) is for uniques, but rarity gives less and less above about +12,000% in total.
 - **Hard affixes pay twice:** they add item quantity and raise the chisel reward (see **Affix points** below).
 
 ### Affix points
 
-Every map affix has a **weight**: how much harder its kind of effect makes the map. An affix's **points** are its weight plus a part that grows with its values (a larger number counts more, with diminishing returns). Points decide two things:
+Every map affix has a **weight** (how much harder its kind of effect makes the map); its **points** are that weight plus a part that grows, with diminishing returns, with its values. Points decide two things:
 
-- **Item quantity:** each point of the map's affixes and of those added by Risk adds +60% item quantity to monster drops.
-- **Chisel reward:** it grows with the square of the points of the map's own affixes, compared with a typical six-affix T16 (about 8.3 points), up to twice the reward. Risk's affixes do not count here, since they stay hidden until you enter the map.
+- **Item quantity:** each point of the map's affixes and of those Risk adds gives +25% item quantity to monster drops.
+- **Chisel reward:** it grows with the square of the points of the map's own affixes against a typical six-affix T16 (about 8.3 points), up to twice the reward. Risk's affixes do not count here: they stay hidden until you enter the map.
 
-The tables give each affix's points at its usual highest values. A lower roll scores a little less; chisels raise the values and so the points. Use them to decide which affixes to keep when you roll maps: an affix worth 0.1 point takes a slot for almost nothing.
+Points at each affix's usual highest values (a lower roll scores a little less; chisels raise the values and the points). A T16.5 map can also roll the T16 affixes. An affix worth 0.10 takes a slot for almost nothing.
 
-T16 affixes:
-
-| Points | Affix |
-|---|---|
-| 3.48 | Rare Monsters have Elemental Thorns reflecting X Elemental Damage |
-| 3.19 | Monsters have X% increased Critical Strike Chance / X% to Monster Critical Strike Multiplier |
-| 2.94 | Buffs on Players expire X% faster |
-| 2.84 | Players have X% to all maximum Resistances |
-| 2.77 | Rare Monsters have Physical Thorns reflecting X Physical Damage |
-| 2.67 | Players are Cursed with Temporal Chains |
-| 2.61 | Monsters have X% increased Critical Strike Chance |
-| 2.46 | Players have X% less Recovery Rate of Life and Energy Shield |
-| 2.43 | Monsters have X% chance to Avoid Elemental Ailments |
-| 2.33 | Monsters have X% increased Area of Effect |
-| 2.32 | Players are Cursed with Elemental Weakness |
-| 2.32 | Players are Cursed with Vulnerability |
-| 2.24 | Monsters have X% chance to Suppress Spell Damage |
-| 2.24 | Players have X% reduced effect of Non-Curse Auras from Skills |
-| 2.20 | Monsters Hinder on Hit with Spells |
-| 2.10 | Monsters gain X% of Maximum Life as Extra Maximum Energy Shield |
-| 2.00 | X% increased Monster Movement Speed / X% increased Monster Attack Speed / X% increased Monster Cast Speed |
-| 1.97 | Monsters fire X additional Projectiles |
-| 1.95 | Monsters have a X% chance to avoid Poison, Impale, and Bleeding |
-| 1.94 | Players have X% less Cooldown Recovery Rate |
-| 1.94 | Monsters Blind on Hit |
-| 1.92 | X% less effect of Curses on Monsters |
-| 1.86 | Players are Cursed with Enfeeble |
-| 1.82 | Unique Boss has X% increased Life / Unique Boss has X% increased Area of Effect |
-| 1.80 | Monsters' skills Chain X additional times |
-| 1.80 | Players gain X% reduced Flask Charges |
-| 1.76 | Unique Boss deals X% increased Damage / Unique Boss has X% increased Attack and Cast Speed |
-| 1.76 | Players have X% reduced Chance to Block |
-| 1.71 | Monsters' Attacks have X% chance to Impale on Hit |
-| 1.68 | X% increased Monster Movement Speed / X% increased Monster Attack Speed |
-| 1.63 | Monsters take X% reduced Extra Damage from Critical Strikes |
-| 1.63 | Monsters have a X% chance to Ignite, Freeze and Shock on Hit |
-| 1.56 | Players have X% to amount of Suppressed Spell Damage Prevented |
-| 1.42 | Monsters gain a Frenzy Charge on Hit |
-| 1.42 | Monsters gain a Power Charge on Hit |
-| 1.41 | Monsters deal X% extra Physical Damage as Fire |
-| 1.41 | Monsters deal X% extra Physical Damage as Cold |
-| 1.41 | Monsters deal X% extra Physical Damage as Lightning |
-| 1.36 | X% of Monster Damage is Converted to Fire / Monsters deal X% extra Physical Damage as Fire |
-| 1.36 | X% of Monster Damage is Converted to Cold / Monsters deal X% extra Physical Damage as Cold |
-| 1.36 | X% of Monster Damage is Converted to Lightning / Monsters deal X% extra Physical Damage as Lightning |
-| 1.35 | Players have X% less Area of Effect |
-| 1.35 | Players have X% less Accuracy Rating |
-| 1.29 | +X% Monster Chaos Resistance / +X% Monster Elemental Resistances |
-| 1.27 | Monsters gain X% of their Physical Damage as Extra Chaos Damage |
-| 1.22 | X% increased Monster Movement Speed |
-| 1.19 | Unique Boss deals X% increased Damage |
-| 1.16 | Monsters Maim on Hit with Attacks |
-| 1.15 | Rare Monsters have a Nemesis modifier / X% increased number of Rare Monsters |
-| 1.15 | Players have no Life or Mana Regeneration |
-| 1.15 | Players cannot Regenerate Life, Mana or Energy Shield |
-| 1.15 | Monsters cannot be Leeched from |
-| 1.06 | X% increased number of Rare Monsters |
-| 1.03 | Monsters gain an Endurance Charge on Hit |
-| 0.94 | +X% Monster Chaos Resistance |
-| 0.92 | X% increased Monster Damage |
-| 0.80 | Rare Monsters have a Nemesis modifier |
-| 0.79 | Unique Boss has X% increased Life |
-| 0.79 | Monsters cannot be Stunned / X% more Monster Life |
-| 0.70 | +X% Monster Physical Damage Reduction |
-| 0.70 | Monsters cannot be Stunned |
-| 0.70 | Monsters Poison on Hit |
-| 0.70 | Unique Bosses are Possessed |
-| 0.70 | Monsters steal Power, Frenzy and Endurance charges on Hit |
-| 0.60 | Area contains two Unique Bosses |
-| 0.55 | Monsters' Action Speed cannot be modified to below Base Value / Monsters' Movement Speed cannot be modified to below Base Value / Monsters cannot be Taunted |
-| 0.55 | Monsters' Action Speed cannot be modified to below Base Value / Monsters' Movement Speed cannot be modified to below Base Value |
-| 0.50 | All Monster Damage from Hits always Ignites |
-| 0.45 | Players cannot inflict Exposure |
-| 0.45 | Monsters are Hexproof |
-| 0.38 | X% more Monster Life |
-
-0.10 point each: "Area is inhabited by …" (any monster type or Rogue Exiles), "Area has patches of … Ground" (any), many Totems, increased monster variety, increased Magic Monsters, Bloodline modifiers, single-element Monster Resistances, Monsters gain charges every 20 seconds, Players have Blood Magic or Point Blank, Players are Cursed with Punishment, monsters from Beyond, Monsters Fracture, and Quantity modifiers also apply to Rarity.
-
-T16.5 affixes (a T16.5 map can also roll the T16 affixes above):
-
-| Points | Affix |
-|---|---|
-| 6.19 | Rare Monsters have Physical Thorns reflecting X Physical Damage / Rare Monsters have Elemental Thorns reflecting X Elemental Damage |
-| 5.40 | Area contains Labyrinth Hazards |
-| 5.31 | Players are Cursed with Vulnerability / Players are Cursed with Temporal Chains / Players are Cursed with Elemental Weakness |
-| 4.14 | Players are targeted by a Meteor when they use a Flask |
-| 4.00 | X% to Monster Critical Strike Multiplier / Monsters have X% increased Critical Strike Chance |
-| 3.90 | Monsters' skills Chain X additional times / Monsters' Projectiles can Chain when colliding with Terrain |
-| 3.75 | <<MapUberModElderNovas ['map_monster_elder_nova_on_death_%_chance', 'map_pack_size_+%', 'map_item_drop_quantity_+%', 'map_item_drop_rarity_+%']>> |
-| 3.49 | Rare Monsters have Volatile Cores |
-| 3.36 | Buffs on Players expire X% faster |
-| 3.18 | Monsters fire X additional Projectiles / Monsters have X% increased Area of Effect |
-| 2.84 | Players have X% to all maximum Resistances |
-| 2.84 | Monsters Ignite, Freeze and Shock on Hit |
-| 2.71 | Monsters have X% chance to Suppress Spell Damage |
-| 2.57 | Rare Monsters each have X additional Modifier / X% increased number of Rare Monsters |
-| 2.55 | Monsters gain X% of Maximum Life as Extra Maximum Energy Shield |
-| 2.48 | Monsters gain X% of their Physical Damage as Extra Damage of a random Element |
-| 2.46 | Debuffs on Monsters expire X% faster |
-| 2.40 | Rare monsters in area are Shaper-Touched |
-| 2.38 | Players have X% reduced Maximum total Life, Mana and Energy Shield Recovery per second from Leech |
-| 2.34 | Monsters inflict X Grasping Vines on Hit |
-| 2.27 | Monsters Poison on Hit / Monsters have X% increased Poison Duration / All Damage from Monsters' Hits can Poison |
-| 2.25 | Players are assaulted by Bloodstained Sawblades |
-| 2.22 | Players have X% less effect of Flasks applied to them |
-| 2.19 | Monsters have X to Maximum Endurance Charges / Monsters gain an Endurance Charge when hit |
-| 2.15 | X% increased Monster Cast Speed / X% increased Monster Attack Speed / X% increased Monster Movement Speed |
-| 1.90 | +X% Monster Physical Damage Reduction / +X% Monster Elemental Resistances / +X% Monster Chaos Resistance |
-| 1.89 | Players have X% less Defences |
-| 1.79 | Monsters gain a Frenzy Charge on Hit / Monsters have X to Maximum Frenzy Charges |
-| 1.77 | Monsters gain X% of their Physical Damage as Extra Chaos Damage |
-| 1.74 | Unique Monsters have a random Shrine Buff |
-| 1.70 | The Maven interferes with Players |
-| 1.66 | Monsters take X% reduced Extra Damage from Critical Strikes |
-| 1.65 | Monsters gain a Power Charge on Hit / Monsters have X to Maximum Power Charges |
-| 1.65 | Area contains Drowning Orbs |
-| 1.55 | Area contains Runes of the Searing Exarch |
-| 1.50 | Map Boss is accompanied by a Synthesis Boss |
-| 1.41 | Monsters have X% Chance to Block Attack Damage |
-| 1.40 | Players have X% less Area of Effect |
-| 1.31 | Monster Damage Penetrates X% Elemental Resistances |
-| 1.30 | Rare monsters in area Temporarily Revive on death |
-| 1.25 | Auras from Player Skills which affect Allies also affect Enemies |
-| 1.10 | Area contains patches of moving Marked Ground, inflicting random Marks |
-| 1.05 | Monsters cannot be Stunned / Monsters' Action Speed cannot be modified to below Base Value / Monsters' Movement Speed cannot be modified to below Base Value |
-| 0.97 | X% increased Monster Damage |
-| 0.80 | X% chance for Rare Monsters to Fracture on death |
-| 0.70 | Unique Bosses are Possessed |
-| 0.49 | X% more Monster Life |
-
-Any affix not listed scores 0.10 point.
+| Points | T16 affixes | T16.5 affixes |
+|---|---|---|
+| 4 and more | | Physical and Elemental Thorns on rares 6.19 · Labyrinth Hazards 5.40 · cursed with Vulnerability, Temporal Chains and Elemental Weakness 5.31 · Meteor when using a Flask 4.14 · critical strike chance and multiplier 4.00 |
+| 3 to 4 | Elemental Thorns on rares 3.48 · critical strike chance and multiplier 3.19 | chain and chain off terrain 3.90 · Elder novas on death 3.75 · Volatile Cores on rares 3.49 · buffs on players expire faster 3.36 · additional projectiles and area 3.18 |
+| 2.5 to 3 | buffs on players expire faster 2.94 · −maximum resistances 2.84 · Physical Thorns on rares 2.77 · Temporal Chains 2.67 · critical strike chance 2.61 | −maximum resistances 2.84 · always Ignite, Freeze and Shock 2.84 · monsters suppress spells 2.71 · extra modifier on rares and more rares 2.57 · life as extra Energy Shield 2.55 |
+| 2 to 2.5 | less Life and ES recovery 2.46 · avoid elemental ailments 2.43 · monster area 2.33 · Elemental Weakness 2.32 · Vulnerability 2.32 · monsters suppress spells 2.24 · reduced non-curse auras 2.24 · Hinder on spell hit 2.20 · life as extra Energy Shield 2.10 · movement, attack and cast speed 2.00 | extra damage of a random element 2.48 · debuffs on monsters expire faster 2.46 · Shaper-touched rares 2.40 · reduced leech 2.38 · Grasping Vines 2.34 · poison on hit, duration and all hits poison 2.27 · Bloodstained Sawblades 2.25 · less flask effect 2.22 · endurance charges 2.19 · cast, attack and movement speed 2.15 |
+| 1.75 to 2 | additional projectiles 1.97 · avoid Poison, Impale and Bleeding 1.95 · less cooldown recovery 1.94 · Blind on hit 1.94 · less curse effect on monsters 1.92 · Enfeeble 1.86 · boss life and area 1.82 · chain 1.80 · reduced flask charges 1.80 · boss damage and speed 1.76 · reduced block 1.76 | physical damage reduction and all resistances 1.90 · less defences 1.89 · frenzy charges 1.79 · extra chaos damage 1.77 |
+| 1.5 to 1.75 | Impale 1.71 · movement and attack speed 1.68 · reduced extra damage from crits 1.63 · Ignite, Freeze and Shock chance 1.63 · suppressed damage prevented 1.56 | shrine buff on uniques 1.74 · the Maven interferes 1.70 · reduced extra damage from crits 1.66 · power charges 1.65 · Drowning Orbs 1.65 · Runes of the Searing Exarch 1.55 · Synthesis boss 1.50 |
+| 1.25 to 1.5 | frenzy or power charge on hit 1.42 each · extra fire, cold or lightning 1.41 each · converted to and extra fire, cold or lightning 1.36 each · less area 1.35 · less accuracy 1.35 · chaos and elemental resistances 1.29 · extra chaos damage 1.27 | block attacks 1.41 · less area 1.40 · penetrate elemental resistances 1.31 · rares revive 1.30 · auras also affect enemies 1.25 |
+| 1 to 1.25 | movement speed 1.22 · boss damage 1.19 · Maim 1.16 · Nemesis and more rares 1.15 · no regeneration 1.15 · cannot regenerate 1.15 · cannot be leeched from 1.15 · more rares 1.06 · endurance charge on hit 1.03 | Marked Ground 1.10 · cannot be stunned and action speed floor 1.05 |
+| under 1 | chaos resistance 0.94 · monster damage 0.92 · Nemesis 0.80 · boss life 0.79 · cannot be stunned and more life 0.79 · physical damage reduction 0.70 · cannot be stunned 0.70 · Poison on hit 0.70 · possessed bosses 0.70 · steal charges 0.70 · two unique bosses 0.60 · action speed floor 0.55 · always Ignites 0.50 · no Exposure 0.45 · Hexproof 0.45 · more monster life 0.38 | monster damage 0.97 · rares Fracture 0.80 · possessed bosses 0.70 · more monster life 0.49 |
+| 0.10 | "Area is inhabited by …", "patches of … Ground", Totems, monster variety, more Magic monsters, Bloodlines, single-element resistance, charges every 20 seconds, Blood Magic, Point Blank, Punishment, monsters from Beyond, Monsters Fracture, Quantity also applies to Rarity | any affix not listed |
 
 ## Map Loot Progression
 
 - No artificial loot multipliers: map monster drops come only from the quantity and rarity of map and monster modifiers (with Map Affix Difficulty when that setting is on). Currency, card and scarab weights are the game's own.
 - Enables the additional scarab rules listed under **Scarab Changes** when both categories are on.
+- Valdo's Puzzle Box and the Voidborn Reliquary Key drop 10 times less often than the server's own weight (about 1 box per 900 plain T16 maps, 1 key per 2,000), still scaled by item quantity: juiced maps find more, and any map can still drop one.
+- Trarthan Scarab of Surprising Alliances and Harvest Scarab of Doubling have a 5 times lower weight among scarabs (a juiced T16 dropped 22-42 and 33-39 of them). Scarab chisels, which add scarabs, still find many more of them.
+- A map's own divination cards (or the scried map's) weigh 20 times less in its card pick without card investment: a juiced Dunes dropped 52 The Fortunate, and an Apothecary came every 3-4 Cage maps. The map's divination card bonus (Divination chisels, quality, scarabs, Atlas) raises their weight back, toward a fifth of the server's own at +200% and two fifths at most, so card chisels pay back about 1.1-1.6 times their price on a good card map at 25-100 chisels. Which cards can drop is unchanged, and global cards keep their weight. Energy Sword and Reflection of the Heart are 3 times rarer on top. The Hive of Knowledge, which the server dropped in every map, drops only in Maze, Vaal Pyramid and Vaal Temple maps, as their area card. Strongbox and other chest cards keep their weights, but a Hive of Knowledge from a chest outside those maps becomes another card of the same chest.
+- The old **increased Quantity of Items found** suffix (of Collecting 4–8%, of Gathering 9–12%, of Hoarding 13–16%, of Amassment 17–20%) rolls again wherever the Item Rarity suffix rolls, tier for tier and as often: tiers 1–2 on rings, amulets, helmets, gloves and boots, tiers 3–4 on rings, amulets and helmets. A new **Item Quantity prefix** (Collector's 6–9%, Gatherer's 10–14%, Hoarder's 15–18%, Amasser's 19–22%) is the quantity twin of the Item Rarity prefix: it rolls where that prefix rolls, at the same levels and weights, and can sit on an item with the rarity prefix and the quantity suffix. Both get ranked series I–V (prefix: 23% at rank I T4 up to 76–88% at rank V T1). Ranked orbs add its series I–V (21% at rank I T4 up to 68–80% at rank V T1).
+- Seven uniques get back the item quantity line they had before the game removed quantity from gear: Thief's Torment (10–16%), Perandus Blazon (6–8%), Sadima's Touch (5–10%) and Goldwyrm (6–10%) in place of the rarity line that replaced it, The Pariah (15% per white socket, in place of rarity per white socket), and Greed's Embrace (10–15%) and Ventor's Gamble (−10% to 10%) on top of their rarity line. Items already found keep their lines; new drops get the restored unique.
 
 ## Encounter Rewards
 
@@ -270,7 +156,7 @@ Any affix not listed scores 0.10 point.
 
 - Allows Pantheon-touched rares to appear earlier in the campaign. In maps they come only from the game's own rare monster modifiers: the Scarab of Divinity no longer adds any.
 - Campaign kills can convert eligible equipment into currency and grant a minimum Chaos Orb reward based on monster level.
-- In maps, eligible drops convert into Chaos and Divine Orbs. The reward responds to quantity, rarity, and More Currency. Protected uniques, quest items, and gold are kept.
+- In maps, eligible drops convert into Chaos and Divine Orbs. The reward responds to the map's and the player's Item Quantity and to More Currency. Item Rarity only improves the rarity of what drops; it does not grow the reward. Protected uniques, quest items, and gold are kept.
 - This category works independently of scarab, gem, and general loot changes.
 
 ## Currency Crafting
@@ -310,23 +196,32 @@ Requires **Currency Crafting**. On by default.
 
 ## Ground Currency Stacking
 
-- Stackable drops (orbs, ranked orbs, shards, splinters, divination cards and the like) are held back while you keep killing. Once nothing new drops for 1.5 seconds (at the latest 5 seconds after the first, or when you leave the area), they drop in one go, merged into full stacks at the spots where they fell: a pack gives one pile per currency instead of hundreds of labels at once. Uniques and other items drop at once, as before.
+- Stackable drops (orbs, ranked orbs, shards, splinters, divination cards and the like) are held back while you keep killing. Once nothing new drops for 1.5 seconds (at the latest 5 seconds after the first, or when you leave the area), they drop together (a few dozen piles per frame), merged into full stacks at the spots where they fell: a pack gives one pile per currency instead of hundreds of labels at once. Uniques and other items drop at once, as before.
 - A pile that drops within 5 metres of an identical stack already on the ground joins that stack, up to its max stack size.
 - Only identical items merge: never a ranked orb with its base orb, or two different currencies. Stacks held for another party member and items a player dropped are left alone.
 - Loot is unchanged: the same orbs drop, in fewer piles. Loot filter rules on stack size see the merged stack.
 
+## Allflame Mid-League Economy
+
+- Faustus's Currency Exchange trades at Allflame (3.29) mid-league prices, frozen: poe.ninja's exchange medians from August 14 to September 4 (`allflame-prices.json`, by item name). The mod's balance is priced on the same values, so loot and what it buys stay in step. Items Allflame's exchange did not list (mostly rare divination cards) keep the live league's price, converted at its Divine Orb rate.
+- Stock is unlimited: every order at the market's ratio fills at once, for any quantity. An order asking more than the market gives never fills (the prices never move), and a waiting order fills at most at the price itself, so buying and selling inside the spread earns nothing.
+- Live Economy publishes its own prices every hour: turn it off (`/mod_disable liveeconomy`) to use these. While it is on, this category does nothing and says so in the server log.
+
 ## Loot Cleanup
 
-- Only in a map with at least **+1,000% More Currency** (about 25 Chisels of Avarice on a typical T16), or a map whose difficulty multiplies monster item quantity by 8 or more (at least one Risk scarab, or very deadly affixes; needs Map and Monster Affix Loot). Below that, loot is unchanged.
-- Drops nobody picks up are never created, so neither the server nor the loot filter handles thousands of labels after every pack:
-  - normal, magic and rare weapons, armour, jewellery and flasks, except influenced, fractured, synthesised and six-linked items;
-  - skill and support gems without quality, except corrupted, Vaal, Awakened and exceptional (Enlighten, Empower, Enhance) gems;
-  - non-unique jewels (Abyss and Cluster jewels are kept) and non-unique tinctures;
-  - uniques whose base is in **Junk unique bases** (advanced setting; by default the bases a NeverSink strict filter hides), except corrupted and Foulborn ones;
-  - currencies in **Loot Cleanup: currencies it removes** (advanced setting): by default the cheap ones a player needs thousands of to be worth anything, namely Scrolls of Wisdom, Portal Scrolls, Orbs of Transmutation, Augmentation, Chance, Regal, Alchemy, Fusing, Scouring, Regret, Binding, Horizons and Unmaking, Jeweller's, Chromatic, Blessed, Vaal, Instilling and Enkindling Orbs, Blacksmith's Whetstones, Armourer's Scraps, Glassblower's Baubles, Cartographer's Chisels and Rogue's Markers.
-  - scarabs in **Loot Cleanup: scarabs it removes** (advanced setting): by default the 3.29 tiers a NeverSink strict filter hides (below tier 2), except Breach Scarab of Instability;
-  - divination cards in **Loot Cleanup: divination cards it removes** (advanced setting): by default the 3.29 tiers a NeverSink strict filter hides (t4c, t5c, t4 and t5), plus Birth of the Three and Blessing of God.
-- Chaos, Alteration, Gemcutter's, Exalted, Divine, Fracturing and other valuable currencies still drop. Ranked orbs (I–V) are separate item types and always drop, as do valuable scarabs and divination cards, maps, quality and special gems, Abyss and Cluster jewels.
+- When you reach the endgame, if drops make the game lag or freeze, type `/cleanup` and pick the categories to remove: removed items are never created, instead of lying on the ground.
+- Off for every character: nothing is removed until you turn a category on. Choices are per character, apply at once, work wherever the drops fall (not only in maps) and are saved on the server in `data/custombalance/loot-cleanup.json`, so they survive restarts.
+- `/cleanup` opens a panel with one ON/OFF toggle per category (client add-on). Without the add-on it lists the categories and their state in the chat; `/cleanup <category> on|off` or `/cleanup all on|off` changes them (categories by id, or by number 1–9 in this order: normal, magic, rare, uniques, gems, jewels, currencies, scarabs, cards).
+- Categories:
+  - `normal`, `magic`, `rare`: weapons, armour, jewellery and flasks of that rarity, except influenced, fractured, synthesised and six-linked items;
+  - `uniques`: uniques whose base is in **Junk unique bases** (advanced setting; by default the bases a NeverSink strict filter hides), except corrupted and Foulborn ones;
+  - `gems`: skill and support gems without quality, except corrupted, Vaal, Awakened and exceptional (Enlighten, Empower, Enhance) gems;
+  - `jewels`: non-unique jewels and tinctures (Abyss and Cluster jewels are kept);
+  - `currencies`: the currencies in **Loot Cleanup: currencies it removes** (advanced setting): by default the cheap ones a player needs thousands of to be worth anything, namely Scrolls of Wisdom, Portal Scrolls, Orbs of Transmutation, Augmentation, Chance, Regal, Alchemy, Fusing, Scouring, Regret, Binding, Horizons and Unmaking, Jeweller's, Chromatic, Blessed, Vaal, Instilling and Enkindling Orbs, Blacksmith's Whetstones, Armourer's Scraps, Glassblower's Baubles, Cartographer's Chisels and Rogue's Markers;
+  - `scarabs`: the scarabs in **Loot Cleanup: scarabs it removes** (advanced setting): by default the 3.29 tiers a NeverSink strict filter hides (below tier 2), except Breach Scarab of Instability;
+  - `cards`: the cards in **Loot Cleanup: divination cards it removes** (advanced setting): by default the 3.29 tiers a NeverSink strict filter hides (t4c, t5c, t4 and t5), plus Birth of the Three and Blessing of God.
+- Items a player drops are never removed. Chaos, Alteration, Gemcutter's, Exalted, Divine, Fracturing and other valuable currencies still drop. Ranked orbs (I–V) are separate item types and always drop, as do valuable scarabs and divination cards, maps, quality and special gems, Abyss and Cluster jewels.
+- When the player leaves an area where Loot Cleanup removed drops, the server log gets one line counting them by category.
 
 ## Craft Item (test tool)
 
@@ -351,13 +246,13 @@ Requires **Currency Crafting**. On by default.
 - Each effect is a stock stat, with no custom combat mechanic:
   - Shields: **Vital Guard** or **Aegis Renewal** (recover 10% of maximum Life or Energy Shield when you block), or **Lucky Guard** (Chance to Block is Lucky, as on Svalin).
   - Rings: **Sovereign Presence** (50% increased effect of Non-Curse Auras and 24% increased Mana Reservation Efficiency).
+  - Belts: **Headhunter's Trophy** (when you kill a Rare monster, you gain its modifiers for 60 seconds), **Mageblood's Elixirs** (the leftmost 4 magic utility flasks always apply and cannot be used), or **Bisco's Fortune** (Rampage, 1% increased Rarity per 15 Rampage kills, 5% increased Quantity). They can go on any rare or unique belt, Headhunter and Mageblood included.
   - Bows: **Endless Quiver** (+5 projectiles), **Windborne Haste** (25% increased Action Speed) or **Blighted Might** (gain 50% of Physical Damage as Extra Chaos Damage).
   - One- and two-handed melee weapons and Warstaves: **Rampaging Reach** (20% increased Area of Effect per enemy killed recently, up to 300%), **Windborne Haste** or **Spirit Strikes** (non-Vaal strike skills target 3 additional nearby enemies).
   - Wands, Staves, Sceptres and Rune Daggers: **Cataclysm** (enemies you kill have a 35% chance to explode for a quarter of their Life as Chaos damage), **Windborne Haste** or **Echoing Arcana** (spells repeat an additional time).
 - Effects on two dual-wielded weapons stack. Energy Shield recovered on block still respects keystones such as Ghost Dance.
 
 See [Legendary Implicit Catalog](docs/legendary-implicits.md) for details.
-
 
 ## License
 
