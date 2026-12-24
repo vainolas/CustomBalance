@@ -331,14 +331,15 @@ static class BalanceData
     /// encounter's splinters and emblems are worth about 1 chaos (emblems 1.3-10 chaos), an Imprisoned Monster's two
     /// essences about 1.5 chaos (Wailing to Shrieking, 0.4-2 chaos each), a high tier grove's Lifeforce about 50 chaos and a
     /// Beyond Scarab's demons about 81 chaos of tainted currency (Volatile Vaal Orbs at a tenth, see
-    /// <see cref="MechanicItemFactors"/>). So Essence monsters drop 6 times the essences (12 before December 23: with the
+    /// <see cref="MechanicItemFactors"/>). So Essence monsters drop 7 times the essences (6 before December 24, 12 before December 23: with the
     /// map's difficulty and the encounter quantity on top, one monster dropped about 50 of each essence, so ten were worth
-    /// about twice a Breach Scarab), Harvest 3.5 times the Lifeforce
-    /// and Beyond demons 2.2 times the tainted currency. Legion's monsters drop 3 times the splinters
+    /// about twice a Breach Scarab), Harvest 4 times the Lifeforce (3.5 before December 24)
+    /// and Beyond demons 4 times the tainted currency (2.2 before December 24; the test bot measured Harvest and Essence
+    /// about 18 Divine Orbs an hour, Beyond 14, against the owner's 20). Legion's monsters drop 3 times the splinters
     /// and emblems (its chests and hoards drop on the ground, out of reach): about nine emblems' worth of splinters and two
     /// whole emblems a scarab. More would rain emblems (owner, December 21: not 40 emblems from worthless splinters); its
     /// many rare monsters already pay in ordinary loot.</summary>
-    internal static readonly double[] MechanicRewardFactors = [3.5, 3, 6, 2.2];
+    internal static readonly double[] MechanicRewardFactors = [4, 3, 7, 4];
     /// <summary>The same factors on a map that does not invest in the mechanic (no scarab, no Atlas passive for it). Owner,
     /// December 23: an essence found in a map without an Essence scarab dropped about 50 of each essence; a mechanic pays
     /// well only when invested in.</summary>
