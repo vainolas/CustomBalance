@@ -662,6 +662,15 @@ static class BalanceData
     ];
     /// <summary>Blight chests drop this many times their stackable rewards (<see cref="LeagueEncounterRewards"/>).</summary>
     internal const double BlightChestStackFactor = 24;
+    /// <summary>Chance that a Blight gear chest (armour, weapons, trinkets, gems, maps, generic) drops the loot of one of
+    /// <see cref="BlightSwapLanes"/> instead (December 25: bot Blight maps paid almost only gear).</summary>
+    internal const double BlightGearChestSwapChance = 0.6;
+    /// <summary>The lanes a swapped gear chest rolls, by the game's own lane weights.</summary>
+    internal static readonly IReadOnlyList<(string Lane, int Weight)> BlightSwapLanes =
+    [
+        ("Currency", 14), ("Blight", 10), ("DivinationCards", 6), ("Essences", 6),
+        ("Scarabs", 5), ("Fossils", 5), ("Fragments", 5), ("Breach", 4),
+    ];
     /// <summary>With an Ambush Scarab (once per map): more of the boxes rare, with more items. The box kinds stay the game's
     /// own (owner, December 23: Arcanist's and Diviner's boxes must come from investment, the Atlas passives or the chisels,
     /// not from the scarab alone; the earlier +900% Diviner, +400% Arcanist, +300% Cartographer and rare-box weighting x25

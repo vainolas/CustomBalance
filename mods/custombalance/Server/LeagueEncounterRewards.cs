@@ -83,6 +83,21 @@ static class LeagueEncounterRewards
         if (kind != "chest" || drops.Count == 0 || !id.StartsWith(BlightChest, StringComparison.Ordinal)) return;
         var rng = Random.Shared;
         var catalog = Game.ItemsFor(player);
+        // Gear lanes (armour, weapons, trinkets, gems, maps, generic) paid almost nothing: most of them roll a currency-like
+        // lane's loot instead (owner, December 25).
+        if (GearBlightChests.Any(prefix => id.StartsWith(prefix, StringComparison.Ordinal))
+            && rng.NextDouble() < BalanceData.BlightGearChestSwapChance)
+        {
+            string lane = PickLane(rng);
+            var rolled = GameServer.Modules.Blight.BlightChests.RollChestItems(player, lane, drops[0].Item.ItemLevel, rng);
+            var swapped = rolled.Select(item => catalog.ByHash(item.TypeHash) is { } type ? new ItemDrops.Drop(item, type) : (ItemDrops.Drop?)null)
+                .OfType<ItemDrops.Drop>().ToList();
+            if (swapped.Count > 0)
+            {
+                drops.Clear();
+                drops.AddRange(swapped);
+            }
+        }
         int count = drops.Count;
         for (int i = 0; i < count; i++)
         {
@@ -104,6 +119,20 @@ static class LeagueEncounterRewards
             for (long left = total - step; left > 0; left -= step)
                 drops.Add(drop with { Item = drop.Item with { StackSize = (ushort)Math.Min(left, step) } });
         }
+    }
+
+    static readonly string[] GearBlightChests =
+    [
+        "Metadata/Chests/BlightArmour", "Metadata/Chests/BlightWeapon", "Metadata/Chests/BlightTrinkets",
+        "Metadata/Chests/BlightGems", "Metadata/Chests/BlightMaps", "Metadata/Chests/BlightGeneric",
+    ];
+
+    static string PickLane(Random rng)
+    {
+        int roll = rng.Next(BalanceData.BlightSwapLanes.Sum(lane => lane.Weight));
+        foreach (var (lane, weight) in BalanceData.BlightSwapLanes)
+            if ((roll -= weight) < 0) return lane;
+        return BalanceData.BlightSwapLanes[0].Lane;
     }
 
     static HarbingerCatalog.ShardEntry PickShard(Random rng)
