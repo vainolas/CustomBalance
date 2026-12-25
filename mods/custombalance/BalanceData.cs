@@ -102,6 +102,8 @@ static class BalanceData
     ];
     /// <summary>Increased Beyond boss chance with the Beyond Scarab: 8% × 12.5 = 100% at the sixth pack.</summary>
     internal const int BeyondScarabBossChance = 1150;
+    /// <summary>Factor on the cheap tainted currencies (see <see cref="MechanicItemFactors"/>).</summary>
+    internal const double BeyondCheapTaintedFactor = 6;
     /// <summary>Combined mechanic scarabs (owner, December 21): a scarab may do several things, rarer the more it pays. The
     /// Harvest Scarab's grove always grows high tier crops (Cornucopia's old effect). The Harvest Scarab of Cornucopia
     /// is a whole Harvest in one slot: the grove, high tier crops and doubled Lifeforce. The Beyond Scarab of
@@ -377,6 +379,16 @@ static class BalanceData
         // 0.055 since December 24: 0.1 at the old ×2.2 Beyond factor, kept as often with ×4 (0.1 × 2.2 / 4). Halved on
         // December 25 (owner): it was about three quarters of Beyond's value; the Beyond Scarab's boss now pays steadily.
         ["Metadata/Items/Currency/CurrencyHellscapeModValues"] = 0.0275,
+        // December 25: the Beyond boss drops one stack of tainted currency, mostly the cheap kinds (1-10 chaos): two bot
+        // maps with the boss paid about 0.6 Divine Orbs. Those come six times as many, the Exalted Orb and the Divine
+        // Teardrop stay as rare as they were, so Beyond pays steadily.
+        ["Metadata/Items/Currency/CurrencyHellscapeRerollSocketColours"] = BeyondCheapTaintedFactor,
+        ["Metadata/Items/Currency/CurrencyHellscapeRerollSocketLinks"] = BeyondCheapTaintedFactor,
+        ["Metadata/Items/Currency/CurrencyHellscapeRerollSocketNumbers"] = BeyondCheapTaintedFactor,
+        ["Metadata/Items/Currency/CurrencyHellscapeRerollRare"] = BeyondCheapTaintedFactor,
+        ["Metadata/Items/Currency/CurrencyHellscapeUpgradeToUnique"] = BeyondCheapTaintedFactor,
+        ["Metadata/Items/Currency/CurrencyHellscapeArmourQuality"] = BeyondCheapTaintedFactor,
+        ["Metadata/Items/Currency/CurrencyHellscapeWeaponQuality"] = BeyondCheapTaintedFactor,
         ["Metadata/Items/Currency/CurrencyEssenceHorror1"] = 1.0 / 7,
         ["Metadata/Items/Currency/CurrencyEssenceHysteria1"] = 1.0 / 7,
         ["Metadata/Items/Currency/CurrencyEssenceInsanity1"] = 1.0 / 7,
