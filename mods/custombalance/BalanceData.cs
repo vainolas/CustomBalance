@@ -674,6 +674,12 @@ static class BalanceData
         (Stat.MapStrongboxItemQuantityPlusPct, 250, false),
         // December 25: five bot maps at +250% box quantity alone paid about 0.9 Divine Orbs (10 an hour against 20).
         (Stat.MapStrongboxMonstersItemQuantityPlusPct, 300, false),
+        // December 25 (owner): alch-and-go boxes were almost all plain gear boxes. A light push toward the paying kinds,
+        // about a quarter of the boxes (5% before); the Atlas passives add on top and stay the way to the most.
+        (Stat.MapStrongboxesPlusPctChanceToBeArcanist, 300, false),
+        (Stat.MapStrongboxesPlusPctChanceToBeCartographers, 300, false),
+        (Stat.MapStrongboxesPlusPctChanceToBeDiviners, 300, false),
+        (Stat.MapStrongboxesChanceToBeOperativesPct, 10, false),
     ];
     /// <summary>Abyss Scarab, once per map: 2 more Abysses, every arm magic, 4 more rares in each Abyss's wave and no Abyssal
     /// Depths. n scarabs give the game's 2n-1 Abysses plus these 2: 3, 5, 7, 9, 11 (owner, December 22: one or two scarabs
