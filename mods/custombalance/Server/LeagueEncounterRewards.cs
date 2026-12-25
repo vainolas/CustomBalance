@@ -31,6 +31,7 @@ static class LeagueEncounterRewards
     {
         GameEvents.MapOpening.Add(mod.Manifest.Id, AddEncounterStats);
         GameEvents.ChestDrops.Add(mod.Manifest.Id, ImproveBlightChest);
+        GameEvents.ChestDrops.Add(mod.Manifest.Id, ImproveUltimatumReward);
         GameEvents.Drops.Add(mod.Manifest.Id, ImproveAbyssMonsters);
     }
 
@@ -76,6 +77,22 @@ static class LeagueEncounterRewards
         if (!variety.Contains("/LeagueAbyss", StringComparison.Ordinal) && !variety.Contains("/AbyssTwoLeague", StringComparison.Ordinal)) return;
         roll.Quantity *= BalanceData.AbyssMonsterQuantity;
         roll.Weights.Equipment /= BalanceData.AbyssMonsterQuantity;
+    }
+
+    /// <summary>An Ultimatum reward is one item in its slot, so a larger stack replaces extra drops; a full stack stays full.</summary>
+    static void ImproveUltimatumReward(Player player, string kind, string id, List<ItemDrops.Drop> drops)
+    {
+        if (kind != "ultimatum reward") return;
+        var rng = Random.Shared;
+        for (int i = 0; i < drops.Count; i++)
+        {
+            var drop = drops[i];
+            if (!drop.Type.Stackable || drop.Type.MaxStack <= 1 || drop.Item.Corrupted || drop.Item.Mirrored || drop.Type.Quest is not null)
+                continue;
+            double scaled = Math.Max(1, (int)drop.Item.StackSize) * BalanceData.UltimatumRewardStackFactor;
+            long total = (long)Math.Floor(scaled) + (rng.NextDouble() < scaled - Math.Floor(scaled) ? 1 : 0);
+            drops[i] = drop with { Item = drop.Item with { StackSize = (ushort)Math.Min(total, drop.Type.MaxStack) } };
+        }
     }
 
     static void ImproveBlightChest(Player player, string kind, string id, List<ItemDrops.Drop> drops)

@@ -660,6 +660,10 @@ static class BalanceData
         (Stat.MapRitualTributePlusPct, 250),
         (Stat.MapUltimatumRewardDuplicatedChancePct, 100),
     ];
+    /// <summary>Stackable Ultimatum rewards (currency, catalysts, scarabs, cards) are rolled this many times larger, up to a
+    /// full stack (<see cref="LeagueEncounterRewards"/>). December 25: with every reward duplicated, bot maps that reached
+    /// round 9 paid about 2.35 Divine Orbs, 14 an hour with its ten minutes, against about 20 for the other mechanics.</summary>
+    internal const double UltimatumRewardStackFactor = 1.5;
     /// <summary>Blight chests drop this many times their stackable rewards (<see cref="LeagueEncounterRewards"/>).</summary>
     internal const double BlightChestStackFactor = 8;
     /// <summary>With an Ambush Scarab (once per map): more of the boxes rare, with more items. The box kinds stay the game's
