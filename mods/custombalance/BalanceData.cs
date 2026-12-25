@@ -724,6 +724,10 @@ static class BalanceData
     internal const double UltimatumRewardStackFactor = 2.5;
     /// <summary>Blight chests drop this many times their stackable rewards (<see cref="LeagueEncounterRewards"/>).</summary>
     internal const double BlightChestStackFactor = 24;
+    /// <summary>Scarab stacks from Blight chests grow by this instead (December 25 evening: at ×24 scarabs were 2.5 of the
+    /// 4.3 Divine Orbs of a bot Blight map and one stack of a 53c scarab paid 7 Divine Orbs; Blight ran 28.7 an hour over
+    /// 7 maps against about 19.5 for the others).</summary>
+    internal const double BlightScarabStackFactor = 10;
     /// <summary>Chance that a Blight gear chest (armour, weapons, trinkets, gems, maps, generic) drops the loot of one of
     /// <see cref="BlightSwapLanes"/> instead (December 25: bot Blight maps paid almost only gear).</summary>
     internal const double BlightGearChestSwapChance = 0.6;
