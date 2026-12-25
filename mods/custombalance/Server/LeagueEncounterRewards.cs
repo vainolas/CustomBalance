@@ -81,6 +81,7 @@ static class LeagueEncounterRewards
         var mods = Game.MapModsOf(player) ?? map.Mods;
         double difficulty = 1 + BalanceData.DifficultyQuantityPerPoint * MapAffixDifficulty.Points(map.Mods, mods);
         roll.Quantity *= Keep(difficulty / BalanceData.BreachMonsterDifficultyFloor);
+        if (mods.Get(Stat.MapMonstersCanBeEmpoweredByXWildwoodWisps) > 0) roll.Quantity *= BalanceData.AbyssWispsShare;
         double currency = Keep(BalanceData.MoreCurrencyFactor(mods));
         double scarabs = Keep(Math.Max(0, 100 + mods.Get(Stat.MapScarabDropChancePlusPctFinalFromUberMod)) / 100.0
             * Math.Max(0, 100 + mods.Get(Stat.MapUnscaledScarabDropChancePlusPctFinalFromUberMod)) / 100.0);

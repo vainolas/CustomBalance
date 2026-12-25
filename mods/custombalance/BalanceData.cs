@@ -714,8 +714,12 @@ static class BalanceData
     /// <summary>Power on a juiced map's difficulty quantity above a typical T16 (<see cref="BreachMonsterDifficultyFloor"/>)
     /// and on its More Currency, More Scarabs and More Divination Cards for Abyss monsters, as for Breach monsters
     /// (<see cref="BreachMonsterJuicePower"/>). December 25: juiced (T16, Abyss Scarab, Risk, Wisps) four Abyss maps paid
-    /// about 18.7 Divine Orbs, Breach 13.4, Essence 10.1, Harvest 7.6 (owner: juiced at most about 1.2 times the others).</summary>
-    internal const double AbyssMonsterJuicePower = 0.4;
+    /// about 18.7 Divine Orbs, Breach 13.4, Essence 10.1, Harvest 7.6 (owner: juiced at most about 1.2 times the others);
+    /// 0.4 still paid about 16.2 (two maps), so 0.2, and <see cref="AbyssWispsShare"/>.
+    internal const double AbyssMonsterJuicePower = 0.2;
+    /// <summary>Abyss monsters' item quantity on a map with a Scarab of Wisps: its wisps empower many of the hundreds of
+    /// Abyss monsters (more quantity and rarity on each), which the difficulty power does not see.</summary>
+    internal const double AbyssWispsShare = 0.85;
     /// <summary>Incursion Scarab: every room's monsters magic (Champions' 35% made certain) and 15% larger packs: about 190
     /// magic monsters a room, about 120 chaos for three rooms at area 83.</summary>
     internal static readonly IReadOnlyList<(uint Stat, int Bonus)> IncursionScarabStats =
