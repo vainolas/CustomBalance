@@ -32,10 +32,14 @@ static class MechanicLoot
         var player = roll.Player;
         if (player.Instance?.Map is not { } map || map.Area.Hash16 != player.Layout.Hash) return;
         var mods = Game.MapModsOf(player) ?? map.Mods;
-        double difficulty = difficultyLoot ? BalanceData.MechanicDifficultyFactor(MapAffixDifficulty.Points(map.Mods, mods)) : 1;
+        double points = difficultyLoot ? MapAffixDifficulty.Points(map.Mods, mods) : 0;
+        double difficulty = difficultyLoot ? BalanceData.MechanicDifficultyFactor(points) : 1;
+        // Above a typical T16, a mechanic may take the extra difficulty faster than the square root (Harvest).
+        double juice = Math.Max(1, (1 + BalanceData.DifficultyQuantityPerPoint * points) / BalanceData.BreachMonsterDifficultyFloor);
         var focus = MechanicFocus.MultipliersOf(player, mods);
         double Factor(string id) => difficulty * (MechanicFocus.MechanicOf(id) is var mechanic and >= 0
-            ? (focus[mechanic] > 1 ? BalanceData.MechanicRewardFactors : BalanceData.MechanicUninvestedFactors)[mechanic] * focus[mechanic] * BalanceData.MechanicItemFactors.GetValueOrDefault(id, 1) : 1);
+            ? (focus[mechanic] > 1 ? BalanceData.MechanicRewardFactors : BalanceData.MechanicUninvestedFactors)[mechanic] * focus[mechanic]
+                * BalanceData.MechanicItemFactors.GetValueOrDefault(id, 1) * Math.Pow(juice, BalanceData.MechanicJuicePowers[mechanic]) : 1);
         var rng = Random.Shared;
         // A factor below 1 (Legion's) can round a reward away.
         for (int i = roll.Stacks.Count - 1; i >= 0; i--)
