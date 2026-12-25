@@ -100,6 +100,8 @@ static class BalanceData
         // boss, which needed luck (8% a merged portal from the sixth pack): with the Beyond Scarab it comes at the sixth.
         ("ScarabBeyond1", Stat.MapBeyondBossSpawnChancePlusPct, BeyondScarabBossChance),
     ];
+    /// <summary>Increased Beyond boss chance with the Beyond Scarab: 8% × 12.5 = 100% at the sixth pack.</summary>
+    internal const int BeyondScarabBossChance = 1150;
     /// <summary>Combined mechanic scarabs (owner, December 21): a scarab may do several things, rarer the more it pays. The
     /// Harvest Scarab's grove always grows high tier crops (Cornucopia's old effect). The Harvest Scarab of Cornucopia
     /// is a whole Harvest in one slot: the grove, high tier crops and doubled Lifeforce. The Beyond Scarab of
@@ -359,8 +361,6 @@ static class BalanceData
     /// and emblems (its chests and hoards drop on the ground, out of reach): about nine emblems' worth of splinters and two
     /// whole emblems a scarab. More would rain emblems (owner, December 21: not 40 emblems from worthless splinters); its
     /// many rare monsters already pay in ordinary loot.</summary>
-    /// <summary>Increased Beyond boss chance with the Beyond Scarab: 8% × 12.5 = 100% at the sixth pack.</summary>
-    internal const int BeyondScarabBossChance = 1150;
     internal static readonly double[] MechanicRewardFactors = [4, 3, 7, 4];
     /// <summary>The same factors on a map that does not invest in the mechanic (no scarab, no Atlas passive for it). Owner,
     /// December 23: an essence found in a map without an Essence scarab dropped about 50 of each essence; a mechanic pays
