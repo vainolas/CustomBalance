@@ -14,7 +14,8 @@ using GameServer.Core.Protocol.Instance;
 /// <item>Blight: about 28 chaos of chest loot, plus Mirror Shards: Harbinger lanes picked their three shards uniformly
 /// among eleven, so a Mirror Shard (about 3,250 chaos) came from one Blight Scarab in eleven. Shards now follow the
 /// Harbinger shard weights (Mirror 0.15 of about 1,050), and the chests' stackable rewards (oils, currency, scarabs,
-/// cards, essences, shards) drop eight times as many: about 170 chaos.</item>
+/// cards, essences, shards) drop 24 times as many (8 before December 24, when the test bot measured about 7 Divine Orbs
+/// an hour against the owner's 20).</item>
 /// <item>Strongboxes, Abyss, Bestiary and Incursion (December 22, from the server's code; ordinary kills are worth
 /// about 0.05 chaos for a normal monster, 0.19 for a magic one and 0.25 for a rare on a plain T16): an Ambush Scarab's five
 /// boxes paid about 7 chaos, an Abyss Scarab about 10, a Bestiary Scarab one red beast (about 17 chaos of crafts) and an
@@ -100,6 +101,21 @@ static class LeagueEncounterRewards
         if (kind != "chest" || drops.Count == 0 || !id.StartsWith(BlightChest, StringComparison.Ordinal)) return;
         var rng = Random.Shared;
         var catalog = Game.ItemsFor(player);
+        // Gear lanes (armour, weapons, trinkets, gems, maps, generic) paid almost nothing: most of them roll a currency-like
+        // lane's loot instead (owner, December 25).
+        if (GearBlightChests.Any(prefix => id.StartsWith(prefix, StringComparison.Ordinal))
+            && rng.NextDouble() < BalanceData.BlightGearChestSwapChance)
+        {
+            string lane = PickLane(rng);
+            var rolled = GameServer.Modules.Blight.BlightChests.RollChestItems(player, lane, drops[0].Item.ItemLevel, rng);
+            var swapped = rolled.Select(item => catalog.ByHash(item.TypeHash) is { } type ? new ItemDrops.Drop(item, type) : (ItemDrops.Drop?)null)
+                .OfType<ItemDrops.Drop>().ToList();
+            if (swapped.Count > 0)
+            {
+                drops.Clear();
+                drops.AddRange(swapped);
+            }
+        }
         int count = drops.Count;
         for (int i = 0; i < count; i++)
         {
@@ -121,6 +137,20 @@ static class LeagueEncounterRewards
             for (long left = total - step; left > 0; left -= step)
                 drops.Add(drop with { Item = drop.Item with { StackSize = (ushort)Math.Min(left, step) } });
         }
+    }
+
+    static readonly string[] GearBlightChests =
+    [
+        "Metadata/Chests/BlightArmour", "Metadata/Chests/BlightWeapon", "Metadata/Chests/BlightTrinkets",
+        "Metadata/Chests/BlightGems", "Metadata/Chests/BlightMaps", "Metadata/Chests/BlightGeneric",
+    ];
+
+    static string PickLane(Random rng)
+    {
+        int roll = rng.Next(BalanceData.BlightSwapLanes.Sum(lane => lane.Weight));
+        foreach (var (lane, weight) in BalanceData.BlightSwapLanes)
+            if ((roll -= weight) < 0) return lane;
+        return BalanceData.BlightSwapLanes[0].Lane;
     }
 
     static HarbingerCatalog.ShardEntry PickShard(Random rng)
