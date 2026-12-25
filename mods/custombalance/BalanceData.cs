@@ -96,7 +96,14 @@ static class BalanceData
         ("ScarabAbyssNew2", Stat.MapAbyssMonsterSpawnAmountPlusPct, 75),
         ("ScarabTormentNew4", Stat.Map25PctChanceForRareMonstersToBePossessedUpToXTimes, 1),
         ("ScarabDivinationCardsNew2", Stat.MapDivinationCardDropChancePlusPct, 100),
+        // December 25 (owner): Beyond paid mostly in rare Volatile Vaal Orbs. Its tainted currency comes from the faction
+        // boss, which needed luck (8% a merged portal from the sixth pack): with the Beyond Scarab it comes at the sixth.
+        ("ScarabBeyond1", Stat.MapBeyondBossSpawnChancePlusPct, BeyondScarabBossChance),
     ];
+    /// <summary>Increased Beyond boss chance with the Beyond Scarab: 8% × 12.5 = 100% at the sixth pack.</summary>
+    internal const int BeyondScarabBossChance = 1150;
+    /// <summary>Factor on the cheap tainted currencies (see <see cref="MechanicItemFactors"/>).</summary>
+    internal const double BeyondCheapTaintedFactor = 3;
     /// <summary>Combined mechanic scarabs (owner, December 21): a scarab may do several things, rarer the more it pays. The
     /// Harvest Scarab's grove always grows high tier crops (Cornucopia's old effect). The Harvest Scarab of Cornucopia
     /// is a whole Harvest in one slot: the grove, high tier crops and doubled Lifeforce. The Beyond Scarab of
@@ -369,8 +376,20 @@ static class BalanceData
     /// of Horror and 192 of Hysteria, 37 of its 149 Divine Orbs); focus, chisels and difficulty still scale them.</summary>
     internal static readonly IReadOnlyDictionary<string, double> MechanicItemFactors = new Dictionary<string, double>(StringComparer.Ordinal)
     {
-        // 0.055 since December 24: 0.1 at the old ×2.2 Beyond factor, kept as often with ×4 (0.1 × 2.2 / 4).
-        ["Metadata/Items/Currency/CurrencyHellscapeModValues"] = 0.055,
+        // 0.055 since December 24: 0.1 at the old ×2.2 Beyond factor, kept as often with ×4 (0.1 × 2.2 / 4). Halved on
+        // December 25 (owner): it was about three quarters of Beyond's value; the Beyond Scarab's boss now pays steadily.
+        ["Metadata/Items/Currency/CurrencyHellscapeModValues"] = 0.0275,
+        // December 25: the Beyond boss drops one stack of tainted currency, mostly the cheap kinds (1-10 chaos): two bot
+        // maps with the boss paid about 0.6 Divine Orbs. Those come three times as many (six paid about 3.4 Divine Orbs, 37 an
+        // hour, two maps), the Exalted Orb and the Divine
+        // Teardrop stay as rare as they were, so Beyond pays steadily.
+        ["Metadata/Items/Currency/CurrencyHellscapeRerollSocketColours"] = BeyondCheapTaintedFactor,
+        ["Metadata/Items/Currency/CurrencyHellscapeRerollSocketLinks"] = BeyondCheapTaintedFactor,
+        ["Metadata/Items/Currency/CurrencyHellscapeRerollSocketNumbers"] = BeyondCheapTaintedFactor,
+        ["Metadata/Items/Currency/CurrencyHellscapeRerollRare"] = BeyondCheapTaintedFactor,
+        ["Metadata/Items/Currency/CurrencyHellscapeUpgradeToUnique"] = BeyondCheapTaintedFactor,
+        ["Metadata/Items/Currency/CurrencyHellscapeArmourQuality"] = BeyondCheapTaintedFactor,
+        ["Metadata/Items/Currency/CurrencyHellscapeWeaponQuality"] = BeyondCheapTaintedFactor,
         ["Metadata/Items/Currency/CurrencyEssenceHorror1"] = 1.0 / 7,
         ["Metadata/Items/Currency/CurrencyEssenceHysteria1"] = 1.0 / 7,
         ["Metadata/Items/Currency/CurrencyEssenceInsanity1"] = 1.0 / 7,
@@ -677,10 +696,38 @@ static class BalanceData
     internal static readonly IReadOnlyList<(uint Stat, int Bonus)> EncounterMapStats =
     [
         (Stat.MapRitualTributePlusPct, 250),
-        (Stat.MapUltimatumRewardDuplicatedChancePct, 25),
+        (Stat.MapUltimatumRewardDuplicatedChancePct, 100),
+        // December 25 (owner): Ultimatum's own rewards were mostly gear, gems and maps worth nothing; these categories
+        // are rolled four times as often. Unique items and Inscribed Ultimatums keep their weight.
+        (Stat.MapUltimatumRewardCurrencyItemsChancePlusPct, UltimatumValuableCategoryBonus),
+        (Stat.MapUltimatumRewardCatalystChancePlusPct, UltimatumValuableCategoryBonus),
+        (Stat.MapUltimatumRewardDivinationCardsChancePlusPct, UltimatumValuableCategoryBonus),
+        (Stat.MapUltimatumRewardFragmentsChancePlusPct, UltimatumValuableCategoryBonus),
+        (Stat.MapUltimatumRewardBreachChancePlusPct, UltimatumValuableCategoryBonus),
+        (Stat.MapUltimatumRewardLegionChancePlusPct, UltimatumValuableCategoryBonus),
+        (Stat.MapUltimatumRewardEssenceChancePlusPct, UltimatumValuableCategoryBonus),
+        (Stat.MapUltimatumRewardDeliriumChancePlusPct, UltimatumValuableCategoryBonus),
+        (Stat.MapUltimatumRewardFossilsChancePlusPct, UltimatumValuableCategoryBonus),
+        (Stat.MapUltimatumRewardBlightChancePlusPct, UltimatumValuableCategoryBonus),
     ];
+    /// <summary>Extra chance, in percent, of the Ultimatum reward categories that pay in currency-like stacks.</summary>
+    internal const int UltimatumValuableCategoryBonus = 300;
+    /// <summary>Stackable Ultimatum rewards (currency, catalysts, scarabs, cards) are rolled this many times larger, up to a
+    /// full stack (<see cref="LeagueEncounterRewards"/>). December 25: with every reward duplicated, bot maps that reached
+    /// round 9 paid about 2.35 Divine Orbs, 14 an hour with its ten minutes, against about 20 for the other mechanics; at
+    /// 1.5 three won trials paid about 2.45 (15 an hour).</summary>
+    internal const double UltimatumRewardStackFactor = 2.5;
     /// <summary>Blight chests drop this many times their stackable rewards (<see cref="LeagueEncounterRewards"/>).</summary>
-    internal const double BlightChestStackFactor = 8;
+    internal const double BlightChestStackFactor = 24;
+    /// <summary>Chance that a Blight gear chest (armour, weapons, trinkets, gems, maps, generic) drops the loot of one of
+    /// <see cref="BlightSwapLanes"/> instead (December 25: bot Blight maps paid almost only gear).</summary>
+    internal const double BlightGearChestSwapChance = 0.6;
+    /// <summary>The lanes a swapped gear chest rolls, by the game's own lane weights.</summary>
+    internal static readonly IReadOnlyList<(string Lane, int Weight)> BlightSwapLanes =
+    [
+        ("Currency", 14), ("Blight", 10), ("DivinationCards", 6), ("Essences", 6),
+        ("Scarabs", 5), ("Fossils", 5), ("Fragments", 5), ("Breach", 4),
+    ];
     /// <summary>With an Ambush Scarab (once per map): more of the boxes rare, with more items. The box kinds stay the game's
     /// own (owner, December 23: Arcanist's and Diviner's boxes must come from investment, the Atlas passives or the chisels,
     /// not from the scarab alone; the earlier +900% Diviner, +400% Arcanist, +300% Cartographer and rare-box weighting x25
