@@ -671,7 +671,8 @@ static class BalanceData
     internal static readonly IReadOnlyList<(uint Stat, int Bonus, bool WithContainment)> AmbushScarabStats =
     [
         (Stat.MapStrongboxesChanceToBeRarePlusPct, 100, false),
-        (Stat.MapStrongboxItemQuantityPlusPct, 250, false),
+        // December 25: with the paying box kinds below, six bot maps at +250% paid about 2.3 Divine Orbs (25 an hour).
+        (Stat.MapStrongboxItemQuantityPlusPct, 190, false),
         // December 25: five bot maps at +250% box quantity alone paid about 0.9 Divine Orbs (10 an hour against 20).
         (Stat.MapStrongboxMonstersItemQuantityPlusPct, 300, false),
         // December 25 (owner): alch-and-go boxes were almost all plain gear boxes. A light push toward the paying kinds,
