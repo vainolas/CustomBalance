@@ -7,7 +7,7 @@ using GameServer.Core.Protocol.Instance;
 /// three times any other juiced setup). A Breach monster gets <see cref="BalanceData.BreachMonsterJuicePower"/> of each
 /// factor (a square root): the difficulty quantity above <see cref="BalanceData.BreachMonsterDifficultyFloor"/>, and the
 /// map's More Currency, More Scarabs and More Divination Cards (its affixes and the chisels). An alch-and-go T16 keeps
-/// its Breach loot, and the map's own monsters keep every bonus.
+/// its Breach loot apart from <see cref="BalanceData.BreachShare"/>, and the map's own monsters keep every bonus.
 /// </summary>
 static class BreachMonsterLoot
 {
@@ -23,7 +23,7 @@ static class BreachMonsterLoot
         if (player.Instance?.Map is not { } map || map.Area.Hash16 != player.Layout.Hash) return;
         var mods = Game.MapModsOf(player) ?? map.Mods;
         double difficulty = 1 + BalanceData.DifficultyQuantityPerPoint * MapAffixDifficulty.Points(map.Mods, mods);
-        roll.Quantity *= Keep(difficulty / BalanceData.BreachMonsterDifficultyFloor);
+        roll.Quantity *= BalanceData.BreachShare * Keep(difficulty / BalanceData.BreachMonsterDifficultyFloor);
         double currency = Keep(BalanceData.MoreCurrencyFactor(mods));
         double scarabs = Keep(Factor(mods, Stat.MapScarabDropChancePlusPctFinalFromUberMod, Stat.MapUnscaledScarabDropChancePlusPctFinalFromUberMod));
         double cards = Keep(Factor(mods, Stat.MapDivinationCardDropChancePlusPct));

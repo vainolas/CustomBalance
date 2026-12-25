@@ -11,7 +11,8 @@
   "depends": [
     "Game",
     "Atlas",
-    "Breach"
+    "Breach",
+    "Blight"
   ],
   "leagues": "all",
   "nativeClient": {

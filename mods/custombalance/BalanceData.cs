@@ -96,7 +96,14 @@ static class BalanceData
         ("ScarabAbyssNew2", Stat.MapAbyssMonsterSpawnAmountPlusPct, 75),
         ("ScarabTormentNew4", Stat.Map25PctChanceForRareMonstersToBePossessedUpToXTimes, 1),
         ("ScarabDivinationCardsNew2", Stat.MapDivinationCardDropChancePlusPct, 100),
+        // December 25 (owner): Beyond paid mostly in rare Volatile Vaal Orbs. Its tainted currency comes from the faction
+        // boss, which needed luck (8% a merged portal from the sixth pack): with the Beyond Scarab it comes at the sixth.
+        ("ScarabBeyond1", Stat.MapBeyondBossSpawnChancePlusPct, BeyondScarabBossChance),
     ];
+    /// <summary>Increased Beyond boss chance with the Beyond Scarab: 8% × 12.5 = 100% at the sixth pack.</summary>
+    internal const int BeyondScarabBossChance = 1150;
+    /// <summary>Factor on the cheap tainted currencies (see <see cref="MechanicItemFactors"/>).</summary>
+    internal const double BeyondCheapTaintedFactor = 3;
     /// <summary>Combined mechanic scarabs (owner, December 21): a scarab may do several things, rarer the more it pays. The
     /// Harvest Scarab's grove always grows high tier crops (Cornucopia's old effect). The Harvest Scarab of Cornucopia
     /// is a whole Harvest in one slot: the grove, high tier crops and doubled Lifeforce. The Beyond Scarab of
@@ -241,6 +248,12 @@ static class BalanceData
     /// <summary>Power on a juiced map's loot factors for Breach monsters (<c>BreachMonsterLoot</c>, owner, December 23):
     /// 0.5, the square root, as league rewards already take the difficulty.</summary>
     internal const double BreachMonsterJuicePower = 0.5;
+    /// <summary>Breach's alch-and-go share (owner, December 24: every mechanic within 10-20% per hour, Breach brought down
+    /// to about 20 Divine Orbs an hour rather than the others up to its 30). Measured by the test bot, T16 Dunes, alch, one
+    /// scarab, no Atlas passives: a Breach Scarab of Instability map paid about 4.0 Divine Orbs, 3.4 above a map without
+    /// mechanic, in about 8 minutes of play. Breach monsters' item quantity and the map's Wombgifts both take this factor
+    /// (about 2.7 Divine Orbs a map).</summary>
+    internal const double BreachShare = 0.62;
     /// <summary>The difficulty quantity Breach monsters keep whole: a typical six-affix T16 (about 8.3 points, ×3.1), so
     /// an alch-and-go Breach map pays as before.</summary>
     internal const double BreachMonsterDifficultyFloor = 1 + DifficultyQuantityPerPoint * 8.3;
@@ -293,6 +306,17 @@ static class BalanceData
     /// and Breach dropped 22-42 Trarthan Scarabs of Surprising Alliances (174 chaos each) and 33-39 Harvest Scarabs of
     /// Doubling, more than the map's currency. A lower weight makes them rarer among scarabs; Scarab chisels, which add
     /// scarabs, still find more of them.</summary>
+    /// <summary>Divination cards dropping far more often than they should, as factors on their drop weight (0: never drops).
+    /// Treasures of the Vaal (owner, December 22): a card datamined in 3.16 and never added to the game (poewiki: drop
+    /// disabled), yet the server's drop data gives it a weight (0.0032), so it made about 3% of all cards. Luck of the Vaal
+    /// and The Devastator were never added either, and Blessing of God is drop disabled since 3.15 (owner, December 22).</summary>
+    internal static readonly IReadOnlyDictionary<string, double> CardWeightFactors = new Dictionary<string, double>(StringComparer.Ordinal)
+    {
+        ["Metadata/Items/DivinationCards/DivinationCardTreasuresOfTheVaal"] = 0,
+        ["Metadata/Items/DivinationCards/DivinationCardLuckOfTheVaal"] = 0,
+        ["Metadata/Items/DivinationCards/DivinationCardTheDevastator"] = 0,
+        ["Metadata/Items/DivinationCards/DivinationCardBlessingOfGod"] = 0,
+    };
     internal static readonly IReadOnlyDictionary<string, double> ScarabWeightFactors = new Dictionary<string, double>(StringComparer.Ordinal)
     {
         ["Metadata/Items/Scarabs/ScarabMercenaries4"] = 0.2,
@@ -331,14 +355,20 @@ static class BalanceData
     /// encounter's splinters and emblems are worth about 1 chaos (emblems 1.3-10 chaos), an Imprisoned Monster's two
     /// essences about 1.5 chaos (Wailing to Shrieking, 0.4-2 chaos each), a high tier grove's Lifeforce about 50 chaos and a
     /// Beyond Scarab's demons about 81 chaos of tainted currency (Volatile Vaal Orbs at a tenth, see
-    /// <see cref="MechanicItemFactors"/>). So Essence monsters drop 6 times the essences (12 before December 23: with the
+    /// <see cref="MechanicItemFactors"/>). So Essence monsters drop 7 times the essences (6 before December 24, 12 before December 23: with the
     /// map's difficulty and the encounter quantity on top, one monster dropped about 50 of each essence, so ten were worth
-    /// about twice a Breach Scarab), Harvest 3.5 times the Lifeforce
-    /// and Beyond demons 2.2 times the tainted currency. Legion's monsters drop 3 times the splinters
+    /// about twice a Breach Scarab), Harvest 4 times the Lifeforce (3.5 before December 24)
+    /// and Beyond demons 4 times the tainted currency (2.2 before December 24; the test bot measured Harvest and Essence
+    /// about 18 Divine Orbs an hour, Beyond 14, against the owner's 20). Legion's monsters drop 3 times the splinters
     /// and emblems (its chests and hoards drop on the ground, out of reach): about nine emblems' worth of splinters and two
     /// whole emblems a scarab. More would rain emblems (owner, December 21: not 40 emblems from worthless splinters); its
     /// many rare monsters already pay in ordinary loot.</summary>
-    internal static readonly double[] MechanicRewardFactors = [3.5, 3, 6, 2.2];
+    internal static readonly double[] MechanicRewardFactors = [4, 3, 7, 4];
+    /// <summary>Extra power, per mechanic (Harvest, Legion, Essence, Beyond), on a map's difficulty quantity above a typical
+    /// T16 (<see cref="BreachMonsterDifficultyFloor"/>), on top of <see cref="MechanicDifficultyFactor"/>. An alch-and-go
+    /// map is unchanged. December 25: juiced (T16, scarab, Risk, Wisps) four Harvest maps paid about 7.6 Divine Orbs
+    /// against 10-13 for Essence and Breach: Lifeforce took the difficulty only as its square root.</summary>
+    internal static readonly double[] MechanicJuicePowers = [0.75, 0, 0, 0];
     /// <summary>The same factors on a map that does not invest in the mechanic (no scarab, no Atlas passive for it). Owner,
     /// December 23: an essence found in a map without an Essence scarab dropped about 50 of each essence; a mechanic pays
     /// well only when invested in.</summary>
@@ -347,15 +377,28 @@ static class BalanceData
     /// pays, the rarer). A Volatile Vaal Orb (Beyond) sold for about 1,300 chaos at Allflame mid-league, six Divine Orbs:
     /// at its own weight it was most of Beyond's value (four in one test map, about 24 Divine Orbs). It stays a lucky drop.
     /// The four corrupted-only essences (Horror, Hysteria, Insanity, Delirium, about 18-23 chaos) skip the essences' own
-    /// factor of 6 (December 23: a T16.5 with Calcification, 2 Risk and Wisps, every monolith corrupted, dropped 191 Essences
+    /// factor of 7 (6 before December 24; December 23: a T16.5 with Calcification, 2 Risk and Wisps, every monolith corrupted, dropped 191 Essences
     /// of Horror and 192 of Hysteria, 37 of its 149 Divine Orbs); focus, chisels and difficulty still scale them.</summary>
     internal static readonly IReadOnlyDictionary<string, double> MechanicItemFactors = new Dictionary<string, double>(StringComparer.Ordinal)
     {
-        ["Metadata/Items/Currency/CurrencyHellscapeModValues"] = 0.1,
-        ["Metadata/Items/Currency/CurrencyEssenceHorror1"] = 1.0 / 6,
-        ["Metadata/Items/Currency/CurrencyEssenceHysteria1"] = 1.0 / 6,
-        ["Metadata/Items/Currency/CurrencyEssenceInsanity1"] = 1.0 / 6,
-        ["Metadata/Items/Currency/CurrencyEssenceDelirium1"] = 1.0 / 6,
+        // 0.055 since December 24: 0.1 at the old ×2.2 Beyond factor, kept as often with ×4 (0.1 × 2.2 / 4). Halved on
+        // December 25 (owner): it was about three quarters of Beyond's value; the Beyond Scarab's boss now pays steadily.
+        ["Metadata/Items/Currency/CurrencyHellscapeModValues"] = 0.0275,
+        // December 25: the Beyond boss drops one stack of tainted currency, mostly the cheap kinds (1-10 chaos): two bot
+        // maps with the boss paid about 0.6 Divine Orbs. Those come three times as many (six paid about 3.4 Divine Orbs, 37 an
+        // hour, two maps), the Exalted Orb and the Divine
+        // Teardrop stay as rare as they were, so Beyond pays steadily.
+        ["Metadata/Items/Currency/CurrencyHellscapeRerollSocketColours"] = BeyondCheapTaintedFactor,
+        ["Metadata/Items/Currency/CurrencyHellscapeRerollSocketLinks"] = BeyondCheapTaintedFactor,
+        ["Metadata/Items/Currency/CurrencyHellscapeRerollSocketNumbers"] = BeyondCheapTaintedFactor,
+        ["Metadata/Items/Currency/CurrencyHellscapeRerollRare"] = BeyondCheapTaintedFactor,
+        ["Metadata/Items/Currency/CurrencyHellscapeUpgradeToUnique"] = BeyondCheapTaintedFactor,
+        ["Metadata/Items/Currency/CurrencyHellscapeArmourQuality"] = BeyondCheapTaintedFactor,
+        ["Metadata/Items/Currency/CurrencyHellscapeWeaponQuality"] = BeyondCheapTaintedFactor,
+        ["Metadata/Items/Currency/CurrencyEssenceHorror1"] = 1.0 / 7,
+        ["Metadata/Items/Currency/CurrencyEssenceHysteria1"] = 1.0 / 7,
+        ["Metadata/Items/Currency/CurrencyEssenceInsanity1"] = 1.0 / 7,
+        ["Metadata/Items/Currency/CurrencyEssenceDelirium1"] = 1.0 / 7,
     };
     internal const double FocusBonusPerPoint = 0.15, FocusBonusPerPointSquared = 0.02, AtlasStatsPerFocusPoint = 4,
         MaxFocusPoints = 8, MixedChiselBonusPerMechanic = 0.5;
@@ -658,10 +701,38 @@ static class BalanceData
     internal static readonly IReadOnlyList<(uint Stat, int Bonus)> EncounterMapStats =
     [
         (Stat.MapRitualTributePlusPct, 250),
-        (Stat.MapUltimatumRewardDuplicatedChancePct, 25),
+        (Stat.MapUltimatumRewardDuplicatedChancePct, 100),
+        // December 25 (owner): Ultimatum's own rewards were mostly gear, gems and maps worth nothing; these categories
+        // are rolled four times as often. Unique items and Inscribed Ultimatums keep their weight.
+        (Stat.MapUltimatumRewardCurrencyItemsChancePlusPct, UltimatumValuableCategoryBonus),
+        (Stat.MapUltimatumRewardCatalystChancePlusPct, UltimatumValuableCategoryBonus),
+        (Stat.MapUltimatumRewardDivinationCardsChancePlusPct, UltimatumValuableCategoryBonus),
+        (Stat.MapUltimatumRewardFragmentsChancePlusPct, UltimatumValuableCategoryBonus),
+        (Stat.MapUltimatumRewardBreachChancePlusPct, UltimatumValuableCategoryBonus),
+        (Stat.MapUltimatumRewardLegionChancePlusPct, UltimatumValuableCategoryBonus),
+        (Stat.MapUltimatumRewardEssenceChancePlusPct, UltimatumValuableCategoryBonus),
+        (Stat.MapUltimatumRewardDeliriumChancePlusPct, UltimatumValuableCategoryBonus),
+        (Stat.MapUltimatumRewardFossilsChancePlusPct, UltimatumValuableCategoryBonus),
+        (Stat.MapUltimatumRewardBlightChancePlusPct, UltimatumValuableCategoryBonus),
     ];
+    /// <summary>Extra chance, in percent, of the Ultimatum reward categories that pay in currency-like stacks.</summary>
+    internal const int UltimatumValuableCategoryBonus = 300;
+    /// <summary>Stackable Ultimatum rewards (currency, catalysts, scarabs, cards) are rolled this many times larger, up to a
+    /// full stack (<see cref="LeagueEncounterRewards"/>). December 25: with every reward duplicated, bot maps that reached
+    /// round 9 paid about 2.35 Divine Orbs, 14 an hour with its ten minutes, against about 20 for the other mechanics; at
+    /// 1.5 three won trials paid about 2.45 (15 an hour).</summary>
+    internal const double UltimatumRewardStackFactor = 2.5;
     /// <summary>Blight chests drop this many times their stackable rewards (<see cref="LeagueEncounterRewards"/>).</summary>
-    internal const double BlightChestStackFactor = 8;
+    internal const double BlightChestStackFactor = 24;
+    /// <summary>Chance that a Blight gear chest (armour, weapons, trinkets, gems, maps, generic) drops the loot of one of
+    /// <see cref="BlightSwapLanes"/> instead (December 25: bot Blight maps paid almost only gear).</summary>
+    internal const double BlightGearChestSwapChance = 0.6;
+    /// <summary>The lanes a swapped gear chest rolls, by the game's own lane weights.</summary>
+    internal static readonly IReadOnlyList<(string Lane, int Weight)> BlightSwapLanes =
+    [
+        ("Currency", 14), ("Blight", 10), ("DivinationCards", 6), ("Essences", 6),
+        ("Scarabs", 5), ("Fossils", 5), ("Fragments", 5), ("Breach", 4),
+    ];
     /// <summary>With an Ambush Scarab (once per map): more of the boxes rare, with more items. The box kinds stay the game's
     /// own (owner, December 23: Arcanist's and Diviner's boxes must come from investment, the Atlas passives or the chisels,
     /// not from the scarab alone; the earlier +900% Diviner, +400% Arcanist, +300% Cartographer and rare-box weighting x25
@@ -693,9 +764,23 @@ static class BalanceData
         (Stat.MapAbyssPctChancePathSpawnsAtLeastMagicMonsters, 100),
         (Stat.MapAbyssDepthsChancePlusPct, -100),
     ];
-    /// <summary>Abyss monsters' item quantity, gear kept as it was: an Abyss's ordinary drops (about 7 chaos at T16) become
-    /// about 70. One scarab (3 Abysses) about 210 chaos, two (5) about 350 like two Breach Scarabs of Instability.</summary>
-    internal const double AbyssMonsterQuantity = 10;
+    /// <summary>Abyss monsters' item quantity, gear kept as it was. At 10 a T16 alch map with one Abyss Scarab paid about
+    /// 6.9 Divine Orbs (2 measured runs, December 24), about twice a Breach Scarab of Instability map (about 3.8) for less
+    /// time. At 4.5 three maps paid 1.1-3.1 (about 1.9, 16 an hour against the owner's 20); at 5.5 five maps paid about
+    /// 1.6 (14 an hour, 18 with small jackpots); at 6.5 eight maps paid about 1.85 (16 an hour), at 7.5 seven paid 1.91: each Abyss Scarab map has about 75 magic and
+    /// 13 rare Abyss monsters, so one more step adds only about 0.06; 9 aims at about 2.3 (20 an hour).
+    /// December 25: at 9 six maps averaged 24.6 an hour (median 21.4), 40% above Harvest's 17.5 (owner: within 10-20%);
+    /// 8 aims at about 21.</summary>
+    internal const double AbyssMonsterQuantity = 8;
+    /// <summary>Power on a juiced map's difficulty quantity above a typical T16 (<see cref="BreachMonsterDifficultyFloor"/>)
+    /// and on its More Currency, More Scarabs and More Divination Cards for Abyss monsters, as for Breach monsters
+    /// (<see cref="BreachMonsterJuicePower"/>). December 25: juiced (T16, Abyss Scarab, Risk, Wisps) four Abyss maps paid
+    /// about 18.7 Divine Orbs, Breach 13.4, Essence 10.1, Harvest 7.6 (owner: juiced at most about 1.2 times the others);
+    /// 0.4 still paid about 16.2 (two maps), so 0.2, and <see cref="AbyssWispsShare"/>.
+    internal const double AbyssMonsterJuicePower = 0.2;
+    /// <summary>Abyss monsters' item quantity on a map with a Scarab of Wisps: its wisps empower many of the hundreds of
+    /// Abyss monsters (more quantity and rarity on each), which the difficulty power does not see.</summary>
+    internal const double AbyssWispsShare = 0.85;
     /// <summary>Incursion Scarab: every room's monsters magic (Champions' 35% made certain) and 15% larger packs: about 190
     /// magic monsters a room, about 120 chaos for three rooms at area 83.</summary>
     internal static readonly IReadOnlyList<(uint Stat, int Bonus)> IncursionScarabStats =
