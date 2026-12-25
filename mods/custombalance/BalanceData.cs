@@ -707,8 +707,15 @@ static class BalanceData
     /// 6.9 Divine Orbs (2 measured runs, December 24), about twice a Breach Scarab of Instability map (about 3.8) for less
     /// time. At 4.5 three maps paid 1.1-3.1 (about 1.9, 16 an hour against the owner's 20); at 5.5 five maps paid about
     /// 1.6 (14 an hour, 18 with small jackpots); at 6.5 eight maps paid about 1.85 (16 an hour), at 7.5 seven paid 1.91: each Abyss Scarab map has about 75 magic and
-    /// 13 rare Abyss monsters, so one more step adds only about 0.06; 9 aims at about 2.3 (20 an hour).</summary>
-    internal const double AbyssMonsterQuantity = 9;
+    /// 13 rare Abyss monsters, so one more step adds only about 0.06; 9 aims at about 2.3 (20 an hour).
+    /// December 25: at 9 six maps averaged 24.6 an hour (median 21.4), 40% above Harvest's 17.5 (owner: within 10-20%);
+    /// 8 aims at about 21.</summary>
+    internal const double AbyssMonsterQuantity = 8;
+    /// <summary>Power on a juiced map's difficulty quantity above a typical T16 (<see cref="BreachMonsterDifficultyFloor"/>)
+    /// and on its More Currency, More Scarabs and More Divination Cards for Abyss monsters, as for Breach monsters
+    /// (<see cref="BreachMonsterJuicePower"/>). December 25: juiced (T16, Abyss Scarab, Risk, Wisps) four Abyss maps paid
+    /// about 18.7 Divine Orbs, Breach 13.4, Essence 10.1, Harvest 7.6 (owner: juiced at most about 1.2 times the others).</summary>
+    internal const double AbyssMonsterJuicePower = 0.4;
     /// <summary>Incursion Scarab: every room's monsters magic (Champions' 35% made certain) and 15% larger packs: about 190
     /// magic monsters a room, about 120 chaos for three rooms at area 83.</summary>
     internal static readonly IReadOnlyList<(uint Stat, int Bonus)> IncursionScarabStats =

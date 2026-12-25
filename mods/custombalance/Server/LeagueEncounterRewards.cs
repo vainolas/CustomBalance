@@ -75,7 +75,30 @@ static class LeagueEncounterRewards
         if (!variety.Contains("/LeagueAbyss", StringComparison.Ordinal) && !variety.Contains("/AbyssTwoLeague", StringComparison.Ordinal)) return;
         roll.Quantity *= BalanceData.AbyssMonsterQuantity;
         roll.Weights.Equipment /= BalanceData.AbyssMonsterQuantity;
+        // A juiced map multiplies hundreds of Abyss monsters' loot: they take its bonuses more slowly, as Breach monsters do.
+        var player = roll.Player;
+        if (player.Instance?.Map is not { } map || map.Area.Hash16 != player.Layout.Hash) return;
+        var mods = Game.MapModsOf(player) ?? map.Mods;
+        double difficulty = 1 + BalanceData.DifficultyQuantityPerPoint * MapAffixDifficulty.Points(map.Mods, mods);
+        roll.Quantity *= Keep(difficulty / BalanceData.BreachMonsterDifficultyFloor);
+        double currency = Keep(BalanceData.MoreCurrencyFactor(mods));
+        double scarabs = Keep(Math.Max(0, 100 + mods.Get(Stat.MapScarabDropChancePlusPctFinalFromUberMod)) / 100.0
+            * Math.Max(0, 100 + mods.Get(Stat.MapUnscaledScarabDropChancePlusPctFinalFromUberMod)) / 100.0);
+        double cards = Keep(Math.Max(0, 100 + mods.Get(Stat.MapDivinationCardDropChancePlusPct)) / 100.0);
+        if (currency >= 1 && scarabs >= 1 && cards >= 1) return;
+        roll.Changes.Add((drop, rng) =>
+        {
+            double keep = drop.Type.Class == "DivinationCard" ? cards
+                : drop.Type.Id.StartsWith("Metadata/Items/Scarabs/", StringComparison.Ordinal) ? scarabs
+                : OrdinaryCurrency.Contains(drop.Type.Id) ? currency : 1;
+            return keep >= 1 || rng.NextDouble() < keep ? [drop] : [];
+        });
     }
+
+    static readonly HashSet<string> OrdinaryCurrency = ItemDrops.Currency.Select(entry => entry.Id).ToHashSet(StringComparer.Ordinal);
+
+    /// <summary>The share of a factor an Abyss monster keeps, so that it gets the factor to <see cref="BalanceData.AbyssMonsterJuicePower"/>.</summary>
+    static double Keep(double factor) => factor > 1 ? Math.Pow(factor, BalanceData.AbyssMonsterJuicePower - 1) : 1;
 
     static void ImproveBlightChest(Player player, string kind, string id, List<ItemDrops.Drop> drops)
     {
