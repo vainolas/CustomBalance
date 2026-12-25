@@ -96,9 +96,9 @@ static class BalanceData
         ("ScarabAbyssNew2", Stat.MapAbyssMonsterSpawnAmountPlusPct, 75),
         ("ScarabTormentNew4", Stat.Map25PctChanceForRareMonstersToBePossessedUpToXTimes, 1),
         ("ScarabDivinationCardsNew2", Stat.MapDivinationCardDropChancePlusPct, 100),
-        // December 25: five bot maps with only the Beyond Scarab paid about 1.1 Divine Orbs without Volatile Vaal
-        // jackpots, 12 an hour against about 20 for the other mechanics. Beyond monsters drop twice the items.
-        ("ScarabBeyond1", Stat.MapBeyondMonsterItemQuantityPlusPct, 100),
+        // December 25 (owner): Beyond paid mostly in rare Volatile Vaal Orbs. Its tainted currency comes from the faction
+        // boss, which needed luck (8% a merged portal from the sixth pack): with the Beyond Scarab it comes at the sixth.
+        ("ScarabBeyond1", Stat.MapBeyondBossSpawnChancePlusPct, BeyondScarabBossChance),
     ];
     /// <summary>Combined mechanic scarabs (owner, December 21): a scarab may do several things, rarer the more it pays. The
     /// Harvest Scarab's grove always grows high tier crops (Cornucopia's old effect). The Harvest Scarab of Cornucopia
@@ -359,6 +359,8 @@ static class BalanceData
     /// and emblems (its chests and hoards drop on the ground, out of reach): about nine emblems' worth of splinters and two
     /// whole emblems a scarab. More would rain emblems (owner, December 21: not 40 emblems from worthless splinters); its
     /// many rare monsters already pay in ordinary loot.</summary>
+    /// <summary>Increased Beyond boss chance with the Beyond Scarab: 8% × 12.5 = 100% at the sixth pack.</summary>
+    internal const int BeyondScarabBossChance = 1150;
     internal static readonly double[] MechanicRewardFactors = [4, 3, 7, 4];
     /// <summary>The same factors on a map that does not invest in the mechanic (no scarab, no Atlas passive for it). Owner,
     /// December 23: an essence found in a map without an Essence scarab dropped about 50 of each essence; a mechanic pays
@@ -372,8 +374,9 @@ static class BalanceData
     /// of Horror and 192 of Hysteria, 37 of its 149 Divine Orbs); focus, chisels and difficulty still scale them.</summary>
     internal static readonly IReadOnlyDictionary<string, double> MechanicItemFactors = new Dictionary<string, double>(StringComparer.Ordinal)
     {
-        // 0.055 since December 24: 0.1 at the old ×2.2 Beyond factor, kept as often with ×4 (0.1 × 2.2 / 4).
-        ["Metadata/Items/Currency/CurrencyHellscapeModValues"] = 0.055,
+        // 0.055 since December 24: 0.1 at the old ×2.2 Beyond factor, kept as often with ×4 (0.1 × 2.2 / 4). Halved on
+        // December 25 (owner): it was about three quarters of Beyond's value; the Beyond Scarab's boss now pays steadily.
+        ["Metadata/Items/Currency/CurrencyHellscapeModValues"] = 0.0275,
         ["Metadata/Items/Currency/CurrencyEssenceHorror1"] = 1.0 / 7,
         ["Metadata/Items/Currency/CurrencyEssenceHysteria1"] = 1.0 / 7,
         ["Metadata/Items/Currency/CurrencyEssenceInsanity1"] = 1.0 / 7,
