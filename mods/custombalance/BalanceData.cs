@@ -96,6 +96,9 @@ static class BalanceData
         ("ScarabAbyssNew2", Stat.MapAbyssMonsterSpawnAmountPlusPct, 75),
         ("ScarabTormentNew4", Stat.Map25PctChanceForRareMonstersToBePossessedUpToXTimes, 1),
         ("ScarabDivinationCardsNew2", Stat.MapDivinationCardDropChancePlusPct, 100),
+        // December 25: five bot maps with only the Beyond Scarab paid about 1.1 Divine Orbs without Volatile Vaal
+        // jackpots, 12 an hour against about 20 for the other mechanics. Beyond monsters drop twice the items.
+        ("ScarabBeyond1", Stat.MapBeyondMonsterItemQuantityPlusPct, 100),
     ];
     /// <summary>Combined mechanic scarabs (owner, December 21): a scarab may do several things, rarer the more it pays. The
     /// Harvest Scarab's grove always grows high tier crops (Cornucopia's old effect). The Harvest Scarab of Cornucopia
