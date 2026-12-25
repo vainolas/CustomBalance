@@ -703,9 +703,12 @@ static class BalanceData
         (Stat.MapAbyssPctChancePathSpawnsAtLeastMagicMonsters, 100),
         (Stat.MapAbyssDepthsChancePlusPct, -100),
     ];
-    /// <summary>Abyss monsters' item quantity, gear kept as it was: an Abyss's ordinary drops (about 7 chaos at T16) become
-    /// about 70. One scarab (3 Abysses) about 210 chaos, two (5) about 350 like two Breach Scarabs of Instability.</summary>
-    internal const double AbyssMonsterQuantity = 10;
+    /// <summary>Abyss monsters' item quantity, gear kept as it was. At 10 a T16 alch map with one Abyss Scarab paid about
+    /// 6.9 Divine Orbs (2 measured runs, December 24), about twice a Breach Scarab of Instability map (about 3.8) for less
+    /// time. At 4.5 three maps paid 1.1-3.1 (about 1.9, 16 an hour against the owner's 20); at 5.5 five maps paid about
+    /// 1.6 (14 an hour, 18 with small jackpots); at 6.5 eight maps paid about 1.85 (16 an hour), at 7.5 seven paid 1.91: each Abyss Scarab map has about 75 magic and
+    /// 13 rare Abyss monsters, so one more step adds only about 0.06; 9 aims at about 2.3 (20 an hour).</summary>
+    internal const double AbyssMonsterQuantity = 9;
     /// <summary>Incursion Scarab: every room's monsters magic (Champions' 35% made certain) and 15% larger packs: about 190
     /// magic monsters a room, about 120 chaos for three rooms at area 83.</summary>
     internal static readonly IReadOnlyList<(uint Stat, int Bonus)> IncursionScarabStats =
