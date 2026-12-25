@@ -672,6 +672,8 @@ static class BalanceData
     [
         (Stat.MapStrongboxesChanceToBeRarePlusPct, 100, false),
         (Stat.MapStrongboxItemQuantityPlusPct, 250, false),
+        // December 25: five bot maps at +250% box quantity alone paid about 0.9 Divine Orbs (10 an hour against 20).
+        (Stat.MapStrongboxMonstersItemQuantityPlusPct, 300, false),
     ];
     /// <summary>Abyss Scarab, once per map: 2 more Abysses, every arm magic, 4 more rares in each Abyss's wave and no Abyssal
     /// Depths. n scarabs give the game's 2n-1 Abysses plus these 2: 3, 5, 7, 9, 11 (owner, December 22: one or two scarabs
