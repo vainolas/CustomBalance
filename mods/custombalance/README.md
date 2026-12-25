@@ -70,7 +70,7 @@ To play with Pantheon-touched as your only custom mechanic, enable **Pantheon-To
 
 ## Scarab Changes
 
-- **Breach Scarab of Instability** adds ten Unstable Breaches. A map can generate more Breaches from other sources. ClientExtender updates the English tooltip for this scarab.
+- **Breach Scarab of Instability** adds ten Unstable Breaches. A map can generate more Breaches from other sources. Breach monsters drop 38% fewer items and the map 38% fewer Wombgifts, so an alch-and-go Breach map pays about as much per hour as the other mechanics. ClientExtender updates the English tooltip for this scarab.
 - **Breach monsters take a juiced map's bonuses more slowly:** they bring hundreds of monsters, so on a chiselled 2 Risk map they multiplied far more loot than any other mechanic. Each Breach monster gets the square root of the map's More Currency, More Scarabs and More Divination Cards, and of the difficulty quantity above a typical six-affix T16. An alch-and-go Breach map pays as before, and the map's own monsters keep every bonus.
 - **Legion Scarab** adds ten Legion encounters and **Essence Scarab** ten Imprisoned Monsters, like the Breach Scarab of Instability; two of each fit in the map device (the game allows five). A small map may have room for fewer. With ClientExtender installed, their tooltips show the mod's values.
 - **Anarchy Scarab** adds extra Rogue Exiles.
