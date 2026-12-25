@@ -696,10 +696,38 @@ static class BalanceData
     internal static readonly IReadOnlyList<(uint Stat, int Bonus)> EncounterMapStats =
     [
         (Stat.MapRitualTributePlusPct, 250),
-        (Stat.MapUltimatumRewardDuplicatedChancePct, 25),
+        (Stat.MapUltimatumRewardDuplicatedChancePct, 100),
+        // December 25 (owner): Ultimatum's own rewards were mostly gear, gems and maps worth nothing; these categories
+        // are rolled four times as often. Unique items and Inscribed Ultimatums keep their weight.
+        (Stat.MapUltimatumRewardCurrencyItemsChancePlusPct, UltimatumValuableCategoryBonus),
+        (Stat.MapUltimatumRewardCatalystChancePlusPct, UltimatumValuableCategoryBonus),
+        (Stat.MapUltimatumRewardDivinationCardsChancePlusPct, UltimatumValuableCategoryBonus),
+        (Stat.MapUltimatumRewardFragmentsChancePlusPct, UltimatumValuableCategoryBonus),
+        (Stat.MapUltimatumRewardBreachChancePlusPct, UltimatumValuableCategoryBonus),
+        (Stat.MapUltimatumRewardLegionChancePlusPct, UltimatumValuableCategoryBonus),
+        (Stat.MapUltimatumRewardEssenceChancePlusPct, UltimatumValuableCategoryBonus),
+        (Stat.MapUltimatumRewardDeliriumChancePlusPct, UltimatumValuableCategoryBonus),
+        (Stat.MapUltimatumRewardFossilsChancePlusPct, UltimatumValuableCategoryBonus),
+        (Stat.MapUltimatumRewardBlightChancePlusPct, UltimatumValuableCategoryBonus),
     ];
+    /// <summary>Extra chance, in percent, of the Ultimatum reward categories that pay in currency-like stacks.</summary>
+    internal const int UltimatumValuableCategoryBonus = 300;
+    /// <summary>Stackable Ultimatum rewards (currency, catalysts, scarabs, cards) are rolled this many times larger, up to a
+    /// full stack (<see cref="LeagueEncounterRewards"/>). December 25: with every reward duplicated, bot maps that reached
+    /// round 9 paid about 2.35 Divine Orbs, 14 an hour with its ten minutes, against about 20 for the other mechanics; at
+    /// 1.5 three won trials paid about 2.45 (15 an hour).</summary>
+    internal const double UltimatumRewardStackFactor = 2.5;
     /// <summary>Blight chests drop this many times their stackable rewards (<see cref="LeagueEncounterRewards"/>).</summary>
-    internal const double BlightChestStackFactor = 8;
+    internal const double BlightChestStackFactor = 24;
+    /// <summary>Chance that a Blight gear chest (armour, weapons, trinkets, gems, maps, generic) drops the loot of one of
+    /// <see cref="BlightSwapLanes"/> instead (December 25: bot Blight maps paid almost only gear).</summary>
+    internal const double BlightGearChestSwapChance = 0.6;
+    /// <summary>The lanes a swapped gear chest rolls, by the game's own lane weights.</summary>
+    internal static readonly IReadOnlyList<(string Lane, int Weight)> BlightSwapLanes =
+    [
+        ("Currency", 14), ("Blight", 10), ("DivinationCards", 6), ("Essences", 6),
+        ("Scarabs", 5), ("Fossils", 5), ("Fragments", 5), ("Breach", 4),
+    ];
     /// <summary>With an Ambush Scarab (once per map): more of the boxes rare, with more items. The box kinds stay the game's
     /// own (owner, December 23: Arcanist's and Diviner's boxes must come from investment, the Atlas passives or the chisels,
     /// not from the scarab alone; the earlier +900% Diviner, +400% Arcanist, +300% Cartographer and rare-box weighting x25
@@ -722,9 +750,12 @@ static class BalanceData
         (Stat.MapAbyssPctChancePathSpawnsAtLeastMagicMonsters, 100),
         (Stat.MapAbyssDepthsChancePlusPct, -100),
     ];
-    /// <summary>Abyss monsters' item quantity, gear kept as it was: an Abyss's ordinary drops (about 7 chaos at T16) become
-    /// about 70. One scarab (3 Abysses) about 210 chaos, two (5) about 350 like two Breach Scarabs of Instability.</summary>
-    internal const double AbyssMonsterQuantity = 10;
+    /// <summary>Abyss monsters' item quantity, gear kept as it was. At 10 a T16 alch map with one Abyss Scarab paid about
+    /// 6.9 Divine Orbs (2 measured runs, December 24), about twice a Breach Scarab of Instability map (about 3.8) for less
+    /// time. At 4.5 three maps paid 1.1-3.1 (about 1.9, 16 an hour against the owner's 20); at 5.5 five maps paid about
+    /// 1.6 (14 an hour, 18 with small jackpots); at 6.5 eight maps paid about 1.85 (16 an hour), at 7.5 seven paid 1.91: each Abyss Scarab map has about 75 magic and
+    /// 13 rare Abyss monsters, so one more step adds only about 0.06; 9 aims at about 2.3 (20 an hour).</summary>
+    internal const double AbyssMonsterQuantity = 9;
     /// <summary>Incursion Scarab: every room's monsters magic (Champions' 35% made certain) and 15% larger packs: about 190
     /// magic monsters a room, about 120 chaos for three rooms at area 83.</summary>
     internal static readonly IReadOnlyList<(uint Stat, int Bonus)> IncursionScarabStats =
