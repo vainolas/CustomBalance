@@ -153,7 +153,9 @@ static class LeagueEncounterRewards
             drops[i] = drop;
             if (!drop.Type.Stackable || drop.Type.MaxStack <= 1 || drop.Item.Corrupted || drop.Item.Mirrored || drop.Type.Quest is not null)
                 continue;
-            double scaled = Math.Max(1, (int)drop.Item.StackSize) * BalanceData.BlightChestStackFactor;
+            double scaled = Math.Max(1, (int)drop.Item.StackSize)
+                * (drop.Type.Id.StartsWith("Metadata/Items/Scarabs/", StringComparison.Ordinal)
+                    ? BalanceData.BlightScarabStackFactor : BalanceData.BlightChestStackFactor);
             long total = (long)Math.Floor(scaled) + (rng.NextDouble() < scaled - Math.Floor(scaled) ? 1 : 0);
             // The first stack keeps its place; the rest drop beside it in full stacks.
             int step = drop.Type.MaxStack;
