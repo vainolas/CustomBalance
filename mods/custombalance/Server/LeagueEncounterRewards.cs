@@ -9,7 +9,8 @@ using GameServer.Core.Protocol.Instance;
 /// above the others). Estimates from the installed server's code at area level 83 (December 21):
 /// <list type="bullet">
 /// <item>Ritual: about 2,700 tribute an encounter buys about 80 chaos of favours; +250% tribute buys about 165.</item>
-/// <item>Ultimatum: about 150 chaos over ten rounds; a 25% chance to duplicate each banked reward gives about 185.</item>
+/// <item>Ultimatum: about 150 chaos over ten rounds; every banked reward is duplicated (25% before December 24, when the
+/// test bot measured about 14 Divine Orbs an hour against the owner's 20).</item>
 /// <item>Blight: about 28 chaos of chest loot, plus Mirror Shards: Harbinger lanes picked their three shards uniformly
 /// among eleven, so a Mirror Shard (about 3,250 chaos) came from one Blight Scarab in eleven. Shards now follow the
 /// Harbinger shard weights (Mirror 0.15 of about 1,050), and the chests' stackable rewards (oils, currency, scarabs,
@@ -30,6 +31,7 @@ static class LeagueEncounterRewards
     {
         GameEvents.MapOpening.Add(mod.Manifest.Id, AddEncounterStats);
         GameEvents.ChestDrops.Add(mod.Manifest.Id, ImproveBlightChest);
+        GameEvents.ChestDrops.Add(mod.Manifest.Id, ImproveUltimatumReward);
         GameEvents.Drops.Add(mod.Manifest.Id, ImproveAbyssMonsters);
     }
 
@@ -75,6 +77,22 @@ static class LeagueEncounterRewards
         if (!variety.Contains("/LeagueAbyss", StringComparison.Ordinal) && !variety.Contains("/AbyssTwoLeague", StringComparison.Ordinal)) return;
         roll.Quantity *= BalanceData.AbyssMonsterQuantity;
         roll.Weights.Equipment /= BalanceData.AbyssMonsterQuantity;
+    }
+
+    /// <summary>An Ultimatum reward is one item in its slot, so a larger stack replaces extra drops; a full stack stays full.</summary>
+    static void ImproveUltimatumReward(Player player, string kind, string id, List<ItemDrops.Drop> drops)
+    {
+        if (kind != "ultimatum reward") return;
+        var rng = Random.Shared;
+        for (int i = 0; i < drops.Count; i++)
+        {
+            var drop = drops[i];
+            if (!drop.Type.Stackable || drop.Type.MaxStack <= 1 || drop.Item.Corrupted || drop.Item.Mirrored || drop.Type.Quest is not null)
+                continue;
+            double scaled = Math.Max(1, (int)drop.Item.StackSize) * BalanceData.UltimatumRewardStackFactor;
+            long total = (long)Math.Floor(scaled) + (rng.NextDouble() < scaled - Math.Floor(scaled) ? 1 : 0);
+            drops[i] = drop with { Item = drop.Item with { StackSize = (ushort)Math.Min(total, drop.Type.MaxStack) } };
+        }
     }
 
     static void ImproveBlightChest(Player player, string kind, string id, List<ItemDrops.Drop> drops)

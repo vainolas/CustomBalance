@@ -677,8 +677,27 @@ static class BalanceData
     internal static readonly IReadOnlyList<(uint Stat, int Bonus)> EncounterMapStats =
     [
         (Stat.MapRitualTributePlusPct, 250),
-        (Stat.MapUltimatumRewardDuplicatedChancePct, 25),
+        (Stat.MapUltimatumRewardDuplicatedChancePct, 100),
+        // December 25 (owner): Ultimatum's own rewards were mostly gear, gems and maps worth nothing; these categories
+        // are rolled four times as often. Unique items and Inscribed Ultimatums keep their weight.
+        (Stat.MapUltimatumRewardCurrencyItemsChancePlusPct, UltimatumValuableCategoryBonus),
+        (Stat.MapUltimatumRewardCatalystChancePlusPct, UltimatumValuableCategoryBonus),
+        (Stat.MapUltimatumRewardDivinationCardsChancePlusPct, UltimatumValuableCategoryBonus),
+        (Stat.MapUltimatumRewardFragmentsChancePlusPct, UltimatumValuableCategoryBonus),
+        (Stat.MapUltimatumRewardBreachChancePlusPct, UltimatumValuableCategoryBonus),
+        (Stat.MapUltimatumRewardLegionChancePlusPct, UltimatumValuableCategoryBonus),
+        (Stat.MapUltimatumRewardEssenceChancePlusPct, UltimatumValuableCategoryBonus),
+        (Stat.MapUltimatumRewardDeliriumChancePlusPct, UltimatumValuableCategoryBonus),
+        (Stat.MapUltimatumRewardFossilsChancePlusPct, UltimatumValuableCategoryBonus),
+        (Stat.MapUltimatumRewardBlightChancePlusPct, UltimatumValuableCategoryBonus),
     ];
+    /// <summary>Extra chance, in percent, of the Ultimatum reward categories that pay in currency-like stacks.</summary>
+    internal const int UltimatumValuableCategoryBonus = 300;
+    /// <summary>Stackable Ultimatum rewards (currency, catalysts, scarabs, cards) are rolled this many times larger, up to a
+    /// full stack (<see cref="LeagueEncounterRewards"/>). December 25: with every reward duplicated, bot maps that reached
+    /// round 9 paid about 2.35 Divine Orbs, 14 an hour with its ten minutes, against about 20 for the other mechanics; at
+    /// 1.5 three won trials paid about 2.45 (15 an hour).</summary>
+    internal const double UltimatumRewardStackFactor = 2.5;
     /// <summary>Blight chests drop this many times their stackable rewards (<see cref="LeagueEncounterRewards"/>).</summary>
     internal const double BlightChestStackFactor = 8;
     /// <summary>With an Ambush Scarab (once per map): more of the boxes rare, with more items. The box kinds stay the game's
