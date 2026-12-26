@@ -69,16 +69,21 @@ static class LeagueEncounterRewards
         request.Opening = opening with { Mods = opening.Mods.WithFragmentStats(stats) };
     }
 
-    /// <summary>Abyss monsters drop <see cref="BalanceData.AbyssMonsterQuantity"/> times the items, with the same amount of gear:
-    /// the extra draws go to currency, cards, scarabs and the rest.</summary>
+    /// <summary>Abyss monsters drop <see cref="BalanceData.AbyssMonsterQuantity"/> times the items and Delirium's own
+    /// monsters <see cref="BalanceData.DeliriumMonsterQuantity"/> times, with the same amount of gear: the extra draws go to
+    /// currency, cards, scarabs and the rest.</summary>
     static void ImproveAbyssMonsters(DropRoll roll)
     {
         if (roll.Player.Instance?.Map is null) return;
         string variety = roll.Monster.VarietyId;
-        if (!variety.Contains("/LeagueAbyss", StringComparison.Ordinal) && !variety.Contains("/AbyssTwoLeague", StringComparison.Ordinal)) return;
-        roll.Quantity *= BalanceData.AbyssMonsterQuantity;
-        roll.Weights.Equipment /= BalanceData.AbyssMonsterQuantity;
-        // A juiced map multiplies hundreds of Abyss monsters' loot: they take its bonuses more slowly, as Breach monsters do.
+        double quantity = variety.Contains("/LeagueAbyss", StringComparison.Ordinal) || variety.Contains("/AbyssTwoLeague", StringComparison.Ordinal)
+            ? BalanceData.AbyssMonsterQuantity
+            : variety.Contains("/LeagueAffliction/", StringComparison.Ordinal) ? BalanceData.DeliriumMonsterQuantity : 0;
+        if (quantity <= 0) return;
+        roll.Quantity *= quantity;
+        roll.Weights.Equipment /= quantity;
+        // A juiced map multiplies hundreds of Abyss or Delirium monsters' loot: they take its bonuses more slowly, as Breach
+        // monsters do.
         var player = roll.Player;
         if (player.Instance?.Map is not { } map || map.Area.Hash16 != player.Layout.Hash) return;
         var mods = Game.MapModsOf(player) ?? map.Mods;
