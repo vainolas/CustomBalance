@@ -368,10 +368,10 @@ static class BalanceData
     /// T16 (<see cref="BreachMonsterDifficultyFloor"/>), on top of <see cref="MechanicDifficultyFactor"/>. An alch-and-go
     /// map is unchanged. December 25: juiced (T16, scarab, Risk, Wisps) four Harvest maps paid about 7.6 Divine Orbs
     /// against 10-13 for Essence and Breach: Lifeforce took the difficulty only as its square root. December 26: six
-    /// juiced Beyond maps paid about 6.7 Divine Orbs (73 an hour) against 92-102 an hour for the other mechanics; at 0.75
-    /// the boss's tainted stacks tripled (2 Risk + Wisps is about 4 times a typical T16) and one map paid 21 Tainted
-    /// Divine Teardrops.</summary>
-    internal static readonly double[] MechanicJuicePowers = [0.75, 0, 0, 0.3];
+    /// juiced Beyond maps paid about 6.7 Divine Orbs (73 an hour) against 92-102 an hour for the other mechanics. 2 Risk +
+    /// Wisps is about 4 times a typical T16: at 0.75 the boss's tainted stacks tripled (one map paid 21 Tainted Divine
+    /// Teardrops), at 0.3 six maps paid 7.1; at 0.5 six maps paid 8.6 (94 an hour).</summary>
+    internal static readonly double[] MechanicJuicePowers = [0.75, 0, 0, 0.5];
     /// <summary>The same factors on a map that does not invest in the mechanic (no scarab, no Atlas passive for it). Owner,
     /// December 23: an essence found in a map without an Essence scarab dropped about 50 of each essence; a mechanic pays
     /// well only when invested in.</summary>
