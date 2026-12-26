@@ -362,8 +362,11 @@ static class BalanceData
     /// about 18 Divine Orbs an hour, Beyond 14, against the owner's 20). Legion's monsters drop 3 times the splinters
     /// and emblems (its chests and hoards drop on the ground, out of reach): about nine emblems' worth of splinters and two
     /// whole emblems a scarab. More would rain emblems (owner, December 21: not 40 emblems from worthless splinters); its
-    /// many rare monsters already pay in ordinary loot.</summary>
-    internal static readonly double[] MechanicRewardFactors = [4, 3, 7, 4];
+    /// many rare monsters already pay in ordinary loot. December 26: the test bot had often missed the Beyond boss
+    /// (it killed only near itself while the demons came out of far portals); once it went to each pack portal the boss
+    /// came in 9 maps of 11 and Beyond paid about 24 Divine Orbs an hour against about 18.5 for the others, so its factor
+    /// went from 4 to 3.</summary>
+    internal static readonly double[] MechanicRewardFactors = [4, 3, 7, 3];
     /// <summary>Extra power, per mechanic (Harvest, Legion, Essence, Beyond), on a map's difficulty quantity above a typical
     /// T16 (<see cref="BreachMonsterDifficultyFloor"/>), on top of <see cref="MechanicDifficultyFactor"/>. An alch-and-go
     /// map is unchanged. December 25: juiced (T16, scarab, Risk, Wisps) four Harvest maps paid about 7.6 Divine Orbs
