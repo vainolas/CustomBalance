@@ -782,6 +782,11 @@ static class BalanceData
     /// December 25: at 9 six maps averaged 24.6 an hour (median 21.4), 40% above Harvest's 17.5 (owner: within 10-20%);
     /// 8 aims at about 21.</summary>
     internal const double AbyssMonsterQuantity = 8;
+    /// <summary>Item quantity on the Delirium mirror's own monsters (the LeagueAffliction ones), with the same amount of gear,
+    /// and the Abyss monsters' juice rules. The mirror's reward items do not go through a mod hook on this server.
+    /// December 26: four bot Delirium maps (alch and go) paid about 1.0 Divine Orb each, about 10 an hour against about 18.5
+    /// for the other mechanics, the value spread thin over scarabs, cards and splinters; 4 aims at about 1.85.</summary>
+    internal const double DeliriumMonsterQuantity = 4;
     /// <summary>Power on a juiced map's difficulty quantity above a typical T16 (<see cref="BreachMonsterDifficultyFloor"/>)
     /// and on its More Currency, More Scarabs and More Divination Cards for Abyss monsters, as for Breach monsters
     /// (<see cref="BreachMonsterJuicePower"/>). December 25: juiced (T16, Abyss Scarab, Risk, Wisps) four Abyss maps paid
