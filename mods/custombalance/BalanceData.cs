@@ -753,7 +753,8 @@ static class BalanceData
     [
         (Stat.MapStrongboxesChanceToBeRarePlusPct, 100, false),
         // December 25: with the paying box kinds below, six bot maps at +250% paid about 2.3 Divine Orbs (25 an hour).
-        (Stat.MapStrongboxItemQuantityPlusPct, 190, false),
+        // December 26: at +190% seven maps paid about 1.35 Divine Orbs (14.7 an hour against about 18.5).
+        (Stat.MapStrongboxItemQuantityPlusPct, 210, false),
         // December 25: five bot maps at +250% box quantity alone paid about 0.9 Divine Orbs (10 an hour against 20).
         (Stat.MapStrongboxMonstersItemQuantityPlusPct, 300, false),
         // December 25 (owner): alch-and-go boxes were almost all plain gear boxes. A light push toward the paying kinds,
