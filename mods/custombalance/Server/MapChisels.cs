@@ -282,9 +282,10 @@ static class AvariceScaling
         int steps = AffixSteps(count);
         var mods = opening.Mods;
         var contributions = new Dictionary<uint, int>();
-        // The map's own affixes decide how much of the chisel reward it earns (owner, December 20): the same chisels on
-        // easy affixes pay much less than on deadly ones.
-        double share = DifficultyShare(mods.ExplicitMods, steps);
+        // The map's affixes decide how much of the chisel reward it earns (owner, December 20): the same chisels on
+        // easy affixes pay much less than on deadly ones. Risk's affixes and Wisps count too (owner, December 27): an
+        // easy T16.5 must not pay its chisels back; the player adds Risk or Wisps first.
+        double share = DifficultyShare(OpeningAffixes(context, mods), steps);
         AddReward(Stat.MapCurrencyDropChancePlusPctFinalFromUberMod, Reward(currency, count, share, BalanceData.QuantityChiselScale));
         AddReward(Stat.MapItemDropRarityPlusPct, Reward(rarity, count, share));
         AddReward(Stat.MapScarabDropChancePlusPctFinalFromUberMod, Reward(scarabs, count, share, BalanceData.ScarabChiselScale));
@@ -435,6 +436,39 @@ static class AvariceScaling
 
     static int Reward(BigInteger chisels, BigInteger total, double share, double scale = 1) =>
         (int)Math.Round(Math.Min(BalanceData.MaxRewardBonus, BalanceData.ChiselBonus(chisels, total) * scale) * share);
+
+    /// <summary>The affixes that decide the chisel share at opening: the key's own, each affix the Risk scarabs rolled (at
+    /// the middle of its range: the scarab stores only which affix it rolled), and for each Wisps scarab
+    /// <see cref="BalanceData.WispsChiselShareAffixes"/> of the reference map's affixes.</summary>
+    static List<IReadOnlyDictionary<uint, int>> OpeningAffixes(MapOpening context, MapMods mods)
+    {
+        var affixes = new List<IReadOnlyDictionary<uint, int>>(mods.ExplicitMods);
+        foreach (string flag in mods.ContentFlags)
+        {
+            if (!flag.StartsWith(BalanceData.RiskAffixPrefix, StringComparison.Ordinal)
+                || !ushort.TryParse(flag.AsSpan(BalanceData.RiskAffixPrefix.Length), NumberStyles.None,
+                    CultureInfo.InvariantCulture, out ushort hash)
+                || Program.Items.Mods.ByHash(hash) is not { } mod)
+                continue;
+            var stats = new Dictionary<uint, int>();
+            for (int i = 0; i < mod.Stats.Count; i++)
+            {
+                var range = mod.RangeAt(i);
+                stats[mod.Stats[i].Id] = stats.GetValueOrDefault(mod.Stats[i].Id) + (range.Min + range.Max) / 2;
+            }
+            affixes.Add(stats);
+        }
+        var slots = context.ConsumeSlots is { } consumed
+            ? consumed.Where(index => (uint)index < (uint)context.Slots.Count).Select(index => context.Slots[index])
+            : context.Slots;
+        int wisps = slots.Count(slot => slot.BaseId == BalanceData.WispsScarabId);
+        for (int i = 0; i < wisps * BalanceData.WispsChiselShareAffixes; i++)
+        {
+            var reference = BalanceData.ReferenceMapAffixes[i % BalanceData.ReferenceMapAffixes.Length];
+            affixes.Add(reference.ToDictionary(entry => entry.Stat, entry => entry.Value));
+        }
+        return affixes;
+    }
 
     /// <summary>The map item's explicit affixes as (stat, stock value) lists, for the tooltip.</summary>
     static List<IReadOnlyDictionary<uint, int>> ItemAffixes(Item item)

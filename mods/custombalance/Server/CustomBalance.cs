@@ -12,8 +12,9 @@ public sealed class CustomBalance : IMod
             AnarchyScarab.Register(mod);
             CombinedScarabs.Register(mod);
         }
-        if (settings.MapChisels) AvariceScaling.Register(mod);
         if (settings.Scarabs) RiskScarab.Register(mod, settings.MapChisels);
+        // After the Risk scarabs: their affixes count toward the chisel reward's difficulty share.
+        if (settings.MapChisels) AvariceScaling.Register(mod);
         // After the Risk scarabs, whose modifiers count toward the map's difficulty.
         if (settings.AffixLoot) WombgiftDifficulty.Register(mod);
 
