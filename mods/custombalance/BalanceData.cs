@@ -794,6 +794,12 @@ static class BalanceData
     /// an hour; no scarab 4.9 against 5.3 at T16); owner: lower tiers must pay less than T16. With a 0.3 floor, three bot
     /// passes per tier paid about 0.35 of T16 at T5 and 0.6 at T10, below the nominal 0.49 and 0.72, so the floor is 0.4.
     /// Searing Exarch altars on a T9 Jungle Valley (about 10.5 an hour) stay above alch and go on a T16 (5.3).</summary>
+    /// <summary>More monster item quantity on a 100% delirious map, scaled by the map's delirious percentage
+    /// (<see cref="DeliriousMaps"/>, temporary). It pays back the time the fog difficulty costs: assumed +50% map time at
+    /// 100% (monsters take 80-96% less damage). Without the difficulty 5 Delirium Orbs paid about +22% on a juiced map,
+    /// so +35% keeps an orb map near ×1.1 the plain juiced map per hour.</summary>
+    internal const int DeliriousMapQuantityBonusPct = 35;
+
     internal const double TierRewardFloor = 0.4;
     internal static double TierRewardFactor(int tier) =>
         tier <= 0 || tier >= 16 ? 1 : TierRewardFloor + (1 - TierRewardFloor) * (tier - 1) / 15.0;

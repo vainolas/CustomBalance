@@ -45,6 +45,8 @@ public sealed class CustomBalance : IMod
         if (settings.AllflameEconomy) AllflameEconomy.Register(mod);
         // Last of the map-opening changes: it steers the box weights every other change set.
         if (settings.Scarabs && settings.MapChisels) ChiselStrongboxes.Register(mod);
+        // Temporary: fog difficulty and its pay on delirious maps, until LocalExile does it.
+        DeliriousMaps.Register(mod);
         // Last of the loot changes: lower tiers keep a share of everything the others made.
         TierRewards.Register(mod);
 
