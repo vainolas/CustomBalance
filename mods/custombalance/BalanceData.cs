@@ -183,6 +183,9 @@ static class BalanceData
 
     /// <summary>Least and most share of the chisel reward a map's affixes give (<c>ChiselDifficulty</c>).</summary>
     internal const double MinChiselDifficultyShare = 0.1, MaxChiselDifficultyShare = 2;
+    /// <summary>How many of the reference map's affixes a Wisps scarab counts as in the chisel share: as many as one Risk
+    /// scarab rolls (owner, December 27: Risk + Wisps is a step like two Risk).</summary>
+    internal const int WispsChiselShareAffixes = RiskModifiersPerScarab;
     /// <summary>Power on the map's danger against the reference (owner, December 20): squared, so hard affixes earn much
     /// more than dodged ones at the same affix count, and T16.5 affixes more still, up to ×2 (owner, December 20).</summary>
     internal const double ChiselDifficultyPower = 2;
