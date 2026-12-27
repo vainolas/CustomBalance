@@ -50,7 +50,7 @@ static class MechanicLoot
         {
             var (item, count) = roll.Stacks[i];
             if (ScalableId(item) is not { } id || Factor(id) is not (var factor and not 1)) continue;
-            if (Scaled(count, factor, rng) is var scaled and > 0) roll.Stacks[i] = (item, scaled);
+            if (Capped(id, Scaled(count, factor, rng)) is var scaled and > 0) roll.Stacks[i] = (item, scaled);
             else roll.Stacks.RemoveAt(i);
         }
         // A single stackable reward (an essence, a scarab, a Stacked Deck) becomes a stack of the scaled count; other
@@ -60,7 +60,7 @@ static class MechanicLoot
             string item = roll.Items[i];
             if (ScalableId(item) is not { } id || Factor(id) is not (var factor and not 1)) continue;
             roll.Items.RemoveAt(i);
-            if (Scaled(1, factor, rng) is var scaled and > 0) roll.Stacks.Add((id, scaled));
+            if (Capped(id, Scaled(1, factor, rng)) is var scaled and > 0) roll.Stacks.Add((id, scaled));
         }
     }
 
@@ -77,6 +77,9 @@ static class MechanicLoot
                 return factor;
         return 1.0;
     });
+
+    static int Capped(string id, int count) =>
+        BalanceData.MechanicStackCaps.TryGetValue(id, out int cap) ? Math.Min(count, cap) : count;
 
     static string? ScalableId(string item) => Scalable.GetOrAdd(item, static key =>
         Program.Items.Find(key) is { } type && Stackable(type) && !OrdinaryCurrency.Contains(type.Id) ? type.Id : null);

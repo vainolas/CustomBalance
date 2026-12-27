@@ -434,6 +434,14 @@ static class BalanceData
         ["Metadata/Items/Currency/CurrencyEssenceInsanity1"] = 1.0 / 7,
         ["Metadata/Items/Currency/CurrencyEssenceDelirium1"] = 1.0 / 7,
     };
+    /// <summary>Most of one dropped stack of a jackpot mechanic reward, after every factor (owner, December 27): the Beyond
+    /// boss's Tainted Divine Teardrop (about 936 chaos) and Tainted Exalted Orb (about 175 chaos) have no item factor, so
+    /// the map's difficulty, focus and chisels multiplied their stack and a juiced map's boss dropped 10 to 20 of them.</summary>
+    internal static readonly IReadOnlyDictionary<string, int> MechanicStackCaps = new Dictionary<string, int>(StringComparer.Ordinal)
+    {
+        ["Metadata/Items/Currency/CurrencyHellscapeUpgradeModTier"] = 3,
+        ["Metadata/Items/Currency/CurrencyHellscapeAddModToRare"] = 5,
+    };
     internal const double FocusBonusPerPoint = 0.15, FocusBonusPerPointSquared = 0.02, AtlasStatsPerFocusPoint = 4,
         MaxFocusPoints = 8, MixedChiselBonusPerMechanic = 0.5;
     /// <summary>Area divination cards' weight in a map's card pick (owner, December 21). The server keeps only about a
