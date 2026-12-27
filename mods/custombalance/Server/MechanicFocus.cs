@@ -29,6 +29,14 @@ static class MechanicFocus
     internal const string ChiselBonusFlag = "custombalance:mechanic-chisel-bonus:";
 
     static readonly ConditionalWeakTable<MapMods, double[]> Multipliers = new();
+    static readonly ConditionalWeakTable<MapMods, double[]> AtlasPoints = new();
+
+    /// <summary>Each mechanic's focus points from the player's Atlas alone on this map (after <see cref="MultipliersOf"/>).</summary>
+    internal static double[] AtlasPointsOf(Player player, MapMods mods)
+    {
+        MultipliersOf(player, mods);
+        return AtlasPoints.TryGetValue(mods, out var points) ? points : new double[Mechanics.Length];
+    }
 
     internal static void Register(IModContext mod) => GameEvents.MapOpening.Add(mod.Manifest.Id, RecordScarabs);
 
@@ -68,7 +76,9 @@ static class MechanicFocus
             else if (flag.StartsWith(ChiselBonusFlag, StringComparison.Ordinal)
                 && double.TryParse(flag[ChiselBonusFlag.Length..], NumberStyles.Float, CultureInfo.InvariantCulture, out double bonus))
                 chiselBonus = bonus;
+        var beforeAtlas = (double[])points.Clone();
         AddAtlasPoints(player, points);
+        AtlasPoints.AddOrUpdate(current, [.. points.Select((p, i) => p - beforeAtlas[i])]);
         var chiselShares = ChiselShares(points, chiselBonus);
         var multipliers = new double[Mechanics.Length];
         for (int i = 0; i < Mechanics.Length; i++)

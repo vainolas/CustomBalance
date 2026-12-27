@@ -195,8 +195,16 @@ static class OtherScarabEffects
         // Two additional wisp rolls per scarab alongside the current native roll.
         Add(Stat.MapMonstersCanBeEmpoweredByXWildwoodWisps, BalanceData.ExtraWildwoodWisps * Count("ScarabMisc8"));
 
-        if (additions.Count == 0) return;
-        request.Opening = opening with { Mods = opening.Mods.WithFragmentStats(additions) };
+        // Each Legion scarab past the first Legion Scarab lowers Legion's own rewards (MechanicLoot reads the flag).
+        double legion = 1;
+        foreach (var (scarab, factor) in BalanceData.LegionScarabFactors)
+            legion *= Math.Pow(factor, scarab == "ScarabLegionNew1" ? Math.Max(0, Count(scarab) - 1) : Count(scarab));
+        string[] flags = legion < 1
+            ? [BalanceData.LegionSetupFactorFlag + legion.ToString("R", System.Globalization.CultureInfo.InvariantCulture)]
+            : [];
+
+        if (additions.Count == 0 && flags.Length == 0) return;
+        request.Opening = opening with { Mods = opening.Mods.WithFragmentStats(additions).WithContentFlags(flags) };
     }
 
     internal static void ApplyDrops(DropRoll roll, MapMods mods, SpawnedMonster? monster)

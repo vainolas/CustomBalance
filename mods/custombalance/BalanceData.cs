@@ -117,6 +117,28 @@ static class BalanceData
         ("ScarabHarvest3", Stat.MapHarvestDoubleLifeforceDropped, 1),
         ("ScarabBeyond4", Stat.MapBeyondRules, 1),
     ];
+    /// <summary>Factors on Legion's own rewards (splinters, emblems) per Legion scarab on the map, multiplied together
+    /// (December 27, test bot, Legion factor 0.45): one Legion Scarab paid about 4.4 Divine Orbs a map; a second one (twenty
+    /// monoliths) 14.8, with Officers 8.3, with Eternal Conflict (every member breaks out again, each time with more
+    /// rewards) 14.3, with Treasures 6.3. A second scarab slot pays about 2.5 Divine Orbs a map in the other mechanics, so
+    /// the second Legion Scarab keeps half, Officers 0.8 and Eternal Conflict 0.1 (at 0.4 it paid 9.0 and at 0.2 still 8.7: its extra
+    /// breakouts add about 5 Divine Orbs of ordinary loot that no factor touches). Checked: second Legion Scarab 10.2, Officers 7.6. The first Legion Scarab counts 1.</summary>
+    internal static readonly IReadOnlyList<(string Scarab, double Factor)> LegionScarabFactors =
+    [
+        ("ScarabLegionNew1", 0.5),
+        ("ScarabLegionNew2", 0.8),
+        ("ScarabLegionNew5", 0.1),
+    ];
+    /// <summary>Factor per Atlas focus point (<see cref="MechanicFocus"/>, at most <see cref="MaxFocusPoints"/>) on a
+    /// mechanic's own rewards, in <see cref="MechanicFocus.Mechanics"/> order (Harvest, Legion, Essence, Beyond). December
+    /// 27, test bot: the Legion Atlas cluster (61 points, 13 focus points) made a Legion map pay 23.7 Divine Orbs, about five
+    /// times alch and go, against 1.4-2.6 times for the other clusters (its passives add splinters, members and generals
+    /// on top of the focus every cluster gets). The full cluster counts about 2.7 focus points (distinct Legion stats / 4),
+    /// so 0.43 per point is about 0.1 there (0.853 still paid 17.5 Divine Orbs a map, 0.62 13.5: about 9.6 of the cluster's
+    /// value is ordinary loot from its extra members that no factor touches). Checked at 0.43: 11.8 (×2.7).</summary>
+    internal static readonly double[] MechanicAtlasDamping = [1, 0.43, 1, 1];
+    internal const string LegionSetupFactorFlag = "custombalance:legion-setup-factor:";
+
     internal const int LegionEmblemChanceBonus = 30;
     internal const int LegionSplinterDuplicationBonus = 20;
 
@@ -365,8 +387,11 @@ static class BalanceData
     /// many rare monsters already pay in ordinary loot. December 26: the test bot had often missed the Beyond boss
     /// (it killed only near itself while the demons came out of far portals); once it went to each pack portal the boss
     /// came in 9 maps of 11 and Beyond paid about 24 Divine Orbs an hour against about 18.5 for the others, so its factor
-    /// went from 4 to 3. Essence then paid about 23.4 an hour (8 maps) against about 18.5, so its factor went from 7 to 5.5.</summary>
-    internal static readonly double[] MechanicRewardFactors = [4, 3, 5.5, 3];
+    /// went from 4 to 3. Essence then paid about 23.4 an hour (8 maps) against about 18.5, so its factor went from 7 to 5.5.
+    /// December 27: the test bot had run only the first of the Legion Scarab's ten monoliths; with all ten a map paid
+    /// about 16.4 Divine Orbs (3 maps, 84% of it splinters, all from monsters) for about 15 minutes of play (5 plus one a
+    /// monolith), about 66 an hour against about 18.5, so Legion's factor went from 3 to 0.45.</summary>
+    internal static readonly double[] MechanicRewardFactors = [4, 0.45, 5.5, 3];
     /// <summary>Extra power, per mechanic (Harvest, Legion, Essence, Beyond), on a map's difficulty quantity above a typical
     /// T16 (<see cref="BreachMonsterDifficultyFloor"/>), on top of <see cref="MechanicDifficultyFactor"/>. An alch-and-go
     /// map is unchanged. December 25: juiced (T16, scarab, Risk, Wisps) four Harvest maps paid about 7.6 Divine Orbs

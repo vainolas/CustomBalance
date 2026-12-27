@@ -37,9 +37,13 @@ static class MechanicLoot
         // Above a typical T16, a mechanic may take the extra difficulty faster than the square root (Harvest).
         double juice = Math.Max(1, (1 + BalanceData.DifficultyQuantityPerPoint * points) / BalanceData.BreachMonsterDifficultyFloor);
         var focus = MechanicFocus.MultipliersOf(player, mods);
+        double legion = LegionSetupFactor(mods);
+        var atlas = MechanicFocus.AtlasPointsOf(player, mods);
         double Factor(string id) => difficulty * (MechanicFocus.MechanicOf(id) is var mechanic and >= 0
             ? (focus[mechanic] > 1 ? BalanceData.MechanicRewardFactors : BalanceData.MechanicUninvestedFactors)[mechanic] * focus[mechanic]
-                * BalanceData.MechanicItemFactors.GetValueOrDefault(id, 1) * Math.Pow(juice, BalanceData.MechanicJuicePowers[mechanic]) : 1);
+                * BalanceData.MechanicItemFactors.GetValueOrDefault(id, 1) * Math.Pow(juice, BalanceData.MechanicJuicePowers[mechanic])
+                * (mechanic == LegionMechanic ? legion : 1)
+                * Math.Pow(BalanceData.MechanicAtlasDamping[mechanic], Math.Min(atlas[mechanic], BalanceData.MaxFocusPoints)) : 1);
         var rng = Random.Shared;
         // A factor below 1 (Legion's) can round a reward away.
         for (int i = roll.Stacks.Count - 1; i >= 0; i--)
@@ -59,6 +63,20 @@ static class MechanicLoot
             if (Scaled(1, factor, rng) is var scaled and > 0) roll.Stacks.Add((id, scaled));
         }
     }
+
+    static readonly int LegionMechanic = Array.FindIndex(MechanicFocus.Mechanics, m => m.Name == "Legion");
+    static readonly System.Runtime.CompilerServices.ConditionalWeakTable<MapMods, object> LegionFactors = new();
+
+    /// <summary>The map's Legion scarab setup factor (<see cref="BalanceData.LegionScarabFactors"/>), 1 without one.</summary>
+    static double LegionSetupFactor(MapMods mods) => (double)LegionFactors.GetValue(mods, static current =>
+    {
+        foreach (string flag in current.ContentFlags)
+            if (flag.StartsWith(BalanceData.LegionSetupFactorFlag, StringComparison.Ordinal)
+                && double.TryParse(flag.AsSpan(BalanceData.LegionSetupFactorFlag.Length), System.Globalization.NumberStyles.Float,
+                    System.Globalization.CultureInfo.InvariantCulture, out double factor))
+                return factor;
+        return 1.0;
+    });
 
     static string? ScalableId(string item) => Scalable.GetOrAdd(item, static key =>
         Program.Items.Find(key) is { } type && Stackable(type) && !OrdinaryCurrency.Contains(type.Id) ? type.Id : null);
