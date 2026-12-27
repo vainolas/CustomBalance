@@ -789,11 +789,12 @@ static class BalanceData
     /// for the other mechanics, the value spread thin over scarabs, cards and splinters; 4 aims at about 1.85.</summary>
     internal const double DeliriumMonsterQuantity = 4;
     /// <summary>The share of a map's loot kept below T16 (<see cref="TierRewards"/>): T1 keeps
-    /// <see cref="TierRewardFloor"/>, rising evenly to all of it at T16 (T5 about 0.49, T9 0.67, T10 0.72). December 27:
+    /// <see cref="TierRewardFloor"/>, rising evenly to all of it at T16 (T5 0.56, T9 0.72, T10 0.76). December 27:
     /// a T5 Dunes with one mechanic scarab paid about what a T16 does (Essence 23.9, Ambush 20.2, Blight 17.9 Divine Orbs
-    /// an hour; no scarab 4.9 against 5.3 at T16); owner: lower tiers must pay less than T16. Searing Exarch altars on a
-    /// T9 Jungle Valley (about 10.5 an hour) then pay about 7, still above alch and go on a T16 (5.3).</summary>
-    internal const double TierRewardFloor = 0.3;
+    /// an hour; no scarab 4.9 against 5.3 at T16); owner: lower tiers must pay less than T16. With a 0.3 floor, three bot
+    /// passes per tier paid about 0.35 of T16 at T5 and 0.6 at T10, below the nominal 0.49 and 0.72, so the floor is 0.4.
+    /// Searing Exarch altars on a T9 Jungle Valley (about 10.5 an hour) stay above alch and go on a T16 (5.3).</summary>
+    internal const double TierRewardFloor = 0.4;
     internal static double TierRewardFactor(int tier) =>
         tier <= 0 || tier >= 16 ? 1 : TierRewardFloor + (1 - TierRewardFloor) * (tier - 1) / 15.0;
     /// <summary>Power on a juiced map's difficulty quantity above a typical T16 (<see cref="BreachMonsterDifficultyFloor"/>)
