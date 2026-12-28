@@ -145,6 +145,7 @@ static class LeagueEncounterRewards
                 drops.AddRange(swapped);
             }
         }
+        double juice = BlightChestJuice(player);
         int count = drops.Count;
         for (int i = 0; i < count; i++)
         {
@@ -160,7 +161,7 @@ static class LeagueEncounterRewards
                 continue;
             double scaled = Math.Max(1, (int)drop.Item.StackSize)
                 * (drop.Type.Id.StartsWith("Metadata/Items/Scarabs/", StringComparison.Ordinal)
-                    ? BalanceData.BlightScarabStackFactor : BalanceData.BlightChestStackFactor);
+                    ? BalanceData.BlightScarabStackFactor : BalanceData.BlightChestStackFactor) * juice;
             long total = (long)Math.Floor(scaled) + (rng.NextDouble() < scaled - Math.Floor(scaled) ? 1 : 0);
             // The first stack keeps its place; the rest drop beside it in full stacks.
             int step = drop.Type.MaxStack;
@@ -168,6 +169,16 @@ static class LeagueEncounterRewards
             for (long left = total - step; left > 0; left -= step)
                 drops.Add(drop with { Item = drop.Item with { StackSize = (ushort)Math.Min(left, step) } });
         }
+    }
+
+    /// <summary>The map's difficulty quantity above a typical T16, to <see cref="BalanceData.BlightChestJuicePower"/>; 1 on an
+    /// alch-and-go map or outside a map.</summary>
+    static double BlightChestJuice(Player player)
+    {
+        if (player.Instance?.Map is not { } map || map.Area.Hash16 != player.Layout.Hash) return 1;
+        var mods = Game.MapModsOf(player) ?? map.Mods;
+        double difficulty = 1 + BalanceData.DifficultyQuantityPerPoint * MapAffixDifficulty.Points(map.Mods, mods);
+        return Math.Pow(Math.Max(1, difficulty / BalanceData.BreachMonsterDifficultyFloor), BalanceData.BlightChestJuicePower);
     }
 
     static readonly string[] GearBlightChests =
