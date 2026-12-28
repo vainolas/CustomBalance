@@ -766,11 +766,6 @@ static class BalanceData
     ];
     /// <summary>Extra chance, in percent, of the Ultimatum reward categories that pay in currency-like stacks.</summary>
     internal const int UltimatumValuableCategoryBonus = 300;
-    /// <summary>Stackable Ultimatum rewards (currency, catalysts, scarabs, cards) are rolled this many times larger, up to a
-    /// full stack (<see cref="LeagueEncounterRewards"/>). December 25: with every reward duplicated, bot maps that reached
-    /// round 9 paid about 2.35 Divine Orbs, 14 an hour with its ten minutes, against about 20 for the other mechanics; at
-    /// 1.5 three won trials paid about 2.45 (15 an hour).</summary>
-    internal const double UltimatumRewardStackFactor = 2.5;
     /// <summary>Extra Ritual favours on a page, in percent, and extra rerolls of the page (<see cref="EncounterMapStats"/>).
     /// December 28: bot Ritual maps with the Atlas cluster bought 0.03-0.9 Divine Orbs of favours with about 10,000
     /// tribute; the server's favour prices are its own model and a mod cannot change the offers, so Ritual pays through
