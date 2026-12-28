@@ -10,8 +10,9 @@ using GameServer.Core.Protocol.Instance;
 /// more damage), but on a delirious map (Delirium Orbs in the device) its fog-difficulty pass is skipped, so the map's own
 /// monsters get nothing and a 100% delirious map is as easy as a plain one. Here every hostile monster created on a
 /// delirious map gets the same stats the fog gives at the map's depth; Delirium's own monsters already carry them.
-/// The extra time those tougher monsters cost is paid back by more monster item quantity on delirious maps
-/// (<see cref="BalanceData.DeliriousMapQuantityBonusPct"/>), so difficulty and reward always ship together.
+/// The installed server already makes drops on delirious maps far larger, more than the extra time those tougher
+/// monsters cost, so the monster item quantity is tuned down (<see cref="BalanceData.DeliriousMapQuantityBonusPct"/>)
+/// and difficulty and reward still ship together.
 /// </summary>
 static class DeliriousMaps
 {
