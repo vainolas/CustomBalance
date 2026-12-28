@@ -159,16 +159,23 @@ static class BalanceData
 
     /// <summary>Most reward bonus a kind of special chisel adds (percent).</summary>
     internal const int MaxRewardBonus = 30_000;
-    /// <summary>Reward of the first chisel on a map (percent).</summary>
-    internal const double RewardFirstChisel = 41.4;
+    /// <summary>Reward of the first chisel on a map (percent). December 28 (owner): 41.4 before; see <see cref="RewardSlope"/>.</summary>
+    internal const double RewardFirstChisel = 26;
     /// <summary>How much each chisel already on the map lowers the next one's reward (percent). Owner, December 21: 0.03
-    /// (was 0.0976), so the 101st to 200th chisels still pay for themselves instead of adding almost nothing.</summary>
-    internal const double RewardSlope = 0.03;
+    /// (was 0.0976), so the 101st to 200th chisels still pay for themselves instead of adding almost nothing. December 28:
+    /// on the hardest maps of the mod (T16.5, 2 Risk + Wisps) bot maps paid about 38 Divine Orbs without chisels, 110 with
+    /// 50 Avarice, 137 with 100, 239 with 150 and 387 with 200 (59 Divine Orbs of chisels and scarabs; values without the
+    /// items above 200 chaos). Owner: the hardest maps must keep a large profit, 50-70% of what drops (drops about 2-3.3
+    /// times the cost). With 26 and 0.06 the bonus at 50, 100, 150 and 200 chisels is 0.58, 0.52, 0.46 and 0.40 of before
+    /// (expected about 80, 100, 130 and 160), and the 200th chisel still adds a little. Bot check: 50 chisels about 94, 100
+    /// about 150, 150 about 106 (few maps, very spread); over every map before and after, drops follow the More Currency
+    /// bonus, which points to about 160 at 200 chisels (200-chisel maps cannot be botted: their monsters stay dormant).</summary>
+    internal const double RewardSlope = 0.06;
 
     /// <summary>The reward bonus from <paramref name="chisels"/> chisels of one kind (Avarice: More Currency, Procurement:
     /// rarity, Scarabs: more scarabs, Divination: more cards) on a map holding <paramref name="total"/> special chisels of
-    /// every kind, before the map's affix difficulty (owner, December 20). Each chisel adds 41.4% − 0.0976% × total, tapering
-    /// off toward 200 (one kind only: +1,826% at 50, +3,164% at 100, +4,376% at 200). The map's difficulty already pays
+    /// every kind, before the map's affix difficulty (owner, December 20). Each chisel adds 26% − 0.06% × total, tapering
+    /// off toward 200 (one kind only: +1,150% at 50, +2,000% at 100, +2,800% at 200). The map's difficulty already pays
     /// through quantity (<see cref="DifficultyQuantityPerPoint"/>), so the chisels only need to pay for themselves: on a
     /// 2 Risk + Wisps T16 dodging the hard affixes (share about 0.7), 100 chisels (185 Div) return about 234 Div against
     /// about 5.5 without chisels; a typical roll about 330, a T16.5 (share 2) about 850. Every kind shows the same
