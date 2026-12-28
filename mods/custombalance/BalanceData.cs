@@ -744,8 +744,10 @@ static class BalanceData
     [
         // December 28: bot Ritual maps with the Atlas cluster: a favour page was worth 0.1-1.2 Divine Orbs in all, about
         // 2.9 chaos per 1,000 tribute, so Ritual paid about a tenth of a Divine Orb from 10,000 tribute (+250% then):
-        // twice the tribute, twice the offers and three more rerolls.
-        (Stat.MapRitualTributePlusPct, 500),
+        // tribute +2000%, twice the offers and three more rerolls. Bot check (cluster, buying the best offers per tribute,
+        // rerolling): about 2.4-4 Divine Orbs bought a map, ~4.9 a map in all without the rare card jackpots, like the
+        // other clusters' ~4.5-5. The tribute bonus is large because the favour shop pays only ~6 chaos per 1,000 tribute.
+        (Stat.MapRitualTributePlusPct, 2000),
         (Stat.MapRitualRewardCountPlusPct, RitualRewardCountBonus),
         (Stat.MapRitualAdditionalRewardRerolls, RitualAdditionalRerolls),
         (Stat.MapUltimatumRewardDuplicatedChancePct, 100),
