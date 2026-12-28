@@ -743,6 +743,9 @@ static class BalanceData
     internal static readonly IReadOnlyList<(uint Stat, int Bonus)> EncounterMapStats =
     [
         (Stat.MapRitualTributePlusPct, 250),
+        // December 28: bot Ritual maps with the Atlas cluster: a favour page was worth 0.1-1.2 Divine Orbs in all, about
+        // 2.9 chaos per 1,000 tribute, so Ritual paid about a tenth of a Divine Orb from 10,000 tribute; twice the offers.
+        (Stat.MapRitualRewardCountPlusPct, RitualRewardCountBonus),
         (Stat.MapUltimatumRewardDuplicatedChancePct, 100),
         // December 25 (owner): Ultimatum's own rewards were mostly gear, gems and maps worth nothing; these categories
         // are rolled four times as often. Unique items and Inscribed Ultimatums keep their weight.
@@ -764,6 +767,12 @@ static class BalanceData
     /// round 9 paid about 2.35 Divine Orbs, 14 an hour with its ten minutes, against about 20 for the other mechanics; at
     /// 1.5 three won trials paid about 2.45 (15 an hour).</summary>
     internal const double UltimatumRewardStackFactor = 2.5;
+    /// <summary>Extra Ritual favours on a page, in percent (<see cref="EncounterMapStats"/>).</summary>
+    internal const int RitualRewardCountBonus = 100;
+    /// <summary>Stackable Ritual favours (currency, cards, splinters...) are offered this many times larger, up to a full
+    /// stack, at the same tribute (<see cref="LeagueEncounterRewards"/>). December 28: bot Ritual maps with the Atlas
+    /// cluster bought 0.03-0.9 Divine Orbs of favours with about 10,000 tribute.</summary>
+    internal const double RitualOfferStackFactor = 2.5;
     /// <summary>Blight chests drop this many times their stackable rewards (<see cref="LeagueEncounterRewards"/>).</summary>
     internal const double BlightChestStackFactor = 24;
     /// <summary>Scarab stacks from Blight chests grow by this instead (December 25 evening: at ×24 scarabs were 2.5 of the
