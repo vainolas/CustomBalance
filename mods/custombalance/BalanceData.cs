@@ -855,8 +855,12 @@ static class BalanceData
     /// <summary>More monster item quantity on a 100% delirious map, scaled by the map's delirious percentage
     /// (<see cref="DeliriousMaps"/>, temporary). It pays back the time the fog difficulty costs: assumed +50% map time at
     /// 100% (monsters take 80-96% less damage). Without the difficulty 5 Delirium Orbs paid about +22% on a juiced map,
-    /// so +35% keeps an orb map near ×1.1 the plain juiced map per hour.</summary>
-    internal const int DeliriousMapQuantityBonusPct = 35;
+    /// so +35% keeps an orb map near ×1.1 the plain juiced map per hour. December 28: on the hardest maps (T16.5, 2 Risk +
+    /// Wisps, 150 Avarice) 5 Fine Delirium Orbs multiplied every drop by about 2.7 (the installed server pays delirious
+    /// maps itself, about ×2 on top of the mod), far past the fog's time; owner: orbs should give about ×1.5 a map, the
+    /// same an hour. A negative value lowers the map's own monsters' quantity. At −40% orbs maps paid 160 / 136 / 171
+    /// against 156 / 136 / 106 without orbs (×1.17), so −25% (about ×1.5).</summary>
+    internal const int DeliriousMapQuantityBonusPct = -25;
 
     internal const double TierRewardFloor = 0.4;
     internal static double TierRewardFactor(int tier) =>
