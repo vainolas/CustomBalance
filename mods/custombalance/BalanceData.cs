@@ -779,6 +779,13 @@ static class BalanceData
     internal const int RitualAdditionalRerolls = 3;
     /// <summary>Blight chests drop this many times their stackable rewards (<see cref="LeagueEncounterRewards"/>).</summary>
     internal const double BlightChestStackFactor = 24;
+    /// <summary>Power on a juiced map's difficulty quantity above a typical T16 (<see cref="BreachMonsterDifficultyFloor"/>)
+    /// that Blight chest stacks also take, as monster league rewards do (<see cref="MechanicJuicePowers"/>); an alch-and-go
+    /// map is unchanged. December 28: juiced (T16, Blight Scarab, Risk, Wisps) three bot maps paid about 10.5 Divine Orbs,
+    /// about 70 an hour with Blight's nine minutes, against about 100-125 for the other mechanics: the chests paid the same
+    /// on a juiced map as on an alch-and-go one. At power 1 three maps paid about 10.9 (lost in the noise); at 1.5 five maps
+    /// paid 20.5, 14.4, 7.8, 18.2 and 17.2 (about 15.6, some 100 an hour).</summary>
+    internal const double BlightChestJuicePower = 1.5;
     /// <summary>Scarab stacks from Blight chests grow by this instead (December 25 evening: at ×24 scarabs were 2.5 of the
     /// 4.3 Divine Orbs of a bot Blight map and one stack of a 53c scarab paid 7 Divine Orbs; Blight ran 28.7 an hour over
     /// 7 maps against about 19.5 for the others).</summary>
