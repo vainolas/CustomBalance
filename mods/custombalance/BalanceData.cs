@@ -861,8 +861,11 @@ static class BalanceData
     /// 0.4 still paid about 16.2 (two maps), so 0.2, and <see cref="AbyssWispsShare"/>.
     internal const double AbyssMonsterJuicePower = 0.2;
     /// <summary>Abyss monsters' item quantity on a map with a Scarab of Wisps: its wisps empower many of the hundreds of
-    /// Abyss monsters (more quantity and rarity on each), which the difficulty power does not see.</summary>
-    internal const double AbyssWispsShare = 0.85;
+    /// Abyss monsters (more quantity and rarity on each), which the difficulty power does not see. December 28: at 0.85
+    /// seven juiced (T16, Abyss Scarab, Risk, Wisps) bot maps paid about 16.7 Divine Orbs (about 143 an hour with Abyss's
+    /// seven minutes) against about 115 for the other juiced mechanics, so 0.7 (expected about 13.8, 118 an hour). At 0.7
+    /// one clean map paid 17.4 and eight maps that lost packet-log lines at least 7.7-23.5 (mean of the lower bounds 14.8).</summary>
+    internal const double AbyssWispsShare = 0.7;
     /// <summary>Incursion Scarab: every room's monsters magic (Champions' 35% made certain) and 15% larger packs: about 190
     /// magic monsters a room, about 120 chaos for three rooms at area 83.</summary>
     internal static readonly IReadOnlyList<(uint Stat, int Bonus)> IncursionScarabStats =
