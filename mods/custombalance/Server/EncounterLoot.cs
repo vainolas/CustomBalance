@@ -70,7 +70,7 @@ static class EncounterLoot
         var context = kind.Contains("strongbox", StringComparison.Ordinal)
             ? DropContext.Strongbox(areaId: player.Layout.Id, leagueId: league.Id, hardMode: league.HardMode)
             : DropContext.Container(areaId: player.Layout.Id, leagueId: league.Id, hardMode: league.HardMode);
-        if (kind is not ("corrupted strongbox" or "ritual offer" or "ultimatum reward" or "expedition artifacts") &&
+        if (kind is not ("corrupted strongbox" or "expedition artifacts") &&
             rng.NextDouble() < Math.Min(BalanceData.EncounterExtraDropChanceCap, bonus.Quantity))
         {
             var bases = drops.Where(drop => IsEquipment(drop.Type) && drop.Type.Quest is null && !drop.Item.Corrupted && !drop.Item.Mirrored).ToArray();
@@ -83,9 +83,8 @@ static class EncounterLoot
             }
         }
 
-        bool singleOffer = kind is "ritual offer" or "ultimatum reward";
         int originalCount = drops.Count;
-        if (!singleOffer && kind != "expedition artifacts" && rng.NextDouble() < Math.Min(BalanceData.EncounterExtraDropChanceCap, bonus.Quantity)
+        if (kind != "expedition artifacts" && rng.NextDouble() < Math.Min(BalanceData.EncounterExtraDropChanceCap, bonus.Quantity)
             && drops.Any(drop => IsCurrency(drop.Type)))
         {
             int level = Math.Max(1, drops.Max(drop => (int)drop.Item.ItemLevel));
@@ -104,8 +103,8 @@ static class EncounterLoot
                 drop = drop with { Item = drop.Item with { StackSize = (ushort)amount } };
             }
 
-            // Ritual offers go directly to inventory. Other rewards get their item bonuses at ground publication.
-            if (kind is "ritual offer" or "expedition artifacts")
+            // Expedition artifacts go directly to the locker. Other rewards get their item bonuses at ground publication.
+            if (kind == "expedition artifacts")
             {
                 var item = ImproveItem(player, drop.Item, mapDifficulty, bonus);
                 drop = new ItemDrops.Drop(item, catalog.ByHash(item.TypeHash) ?? drop.Type);
@@ -208,10 +207,10 @@ static class EldritchRewardLoot
     internal static void DuplicateEncounterDrops(Player player, string kind, string _, List<ItemDrops.Drop> drops)
     {
         if (drops.Count != 0 && Stats(player) is { Count: > 0 } stats)
-            DuplicateDrops(drops, stats, kind is "ritual offer" or "ultimatum reward", Random.Shared);
+            DuplicateDrops(drops, stats, Random.Shared);
     }
 
-    static void DuplicateDrops(List<ItemDrops.Drop> drops, IReadOnlyDictionary<uint, int> stats, bool singleOffer, Random rng)
+    static void DuplicateDrops(List<ItemDrops.Drop> drops, IReadOnlyDictionary<uint, int> stats, Random rng)
     {
         int originalCount = drops.Count;
         for (int i = 0; i < originalCount; i++)
@@ -220,13 +219,7 @@ static class EldritchRewardLoot
             if (drop.Type.Quest is not null) continue;
             int chance = Chance(stats, drop);
             if (chance <= 0 || rng.Next(100) >= chance) continue;
-            if (!singleOffer)
-                drops.Add(drop);
-            else if (drop.Type.MaxStack > drop.Item.StackSize)
-                drops[i] = drop with
-                {
-                    Item = drop.Item with { StackSize = (ushort)Math.Min(drop.Type.MaxStack, drop.Item.StackSize * 2) },
-                };
+            drops.Add(drop);
         }
     }
 
