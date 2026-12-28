@@ -742,7 +742,14 @@ static class BalanceData
     /// (<see cref="LeagueEncounterRewards"/>): Ritual tribute and a chance for Ultimatum to duplicate each banked reward.</summary>
     internal static readonly IReadOnlyList<(uint Stat, int Bonus)> EncounterMapStats =
     [
-        (Stat.MapRitualTributePlusPct, 250),
+        // December 28: bot Ritual maps with the Atlas cluster: a favour page was worth 0.1-1.2 Divine Orbs in all, about
+        // 2.9 chaos per 1,000 tribute, so Ritual paid about a tenth of a Divine Orb from 10,000 tribute (+250% then):
+        // tribute +2000%, twice the offers and three more rerolls. Bot check (cluster, buying the best offers per tribute,
+        // rerolling): about 2.4-4 Divine Orbs bought a map, ~4.9 a map in all without the rare card jackpots, like the
+        // other clusters' ~4.5-5. The tribute bonus is large because the favour shop pays only ~6 chaos per 1,000 tribute.
+        (Stat.MapRitualTributePlusPct, 2000),
+        (Stat.MapRitualRewardCountPlusPct, RitualRewardCountBonus),
+        (Stat.MapRitualAdditionalRewardRerolls, RitualAdditionalRerolls),
         (Stat.MapUltimatumRewardDuplicatedChancePct, 100),
         // December 25 (owner): Ultimatum's own rewards were mostly gear, gems and maps worth nothing; these categories
         // are rolled four times as often. Unique items and Inscribed Ultimatums keep their weight.
@@ -764,6 +771,12 @@ static class BalanceData
     /// round 9 paid about 2.35 Divine Orbs, 14 an hour with its ten minutes, against about 20 for the other mechanics; at
     /// 1.5 three won trials paid about 2.45 (15 an hour).</summary>
     internal const double UltimatumRewardStackFactor = 2.5;
+    /// <summary>Extra Ritual favours on a page, in percent, and extra rerolls of the page (<see cref="EncounterMapStats"/>).
+    /// December 28: bot Ritual maps with the Atlas cluster bought 0.03-0.9 Divine Orbs of favours with about 10,000
+    /// tribute; the server's favour prices are its own model and a mod cannot change the offers, so Ritual pays through
+    /// more offers, more pages and more tribute.</summary>
+    internal const int RitualRewardCountBonus = 100;
+    internal const int RitualAdditionalRerolls = 3;
     /// <summary>Blight chests drop this many times their stackable rewards (<see cref="LeagueEncounterRewards"/>).</summary>
     internal const double BlightChestStackFactor = 24;
     /// <summary>Scarab stacks from Blight chests grow by this instead (December 25 evening: at ×24 scarabs were 2.5 of the
