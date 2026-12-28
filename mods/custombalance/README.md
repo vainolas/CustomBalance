@@ -59,6 +59,7 @@ values you change in `data/mods/custombalance.json`. A change reloads the mod; m
 | `craftItem` | Craft Item (test tool) | on |
 | `pobImport` | /pob build import (test tool) | on |
 | `allflameEconomy` | Allflame Mid-League Economy | on |
+| `portalsOnDeath` | Map Portals Close Only on Death | on |
 
 To play with Pantheon-touched as your only custom mechanic, enable **Pantheon-Touched Monsters** and turn off the other categories.
 
@@ -202,6 +203,10 @@ Requires **Currency Crafting**. On by default.
 - A pile that drops within 5 metres of an identical stack already on the ground joins that stack, up to its max stack size.
 - Only identical items merge: never a ranked orb with its base orb, or two different currencies. Stacks held for another party member and items a player dropped are left alone.
 - Loot is unchanged: the same orbs drop, in fewer piles. Loot filter rules on stack size see the merged stack.
+
+## Map Portals Close Only on Death
+
+Entering and leaving a map through its portals costs nothing; only a death in the map closes a portal. Leave with a full inventory and come back as often as you like: a party that never dies keeps all six portals. Timed portal expiry is off on these maps. This uses the game's own "portals expire on death instead" map rule, given to every map opened from a Map Device.
 
 ## Allflame Mid-League Economy
 

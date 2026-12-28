@@ -998,6 +998,12 @@
       "default": true,
       "label": "Allflame Mid-League Economy",
       "description": "Faustus's Currency Exchange trades at Allflame (3.29) mid-league prices, frozen (poe.ninja exchange medians, August 14 to September 4), with unlimited stock: every order fills at once. Turn Live Economy off (/mod_disable liveeconomy): it replaces the prices every hour."
+    },
+    "portalsOnDeath": {
+      "type": "bool",
+      "default": true,
+      "label": "Map Portals Close Only on Death",
+      "description": "Entering and leaving a map costs no portal; each death in the map closes one. A party that never dies keeps all six portals and can come back to loot."
     }
   }
 }
