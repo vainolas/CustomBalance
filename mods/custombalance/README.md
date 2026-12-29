@@ -64,6 +64,7 @@ values you change in `data/mods/custombalance.json`. A change reloads the mod; m
 | `ringAuraCorruptions` | Aura Effect Corruptions on Rings | on |
 | `restoredFlaskSuffixes` | Restored Utility Flask Suffixes | on |
 | `synthesisOrbs` | Synthesis Orbs | on |
+| `synthesisedDrops` | Synthesised Drops | on |
 | `petPickup` | Pet Pickup | on |
 
 To play with Pantheon-touched as your only custom mechanic, enable **Pantheon-Touched Monsters** and turn off the other categories.
@@ -235,7 +236,7 @@ Two rare currencies change the synthesis implicits of an item that is **already 
 - **Orb of Synthesis** (worth about 8 Divine Orbs): rolls the number of synthesis implicits again, 1, 2 or 3 at 70%, 25% and 5%, then rolls that many implicits.
 - **Orb of Recollection** (worth about 5 Divine Orbs): keeps the number of synthesis implicits and rolls new ones, mods and values.
 
-The implicits come from the item class's synthesis pool, at or below the item level, with no two from the same family or with the same stat. Rings use the pool of the synthesised Circle of Fear and Sceptres the server's Nebulis pool (`synthesis-implicits.json`); Jewels use every synthesis Jewel implicit but the Abyss Jewel ones. Explicit mods and Legendary Implicits stay. The item must be identified, not corrupted and not mirrored.
+The implicits come from the item class's synthesis pool, at or below the item level, with no two from the same family or with the same stat. This client no longer ships the class pools, so `synthesis-implicits.json` lists them for the 25 classes that have one (from poedb's item class pages). Explicit mods and Legendary Implicits stay. The item must be identified, not corrupted and not mirrored.
 
 Both orbs drop anywhere, as rare as their price says (world weight 0.85 / price, Divine Orb = 0.85), like the ranked orbs. Their names and icons come from the client table rows in `client-assets/patches/advanced-crafting.datpatch.json`.
 
@@ -249,6 +250,14 @@ The pet a character wears (a cosmetic pet from the Microtransactions panel) fetc
 The pet goes up to 45 cells from its owner and runs twice as fast as its owner while the feature is on. It leaves alone items a player dropped, quest items, and drops another player cannot see. A stack it cannot take (no room in the inventory, out of reach) is tried again 3 seconds later. Gold next to the owner is still picked up by the owner's own gold pickup.
 
 It is on for every character that wears a pet. `/petpickup off` turns it off for that character and `/petpickup on` turns it back on; the choice is saved in `data/custombalance/pet-pickup.json`. Do not run it with another pet-loot mod.
+
+## Synthesised Drops
+
+Synthesised items drop again, in the Synthesis memories (the four Distant Memory maps) and in Cortex. Part of the equipment monsters drop there comes out Synthesised: its base implicits are replaced by 1, 2 or 3 synthesis implicits (70%, 25%, 5%) from its class's pool. Normal, magic and rare items can be Synthesised, uniques never. The rest of the loot stays as it is.
+
+- The map boss: every equipment drop, plus 2 more items.
+- A rare monster: 30% of its equipment drops. Other monsters: 6%.
+- Item level: at most 84 in the memories. In Cortex, synthesised drops are item level 85, the only place they are.
 
 ## Allflame Mid-League Economy
 

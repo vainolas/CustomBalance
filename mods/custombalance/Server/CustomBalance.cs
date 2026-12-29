@@ -48,6 +48,7 @@ public sealed class CustomBalance : IMod
         if (settings.RingAuraCorruptions) RingAuraCorruptions.Register(mod);
         if (settings.RestoredFlaskSuffixes) RestoredFlaskSuffixes.Register(mod);
         if (settings.SynthesisOrbs) SynthesisOrbs.Register(mod);
+        if (settings.SynthesisedDrops) SynthesisedDrops.Register(mod);
         if (settings.PetPickup) PetPickup.Register(mod, settings.JunkCurrencies, settings.JunkScarabs);
         // Last of the map-opening changes: it steers the box weights every other change set.
         if (settings.Scarabs && settings.MapChisels) ChiselStrongboxes.Register(mod);
@@ -92,5 +93,6 @@ public sealed class CustomBalanceSettings
     public bool RingAuraCorruptions { get; set; }
     public bool RestoredFlaskSuffixes { get; set; }
     public bool SynthesisOrbs { get; set; }
+    public bool SynthesisedDrops { get; set; }
     public bool PetPickup { get; set; }
 }
