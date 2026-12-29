@@ -41,12 +41,13 @@ internal static class RankedShopLayout
             content.Append(CbUi.Chip("qty" + i, X + i * (quantityWidth + Gap), y, quantityWidth, 40));
         y += 40 + 18;
 
-        const int cardHeight = 112;
+        const int cardHeight = 140;
         int text = Inner - 36;
         content.Append(CbUi.AccentCard("details", X, y, Inner, cardHeight,
             CbUi.Label("detail_title", 20, 10, text, 30, CbUi.HeadingFont, CbUi.Gold) +
-            CbUi.Label("detail_text", 20, 44, text, 26, CbUi.SmallFont, CbUi.Magic) +
-            CbUi.Label("cost", 20, 74, text, 26, CbUi.SmallFont, CbUi.Text)));
+            CbUi.Label("detail_desc", 20, 44, text, 26, CbUi.SmallFont, CbUi.Text) +
+            CbUi.Label("detail_text", 20, 72, text, 26, CbUi.SmallFont, CbUi.Magic) +
+            CbUi.Label("cost", 20, 102, text, 26, CbUi.SmallFont, CbUi.Text)));
         y += cardHeight + 18;
 
         content.Append(CbUi.Caption("balance_heading", X, y, Inner, "INVENTORY AND STASH"));
