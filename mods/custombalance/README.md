@@ -200,8 +200,9 @@ Requires **Currency Crafting**. On by default.
 ## Custom Balance Shop
 
 - Needs **Currency Crafting**. A **Custom Balance Shop** button appears under Faustus's Currency Exchange window while it is open. `/cbshop` in the chat opens the panel too.
-- The panel sells every ranked orb (I–V) with unlimited stock: **15, 25, 40, 60 or 100 Divine Orbs** for ranks I to V, in quantities of 1, 5, 10 or 25.
-- With **Synthesis Orbs** on, it also sells the ranked synthesis orbs at their own prices (Orb of Synthesis 20–130, Orb of Recollection 12–80 Divine Orbs; see [Ranked synthesis orbs](#ranked-synthesis-orbs)).
+- The panel sells every ranked orb (I–V) with unlimited stock: **30, 50, 80, 120 or 200 Divine Orbs** for ranks I to V, in quantities of 1, 5, 10 or 25.
+- With **Synthesis Orbs** on, it also sells the ranked synthesis orbs: Orb of Synthesis I–V **40, 70, 110, 160, 260** and Orb of Recollection I–V **24, 44, 70, 100, 160** Divine Orbs.
+- Shop prices are **twice the farm value**. An orb drops about once per *value* Divine Orbs found (Chaos Orb V: once per 100 Divine Orbs, sold at 200), so farming stays cheaper than buying.
 - Payment comes from the inventory, then the stash. If the Divine Orbs are missing or the orbs do not fit in the inventory, the purchase is refused and nothing is spent.
 
 ## Ground Currency Stacking
@@ -243,7 +244,7 @@ The implicits come from the item class's synthesis pool, at or below the item le
 
 **Orb of Synthesis I–V** and **Orb of Recollection I–V** do the same as the plain orbs, then multiply the values of the new synthesis implicits:
 
-| Rank | Values | Orb of Synthesis | Orb of Recollection |
+| Rank | Values | Orb of Synthesis (farm value) | Orb of Recollection (farm value) |
 |---|---|---|---|
 | I | ×1.5 | 20 Divine Orbs | 12 Divine Orbs |
 | II | ×2 | 35 | 22 |
@@ -251,9 +252,11 @@ The implicits come from the item class's synthesis pool, at or below the item le
 | IV | ×3 | 80 | 50 |
 | V | ×4 | 130 | 80 |
 
+The farm value sets the drop rate (one orb per that many Divine Orbs found); the Custom Balance Shop sells them at twice that.
+
 Like the ranked orbs, they need an item of item level 84 or more (Cortex drops are 85). They keep the stock synthesis mods, so the values sit above the mod's usual range. A stat that is a fixed 1 (a flag, or +1 to a count) is not multiplied. The item remembers the rank of its synthesis implicits: a **Blessed Orb** rolls their values again in the stock range and multiplies them by that rank, so blessing toward the stock maximum gives the best ranked value. A plain Orb of Synthesis or Recollection removes the rank. The ranked orbs are also sold in the Custom Balance Shop.
 
-All the orbs drop anywhere, as rare as their price says (world weight 0.85 / price, Divine Orb = 0.85), like the ranked orbs. Their names and icons come from the client table rows in `client-assets/patches/advanced-crafting.datpatch.json`. The ranked ones show the plain orb's art with the rank numeral, drawn by the client DLL.
+All the orbs drop anywhere, as rare as their farm value says (world weight 0.85 / value, Divine Orb = 0.85), like the ranked orbs. Their names and icons come from the client table rows in `client-assets/patches/advanced-crafting.datpatch.json`. The ranked ones show the plain orb's art with the rank numeral, drawn by the client DLL.
 
 ## Pet Pickup
 

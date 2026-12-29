@@ -19,17 +19,24 @@ internal static class RankedShop
     internal const string MessagePrefix = "CBSHOP1|";
     internal const string DivineId = "Metadata/Items/Currency/CurrencyModValues";
 
-    /// <summary>Price of one orb of ranks I–V in Divine Orbs (December 19): rank I at least 15 and rank V 100, for
-    /// the power they give, with about 1.6 between ranks, rounded. The drop weights follow these prices
-    /// (CurrencyCrafting.RankDropWeights = 0.85 / price).</summary>
+    /// <summary>Farm value of one orb of ranks I–V in Divine Orbs (December 19): rank I at least 15 and rank V 100, for
+    /// the power they give, with about 1.6 between ranks, rounded. The drop weights follow these values
+    /// (CurrencyCrafting.RankDropWeights = 0.85 / value: one orb drops per that many Divine Orbs). The shop sells at
+    /// <see cref="ShopMarkup"/> times the value.</summary>
     internal static readonly int[] RankPrices = [15, 25, 40, 60, 100];
+
+    /// <summary>Shop price = farm value × this (owner, December 29: buying must cost more than farming, or nobody farms;
+    /// Divine Orbs also come from cards, strongboxes and Faustus, so even an equal price favoured the shop).</summary>
+    internal const int ShopMarkup = 2;
+
+    internal static int ShopPrice(ShopFamily family, int rank) => family.Prices[rank - 1] * ShopMarkup;
 
     /// <summary>The quantity buttons, and the largest quantity one purchase may take.</summary>
     internal static readonly int[] Quantities = [1, 5, 10, 25];
     internal const int MaxQuantity = 100;
 
-    /// <summary>A currency of the panel: its ranks I–V are <see cref="IdPrefix"/> + 1–5, at <see cref="Prices"/> Divine
-    /// Orbs. <paramref name="Multipliers"/>: the ranked synthesis orbs' value multipliers (null for the ranked orbs).</summary>
+    /// <summary>A currency of the panel: its ranks I–V are <see cref="IdPrefix"/> + 1–5, with farm values
+    /// <see cref="Prices"/> in Divine Orbs (sold at <see cref="ShopPrice"/>). <paramref name="Multipliers"/>: the ranked synthesis orbs' value multipliers (null for the ranked orbs).</summary>
     internal sealed record ShopFamily(string Name, string IdPrefix, int[] Prices, double[]? Multipliers = null)
     {
         internal string Id(int rank) => IdPrefix + rank;
@@ -133,7 +140,7 @@ internal static class RankedShop
         string name = $"{orbFamily.Name} {CurrencyCrafting.RankNames[rank - 1]}";
         if (catalog.Find(DivineId) is not { } divine || catalog.Find(orbFamily.Id(rank)) is not { } orb)
             return (false, $"{name} is not available (its setting is off: Currency Crafting or Synthesis Orbs).");
-        int price = orbFamily.Prices[rank - 1] * quantity;
+        int price = ShopPrice(orbFamily, rank) * quantity;
         var items = Game.ItemsOf(player);
         IReadOnlyList<PlayerInventories.Stacking> stacks = [];
         bool paid;

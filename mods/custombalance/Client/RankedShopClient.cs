@@ -280,7 +280,7 @@ internal sealed class RankedShopClient(IClientContext context, Func<bool> enable
         return true;
     }
 
-    private int Each => rank >= 0 && family >= 0 ? RankedShop.Families[family].Prices[rank] : 0;
+    private int Each => rank >= 0 && family >= 0 ? RankedShop.ShopPrice(RankedShop.Families[family], rank + 1) : 0;
     private int Price => Each * RankedShop.Quantities[quantity];
 
     /// <summary>Why the purchase cannot start, or null when it can (the server checks everything again).</summary>
@@ -325,7 +325,7 @@ internal sealed class RankedShopClient(IClientContext context, Func<bool> enable
         bool chosen = family >= 0 && rank >= 0;
         string name = chosen ? $"{families[family].Name} {CurrencyCrafting.RankNames[rank]}" : "Ranked orb";
         CbUiControls.SetText(panel, "detail_title", chosen ? $"{name}  x{RankedShop.Quantities[quantity]}" : name);
-        var prices = family >= 0 ? families[family].Prices : RankedShop.RankPrices;
+        var prices = (family >= 0 ? families[family].Prices : RankedShop.RankPrices).Select(value => value * RankedShop.ShopMarkup);
         CbUiControls.SetText(panel, "detail_text", chosen
             ? families[family].Multipliers is { } multipliers
                 ? FormattableString.Invariant($"Synthesis implicits ×{multipliers[rank]} (item level 84+).")
