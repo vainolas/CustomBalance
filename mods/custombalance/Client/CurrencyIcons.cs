@@ -77,7 +77,7 @@ internal static class CurrencyIcons
 
     private const int CurrencySize = 80, CurrencyMips = 7;
     /// <summary>The art's share of the icon: the rest is room for the halo.</summary>
-    private const float ArtShare = 0.86f;
+    private const float ArtShare = 0.94f;
 
     /// <summary>A stock-sized currency icon (80 pixels, 7 levels) from bigger art: each level is the art's top level
     /// averaged down to that size, inset, brightened (gamma 0.8, saturation +25%) and sharpened (unsharp mask).</summary>
@@ -89,7 +89,7 @@ internal static class CurrencyIcons
         BitConverter.GetBytes(CurrencySize).CopyTo(dds, 16);
         BitConverter.GetBytes(CurrencySize * 4).CopyTo(dds, 20);
         BitConverter.GetBytes(CurrencyMips).CopyTo(dds, 28);
-        var top = stock.AsSpan(HeaderSize, width * height * 4).ToArray();
+        var top = Cropped(stock.AsSpan(HeaderSize, width * height * 4).ToArray(), ref width, ref height);
         int offset = HeaderSize;
         for (int level = 0; level < CurrencyMips; level++)
         {
@@ -103,6 +103,29 @@ internal static class CurrencyIcons
         return dds;
     }
 
+    /// <summary>The art cut to the square around its visible pixels (alpha above 10%): the pictures have wide empty
+    /// margins, and drawn small they filled half their cell (owner, December 29).</summary>
+    private static byte[] Cropped(byte[] src, ref int w, ref int h)
+    {
+        int x0 = w, y0 = h, x1 = -1, y1 = -1;
+        for (int y = 0; y < h; y++)
+            for (int x = 0; x < w; x++)
+                if (src[(y * w + x) * 4 + 3] > 25) { x0 = Math.Min(x0, x); y0 = Math.Min(y0, y); x1 = Math.Max(x1, x); y1 = Math.Max(y1, y); }
+        if (x1 < 0) return src;
+        int side = Math.Max(x1 - x0 + 1, y1 - y0 + 1);
+        int cx = (x0 + x1 + 1) / 2, cy = (y0 + y1 + 1) / 2, left = cx - side / 2, topY = cy - side / 2;
+        var dst = new byte[side * side * 4];
+        for (int y = 0; y < side; y++)
+            for (int x = 0; x < side; x++)
+            {
+                int sx = left + x, sy = topY + y;
+                if (sx < 0 || sy < 0 || sx >= w || sy >= h) continue;
+                Buffer.BlockCopy(src, (sy * w + sx) * 4, dst, (y * side + x) * 4, 4);
+            }
+        w = h = side;
+        return dst;
+    }
+
     private static byte[] Enhance(byte[] src, int w, int h)
     {
         int n = w * h;
@@ -111,7 +134,7 @@ internal static class CurrencyIcons
         {
             float a = src[i * 4 + 3] / 255f;
             for (int k = 0; k < 3; k++)
-                col[i * 3 + k] = a > 0 ? MathF.Pow(Math.Min(1f, src[i * 4 + k] / 255f / a), 0.8f) : 0;
+                col[i * 3 + k] = a > 0 ? MathF.Pow(Math.Min(1f, src[i * 4 + k] / 255f / a), 0.7f) : 0;
             float lum = 0.3f * col[i * 3] + 0.59f * col[i * 3 + 1] + 0.11f * col[i * 3 + 2];
             for (int k = 0; k < 3; k++) col[i * 3 + k] = lum + (col[i * 3 + k] - lum) * 1.25f;
         }
