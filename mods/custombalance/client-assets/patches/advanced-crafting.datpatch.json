@@ -484,6 +484,15 @@
             "Name": "Orb of Recollection V",
             "ItemVisualIdentity": "$ref:ItemVisualIdentity:ivi_CustomBalanceRecollectionOrb5"
           }
+        },
+        {
+          "key": "imprint_orb",
+          "cloneFromId": "Metadata/Items/Currency/CurrencyRerollImplicit",
+          "fields": {
+            "Id": "Metadata/Items/Currency/CustomBalanceImprintOrb",
+            "Name": "Orb of Imprinting",
+            "ItemVisualIdentity": "$ref:ItemVisualIdentity:ivi_CustomBalanceImprintOrb"
+          }
         }
       ]
     },
@@ -903,6 +912,14 @@
           "fields": {
             "BaseItemTypesKey": "$ref:BaseItemTypes:recollection_orb_5",
             "Description": "Replaces one random synthesis implicit on a Synthesised item of item level 84 or more with a new one, its values multiplied by 4"
+          }
+        },
+        {
+          "key": "imprint_orb_currency",
+          "cloneFromId": "Metadata/Items/Currency/CurrencyRerollImplicit",
+          "fields": {
+            "BaseItemTypesKey": "$ref:BaseItemTypes:imprint_orb",
+            "Description": "Creates an Imprint of a Synthesised item; the Imprint restores that item to its imprinted state\r\nCan't be applied to Unique, Corrupted or Fractured Items"
           }
         }
       ]
@@ -349885,6 +349902,15 @@
             "Id": "CustomBalanceRecollectionOrb5",
             "DDSFile": "Art/2DItems/Currency/CustomBalance/CustomBalanceRecollectionOrb5.dds",
             "HASH16": 60069
+          }
+        },
+        {
+          "key": "ivi_CustomBalanceImprintOrb",
+          "cloneFromId": "CurrencyImprintOrb",
+          "fields": {
+            "Id": "CustomBalanceImprintOrb",
+            "DDSFile": "Art/2DItems/Currency/CurrencyImprintOrb.dds",
+            "HASH16": 60070
           }
         }
       ]
