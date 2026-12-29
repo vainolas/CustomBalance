@@ -231,14 +231,28 @@ Each tier has weight 600, like the critical strike chance suffix. A flask still 
 
 ## Synthesis Orbs
 
-Two rare currencies change the synthesis implicits of an item that is **already Synthesised**. Any other item refuses them and nothing is spent.
+Rare currencies change the synthesis implicits of an item that is **already Synthesised**. Any other item refuses them and nothing is spent.
 
 - **Orb of Synthesis** (worth about 8 Divine Orbs): rolls the number of synthesis implicits again, 1, 2 or 3 at 70%, 25% and 5%, then rolls that many implicits.
 - **Orb of Recollection** (worth about 5 Divine Orbs): keeps the number of synthesis implicits and rolls new ones, mods and values.
 
 The implicits come from the item class's synthesis pool, at or below the item level, with no two from the same family or with the same stat. This client no longer ships the class pools, so `synthesis-implicits.json` lists them for the 25 classes that have one (from poedb's item class pages). Explicit mods and Legendary Implicits stay. The item must be identified, not corrupted and not mirrored.
 
-Both orbs drop anywhere, as rare as their price says (world weight 0.85 / price, Divine Orb = 0.85), like the ranked orbs. Their names and icons come from the client table rows in `client-assets/patches/advanced-crafting.datpatch.json`.
+### Ranked synthesis orbs
+
+**Orb of Synthesis I–V** and **Orb of Recollection I–V** do the same as the plain orbs, then multiply the values of the new synthesis implicits:
+
+| Rank | Values | Orb of Synthesis | Orb of Recollection |
+|---|---|---|---|
+| I | ×1.5 | 20 Divine Orbs | 12 Divine Orbs |
+| II | ×2 | 35 | 22 |
+| III | ×2.5 | 55 | 35 |
+| IV | ×3 | 80 | 50 |
+| V | ×4 | 130 | 80 |
+
+Like the ranked orbs, they need an item of item level 84 or more (Cortex drops are 85). They keep the stock synthesis mods, so the values sit above the mod's usual range. A stat that is a fixed 1 (a flag, or +1 to a count) is not multiplied. A Blessed Orb rolls the values back into the stock range.
+
+All the orbs drop anywhere, as rare as their price says (world weight 0.85 / price, Divine Orb = 0.85), like the ranked orbs. Their names and icons come from the client table rows in `client-assets/patches/advanced-crafting.datpatch.json`. The ranked ones show the plain orb's art with the rank numeral, drawn by the client DLL.
 
 ## Pet Pickup
 

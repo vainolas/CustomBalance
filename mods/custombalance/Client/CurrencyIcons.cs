@@ -28,30 +28,50 @@ internal static class CurrencyIcons
 
     internal static void Register(IClientContext context)
     {
-        var files = context.Game.Files;
         foreach (var family in CurrencyCrafting.Families)
+            RegisterRanks(context, $"Art/2DItems/Currency/{family.IconFile ?? family.StockId}.dds",
+                rank => CurrencyCrafting.VariantId(family, rank)[CurrencyCrafting.CurrencyPath.Length..], fallback: false);
+        // Ranked synthesis orbs (December 29): the plain orbs' hideout art. Their datpatch rows point at these files
+        // only, so an icon that cannot be drawn is served without its numeral rather than left missing.
+        foreach (var (key, stockPath) in SynthesisOrbIcons)
+            RegisterRanks(context, stockPath, rank => key + rank, fallback: true);
+    }
+
+    /// <summary>The ranked synthesis orbs' Id prefix (after <c>Metadata/Items/Currency/</c>) and stock icon, as in the
+    /// datpatch's ItemVisualIdentity rows of the plain orbs.</summary>
+    private static readonly (string Key, string StockPath)[] SynthesisOrbIcons =
+    [
+        ("CustomBalanceSynthesisOrb", "Art/2DItems/Hideout/SynthesisMedallion.dds"),
+        ("CustomBalanceRecollectionOrb", "Art/2DItems/Hideout/SynthesisMemoryStabiliser.dds"),
+    ];
+
+    private static void RegisterRanks(IClientContext context, string stockPath, Func<int, string> idOf, bool fallback)
+    {
+        var files = context.Game.Files;
+        byte[]? stock;
+        try { stock = files.ReadStockGameFile(stockPath); }
+        catch (Exception e)
         {
-            string stockPath = $"Art/2DItems/Currency/{family.IconFile ?? family.StockId}.dds";
-            byte[]? stock;
-            try { stock = files.ReadStockGameFile(stockPath); }
-            catch (Exception e)
-            {
-                context.Logger.Warn($"Currency icons: cannot read {stockPath}: {e.Message}");
-                continue;
-            }
-            if (stock is null || !TryReadRgba8(stock, out int width, out int height, out int mips))
-            {
-                context.Logger.Warn($"Currency icons: {stockPath} is not an uncompressed RGBA8 DDS; stock icon kept.");
-                continue;
-            }
-            for (int rank = 1; rank <= CurrencyCrafting.RankNames.Length; rank++)
+            context.Logger.Warn($"Currency icons: cannot read {stockPath}: {e.Message}");
+            return;
+        }
+        if (stock is null) return;
+        bool drawable = TryReadRgba8(stock, out int width, out int height, out int mips);
+        if (!drawable)
+        {
+            context.Logger.Warn($"Currency icons: {stockPath} is not an uncompressed RGBA8 DDS; stock icon kept.");
+            if (!fallback) return;
+        }
+        for (int rank = 1; rank <= CurrencyCrafting.RankNames.Length; rank++)
+        {
+            byte[] dds = stock;
+            if (drawable)
             {
                 var top = Compose(stock.AsSpan(HeaderSize, width * height * 4), width, height, Colours[rank - 1],
                     CurrencyCrafting.RankNames[rank - 1]);
-                byte[] dds = BuildDds(stock.AsSpan(0, HeaderSize), top, width, height, mips);
-                string id = CurrencyCrafting.VariantId(family, rank)[CurrencyCrafting.CurrencyPath.Length..];
-                context.TrackDisposable(files.RegisterVirtualFile(Folder + id + ".dds", dds, priority: 50));
+                dds = BuildDds(stock.AsSpan(0, HeaderSize), top, width, height, mips);
             }
+            context.TrackDisposable(files.RegisterVirtualFile(Folder + idOf(rank) + ".dds", dds, priority: 50));
         }
     }
 
