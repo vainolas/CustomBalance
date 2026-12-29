@@ -151,23 +151,29 @@ static class SynthesisOrbs
 
     static Item? FindBySignature(Player player, string signature)
     {
-        // An entry without values (the client could not read them) matches on the mod alone.
+        // An entry without values (the client could not read them) matches on the mod alone. The client reads some
+        // values wrong (a ranked "Reflects 40 Physical Damage" came as 2), so a signature that matches no item exactly
+        // falls back to the implicits' mods alone.
         var wanted = signature.Split(';', StringSplitOptions.RemoveEmptyEntries).Order(StringComparer.Ordinal).ToArray();
-        bool Matches(Item item)
+        bool Matches(Item item, bool exact)
         {
             if (!item.Synthesised) return false;
             var have = item.Mods.Where(m => m.Section == ModSection.Implicit).ToList();
             if (have.Count != wanted.Length) return false;
             var full = have.Select(m => $"{m.Hash}:{string.Join(',', m.Values)}").ToHashSet(StringComparer.Ordinal);
             var bare = have.Select(m => m.Hash.ToString(System.Globalization.CultureInfo.InvariantCulture)).ToHashSet(StringComparer.Ordinal);
-            return wanted.All(w => w.Contains(':') ? full.Contains(w) : bare.Contains(w));
+            return wanted.All(w => exact && w.Contains(':') ? full.Contains(w) : bare.Contains(w.Split(':')[0]));
         }
         var items = Game.ItemsOf(player);
-        for (uint inventory = 1; PlayerInventories.Row(inventory) is byte row; inventory++)
-            if (items.Items(row).FirstOrDefault(i => Matches(i.Item)) is { } found) return found.Item;
-        if (Game.PersonalStashOf(player) is { } stash)
-            for (int tab = 0; tab < stash.Count; tab++)
-                if (stash.Inventory(tab).Items.FirstOrDefault(i => Matches(i.Item)) is { } found) return found.Item;
+        var stash = Game.PersonalStashOf(player);
+        foreach (bool exact in new[] { true, false })
+        {
+            for (uint inventory = 1; PlayerInventories.Row(inventory) is byte row; inventory++)
+                if (items.Items(row).FirstOrDefault(i => Matches(i.Item, exact)) is { } found) return found.Item;
+            if (stash is not null)
+                for (int tab = 0; tab < stash.Count; tab++)
+                    if (stash.Inventory(tab).Items.FirstOrDefault(i => Matches(i.Item, exact)) is { } found) return found.Item;
+        }
         return null;
     }
 
