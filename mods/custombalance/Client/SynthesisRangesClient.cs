@@ -43,9 +43,8 @@ internal static class SynthesisRangesClient
     private static void Augment(IClientContext context, ItemTooltipContext tooltip)
     {
         {
-            if (!tooltip.IsAltHeld) return;
-            if (Logged.Count < 64 && Logged.Add("seen " + tooltip.Item.MetadataPath))
-                context.Logger.Info($"Synthesis ranges: Alt tooltip {tooltip.Item.MetadataPath} entity {tooltip.Item.EntityHandle} inventory {tooltip.Item.InventoryId} item {tooltip.Item.ItemId}.");
+            if (Logged.Count < 64 && Logged.Add("seen " + tooltip.IsAltHeld + tooltip.Item.MetadataPath))
+                context.Logger.Info($"Synthesis ranges: tooltip {tooltip.Item.MetadataPath} alt {tooltip.IsAltHeld} entity {tooltip.Item.EntityHandle}.");
             var implicits = context.Game.Inventory.GetItemMods(tooltip.Item.EntityHandle, ItemModKindMask.Implicit).ToArray();
             if (!implicits.Any(mod => mod.Id?.StartsWith("SynthesisImplicit", StringComparison.Ordinal) == true))
             {
@@ -63,7 +62,8 @@ internal static class SynthesisRangesClient
                 Asked[key] = now;
                 context.Game.Chat.SendLine($"{CurrencyCrafting.SynthesisRangesCommand} {key}");
             }
-            if (!known || answer!.Ranges.Count == 0 || context.Game.Ui.WrapControl(tooltip.PopupHandle) is not { } popup)
+            if (!tooltip.IsAltHeld || !known || answer!.Ranges.Count == 0
+                || context.Game.Ui.WrapControl(tooltip.PopupHandle) is not { } popup)
                 return;
 
             var controls = new Queue<IUiControl>();
