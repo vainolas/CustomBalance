@@ -21,8 +21,9 @@ internal static class SynthesisRangesClient
 
     private sealed record Answer(DateTime At, Dictionary<(int, int), (int Min, int Max)> Ranges);
 
-    private static readonly Dictionary<(uint, uint), Answer> Answers = new();
-    private static readonly Dictionary<(uint, uint), DateTime> Asked = new();
+    private static readonly Dictionary<string, Answer> Answers = new(StringComparer.Ordinal);
+    private static readonly Dictionary<string, DateTime> Asked = new(StringComparer.Ordinal);
+    private static readonly HashSet<string> Logged = new(StringComparer.Ordinal);
     private static readonly HashSet<string> Written = new(StringComparer.Ordinal);
 
     internal static void Register(IClientContext context)
@@ -30,17 +31,24 @@ internal static class SynthesisRangesClient
         context.TrackDisposable(context.Game.Chat.RegisterInterceptor(Receive));
         context.TrackDisposable(context.Game.Tooltips.RegisterItemTooltipAugmenter(tooltip =>
         {
-            if (!tooltip.IsAltHeld || tooltip.Item.InventoryId == 0) return [];
-            var implicits = context.Game.Inventory.GetItemMods(tooltip.Item.EntityHandle, ItemModKindMask.Implicit);
-            if (!implicits.Any(mod => mod.Id.StartsWith("SynthesisImplicit", StringComparison.Ordinal))) return [];
-            var key = (tooltip.Item.InventoryId, tooltip.Item.ItemId);
+            if (!tooltip.IsAltHeld) return [];
+            var implicits = context.Game.Inventory.GetItemMods(tooltip.Item.EntityHandle, ItemModKindMask.Implicit).ToArray();
+            if (!implicits.Any(mod => mod.Id.StartsWith("SynthesisImplicit", StringComparison.Ordinal)))
+            {
+                if (tooltip.Item.MetadataPath is { } path && Logged.Count < 64 && Logged.Add("ids " + path + string.Join(",", implicits.Select(m => m.Id))))
+                    context.Logger.Info($"Synthesis ranges: {path} implicits [{string.Join(", ", implicits.Select(m => m.Id))}].");
+                return [];
+            }
+            // The item is named by its implicits (the client's inventory ids are not the server's).
+            string key = string.Join(';', implicits.Select(mod => string.Create(CultureInfo.InvariantCulture,
+                $"{mod.Hash16}:{string.Join(',', mod.Values)}")).Order(StringComparer.Ordinal));
             var now = DateTime.UtcNow;
             bool known = Answers.TryGetValue(key, out var answer);
             if ((!known || now - answer!.At > Fresh) && (!Asked.TryGetValue(key, out var asked) || now - asked > Fresh))
             {
+                if (!known && Logged.Add(key)) context.Logger.Info($"Synthesis ranges: asking for {key}.");
                 Asked[key] = now;
-                context.Game.Chat.SendLine(string.Create(CultureInfo.InvariantCulture,
-                    $"{CurrencyCrafting.SynthesisRangesCommand} {key.InventoryId} {key.ItemId}"));
+                context.Game.Chat.SendLine($"{CurrencyCrafting.SynthesisRangesCommand} {key}");
             }
             if (!known || answer!.Ranges.Count == 0 || context.Game.Ui.WrapControl(tooltip.PopupHandle) is not { } popup)
                 return [];
@@ -81,14 +89,13 @@ internal static class SynthesisRangesClient
         if (!string.IsNullOrEmpty(sender) || !text.StartsWith(CurrencyCrafting.SynthesisRangesPrefix, StringComparison.Ordinal))
             return false;
         var parts = text[CurrencyCrafting.SynthesisRangesPrefix.Length..].Split('|');
-        if (parts.Length != 3 || !uint.TryParse(parts[0], out uint inventory) || !uint.TryParse(parts[1], out uint item))
-            return true;
+        if (parts.Length != 2) return true;
         var ranges = new Dictionary<(int, int), (int, int)>();
-        foreach (var entry in parts[2].Split(';', StringSplitOptions.RemoveEmptyEntries))
+        foreach (var entry in parts[1].Split(';', StringSplitOptions.RemoveEmptyEntries))
             if (entry.Split('>') is [var stock, var scaled] && Pair(stock) is { } from && Pair(scaled) is { } to)
                 ranges[from] = to;
         if (Answers.Count > 256) Answers.Clear();
-        Answers[(inventory, item)] = new Answer(DateTime.UtcNow, ranges);
+        Answers[parts[0]] = new Answer(DateTime.UtcNow, ranges);
         return true;
     }
 

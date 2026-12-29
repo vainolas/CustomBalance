@@ -113,40 +113,52 @@ static class SynthesisOrbs
 
     static bool ValidRank(int rank) => rank >= 1 && rank <= CurrencyCrafting.RankNames.Length;
 
-    /// <summary>Answers <see cref="CurrencyCrafting.SynthesisRangesCommand"/> for an item of the player's inventories or
-    /// stash.</summary>
+    /// <summary>Answers <see cref="CurrencyCrafting.SynthesisRangesCommand"/>: the client names the item by its implicits
+    /// (<c>hash16:value,value;…</c>, the client's inventory ids are its own), and the server looks for a synthesised item
+    /// of the player's inventories or stash with exactly those implicits.</summary>
     static async Task<bool> AnswerRanges(IClientChannel channel, string command)
     {
         var words = command.Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
         if (words.Length > 0 && words[0].Equals(Client.CommandPrefix, StringComparison.OrdinalIgnoreCase)) words = words[1..];
-        if (words.Length != 3 || !words[0].Equals("cbsynth", StringComparison.OrdinalIgnoreCase)) return false;
-        if (!uint.TryParse(words[1], out uint inventory) || !uint.TryParse(words[2], out uint itemId)) return true;
+        if (words.Length != 2 || !words[0].Equals("cbsynth", StringComparison.OrdinalIgnoreCase)) return false;
+        string signature = words[1];
         var player = channel.Player;
-        Item? item = null;
-        if (PlayerInventories.Row(inventory) is byte row)
-            item = Game.ItemsOf(player).Items(row).FirstOrDefault(i => i.Id == itemId)?.Item;
-        else if (Game.PersonalStashOf(player) is { } stash && stash.TabOf(inventory) is int tab)
-            item = stash.Inventory(tab).Items.FirstOrDefault(i => i.Id == itemId)?.Item;
         var entries = new List<string>();
-        if (item is { Synthesised: true })
+        if (FindBySignature(player, signature) is { } item)
         {
             var mods = Game.ItemsFor(player).Mods;
             var ranks = RanksOf(item);
             foreach (var m in item.Mods.Where(m => m.Section == ModSection.Implicit))
-                if (ranks.TryGetValue(m.Hash, out int rank) && mods.ByHash(m.Hash) is { } row2 && IsSynthesisImplicit(row2))
+                if (ranks.TryGetValue(m.Hash, out int rank) && mods.ByHash(m.Hash) is { } row && IsSynthesisImplicit(row))
                 {
                     double factor = CurrencyCrafting.SynthesisRankMultipliers[rank - 1];
-                    for (int i = 0; i < row2.Stats.Count; i++)
+                    int Scale(int v) => (int)Math.Round(v * factor, MidpointRounding.AwayFromZero);
+                    for (int i = 0; i < row.Stats.Count; i++)
                     {
-                        var (min, max) = row2.RangeAt(i);
+                        var (min, max) = row.RangeAt(i);
                         if (min == max && Math.Abs(max) <= 1) continue;
-                        int Scale(int v) => (int)Math.Round(v * factor, MidpointRounding.AwayFromZero);
                         entries.Add($"{min}~{max}>{Scale(min)}~{Scale(max)}");
                     }
                 }
         }
-        await channel.SendChat($"{CurrencyCrafting.SynthesisRangesPrefix}{inventory}|{itemId}|{string.Join(';', entries)}");
+        await channel.SendChat($"{CurrencyCrafting.SynthesisRangesPrefix}{signature}|{string.Join(';', entries)}");
         return true;
+    }
+
+    /// <summary>The implicits of an item as the client sends them: <c>hash16:value,value</c> sorted, joined by <c>;</c>.</summary>
+    internal static string Signature(Item item) => string.Join(';', item.Mods.Where(m => m.Section == ModSection.Implicit)
+        .Select(m => $"{m.Hash}:{string.Join(',', m.Values)}").Order(StringComparer.Ordinal));
+
+    static Item? FindBySignature(Player player, string signature)
+    {
+        bool Matches(Item item) => item.Synthesised && Signature(item) == signature;
+        var items = Game.ItemsOf(player);
+        for (uint inventory = 1; PlayerInventories.Row(inventory) is byte row; inventory++)
+            if (items.Items(row).FirstOrDefault(i => Matches(i.Item)) is { } found) return found.Item;
+        if (Game.PersonalStashOf(player) is { } stash)
+            for (int tab = 0; tab < stash.Count; tab++)
+                if (stash.Inventory(tab).Items.FirstOrDefault(i => Matches(i.Item)) is { } found) return found.Item;
+        return null;
     }
 
     /// <summary>The older whole-item rank (<see cref="RankKey"/>), 0 when absent.</summary>

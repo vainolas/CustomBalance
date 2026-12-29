@@ -51,10 +51,10 @@ static class CurrencyCrafting
     internal static readonly double[] SynthesisRankMultipliers = [1.5, 2, 2.5, 3, 4];
 
     /// <summary>Hidden command: the client asks for the ranked ranges of a synthesised item's implicits
-    /// (<c>/nm cbsynth &lt;inventory id&gt; &lt;item id&gt;</c>), to show them when Alt is held.</summary>
+    /// (<c>/nm cbsynth &lt;implicits&gt;</c>, <c>hash16:value,value;…</c>), to show them when Alt is held.</summary>
     internal const string SynthesisRangesCommand = "/nm cbsynth";
 
-    /// <summary>The answer: <c>CBSYNTH1|inventory|item|min~max&gt;min~max;…</c>, the stock range of each multiplied stat of a
+    /// <summary>The answer: <c>CBSYNTH1|implicits|min~max&gt;min~max;…</c>, the stock range of each multiplied stat of a
     /// ranked synthesis implicit, then that range multiplied by the implicit's rank.</summary>
     internal const string SynthesisRangesPrefix = "CBSYNTH1|";
 
