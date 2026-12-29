@@ -760,6 +760,12 @@ internal static class ItemImport
             if (definitions.Count == 0 && bare.StartsWith("Foulborn ", StringComparison.OrdinalIgnoreCase))
                 definitions = [.. uniques.All.Where(d => SameName(d.Name, bare[9..]))];
         }
+        // Or a title that starts with the unique's name ("Elegant Hubris 9000; 3; Pain Attunement"): the longest such name.
+        if (definitions.Count == 0
+            && uniques.All.Where(d => name.Length > d.Name.Length && SameName(name[..d.Name.Length], d.Name)
+                    && !char.IsLetterOrDigit(name[d.Name.Length]))
+                .MaxBy(d => d.Name.Length) is { } prefixed)
+            definitions = [.. uniques.All.Where(d => SameName(d.Name, prefixed.Name))];
         if (definitions.Count == 0) return new(null, name, [], $"Unknown unique: {name}.");
         var definition = definitions.FirstOrDefault(d => items.Find(d.BaseTypeId)?.Name.Equals(baseLine, StringComparison.OrdinalIgnoreCase) == true)
             ?? definitions[0];
@@ -859,7 +865,18 @@ internal static class ItemImport
         if (sockets is not null && Sockets(sockets) is { } words && items.Find(definition.BaseTypeId) is { } type
             && SocketLayout.Parse(words.Split(' ', StringSplitOptions.RemoveEmptyEntries), out _) is var (colours, links)
             && SocketLayout.Apply(item, type, colours, links, out _, SocketLayout.CapacityOverride) is { } socketed)
-            item = socketed;
+            item = socketed with { Sockets = [.. socketed.Sockets, .. item.Sockets.Where(s => s.Colour == SocketColour.Abyss)],
+                Links = [.. socketed.Links ?? [], .. item.Sockets.Where(s => s.Colour == SocketColour.Abyss).Select(_ => (byte)1)] };
+        // PoB's "A" sockets are the unique's abyssal ones (Bubonic Trail's "Has 1 Abyssal Socket"), which a unique made
+        // here does not have yet (December 30: its abyss jewel had no socket): added after the others, unlinked.
+        int abyssWanted = sockets?.Count(c => c is 'A' or 'a') ?? 0;
+        int abyssHave = item.Sockets.Count(s => s.Colour == SocketColour.Abyss);
+        if (abyssWanted > abyssHave)
+            item = item with
+            {
+                Sockets = [.. item.Sockets, .. Enumerable.Range(0, abyssWanted - abyssHave).Select(_ => new ItemSocket(SocketColour.Abyss, null))],
+                Links = [.. item.Links ?? [.. Enumerable.Repeat((byte)1, item.Sockets.Count)], .. Enumerable.Repeat((byte)1, abyssWanted - abyssHave)],
+            };
         return new(item, name, [.. chosen.Left.Select(l => l.Text)], null);
     }
 }

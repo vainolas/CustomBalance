@@ -636,7 +636,10 @@ internal static class PobImport
             int count = tryWords.Sum(w => w.Length);
             var sockets = socketed.Sockets.Select((s, i) => i < count ? s with { Gem = ordered[i] } : s).ToList();
             if (count < gems.Count) warnings.Add($"{slot}: {gems.Count - count} gem(s) did not fit its sockets.");
-            return socketed with { Sockets = sockets };
+            // The item's abyssal sockets stay, unlinked, after the gems' (December 30: rebuilt from none, Bubonic Trail
+            // lost its abyssal socket and its abyss jewel had no socket).
+            var abyss = item.Sockets.Where(s => s.Colour == SocketColour.Abyss).ToList();
+            return socketed with { Sockets = [.. sockets, .. abyss], Links = [.. socketed.Links ?? [], .. abyss.Select(_ => (byte)1)] };
         }
         warnings.Add($"{slot}: its gems did not fit.");
         return item;
