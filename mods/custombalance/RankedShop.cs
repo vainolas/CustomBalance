@@ -45,16 +45,26 @@ internal static class RankedShop
     /// <summary>What each orb does, shown in the panel (owner, December 29: without it you had to read the README).</summary>
     static readonly Dictionary<string, string> Descriptions = new(StringComparer.Ordinal)
     {
-        ["ChaosOrb"] = "Rerolls a rare item, ranked modifiers included.",
-        ["AlterationOrb"] = "Rerolls a magic item, ranked modifiers included.",
-        ["AugmentationOrb"] = "Adds a modifier to a magic item, ranked ones included.",
-        ["RegalOrb"] = "Magic to rare plus a modifier, ranked ones included.",
-        ["ExaltedOrb"] = "Adds a modifier to a rare item, ranked ones included.",
-        ["AlchemyOrb"] = "Normal to rare, new modifiers, ranked ones included.",
-        ["VeiledChaosOrb"] = "Rerolls a rare item with a ranked Jun modifier.",
-        ["VeiledExaltedOrb"] = "Replaces a random modifier with a ranked Jun one.",
-        ["CustomBalanceSynthesisOrb"] = "Synthesised item: rolls 1-3 synthesis implicits.",
-        ["CustomBalanceRecollectionOrb"] = "Synthesised item: new synthesis implicits, same count.",
+        ["ChaosOrb"] = "Rerolls every modifier of a rare item, like a Chaos Orb, but the new modifiers come from the "
+            + "ranked pool of the chosen rank (stronger than stock tiers). Item level 84 or more.",
+        ["AlterationOrb"] = "Rerolls the modifiers of a magic item, like an Orb of Alteration, from the ranked pool of the "
+            + "chosen rank. Item level 84 or more.",
+        ["AugmentationOrb"] = "Adds one modifier to a magic item that has a free prefix or suffix, taken from the ranked "
+            + "pool of the chosen rank. Item level 84 or more.",
+        ["RegalOrb"] = "Upgrades a magic item to rare and adds one modifier from the ranked pool of the chosen rank. The "
+            + "existing modifiers stay. Item level 84 or more.",
+        ["ExaltedOrb"] = "Adds one modifier to a rare item that has a free prefix or suffix, taken from the ranked pool of "
+            + "the chosen rank. Item level 84 or more.",
+        ["AlchemyOrb"] = "Upgrades a normal item to rare with new modifiers from the ranked pool of the chosen rank. Item "
+            + "level 84 or more.",
+        ["VeiledChaosOrb"] = "Rerolls every modifier of a rare item and guarantees a ranked Jun (veiled) modifier of the "
+            + "chosen rank. Item level 84 or more.",
+        ["VeiledExaltedOrb"] = "Removes one random modifier of a rare item and adds a ranked Jun (veiled) modifier of the "
+            + "chosen rank. Item level 84 or more.",
+        ["CustomBalanceSynthesisOrb"] = "Synthesised items only (they drop in the Synthesis memories and Cortex). Rerolls "
+            + "how many synthesis implicits the item has (1, 2 or 3) and all of them. Implicits only: affixes stay.",
+        ["CustomBalanceRecollectionOrb"] = "Synthesised items only. Replaces ONE synthesis implicit, picked at random, with "
+            + "a new one; the others stay. Use an Orb of Imprinting first to undo a bad roll. Affixes stay.",
     };
 
     /// <summary>The ranked orbs, then the ranked synthesis orbs (owner, December 29: in this panel).</summary>
