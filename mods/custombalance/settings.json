@@ -1022,6 +1022,12 @@
       "default": true,
       "label": "Synthesis Orbs",
       "description": "Two rare currencies for Synthesised items only. Orb of Synthesis (about 8 Divines): rolls 1, 2 or 3 synthesis implicits again (70/25/5%). Orb of Recollection (about 5 Divines): rolls new synthesis implicits, same number. Explicit mods and Legendary Implicits stay. Needs the client table rows."
+    },
+    "petPickup": {
+      "type": "bool",
+      "default": true,
+      "label": "Pet Pickup",
+      "description": "The pet a character wears fetches gold, currency (orbs, shards) and scarabs near its owner and puts them in the inventory, except the cheap currencies and scarabs of the Loot Cleanup lists (what a strict loot filter hides). /petpickup on|off per character. Turn Pet Loot off."
     }
   }
 }
