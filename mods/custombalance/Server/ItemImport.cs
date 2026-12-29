@@ -52,7 +52,10 @@ internal static class ItemImport
         var map = new Dictionary<string, List<Template>>(StringComparer.Ordinal);
         foreach (var description in StatDescriptions.Load().All)
             foreach (var variant in description.Variants)
-                foreach (string part in variant.Text.Replace("\\n", "\n").Split('\n'))
+                // A text over two lines is also one line: PoB writes Kurgal's Gaze's "… Arcane Surge on you per\n
+                // Hypnotic Eye Jewel affecting you …" on one (December 30: the line was left out).
+                foreach (string part in variant.Text.Replace("\\n", "\n").Split('\n') is { Length: > 1 } parts
+                    ? (string[])[.. parts, string.Join(' ', parts)] : [variant.Text])
                 {
                     // The order the placeholders appear in, as stat indexes ({} is the next one).
                     var order = new List<int>();
@@ -262,7 +265,7 @@ internal static class ItemImport
             if (affixSection is not null && l.StartsWith('(') && l.EndsWith(')')) { index--; continue; }
             if (affixSection is not null && section != "enchant") section = affixSection;
             // "Resolute Technique — Unscalable Value": the advanced copy's note after the line.
-            string clean = Bare(l);
+            string clean = CurrentWording(Bare(l));
             var numbers = Number.Matches(clean).Select(m => double.Parse(m.Value, CultureInfo.InvariantCulture)).ToList();
             lines.Add(new(clean, section, numbers) { Header = affixName });
         }
@@ -497,6 +500,20 @@ internal static class ItemImport
         var item = ItemCrafter.Build(items, rolls, spec.ToJsonString(), itemLevel, Random.Shared, out string? error);
         var unmatched = implicitLeft.Concat(enchantLeft).Concat(affixLeft).Select(l => l.Text).ToList();
         return item is null ? new(null, name, unmatched, error ?? "Could not build the item.") : new(item, name, unmatched, null);
+    }
+
+    /// <summary>PoB keeps some lines in an older wording than this client's: rewritten to the client's words before
+    /// matching (December 30: Bubonic Trail's "(16-24)% increased Reservation Efficiency while affected by a Unique
+    /// Abyss Jewel" is "… Reservation Efficiency of Skills while …" here, and the line was left out).</summary>
+    static readonly (Regex Old, string Current)[] Wordings =
+    [
+        (new(@"\bReservation Efficiency while affected by\b", RegexOptions.IgnoreCase), "Reservation Efficiency of Skills while affected by"),
+    ];
+
+    static string CurrentWording(string line)
+    {
+        foreach (var (old, current) in Wordings) line = old.Replace(line, current);
+        return line;
     }
 
     /// <summary>Lines whose stat has no entry in the server's stat descriptions (the client words them itself): the mod they are.</summary>
