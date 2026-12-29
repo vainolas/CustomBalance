@@ -82,6 +82,7 @@ static class SynthesisOrbs
         }
         DropPoolOverlays.RegisterRange(mod.Manifest.Id,
             DropWeights().Select(drop => new DropPoolEntry(DropPoolCategory.Currency, drop.Id, drop.Weight)));
+        SynthesisImprint.Register(mod, stock);
         CardPools = LoadCardPools(mod);
         mod.Log($"Synthesis orbs: {Orbs.Length} currencies; implicit lists for {string.Join(", ",
             CardPools.Select(p => $"{p.Key} ({p.Value.Length} implicits)"))}.");

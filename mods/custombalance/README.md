@@ -237,6 +237,7 @@ Rare currencies change the synthesis implicits of an item that is **already Synt
 
 - **Orb of Synthesis** (worth about 8 Divine Orbs): rolls the number of synthesis implicits again, 1, 2 or 3 at 70%, 25% and 5%, then rolls that many implicits.
 - **Orb of Recollection** (worth about 5 Divine Orbs): replaces **one** synthesis implicit, picked at random, with a new one (mod and values). The others stay as they are, so you can refine an item one implicit at a time.
+- **Orb of Imprinting** (worth about 4 Divine Orbs): makes an **Imprint** of a Synthesised item (any rarity but unique; not corrupted, mirrored or fractured). The Imprint goes into your inventory and its tooltip shows the saved item. Applying it to that item, and only that one, puts the item back as it was when imprinted: rarity, modifiers, name, influences and the ranks of its synthesis implicits. Each Imprint is used once; an item can have several. The usual loop: imprint, roll an Orb of Recollection, restore with the Imprint if the roll is worse, imprint again once it is better.
 
 The implicits come from the item class's synthesis pool, at or below the item level, with no two from the same family or with the same stat. This client no longer ships the class pools, so `synthesis-implicits.json` lists them for the 25 classes that have one (from poedb's item class pages). Explicit mods and Legendary Implicits stay. The item must be identified, not corrupted and not mirrored.
 
