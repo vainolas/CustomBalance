@@ -67,6 +67,7 @@ public sealed class CustomBalanceClient : IClientMod
     public void Load(IClientContext context)
     {
         CurrencyCraftingClient.Register(context);
+        SynthesisRangesClient.Register(context);
         var installation = new DirectoryInfo(context.ModDirectory).Parent?.Parent?.Parent;
         if (installation is null) return;
         var settings = new LocalSettings(installation.FullName);

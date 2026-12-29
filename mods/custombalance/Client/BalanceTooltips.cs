@@ -349,7 +349,7 @@ internal static class BalanceTooltips
         }
     }
 
-    private static List<IUiControl> VisibleLabels(IClientContext context)
+    internal static List<IUiControl> VisibleLabels(IClientContext context)
     {
         var labels = new List<IUiControl>();
         if (context.Game.Ui.GetRootControl() is not { } root) return labels;

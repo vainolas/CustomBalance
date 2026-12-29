@@ -83,6 +83,7 @@ static class SynthesisOrbs
         DropPoolOverlays.RegisterRange(mod.Manifest.Id,
             DropWeights().Select(drop => new DropPoolEntry(DropPoolCategory.Currency, drop.Id, drop.Weight)));
         SynthesisImprint.Register(mod, stock);
+        Client.OnCommand(mod.Manifest.Id, AnswerRanges);
         CardPools = LoadCardPools(mod);
         mod.Log($"Synthesis orbs: {Orbs.Length} currencies; implicit lists for {string.Join(", ",
             CardPools.Select(p => $"{p.Key} ({p.Value.Length} implicits)"))}.");
@@ -111,6 +112,70 @@ static class SynthesisOrbs
     }
 
     static bool ValidRank(int rank) => rank >= 1 && rank <= CurrencyCrafting.RankNames.Length;
+
+    /// <summary>Answers <see cref="CurrencyCrafting.SynthesisRangesCommand"/>: the client names the item by its implicits
+    /// (<c>hash16:value,value;…</c>, the client's inventory ids are its own), and the server looks for a synthesised item
+    /// of the player's inventories or stash with exactly those implicits.</summary>
+    static async Task<bool> AnswerRanges(IClientChannel channel, string command)
+    {
+        var words = command.Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        if (words.Length > 0 && words[0].Equals(Client.CommandPrefix, StringComparison.OrdinalIgnoreCase)) words = words[1..];
+        if (words.Length != 2 || !words[0].Equals("cbsynth", StringComparison.OrdinalIgnoreCase)) return false;
+        string signature = words[1];
+        var player = channel.Player;
+        var entries = new List<string>();
+        if (FindBySignature(player, signature) is { } item)
+        {
+            var mods = Game.ItemsFor(player).Mods;
+            var ranks = RanksOf(item);
+            foreach (var m in item.Mods.Where(m => m.Section == ModSection.Implicit))
+                if (ranks.TryGetValue(m.Hash, out int rank) && mods.ByHash(m.Hash) is { } row && IsSynthesisImplicit(row))
+                {
+                    double factor = CurrencyCrafting.SynthesisRankMultipliers[rank - 1];
+                    int Scale(int v) => (int)Math.Round(v * factor, MidpointRounding.AwayFromZero);
+                    for (int i = 0; i < row.Stats.Count; i++)
+                    {
+                        var (min, max) = row.RangeAt(i);
+                        if (min == max && Math.Abs(max) <= 1) continue;
+                        entries.Add($"{min}~{max}>{Scale(min)}~{Scale(max)}");
+                    }
+                }
+        }
+        await channel.SendChat($"{CurrencyCrafting.SynthesisRangesPrefix}{signature}|{string.Join(';', entries)}");
+        return true;
+    }
+
+    /// <summary>The implicits of an item as the client sends them: <c>hash16:value,value</c> sorted, joined by <c>;</c>.</summary>
+    internal static string Signature(Item item) => string.Join(';', item.Mods.Where(m => m.Section == ModSection.Implicit)
+        .Select(m => $"{m.Hash}:{string.Join(',', m.Values)}").Order(StringComparer.Ordinal));
+
+    static Item? FindBySignature(Player player, string signature)
+    {
+        // An entry without values (the client could not read them) matches on the mod alone. The client reads some
+        // values wrong (a ranked "Reflects 40 Physical Damage" came as 2), so a signature that matches no item exactly
+        // falls back to the implicits' mods alone.
+        var wanted = signature.Split(';', StringSplitOptions.RemoveEmptyEntries).Order(StringComparer.Ordinal).ToArray();
+        bool Matches(Item item, bool exact)
+        {
+            if (!item.Synthesised) return false;
+            var have = item.Mods.Where(m => m.Section == ModSection.Implicit).ToList();
+            if (have.Count != wanted.Length) return false;
+            var full = have.Select(m => $"{m.Hash}:{string.Join(',', m.Values)}").ToHashSet(StringComparer.Ordinal);
+            var bare = have.Select(m => m.Hash.ToString(System.Globalization.CultureInfo.InvariantCulture)).ToHashSet(StringComparer.Ordinal);
+            return wanted.All(w => exact && w.Contains(':') ? full.Contains(w) : bare.Contains(w.Split(':')[0]));
+        }
+        var items = Game.ItemsOf(player);
+        var stash = Game.PersonalStashOf(player);
+        foreach (bool exact in new[] { true, false })
+        {
+            for (uint inventory = 1; PlayerInventories.Row(inventory) is byte row; inventory++)
+                if (items.Items(row).FirstOrDefault(i => Matches(i.Item, exact)) is { } found) return found.Item;
+            if (stash is not null)
+                for (int tab = 0; tab < stash.Count; tab++)
+                    if (stash.Inventory(tab).Items.FirstOrDefault(i => Matches(i.Item, exact)) is { } found) return found.Item;
+        }
+        return null;
+    }
 
     /// <summary>The older whole-item rank (<see cref="RankKey"/>), 0 when absent.</summary>
     static int LegacyRankOf(Item item) =>
