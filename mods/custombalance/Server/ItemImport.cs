@@ -752,6 +752,14 @@ internal static class ItemImport
         // A Foulborn unique is the unique with mutated lines, which the matching below finds as any mod.
         if (definitions.Count == 0 && name.StartsWith("Foulborn ", StringComparison.OrdinalIgnoreCase))
             definitions = [.. uniques.All.Where(d => SameName(d.Name, name[9..]))];
+        // A build's author can label a unique ("Jiquani's Potential (Endgame)", "Nadir Mode (CB)"): without its label.
+        if (definitions.Count == 0 && Regex.Match(name, @"^(.+?)\s*\([^()]*\)$") is { Success: true } labelled)
+        {
+            string bare = labelled.Groups[1].Value;
+            definitions = [.. uniques.All.Where(d => SameName(d.Name, bare))];
+            if (definitions.Count == 0 && bare.StartsWith("Foulborn ", StringComparison.OrdinalIgnoreCase))
+                definitions = [.. uniques.All.Where(d => SameName(d.Name, bare[9..]))];
+        }
         if (definitions.Count == 0) return new(null, name, [], $"Unknown unique: {name}.");
         var definition = definitions.FirstOrDefault(d => items.Find(d.BaseTypeId)?.Name.Equals(baseLine, StringComparison.OrdinalIgnoreCase) == true)
             ?? definitions[0];
