@@ -35,6 +35,21 @@ static class CurrencyCrafting
 
     internal static string VariantId(CurrencyFamily family, int rank) => $"{CurrencyPath}CustomBalance{family.Key}{rank}";
 
+    /// <summary>Ranked synthesis orbs (December 29), shared by the server (SynthesisOrbs), the shop and the client icons:
+    /// the Id is <c>Metadata/Items/Currency/{Key}{rank}</c>, <paramref name="Prices"/> are ranks I–V in Divine Orbs (they
+    /// set the drop weights and the shop prices), <paramref name="StockIcon"/> is the plain orb's art.</summary>
+    internal sealed record SynthesisOrbFamily(string Key, string Name, int[] Prices, ushort[] Visuals, bool RollsCount, string StockIcon);
+    internal static readonly SynthesisOrbFamily[] SynthesisOrbFamilies =
+    [
+        new("CustomBalanceSynthesisOrb", "Orb of Synthesis", [20, 35, 55, 80, 130], [60052, 60053, 60057, 60058, 60059], true,
+            "Art/2DItems/Hideout/SynthesisMedallion.dds"),
+        new("CustomBalanceRecollectionOrb", "Orb of Recollection", [12, 22, 35, 50, 80], [60060, 60061, 60064, 60066, 60069], false,
+            "Art/2DItems/Hideout/SynthesisMemoryStabiliser.dds"),
+    ];
+
+    /// <summary>Value multiplier of the synthesis implicits of ranks I–V (carte blanche, December 29).</summary>
+    internal static readonly double[] SynthesisRankMultipliers = [1.5, 2, 2.5, 3, 4];
+
     sealed record ExtendedTier(string Id, ushort Hash, string Name, int Min, int Max, int Weight, params (int Min, int Max)[] AdditionalRanges)
     {
         internal (int Min, int Max) Range(int index) => index == 0 ? (Min, Max) : AdditionalRanges[index - 1];

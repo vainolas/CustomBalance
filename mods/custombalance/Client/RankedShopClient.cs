@@ -216,7 +216,7 @@ internal sealed class RankedShopClient(IClientContext context, Func<bool> enable
         if (title is { } t) panel.MoveTo(t.X + t.Width / 2 - panel.Rect.Width / 2, t.Y + t.Height);
         panel.Require<IButton>("close").Clicked += panel.Close;
         panel.Require<IButton>("buy").Clicked += Buy;
-        for (int i = 0; i < CurrencyCrafting.Families.Length; i++)
+        for (int i = 0; i < RankedShop.Families.Length; i++)
         {
             int cell = i;
             panel.Require<IButton>("family" + i).Clicked += () => Pick(() => family = cell);
@@ -280,7 +280,8 @@ internal sealed class RankedShopClient(IClientContext context, Func<bool> enable
         return true;
     }
 
-    private int Price => rank >= 0 ? RankedShop.RankPrices[rank] * RankedShop.Quantities[quantity] : 0;
+    private int Each => rank >= 0 && family >= 0 ? RankedShop.Families[family].Prices[rank] : 0;
+    private int Price => Each * RankedShop.Quantities[quantity];
 
     /// <summary>Why the purchase cannot start, or null when it can (the server checks everything again).</summary>
     private string? Blocker()
@@ -306,7 +307,7 @@ internal sealed class RankedShopClient(IClientContext context, Func<bool> enable
     private void Render()
     {
         if (window is not { IsOpen: true } panel) return;
-        var families = CurrencyCrafting.Families;
+        var families = RankedShop.Families;
         for (int i = 0; i < families.Length; i++)
             CbUiControls.SetRow(panel, "family" + i, true, ShortName(families[i].Name), "",
                 busy ? CbUiControls.RowState.Disabled : family == i ? CbUiControls.RowState.Selected : CbUiControls.RowState.Normal);
@@ -324,13 +325,16 @@ internal sealed class RankedShopClient(IClientContext context, Func<bool> enable
         bool chosen = family >= 0 && rank >= 0;
         string name = chosen ? $"{families[family].Name} {CurrencyCrafting.RankNames[rank]}" : "Ranked orb";
         CbUiControls.SetText(panel, "detail_title", chosen ? $"{name}  x{RankedShop.Quantities[quantity]}" : name);
+        var prices = family >= 0 ? families[family].Prices : RankedShop.RankPrices;
         CbUiControls.SetText(panel, "detail_text", chosen
-            ? $"Rolls {SeriesName(rank)} modifiers."
-            : "Divine Orbs each: " + string.Join(", ", RankedShop.RankPrices.Select((price, i) =>
+            ? families[family].Multipliers is { } multipliers
+                ? FormattableString.Invariant($"Synthesis implicits ×{multipliers[rank]} (item level 84+).")
+                : $"Rolls {SeriesName(rank)} modifiers."
+            : "Divine Orbs each: " + string.Join(", ", prices.Select((price, i) =>
                 $"{CurrencyCrafting.RankNames[i]} {price}")) + ".");
         if (chosen)
             CbUiControls.SetText(panel, "cost", FormattableString.Invariant(
-                    $"Price: {Price:N0} Divine Orbs ({RankedShop.RankPrices[rank]} each)"),
+                    $"Price: {Price:N0} Divine Orbs ({Each} each)"),
                 divines >= Price ? CbUi.Positive : CbUi.Negative);
         else CbUiControls.SetText(panel, "cost", "Choose a currency and a rank.", CbUi.Muted);
 

@@ -33,17 +33,9 @@ internal static class CurrencyIcons
                 rank => CurrencyCrafting.VariantId(family, rank)[CurrencyCrafting.CurrencyPath.Length..], fallback: false);
         // Ranked synthesis orbs (December 29): the plain orbs' hideout art. Their datpatch rows point at these files
         // only, so an icon that cannot be drawn is served without its numeral rather than left missing.
-        foreach (var (key, stockPath) in SynthesisOrbIcons)
-            RegisterRanks(context, stockPath, rank => key + rank, fallback: true);
+        foreach (var family in CurrencyCrafting.SynthesisOrbFamilies)
+            RegisterRanks(context, family.StockIcon, rank => family.Key + rank, fallback: true);
     }
-
-    /// <summary>The ranked synthesis orbs' Id prefix (after <c>Metadata/Items/Currency/</c>) and stock icon, as in the
-    /// datpatch's ItemVisualIdentity rows of the plain orbs.</summary>
-    private static readonly (string Key, string StockPath)[] SynthesisOrbIcons =
-    [
-        ("CustomBalanceSynthesisOrb", "Art/2DItems/Hideout/SynthesisMedallion.dds"),
-        ("CustomBalanceRecollectionOrb", "Art/2DItems/Hideout/SynthesisMemoryStabiliser.dds"),
-    ];
 
     private static void RegisterRanks(IClientContext context, string stockPath, Func<int, string> idOf, bool fallback)
     {

@@ -20,7 +20,7 @@ internal static class RankedShopLayout
 
         content.Append(CbUi.Caption("family_heading", X, y, Inner, "CURRENCY"));
         y += 26;
-        int families = CurrencyCrafting.Families.Length;
+        int families = RankedShop.Families.Length;
         int column = (Inner - (FamilyColumns - 1) * Gap) / FamilyColumns;
         for (int i = 0; i < families; i++)
             content.Append(CbUi.Chip("family" + i, X + i % FamilyColumns * (column + Gap), y + i / FamilyColumns * (40 + 6), column, 40));
