@@ -212,6 +212,7 @@ internal sealed class RankedShopClient(IClientContext context, Func<bool> enable
         window = panel;
         busy = false;
         status = Reading;
+        CbUiEscape.Track(panel);
         panel.Closed += () => window = null;
         if (title is { } t) panel.MoveTo(t.X + t.Width / 2 - panel.Rect.Width / 2, t.Y + t.Height);
         panel.Require<IButton>("close").Clicked += panel.Close;

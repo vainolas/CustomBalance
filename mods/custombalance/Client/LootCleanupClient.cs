@@ -41,6 +41,7 @@ internal sealed class LootCleanupClient(IClientContext context, Func<bool> enabl
         }
         window = panel;
         status = "";
+        CbUiEscape.Track(panel);
         panel.Closed += () => window = null;
         panel.Require<IButton>("close").Clicked += panel.Close;
         panel.Require<IButton>("all_on").Clicked += () => Set(LootCleanupShared.AllId, LootCleanupShared.AllMask, true);

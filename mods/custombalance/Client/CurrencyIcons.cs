@@ -151,8 +151,8 @@ internal static class CurrencyIcons
                 float d = float.MaxValue;
                 foreach (var (ax, ay, bx, by) in strokes) d = Math.Min(d, SegDist(x + 0.5f, y + 0.5f, ax, ay, bx, by));
                 int i = (y * w + x) * 4;
-                Over(px, i, dark, Math.Clamp(4.0f * scale - d, 0, 1) * 0.95f);
-                Over(px, i, c, Math.Clamp(2.2f * scale - d, 0, 1));
+                Over(px, i, dark, Math.Clamp(3.4f * scale - d, 0, 1) * 0.95f);
+                Over(px, i, c, Math.Clamp(1.7f * scale - d, 0, 1));
             }
         var dst = new byte[w * h * 4];
         for (int i = 0; i < dst.Length; i++) dst[i] = (byte)Math.Clamp(MathF.Round(px[i] * 255), 0, 255);
@@ -171,7 +171,9 @@ internal static class CurrencyIcons
     private static List<(float, float, float, float)> NumeralStrokes(string numeral, float right, float bottom, float height,
         float scale)
     {
-        float top = bottom - height, gap = 3.5f * scale, vHalf = 6f * scale, total = 0;
+        // The strokes of II/III/IV stay apart: the gap is wider than a stroke with its outline (December 29: III read as
+        // one thick bar).
+        float top = bottom - height, gap = 7f * scale, vHalf = 6f * scale, total = 0;
         foreach (char ch in numeral) total += ch == 'V' ? vHalf * 2 : 0;
         total += gap * (numeral.Length - 1);
         float x = right - total;

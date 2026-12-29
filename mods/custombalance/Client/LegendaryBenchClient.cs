@@ -69,6 +69,7 @@ internal sealed class LegendaryBenchClient(IClientContext context, Func<bool> en
         paying = false;
         status = "Reading Crafting Bench...";
         benchSignature = BenchSignature();
+        CbUiEscape.Track(panel);
         panel.Closed += () => window = null;
         panel.Require<IButton>("close").Clicked += panel.Close;
         panel.Require<IButton>("apply").Clicked += Apply;

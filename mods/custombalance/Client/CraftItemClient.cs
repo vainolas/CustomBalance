@@ -107,6 +107,7 @@ internal sealed class CraftItemClient(IClientContext context, Func<bool> enabled
             return;
         }
         window = panel;
+        CbUiEscape.Track(panel);
         panel.Closed += () => window = null;
         if (context.Game.Ui.GetRootControl() is { } root)
             panel.MoveTo(root.Rect.X + root.Rect.Width / 2 - panel.Rect.Width / 2, root.Rect.Y + Math.Max(0, root.Rect.Height / 2 - panel.Rect.Height / 2));
