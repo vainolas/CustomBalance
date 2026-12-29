@@ -233,7 +233,7 @@ Two rare currencies change the synthesis implicits of an item that is **already 
 - **Orb of Synthesis** (worth about 8 Divine Orbs): rolls the number of synthesis implicits again, 1, 2 or 3 at 70%, 25% and 5%, then rolls that many implicits.
 - **Orb of Recollection** (worth about 5 Divine Orbs): keeps the number of synthesis implicits and rolls new ones, mods and values.
 
-The implicits come from the item class's synthesis pool, at or below the item level, with no two from the same family or with the same stat. Sceptres and Jewels use the server's synthesis lists; Rings use the pool of the synthesised Circle of Fear (`synthesis-implicits.json`). Explicit mods and Legendary Implicits stay. The item must be identified, not corrupted and not mirrored.
+The implicits come from the item class's synthesis pool, at or below the item level, with no two from the same family or with the same stat. Rings use the pool of the synthesised Circle of Fear and Sceptres the server's Nebulis pool (`synthesis-implicits.json`); Jewels use every synthesis Jewel implicit but the Abyss Jewel ones. Explicit mods and Legendary Implicits stay. The item must be identified, not corrupted and not mirrored.
 
 Both orbs drop anywhere, as rare as their price says (world weight 0.85 / price, Divine Orb = 0.85), like the ranked orbs. Their names and icons come from the client table rows in `client-assets/patches/advanced-crafting.datpatch.json`.
 
