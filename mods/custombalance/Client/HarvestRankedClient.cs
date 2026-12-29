@@ -190,6 +190,7 @@ internal sealed class HarvestRankedClient(IClientContext context, Func<bool> ena
         busy = false;
         status = Reading;
         slotSignature = SlotSignature();
+        CbUiEscape.Track(panel);
         panel.Closed += () => window = null;
         // Over the station's recipe list, leaving its item slot (right of the title) in view.
         if (title is { } t) panel.MoveTo(t.X + t.Width / 2 - panel.Rect.Width + 280, t.Y + t.Height);

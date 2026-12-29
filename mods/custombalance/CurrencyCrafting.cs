@@ -42,9 +42,9 @@ static class CurrencyCrafting
     internal static readonly SynthesisOrbFamily[] SynthesisOrbFamilies =
     [
         new("CustomBalanceSynthesisOrb", "Orb of Synthesis", [20, 35, 55, 80, 130], [60052, 60053, 60057, 60058, 60059], true,
-            "Art/2DItems/Hideout/SynthesisMedallion.dds"),
+            "Art/2DItems/Hideout/Synthesiser.dds"),
         new("CustomBalanceRecollectionOrb", "Orb of Recollection", [12, 22, 35, 50, 80], [60060, 60061, 60064, 60066, 60069], false,
-            "Art/2DItems/Hideout/SynthesisMemoryStabiliser.dds"),
+            "Art/2DItems/Pets/SynthesisPet.dds"),
     ];
 
     /// <summary>Value multiplier of the synthesis implicits of ranks I–V (carte blanche, December 29).</summary>
