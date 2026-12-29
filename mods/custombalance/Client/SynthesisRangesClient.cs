@@ -31,17 +31,30 @@ internal static class SynthesisRangesClient
         context.TrackDisposable(context.Game.Chat.RegisterInterceptor(Receive));
         context.TrackDisposable(context.Game.Tooltips.RegisterItemTooltipAugmenter(tooltip =>
         {
-            if (!tooltip.IsAltHeld) return [];
+            try { Augment(context, tooltip); }
+            catch (Exception e)
+            {
+                if (Logged.Add("error " + e.GetType().Name)) context.Logger.Warn($"Synthesis ranges: {e}");
+            }
+            return [];
+        }));
+    }
+
+    private static void Augment(IClientContext context, ItemTooltipContext tooltip)
+    {
+        {
+            if (!tooltip.IsAltHeld) return;
+            if (Logged.Count < 64 && Logged.Add("seen " + tooltip.Item.MetadataPath))
+                context.Logger.Info($"Synthesis ranges: Alt tooltip {tooltip.Item.MetadataPath} entity {tooltip.Item.EntityHandle} inventory {tooltip.Item.InventoryId} item {tooltip.Item.ItemId}.");
             var implicits = context.Game.Inventory.GetItemMods(tooltip.Item.EntityHandle, ItemModKindMask.Implicit).ToArray();
-            if (!implicits.Any(mod => mod.Id.StartsWith("SynthesisImplicit", StringComparison.Ordinal)))
+            if (!implicits.Any(mod => mod.Id?.StartsWith("SynthesisImplicit", StringComparison.Ordinal) == true))
             {
                 if (tooltip.Item.MetadataPath is { } path && Logged.Count < 64 && Logged.Add("ids " + path + string.Join(",", implicits.Select(m => m.Id))))
                     context.Logger.Info($"Synthesis ranges: {path} implicits [{string.Join(", ", implicits.Select(m => m.Id))}].");
-                return [];
+                return;
             }
             // The item is named by its implicits (the client's inventory ids are not the server's).
-            string key = string.Join(';', implicits.Select(mod => string.Create(CultureInfo.InvariantCulture,
-                $"{mod.Hash16}:{string.Join(',', mod.Values)}")).Order(StringComparer.Ordinal));
+            string key = string.Join(';', implicits.Select(Entry).Order(StringComparer.Ordinal));
             var now = DateTime.UtcNow;
             bool known = Answers.TryGetValue(key, out var answer);
             if ((!known || now - answer!.At > Fresh) && (!Asked.TryGetValue(key, out var asked) || now - asked > Fresh))
@@ -51,7 +64,7 @@ internal static class SynthesisRangesClient
                 context.Game.Chat.SendLine($"{CurrencyCrafting.SynthesisRangesCommand} {key}");
             }
             if (!known || answer!.Ranges.Count == 0 || context.Game.Ui.WrapControl(tooltip.PopupHandle) is not { } popup)
-                return [];
+                return;
 
             var controls = new Queue<IUiControl>();
             controls.Enqueue(popup);
@@ -80,8 +93,20 @@ internal static class SynthesisRangesClient
                 }
                 foreach (var child in control.Children) controls.Enqueue(child);
             }
-            return [];
-        }));
+            return;
+        }
+    }
+
+    /// <summary><c>hash16:value,value</c>, or <c>hash16</c> alone when the client cannot read the values.</summary>
+    private static string Entry(ItemModInfo mod)
+    {
+        try
+        {
+            if (mod.Values is { } values && values.Any())
+                return string.Create(CultureInfo.InvariantCulture, $"{mod.Hash16}:{string.Join(',', values)}");
+        }
+        catch (Exception) { }
+        return mod.Hash16.ToString(CultureInfo.InvariantCulture);
     }
 
     private static bool Receive(string sender, string text)

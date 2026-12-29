@@ -151,7 +151,17 @@ static class SynthesisOrbs
 
     static Item? FindBySignature(Player player, string signature)
     {
-        bool Matches(Item item) => item.Synthesised && Signature(item) == signature;
+        // An entry without values (the client could not read them) matches on the mod alone.
+        var wanted = signature.Split(';', StringSplitOptions.RemoveEmptyEntries).Order(StringComparer.Ordinal).ToArray();
+        bool Matches(Item item)
+        {
+            if (!item.Synthesised) return false;
+            var have = item.Mods.Where(m => m.Section == ModSection.Implicit).ToList();
+            if (have.Count != wanted.Length) return false;
+            var full = have.Select(m => $"{m.Hash}:{string.Join(',', m.Values)}").ToHashSet(StringComparer.Ordinal);
+            var bare = have.Select(m => m.Hash.ToString(System.Globalization.CultureInfo.InvariantCulture)).ToHashSet(StringComparer.Ordinal);
+            return wanted.All(w => w.Contains(':') ? full.Contains(w) : bare.Contains(w));
+        }
         var items = Game.ItemsOf(player);
         for (uint inventory = 1; PlayerInventories.Row(inventory) is byte row; inventory++)
             if (items.Items(row).FirstOrDefault(i => Matches(i.Item)) is { } found) return found.Item;
