@@ -26,6 +26,8 @@ internal static class CraftItem
     /// <summary>Pages of Jun's unveiled affixes and of every influence's Elevated affixes (December 20).</summary>
     internal const int VeiledSource = 6, ElevatedSource = 7;
     internal const int MaxPrefixes = 3, MaxSuffixes = 3;
+    /// <summary>The item rows of a rare: its affixes, then its corrupted implicit (owner, December 30).</summary>
+    internal const int SelectedRows = MaxPrefixes + MaxSuffixes + 1;
 
     /// <summary>Row and field separators in the state lines (chat text cannot carry control characters).</summary>
     internal const char RowSep = '^', FieldSep = '~';
@@ -49,6 +51,11 @@ internal static class CraftItem
         public ItemInfluence Influences;
         public int Source;
         public bool Suffix;
+        /// <summary>The affix list shows the corrupted implicits (owner, December 30: a "Corrupted" choice that adds one
+        /// and corrupts the item).</summary>
+        public bool Corrupt;
+        /// <summary>The chosen corrupted implicit (Mods Id), which replaces the base's implicits, as a Vaal Orb does.</summary>
+        public string? CorruptedImplicit;
         public bool Magic;
         public bool MaxRolls = true;
         public readonly List<string> Mods = [];
@@ -141,7 +148,7 @@ internal static class CraftItem
                 case "base":
                     if (Game.ItemsFor(player).Find(rest) is { } type && ItemCrafter.Craftable(Game.ItemsFor(player), type))
                     {
-                        if (draft.BaseId != type.Id) draft.Mods.Clear();
+                        if (draft.BaseId != type.Id) { draft.Mods.Clear(); draft.CorruptedImplicit = null; }
                         draft.BaseId = type.Id;
                         draft.ModPage = 0;
                     }
@@ -193,7 +200,7 @@ internal static class CraftItem
                 case "source":
                     if (int.TryParse(rest, out int source) && source >= 0 && source < SourceNames.Length) { draft.Source = source; draft.ModPage = 0; draft.BasePage = 0; }
                     break;
-                case "kind": draft.Suffix = rest == "suffix"; draft.ModPage = 0; break;
+                case "kind": draft.Suffix = rest == "suffix"; draft.Corrupt = rest == "corrupted"; draft.ModPage = 0; break;
                 case "rarity": draft.Magic = rest == "magic"; Trim(draft, player); break;
                 case "maxroll":
                     draft.MaxRolls = !draft.MaxRolls;
@@ -202,8 +209,10 @@ internal static class CraftItem
                 case "add": status = Add(player, draft, rest); break;
                 case "remove":
                     if (int.TryParse(rest, out int slot) && slot >= 0 && slot < draft.Mods.Count) draft.Mods.RemoveAt(slot);
+                    // The corrupted implicit's row follows the affixes.
+                    else if (slot == draft.Mods.Count) draft.CorruptedImplicit = null;
                     break;
-                case "clear": draft.Mods.Clear(); break;
+                case "clear": draft.Mods.Clear(); draft.CorruptedImplicit = null; break;
                 case "create": break;
                 default: return false;
             }
@@ -355,6 +364,15 @@ internal static class CraftItem
         }
     }
 
+    /// <summary>The corrupted implicits a Vaal Orb can give the draft's base at its item level.</summary>
+    static List<ModCatalog.Mod> CorruptedImplicits(Player player, Draft draft)
+    {
+        var items = Game.ItemsFor(player);
+        if (draft.BaseId is null || items.Find(draft.BaseId) is not { } type) return [];
+        return [.. Game.RollsFor(player).CorruptedImplicitPool(type, draft.ItemLevel).Select(p => p.Mod).DistinctBy(m => m.Id)
+            .OrderBy(FamilyKey, StringComparer.Ordinal).ThenByDescending(m => m.Level)];
+    }
+
     static string FamilyKey(ModCatalog.Mod m) => m.Families.Count > 0
         ? string.Join(',', m.Families) : m.ModType.Length > 0 ? m.ModType : m.Id;
 
@@ -364,6 +382,12 @@ internal static class CraftItem
     {
         if (draft.Unique) return "Uniques keep their own modifiers.";
         var mods = Game.ItemsFor(player).Mods;
+        if (draft.Corrupt)
+        {
+            if (CorruptedImplicits(player, draft).FirstOrDefault(m => m.Id == id) is null) return "That corrupted implicit cannot roll on this base.";
+            draft.CorruptedImplicit = draft.CorruptedImplicit == id ? null : id;
+            return "";
+        }
         if (mods.ById(id) is not { } mod || mod.GenerationType is not (1 or 2)) return "Unknown affix.";
         var listed = Affixes(player, draft).FirstOrDefault(e => e.Mod.Id == id);
         if (listed.Mod is null) return "That affix cannot roll on this base.";
@@ -432,13 +456,16 @@ internal static class CraftItem
                 if (draft.BaseId is null || items.Find(draft.BaseId) is not { } type) return "Choose a base.";
                 name = type.Name;
                 var mods = new JsonArray();
-                foreach (var implicitMod in type.Implicits ?? [])
+                // A corrupted implicit replaces the base's implicits and corrupts the item, like a Vaal Orb's outcome.
+                var corrupted = draft.CorruptedImplicit is { } corruptedId ? items.Mods.ById(corruptedId) : null;
+                foreach (var implicitMod in corrupted is not null ? [corrupted] : type.Implicits ?? [])
                     mods.Add(Spec(implicitMod, "implicit", draft.MaxRolls));
                 foreach (string id in draft.Mods)
                     if (items.Mods.ById(id) is { } mod) mods.Add(Spec(mod, "explicit", draft.MaxRolls));
                 var states = new JsonArray();
                 for (int bit = 0; bit < 6; bit++)
                     if (((int)draft.Influences & (1 << bit)) != 0) states.Add(InfluenceNames[bit].ToLowerInvariant());
+                if (corrupted is not null) states.Add("corrupted");
                 int explicits = draft.Mods.Count;
                 var spec = new JsonObject
                 {
@@ -902,8 +929,9 @@ internal static class CraftItem
     // ---- State lines ----
 
     /// <summary>
-    /// S|open|mode|title|ilvl|influence bits|source|suffix|magic|maxroll|selected rows|status|code — selected rows are
-    /// "text~P or S" for each chosen affix; code 3 asks the client to open the panel.
+    /// S|open|mode|title|ilvl|influence bits|source|kind|magic|maxroll|selected rows|status|code — kind is 0 prefixes,
+    /// 1 suffixes, 2 corrupted implicits; selected rows are "text~P or S" for each chosen affix, then "text~C" for the
+    /// corrupted implicit; code 3 asks the client to open the panel.
     /// L|list (base, unique or mod)|page|pages|total|rows — each row "key~name~tag~selected (1/0)".
     /// </summary>
     static IEnumerable<string> Lines(Player player, Draft draft, string status, bool open)
@@ -982,14 +1010,19 @@ internal static class CraftItem
                 draft.BasePage = Math.Min(draft.BasePage, Math.Max(0, (bases.Count - 1) / PageSize));
                 lists.Add(List("base", draft.BasePage, bases.Count, bases.Skip(draft.BasePage * PageSize).Take(PageSize)
                     .Select(t => Row(t.Id, t.Name, $"{t.Class} {t.DropLevel}", t.Id == draft.BaseId))));
-                var affixes = Affixes(player, draft).Where(e => Found(draft.ModQuery, Words(e.Mod) + " " + e.Mod.Name)).ToList();
+                var affixes = (draft.Corrupt
+                        ? CorruptedImplicits(player, draft).Select(m => (Mod: m, Tier: 0, Source: "Corrupted"))
+                        : Affixes(player, draft))
+                    .Where(e => Found(draft.ModQuery, Words(e.Mod) + " " + e.Mod.Name)).ToList();
                 draft.ModPage = Math.Min(draft.ModPage, Math.Max(0, (affixes.Count - 1) / PageSize));
                 lists.Add(List("mod", draft.ModPage, affixes.Count, affixes.Skip(draft.ModPage * PageSize).Take(PageSize)
                     .Select(e => Row(e.Mod.Id, Words(e.Mod), $"{(e.Tier > 0 ? $"T{e.Tier}" : e.Source)}  ·  ilvl {e.Mod.Level}",
-                        draft.Mods.Contains(e.Mod.Id)))));
+                        draft.Mods.Contains(e.Mod.Id) || e.Mod.Id == draft.CorruptedImplicit))));
                 foreach (string id in draft.Mods)
                     if (items.Mods.ById(id) is { } mod)
                         selected.Add(Clean(Words(mod)) + FieldSep + (mod.GenerationType == 1 ? "P" : "S"));
+                var corruptedMod = draft.CorruptedImplicit is { } cid ? items.Mods.ById(cid) : null;
+                if (corruptedMod is not null) selected.Add(Clean(Words(corruptedMod)) + FieldSep + "C");
                 if (type is not null)
                 {
                     // Prefixes first, then suffixes, as the game lists them.
@@ -997,15 +1030,16 @@ internal static class CraftItem
                         .OrderBy(m => m.GenerationType).SelectMany(m => WordLines(m, draft.MaxRolls)).ToList();
                     string rarity = chosen.Count == 0 ? "normal" : draft.Magic ? "magic" : "rare";
                     string name = rarity == "rare" ? "Rare " + type.Name : type.Name;
+                    if (corruptedMod is not null) chosen.Add("Corrupted");
                     preview = Preview(rarity, name, type.Name, type.Id, draft.ItemLevel,
-                        (type.Implicits ?? []).SelectMany(m => WordLines(m, draft.MaxRolls)), chosen);
+                        (corruptedMod is not null ? [corruptedMod] : type.Implicits ?? []).SelectMany(m => WordLines(m, draft.MaxRolls)), chosen);
                 }
             }
         }
         string Bool(bool b) => b ? "1" : "0";
         var inv = System.Globalization.CultureInfo.InvariantCulture;
         yield return MessagePrefix + string.Join('|', "S", Bool(ExchangeOpen(player)), draft.Imported ? "imported" : draft.Unique ? "unique" : "rare", Clean(title),
-            draft.ItemLevel.ToString(inv), ((int)draft.Influences).ToString(inv), draft.Source.ToString(inv), Bool(draft.Suffix),
+            draft.ItemLevel.ToString(inv), ((int)draft.Influences).ToString(inv), draft.Source.ToString(inv), draft.Corrupt ? "2" : Bool(draft.Suffix),
             Bool(draft.Magic), Bool(draft.MaxRolls), string.Join(RowSep, selected), Clean(status), open ? "3" : "0");
         foreach (string list in lists) yield return list;
         if (preview.Length > 0) yield return preview;
