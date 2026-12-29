@@ -358,6 +358,16 @@ static class CurrencyCrafting
         ]),
     ];
 
+    /// <summary>Four tiers per rank in every family (owner, December 29: T4–T1 everywhere, T1 the best and rarest). The
+    /// hand-made families above keep their eight rows of data; only tiers 2, 4, 6 and 8 of each (old T7, T5, T3, T1)
+    /// roll, as T4–T1 with the weights of the generated families. An old tier still on a saved item becomes the tier
+    /// above it (<see cref="RetiredTierOf"/>).</summary>
+    internal static readonly int[] KeptTiers = [1, 3, 5, 7];
+    static readonly int[] KeptWeights = [46, 30, 17, 8];
+
+    /// <summary>The kept tier a retired tier index (0, 2, 4, 6) turns into: the one just above it.</summary>
+    static int RetiredTierOf(int index) => index + 1;
+
     static readonly (string Series, string Adjective, ushort[] Hashes)[] HigherSeries =
     [
         ("Ascendant", "Ascended",
@@ -437,9 +447,9 @@ static class CurrencyCrafting
         int offset = 0;
         foreach (var family in AffixFamilies)
         {
-            for (int i = 0; i < family.Tiers.Length; i++)
+            for (int k = 0; k < KeptTiers.Length; k++)
             {
-                int tier = family.Tiers.Length - i;
+                int i = KeptTiers[k], tier = KeptTiers.Length - k;
                 ranks.Add(family.Tiers[i].Hash, tier);
                 foreach (var series in HigherSeries) ranks.Add(series.Hashes[offset + i], tier);
             }
@@ -499,19 +509,29 @@ static class CurrencyCrafting
         )).ToArray();
         // Hand-made families first (index = AffixFamilies index), then the generated ones from ranked-affixes.json.
         var families = new List<RankedFamily>();
+        // Retired tiers (old saves): the retired Id under the kept tier's HASH16, so a saved item loads with the kept tier.
+        var retired = new List<ModCatalog.Mod>();
         int tierOffset = 0;
         foreach (var (family, template) in affixes)
         {
+            if (family.Tiers.Length != 8) throw new InvalidOperationException($"{family.StockTopId}: eight tiers of data expected.");
             var series = new ModCatalog.Mod[RankNames.Length][];
             for (int rank = 1; rank <= series.Length; rank++)
             {
-                series[rank - 1] = family.Tiers.Select((tier, i) =>
-                    CreateRankedMod(template, tier, tierOffset + i, rank)).ToArray();
+                series[rank - 1] = KeptTiers.Select(i => CreateRankedMod(template, family.Tiers[i], tierOffset + i, rank)).ToArray();
+                for (int i = 0; i < family.Tiers.Length; i++)
+                    if (!KeptTiers.Contains(i))
+                        retired.Add(series[rank - 1][Array.IndexOf(KeptTiers, RetiredTierOf(i))] with
+                        {
+                            Row = -1,
+                            Id = CreateRankedMod(template, family.Tiers[i], tierOffset + i, rank).Id,
+                        });
             }
-            families.Add(new(series, [.. family.Tiers.Select(tier => tier.Weight)]));
+            families.Add(new(series, [.. KeptWeights]));
             tierOffset += family.Tiers.Length;
         }
-        var generatedMembers = LoadGeneratedFamilies(mod, catalog, families);
+        var generatedMembers = LoadGeneratedFamilies(mod, catalog, families, retired);
+        mod.Log($"Currency Crafting: {retired.Count} retired tiers (eight-tier families before December 29) load as the tier above them.");
         var rankedMods = families.SelectMany(family => family.Series).SelectMany(mods => mods).ToArray();
         var rankedTiers = new Dictionary<string, int>(StringComparer.Ordinal);
         foreach (var series in families.SelectMany(family => family.Series))
@@ -553,6 +573,9 @@ static class CurrencyCrafting
                 });
             }
         }
+        // Retired Ids first: for a HASH16 the last overlay wins, so the hash still names the kept tier.
+        foreach (var alias in retired)
+            ModCatalog.RegisterOverlay(mod.Manifest.Id, alias);
         foreach (var affix in rankedMods)
             ModCatalog.RegisterOverlay(mod.Manifest.Id, affix);
         // Ranked orbs join every currency drop roll with their own world weights.
@@ -707,7 +730,7 @@ static class CurrencyCrafting
         return mods.ByHash(tiers[^1].Hash);
     }
 
-    /// <summary>One ranked family: <c>Series[rank - 1]</c> holds that rank's tiers, T8 first, and their weights.
+    /// <summary>One ranked family: <c>Series[rank - 1]</c> holds that rank's tiers, T4 first, and their weights.
     /// <c>Unveiled</c>: the Jun family's stock members. <c>ElevatedOf</c>: for an Elevated series, the stock
     /// members whose presence in the pool offers it (Craft Item only).</summary>
     sealed record RankedFamily(ModCatalog.Mod[][] Series, int[] Weights, ModCatalog.Mod[]? Unveiled = null,
@@ -715,7 +738,8 @@ static class CurrencyCrafting
 
     /// <summary>Adds the generated families (tools/generate-ranked-affixes.py in the repository): every multi-tier base affix family
     /// without a hand-made series, with values and HASH16 matching the client datpatch. Returns stock Id to family index.</summary>
-    static Dictionary<string, int> LoadGeneratedFamilies(IModContext mod, ItemCatalog catalog, List<RankedFamily> families)
+    static Dictionary<string, int> LoadGeneratedFamilies(IModContext mod, ItemCatalog catalog, List<RankedFamily> families,
+        List<ModCatalog.Mod> retired)
     {
         var members = new Dictionary<string, int>(StringComparer.Ordinal);
         string path = System.IO.Path.Combine(mod.Folder, "ranked-affixes.json");
@@ -751,6 +775,14 @@ static class CurrencyCrafting
                         i < ranges.Length ? stat with { Min = ranges[i].Min, Max = ranges[i].Max } : stat)],
                 };
             }).ToArray()).ToArray();
+            // "retired": [old Id, kept Id] of the tiers removed when every family went to four tiers.
+            if (family.TryGetProperty("retired", out var gone))
+            {
+                var byId = series.SelectMany(s => s).ToDictionary(m => m.Id, StringComparer.Ordinal);
+                foreach (var pair in gone.EnumerateArray())
+                    if (byId.TryGetValue(pair[1].GetString()!, out var kept))
+                        retired.Add(kept with { Row = -1, Id = pair[0].GetString()! });
+            }
             int index = families.Count;
             var memberIds = family.GetProperty("members").EnumerateArray().Select(m => m.GetString()!).ToArray();
             families.Add(new(series, [.. family.GetProperty("weights").EnumerateArray().Select(w => w.GetInt32())],
@@ -798,7 +830,7 @@ static class CurrencyCrafting
     }
 
     /// <summary>The pool of a rank. A covered family the base can roll, on an item at or above its stock T1's required
-    /// level, is offered with only that rank's eight tiers, T8 to T1, never another rank's. It keeps the summed weight
+    /// level, is offered with only that rank's four tiers, T4 to T1, never another rank's. It keeps the summed weight
     /// of its stock tiers (about 1000 each), split by the ranked tier weights. Every stock affix is removed, including
     /// families without a ranked series (owner rule: no base affixes from a ranked orb).</summary>
     static (ModCatalog.Mod Mod, int Weight)[] AdjustPool(
