@@ -18,7 +18,7 @@ tooltip and loot weight mods before enabling their Custom Balance counterparts.
 
 - LocalExile **0.9.1-beta** (`compatibleClientVersions` in `mod.json`).
 - ClientExtender **1.8.0** or newer below 2.0 on client **3.29.3d**, for the client half.
-- Depends on LocalExile's `Game`, `Atlas` and `Breach` modules. Runs in every league.
+- Depends on LocalExile's `Game`, `Atlas`, `Breach` and `Cosmetics` modules. Runs in every league.
 
 ## Commands
 
@@ -31,6 +31,7 @@ tooltip and loot weight mods before enabling their Custom Balance counterparts.
 | `/cbcraft` | Craft Item (test tool) | opens Craft Item while Faustus's Currency Exchange is open |
 | `/importitem`, `/createitem` | Craft Item (test tool) | creates the item copied in game or in Path of Building |
 | `/pob <link>`, `/pob confirm` | /pob build import (test tool) | describes, then applies, a Path of Building build |
+| `/petpickup [on\|off]` | Pet Pickup | shows, or turns on or off for this character, the pet fetching currency |
 
 ## Settings
 
@@ -63,6 +64,7 @@ values you change in `data/mods/custombalance.json`. A change reloads the mod; m
 | `ringAuraCorruptions` | Aura Effect Corruptions on Rings | on |
 | `restoredFlaskSuffixes` | Restored Utility Flask Suffixes | on |
 | `synthesisOrbs` | Synthesis Orbs | on |
+| `petPickup` | Pet Pickup | on |
 
 To play with Pantheon-touched as your only custom mechanic, enable **Pantheon-Touched Monsters** and turn off the other categories.
 
@@ -236,6 +238,17 @@ Two rare currencies change the synthesis implicits of an item that is **already 
 The implicits come from the item class's synthesis pool, at or below the item level, with no two from the same family or with the same stat. Rings use the pool of the synthesised Circle of Fear and Sceptres the server's Nebulis pool (`synthesis-implicits.json`); Jewels use every synthesis Jewel implicit but the Abyss Jewel ones. Explicit mods and Legendary Implicits stay. The item must be identified, not corrupted and not mirrored.
 
 Both orbs drop anywhere, as rare as their price says (world weight 0.85 / price, Divine Orb = 0.85), like the ranked orbs. Their names and icons come from the client table rows in `client-assets/patches/advanced-crafting.datpatch.json`.
+
+## Pet Pickup
+
+The pet a character wears (a cosmetic pet from the Microtransactions panel) fetches what a loot filter would show of the currency lying near its owner, one stack at a time, and puts it in the owner's inventory:
+
+- gold;
+- stackable currency (orbs, shards, oils, essences and the like) and scarabs, but not the cheap ones in Loot Cleanup's `junkCurrencies` and `junkScarabs` lists (what a NeverSink strict filter hides).
+
+The pet goes up to 45 cells from its owner and runs twice as fast as its owner while the feature is on. It leaves alone items a player dropped, quest items, and drops another player cannot see. A stack it cannot take (no room in the inventory, out of reach) is tried again 3 seconds later. Gold next to the owner is still picked up by the owner's own gold pickup.
+
+It is on for every character that wears a pet. `/petpickup off` turns it off for that character and `/petpickup on` turns it back on; the choice is saved in `data/custombalance/pet-pickup.json`. Do not run it with another pet-loot mod.
 
 ## Allflame Mid-League Economy
 
