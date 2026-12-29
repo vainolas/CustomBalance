@@ -250,15 +250,28 @@ internal static class PobImport
                 if (row.Index != 0 && Game.Descendancies.Tree(row.Index) is { } d && d.Nodes.ContainsKey(graphId)) return d;
             return null;
         }
+        // A spec can keep the start nodes of bloodlines tried before (December 29: Farrul's and the Nameless start beside
+        // two Lycia passives, and PoB's secondaryAscendClassId "nil"): the bloodline is the one with the most passives,
+        // and another bloodline's start node is left out without a warning.
+        var bloodlines = nodes.Where(n => n <= ushort.MaxValue).Select(n => (Node: (ushort)n, Desc: DescendancyOf((ushort)n)))
+            .Where(x => x.Desc is not null).ToList();
+        if (bloodlines.Count > 0)
+            descRow = bloodlines.GroupBy(x => x.Desc!.Row)
+                .OrderByDescending(g => g.Count(x => !x.Desc!.Nodes[x.Node].IsStart)).ThenBy(g => bloodlines.IndexOf(g.First()))
+                .First().Key;
         var ordinary = new List<ushort>();
         var ascNodes = new List<ushort>();
         foreach (int n in nodes.Where(n => n <= ushort.MaxValue))
         {
             if (DescendancyOf((ushort)n) is { } desc)
             {
-                if (descRow != 0 && descRow != desc.Row) { warnings.Add($"Passive {n} belongs to a second bloodline: skipped."); continue; }
-                descRow = desc.Row;
-                if (!desc.Nodes[(ushort)n].IsStart) descNodes.Add((ushort)n);
+                bool start = desc.Nodes[(ushort)n].IsStart;
+                if (desc.Row != descRow)
+                {
+                    if (!start) warnings.Add($"Passive {n} belongs to a second bloodline: skipped.");
+                    continue;
+                }
+                if (!start) descNodes.Add((ushort)n);
                 continue;
             }
             if (tree.Find((ushort)n) is not { } node) { warnings.Add($"Passive {n} is not on this tree."); continue; }
