@@ -61,6 +61,7 @@ values you change in `data/mods/custombalance.json`. A change reloads the mod; m
 | `allflameEconomy` | Allflame Mid-League Economy | on |
 | `portalsOnDeath` | Map Portals Close Only on Death | on |
 | `ringAuraCorruptions` | Aura Effect Corruptions on Rings | on |
+| `restoredFlaskSuffixes` | Restored Utility Flask Suffixes | on |
 
 To play with Pantheon-touched as your only custom mechanic, enable **Pantheon-Touched Monsters** and turn off the other categories.
 
@@ -212,6 +213,17 @@ Entering and leaving a map through its portals costs nothing; only a death in th
 ## Aura Effect Corruptions on Rings
 
 A Vaal Orb on a ring can roll "<Aura> has (20–30)% increased Aura Effect" as its corrupted implicit, for Wrath, Anger, Hatred, Determination, Discipline, Grace, Malevolence, Zealotry, Pride and Purity of Elements: the amulet corruptions, at the amulet's weight (1000 each, item level 45+). Older versions of the game had Determination, Discipline and Grace aura-effect corruptions on rings; rings already roll the Mana Reservation Efficiency corruption of the same ten auras. Amulets are unchanged.
+
+## Restored Utility Flask Suffixes
+
+Utility flasks (Granite, Jade, Quicksilver, Silver, ...) can roll four suffixes again that older versions of the game had, with their old values and item levels, through Orbs of Alteration and any other way a magic flask gets a suffix:
+
+- (9–17)% increased Attack Speed during Effect (of the Falcon, Eagle, Dove; item level 12, 62, 82)
+- (9–17)% increased Cast Speed during Effect (of the Albatross, Hummingbird, Horsefly; item level 12, 62, 82)
+- (15–45)% increased Accuracy Rating during Effect (of the Monkey, Raccoon, Crow; item level 12, 42, 72)
+- (11–29)% reduced Mana Cost of Skills during Effect (of the Pupil, Initiate, Mage, Arcanist, Sorcerer; item level 12 to 80)
+
+Each tier has weight 600, like the critical strike chance suffix. A flask still has one suffix: these share the other utility suffixes' group. Life and mana flasks are unchanged.
 
 ## Allflame Mid-League Economy
 
