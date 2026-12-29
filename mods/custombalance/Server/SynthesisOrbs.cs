@@ -6,15 +6,16 @@ using GameServer.Core.Protocol.Instance;
 /// <list type="bullet">
 /// <item><b>Orb of Synthesis</b> (8 Divines): rolls the number of synthesis implicits again, 1, 2 or 3 at weights
 /// 70/25/5, then rolls that many implicits.</item>
-/// <item><b>Orb of Recollection</b> (5 Divines): keeps the number of synthesis implicits and rolls new ones (mods and
-/// values).</item>
+/// <item><b>Orb of Recollection</b> (5 Divines): replaces one synthesis implicit, picked at random, with a new one (mod
+/// and values); the others stay as they are (owner, December 29: refine one implicit at a time, not all three).</item>
 /// </list>
 /// <b>Ranked orbs</b> (owner, December 29): Orb of Synthesis I–V and Orb of Recollection I–V do the same, then multiply
 /// the rolled values of the new synthesis implicits by <see cref="CurrencyCrafting.SynthesisRankMultipliers"/> (×1.5 at I
 /// up to ×4 at V). They use the stock synthesis mods (no new mod rows: HASH16 room is short), so the values sit above the
 /// mod's range; saves keep them (<c>ModCatalog.Mod.With</c>). The item remembers the rank in its
-/// <see cref="Item.ContentData"/> (<see cref="RankKey"/>, saved with it): a Blessed Orb then rolls the synthesis
-/// implicits' values again in the stock range and multiplies them by that rank (owner, December 29: bless toward the
+/// <see cref="Item.ContentData"/>, per implicit (<see cref="RanksKey"/>, saved with it; <see cref="RankKey"/> is the
+/// older whole-item form): a Blessed Orb then rolls the synthesis implicits' values again in the stock range and
+/// multiplies each by its own rank (owner, December 29: bless toward the
 /// stock maximum, the rank multiplies it). A plain orb clears the rank. Like the ranked currencies,
 /// they need item level <see cref="CurrencyCrafting.MinimumItemLevel"/> or more. A stat whose stock range is a fixed 1
 /// (a flag, or +1 to a count such as gem levels or charges) is not multiplied.
@@ -29,6 +30,10 @@ static class SynthesisOrbs
 
     /// <summary>The <see cref="Item.ContentData"/> key holding the rank (1–5) of the item's synthesis implicits.</summary>
     internal const string RankKey = "CustomBalance.SynthesisRank";
+
+    /// <summary>The <see cref="Item.ContentData"/> key holding the rank of each synthesis implicit, as
+    /// <c>modHash:rank;modHash:rank</c> (an implicit rolled by a plain orb or a drop is absent).</summary>
+    internal const string RanksKey = "CustomBalance.SynthesisRanks";
 
     /// <summary>Visual HASH16 values match the ItemVisualIdentity rows of <c>advanced-crafting.datpatch.json</c>. Prices in
     /// Divine Orbs set the drop weights.</summary>
@@ -89,30 +94,56 @@ static class SynthesisOrbs
         uint blessed = stock.Hash;
         GameEvents.CurrencyCrafted.Add(mod.Manifest.Id, context =>
         {
-            if (context.CurrencyTypeHash != blessed || RankOf(context.Result) is not (> 0 and var rank) ||
-                !context.Result.Synthesised)
-                return;
+            if (context.CurrencyTypeHash != blessed || !context.Result.Synthesised) return;
+            var ranks = RanksOf(context.Result);
+            if (ranks.Count == 0) return;
             var mods = Game.ItemsFor(context.Player).Mods;
             // Only the implicits the orb rolled again (new objects): an unchanged one already carries the multiplier.
             var untouched = new HashSet<ItemMod>(context.Before.Mods, ReferenceEqualityComparer.Instance);
             context.Result = context.Result with
             {
                 Mods = [.. context.Result.Mods.Select(m => m.Section == ModSection.Implicit && !untouched.Contains(m)
-                    && mods.ByHash(m.Hash) is { } row && IsSynthesisImplicit(row) ? Scaled(row, m, rank) : m)],
+                    && ranks.TryGetValue(m.Hash, out int rank) && mods.ByHash(m.Hash) is { } row && IsSynthesisImplicit(row)
+                        ? Scaled(row, m, rank) : m)],
             };
         });
     }
 
-    /// <summary>The rank of the item's synthesis implicits, 0 when a plain orb (or a drop) rolled them.</summary>
-    internal static int RankOf(Item item) =>
-        item.ContentData?.GetValueOrDefault(RankKey) is { } text && int.TryParse(text, out int rank)
-            && rank >= 1 && rank <= CurrencyCrafting.RankNames.Length ? rank : 0;
+    static bool ValidRank(int rank) => rank >= 1 && rank <= CurrencyCrafting.RankNames.Length;
 
-    static Item WithRank(Item item, int rank)
+    /// <summary>The older whole-item rank (<see cref="RankKey"/>), 0 when absent.</summary>
+    static int LegacyRankOf(Item item) =>
+        item.ContentData?.GetValueOrDefault(RankKey) is { } text && int.TryParse(text, out int rank) && ValidRank(rank) ? rank : 0;
+
+    /// <summary>The rank (1–5) of each ranked synthesis implicit on the item, by mod HASH16. An item with only the older
+    /// whole-item rank gives that rank to each of its synthesis implicits.</summary>
+    internal static Dictionary<ushort, int> RanksOf(Item item)
+    {
+        var ranks = new Dictionary<ushort, int>();
+        if (item.ContentData?.GetValueOrDefault(RanksKey) is { Length: > 0 } text)
+        {
+            foreach (var entry in text.Split(';', StringSplitOptions.RemoveEmptyEntries))
+                if (entry.Split(':') is [var hash, var rank] && ushort.TryParse(hash, out ushort h)
+                    && int.TryParse(rank, out int r) && ValidRank(r))
+                    ranks[h] = r;
+            return ranks;
+        }
+        if (LegacyRankOf(item) is > 0 and var legacy)
+            foreach (var m in item.Mods.Where(m => m.Section == ModSection.Implicit))
+                ranks[m.Hash] = legacy;
+        return ranks;
+    }
+
+    /// <summary>The item with these implicit ranks (only those of implicits it still has), replacing the older key.</summary>
+    static Item WithRanks(Item item, IReadOnlyDictionary<ushort, int> ranks)
     {
         var data = item.ContentData is { } old ? new Dictionary<string, string>(old, StringComparer.Ordinal) : [];
-        if (rank > 0) data[RankKey] = rank.ToString(System.Globalization.CultureInfo.InvariantCulture);
-        else data.Remove(RankKey);
+        data.Remove(RankKey);
+        var present = item.Mods.Where(m => m.Section == ModSection.Implicit).Select(m => m.Hash).ToHashSet();
+        var kept = ranks.Where(p => present.Contains(p.Key) && ValidRank(p.Value)).OrderBy(p => p.Key)
+            .Select(p => $"{p.Key}:{p.Value}").ToList();
+        if (kept.Count > 0) data[RanksKey] = string.Join(';', kept);
+        else data.Remove(RanksKey);
         return item with { ContentData = data.Count > 0 ? data : null };
     }
 
@@ -163,7 +194,17 @@ static class SynthesisOrbs
         var implicits = target.Mods.Where(m => m.Section == ModSection.Implicit).ToList();
         var replaced = implicits.Where(m => IsSynthesis(mods.ByHash(m.Hash))).ToList();
         var keptImplicits = implicits.Except(replaced).ToList();
-        int count = orb.RollsCount ? WeightedIndex(CountWeights, random) + 1 : Math.Clamp(replaced.Count, 1, 3);
+        var ranks = RanksOf(target);
+        // Orb of Recollection: one synthesis implicit, at random, makes way; the others stay with their values and ranks.
+        if (!orb.RollsCount && replaced.Count > 1)
+        {
+            var gone = replaced[random.Next(replaced.Count)];
+            keptImplicits = [.. implicits.Where(m => !ReferenceEquals(m, gone))];
+            replaced = [gone];
+        }
+        int count = orb.RollsCount ? WeightedIndex(CountWeights, random) + 1 : 1;
+        if (orb.RollsCount) ranks.Clear();
+        foreach (var m in replaced) ranks.Remove(m.Hash);
 
         var tags = rolls.TagsWith(type, target.Influences);
         int level = Math.Max((int)target.ItemLevel, 1);
@@ -172,11 +213,21 @@ static class SynthesisOrbs
 
         var chosen = RollImplicits(mods, pool, keptImplicits, count, random);
         if (chosen.Count == 0) return Refuse(player, orb, "no synthesis implicit can roll on this base");
-        return WithRank(target with
+        var rolled = chosen.Select(m => Scaled(m, m.Roll(ModSection.Implicit, random), orb.Rank)).ToList();
+        foreach (var m in rolled)
+            if (orb.Rank > 0) ranks[m.Hash] = orb.Rank;
+            else ranks.Remove(m.Hash);
+        // The new implicit takes the old one's place in the list.
+        var newMods = new List<ItemMod>();
+        int at = 0;
+        foreach (var m in implicits)
+            if (replaced.Contains(m, ReferenceEqualityComparer.Instance)) { if (at == 0) newMods.AddRange(rolled); at++; }
+            else newMods.Add(m);
+        if (at == 0) newMods.InsertRange(0, rolled);
+        return WithRanks(target with
         {
-            Mods = [.. chosen.Select(m => Scaled(m, m.Roll(ModSection.Implicit, random), orb.Rank)), .. keptImplicits,
-                .. target.Mods.Where(m => m.Section != ModSection.Implicit)],
-        }, orb.Rank);
+            Mods = [.. newMods, .. target.Mods.Where(m => m.Section != ModSection.Implicit)],
+        }, ranks);
     }
 
     /// <summary>The rolled implicit with its values multiplied by the rank's multiplier (rank 0: unchanged), rounded away
