@@ -112,9 +112,10 @@ internal static class CraftItemLayout
         y = top + 58;
         c.Append(CbUi.Caption("mod_heading", RightX, y, RightWidth, "AFFIXES"));
         y += 24;
-        c.Append(CbUi.Chip("kind0", RightX, y, 150, 38, underline: true));
-        c.Append(CbUi.Chip("kind1", RightX + 160, y, 150, 38, underline: true));
-        c.Append(CbUi.SearchBox("mod_search", RightX + 330, y - 2, RightWidth - 330));
+        c.Append(CbUi.Chip("kind0", RightX, y, 120, 38, underline: true));
+        c.Append(CbUi.Chip("kind1", RightX + 128, y, 120, 38, underline: true));
+        c.Append(CbUi.Chip("kind2", RightX + 256, y, 140, 38, underline: true));
+        c.Append(CbUi.SearchBox("mod_search", RightX + 414, y - 2, RightWidth - 414));
         y += CbUi.InputHeight + 22;
         for (int i = 0; i < Rows; i++)
             c.Append(Row("mod" + i, RightX, y + i * RowStep, RightWidth, RowH, 140));
@@ -131,9 +132,9 @@ internal static class CraftItemLayout
         c.Append(CbUi.Chip("rarity1", RightX + RightWidth - 250, y, 120, 38));
         c.Append(CbUi.Chip("maxroll", RightX + RightWidth - 120, y, 120, 38));
         y += 50;
-        for (int i = 0; i < CraftItem.MaxPrefixes + CraftItem.MaxSuffixes; i++)
-            c.Append(Row("sel" + i, RightX, y + i * 56, RightWidth, 50, 90));
-        int rightBottom = y + (CraftItem.MaxPrefixes + CraftItem.MaxSuffixes) * 56;
+        for (int i = 0; i < CraftItem.SelectedRows; i++)
+            c.Append(Row("sel" + i, RightX, y + i * 56, RightWidth, 50, 110));
+        int rightBottom = y + CraftItem.SelectedRows * 56;
 
         // ---- Unique editor (same column, shown instead of the affix controls for a unique) ----
         {

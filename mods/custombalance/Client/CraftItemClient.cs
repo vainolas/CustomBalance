@@ -48,7 +48,7 @@ internal sealed class CraftItemClient(IClientContext context, Func<bool> enabled
     private bool imported;
     private string title = "";
     private int itemLevel = 84, influences, source;
-    private bool suffix, magic, maxRolls = true;
+    private bool suffix, corrupt, magic, maxRolls = true;
     private string[] selected = [];
     private string status = "";
     private readonly string[] baseKeys = new string[CraftItem.PageSize];
@@ -120,6 +120,7 @@ internal sealed class CraftItemClient(IClientContext context, Func<bool> enabled
         panel.Require<IButton>("mod_next").Clicked += () => Send("page mod +");
         panel.Require<IButton>("kind0").Clicked += () => Send("kind prefix");
         panel.Require<IButton>("kind1").Clicked += () => Send("kind suffix");
+        panel.Require<IButton>("kind2").Clicked += () => Send("kind corrupted");
         panel.Require<IButton>("rarity0").Clicked += () => Send("rarity magic");
         panel.Require<IButton>("rarity1").Clicked += () => Send("rarity rare");
         panel.Require<IButton>("maxroll").Clicked += () => Send("maxroll");
@@ -153,7 +154,7 @@ internal sealed class CraftItemClient(IClientContext context, Func<bool> enabled
             int cell = i;
             panel.Require<IButton>("source" + i).Clicked += () => Send("source " + cell.ToString(CultureInfo.InvariantCulture));
         }
-        for (int i = 0; i < CraftItem.MaxPrefixes + CraftItem.MaxSuffixes; i++)
+        for (int i = 0; i < CraftItem.SelectedRows; i++)
         {
             int slot = i;
             panel.Require<IButton>("sel" + i).Clicked += () => Send("remove " + slot.ToString(CultureInfo.InvariantCulture));
@@ -271,6 +272,7 @@ internal sealed class CraftItemClient(IClientContext context, Func<bool> enabled
             int.TryParse(infl, out influences);
             int.TryParse(src, out source);
             suffix = suf == "1";
+            corrupt = suf == "2";
             magic = mag == "1";
             maxRolls = max == "1";
             selected = rows.Length == 0 ? [] : rows.Split(CraftItem.RowSep);
@@ -351,12 +353,15 @@ internal sealed class CraftItemClient(IClientContext context, Func<bool> enabled
         for (int i = 0; i < CraftItem.SourceNames.Length; i++)
             if (unique && !imported) panel.Require<IUiControl>("source" + i).Visible = false;
             else CbUiControls.SetRow(panel, "source" + i, true, CraftItem.SourceNames[i], "", State(source == i));
-        foreach (string id in new[] { "kind0", "kind1", "mod_prev", "mod_next" })
+        foreach (string id in new[] { "kind0", "kind1", "kind2", "mod_prev", "mod_next" })
             if (unique) panel.Require<IUiControl>(id).Visible = false;
         if (!unique)
         {
-            CbUiControls.SetRow(panel, "kind0", true, "Prefix", "", State(!suffix));
+            CbUiControls.SetRow(panel, "kind0", true, "Prefix", "", State(!suffix && !corrupt));
             CbUiControls.SetRow(panel, "kind1", true, "Suffix", "", State(suffix));
+            // Owner, December 30: a corrupted implicit replaces the base's implicits and corrupts the item.
+            CbUiControls.SetRow(panel, "kind2", true, "Corrupted", "", State(corrupt));
+            CbUiControls.SetText(panel, "mod_heading", corrupt ? "CORRUPTED IMPLICIT (REPLACES THE BASE'S, CORRUPTS THE ITEM)" : "AFFIXES");
             CbUiControls.SetRow(panel, "mod_prev", true, "<", "");
             CbUiControls.SetRow(panel, "mod_next", true, ">", "");
             CbUiControls.SetRow(panel, "rarity0", true, "Magic", "", State(magic));
@@ -369,10 +374,10 @@ internal sealed class CraftItemClient(IClientContext context, Func<bool> enabled
 
         CbUiControls.SetText(panel, "item_heading", unique ? "YOUR ITEM" : "YOUR ITEM (CLICK AN AFFIX TO REMOVE IT)");
         CbUiControls.SetText(panel, "item_title", unique ? title : $"{title}   ·   ilvl {itemLevel}");
-        for (int i = 0; i < CraftItem.MaxPrefixes + CraftItem.MaxSuffixes; i++)
+        for (int i = 0; i < CraftItem.SelectedRows; i++)
         {
             if (i < selected.Length && selected[i].Split(CraftItem.FieldSep) is [var line, var kind])
-                CbUiControls.SetRow(panel, "sel" + i, true, line, kind == "P" ? "Prefix" : "Suffix");
+                CbUiControls.SetRow(panel, "sel" + i, true, line, kind switch { "P" => "Prefix", "C" => "Corrupted", _ => "Suffix" });
             else CbUiControls.SetRow(panel, "sel" + i, false);
         }
         if (imported)
@@ -390,7 +395,7 @@ internal sealed class CraftItemClient(IClientContext context, Func<bool> enabled
         // The item area (title, rarity, Max, chosen affixes) is the rare item's; the preview names the unique.
         foreach (string id in new[] { "item_heading", "item_title", "maxroll" })
             panel.Require<IUiControl>(id).Visible = !unique;
-        if (unique) for (int i = 0; i < CraftItem.MaxPrefixes + CraftItem.MaxSuffixes; i++) CbUiControls.SetRow(panel, "sel" + i, false);
+        if (unique) for (int i = 0; i < CraftItem.SelectedRows; i++) CbUiControls.SetRow(panel, "sel" + i, false);
 
         bool hasVariants = editing && variants.Length > 0;
         panel.Require<IUiControl>("variant_heading").Visible = hasVariants;
