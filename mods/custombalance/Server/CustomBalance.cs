@@ -45,6 +45,7 @@ public sealed class CustomBalance : IMod
         if (settings.PobImport) PobImport.Register(mod);
         if (settings.AllflameEconomy) AllflameEconomy.Register(mod);
         if (settings.PortalsOnDeath) DeathPortals.Register(mod);
+        if (settings.RingAuraCorruptions) RingAuraCorruptions.Register(mod);
         // Last of the map-opening changes: it steers the box weights every other change set.
         if (settings.Scarabs && settings.MapChisels) ChiselStrongboxes.Register(mod);
         // Temporary: fog difficulty and its pay on delirious maps, until LocalExile does it.
@@ -85,4 +86,5 @@ public sealed class CustomBalanceSettings
     public bool PobImport { get; set; }
     public bool AllflameEconomy { get; set; }
     public bool PortalsOnDeath { get; set; }
+    public bool RingAuraCorruptions { get; set; }
 }

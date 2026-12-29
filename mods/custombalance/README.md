@@ -60,6 +60,7 @@ values you change in `data/mods/custombalance.json`. A change reloads the mod; m
 | `pobImport` | /pob build import (test tool) | on |
 | `allflameEconomy` | Allflame Mid-League Economy | on |
 | `portalsOnDeath` | Map Portals Close Only on Death | on |
+| `ringAuraCorruptions` | Aura Effect Corruptions on Rings | on |
 
 To play with Pantheon-touched as your only custom mechanic, enable **Pantheon-Touched Monsters** and turn off the other categories.
 
@@ -207,6 +208,10 @@ Requires **Currency Crafting**. On by default.
 ## Map Portals Close Only on Death
 
 Entering and leaving a map through its portals costs nothing; only a death in the map closes a portal. Leave with a full inventory and come back as often as you like: a party that never dies keeps all six portals. Timed portal expiry is off on these maps. This uses the game's own "portals expire on death instead" map rule, given to every map opened from a Map Device.
+
+## Aura Effect Corruptions on Rings
+
+A Vaal Orb on a ring can roll "<Aura> has (20–30)% increased Aura Effect" as its corrupted implicit, for Wrath, Anger, Hatred, Determination, Discipline, Grace, Malevolence, Zealotry, Pride and Purity of Elements: the amulet corruptions, at the amulet's weight (1000 each, item level 45+). Older versions of the game had Determination, Discipline and Grace aura-effect corruptions on rings; rings already roll the Mana Reservation Efficiency corruption of the same ten auras. Amulets are unchanged.
 
 ## Allflame Mid-League Economy
 
