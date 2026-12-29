@@ -1004,6 +1004,12 @@
       "default": true,
       "label": "Map Portals Close Only on Death",
       "description": "Entering and leaving a map costs no portal; each death in the map closes one. A party that never dies keeps all six portals and can come back to loot."
+    },
+    "ringAuraCorruptions": {
+      "type": "bool",
+      "default": true,
+      "label": "Aura Effect Corruptions on Rings",
+      "description": "A Vaal Orb on a ring can roll \"<Aura> has (20-30)% increased Aura Effect\" (Wrath, Anger, Hatred, Determination, Discipline, Grace, Malevolence, Zealotry, Pride, Purity of Elements), like amulets."
     }
   }
 }
