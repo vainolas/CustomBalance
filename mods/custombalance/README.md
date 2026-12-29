@@ -201,6 +201,7 @@ Requires **Currency Crafting**. On by default.
 
 - Needs **Currency Crafting**. A **Custom Balance Shop** button appears under Faustus's Currency Exchange window while it is open. `/cbshop` in the chat opens the panel too.
 - The panel sells every ranked orb (I–V) with unlimited stock: **15, 25, 40, 60 or 100 Divine Orbs** for ranks I to V, in quantities of 1, 5, 10 or 25.
+- With **Synthesis Orbs** on, it also sells the ranked synthesis orbs at their own prices (Orb of Synthesis 20–130, Orb of Recollection 12–80 Divine Orbs; see [Ranked synthesis orbs](#ranked-synthesis-orbs)).
 - Payment comes from the inventory, then the stash. If the Divine Orbs are missing or the orbs do not fit in the inventory, the purchase is refused and nothing is spent.
 
 ## Ground Currency Stacking
@@ -250,7 +251,7 @@ The implicits come from the item class's synthesis pool, at or below the item le
 | IV | ×3 | 80 | 50 |
 | V | ×4 | 130 | 80 |
 
-Like the ranked orbs, they need an item of item level 84 or more (Cortex drops are 85). They keep the stock synthesis mods, so the values sit above the mod's usual range. A stat that is a fixed 1 (a flag, or +1 to a count) is not multiplied. A Blessed Orb rolls the values back into the stock range.
+Like the ranked orbs, they need an item of item level 84 or more (Cortex drops are 85). They keep the stock synthesis mods, so the values sit above the mod's usual range. A stat that is a fixed 1 (a flag, or +1 to a count) is not multiplied. The item remembers the rank of its synthesis implicits: a **Blessed Orb** rolls their values again in the stock range and multiplies them by that rank, so blessing toward the stock maximum gives the best ranked value. A plain Orb of Synthesis or Recollection removes the rank. The ranked orbs are also sold in the Custom Balance Shop.
 
 All the orbs drop anywhere, as rare as their price says (world weight 0.85 / price, Divine Orb = 0.85), like the ranked orbs. Their names and icons come from the client table rows in `client-assets/patches/advanced-crafting.datpatch.json`. The ranked ones show the plain orb's art with the rank numeral, drawn by the client DLL.
 

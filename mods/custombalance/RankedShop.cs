@@ -8,7 +8,7 @@ using System.Collections.Generic;
 using System.Linq;
 
 /// <summary>
-/// Custom Balance shop (December 19): the ranked orbs I–V for Divine Orbs, unlimited stock, from a panel that
+/// Custom Balance shop (December 19): the ranked orbs I–V (and since December 29 the ranked synthesis orbs) for Divine Orbs, unlimited stock, from a panel that
 /// opens beside Faustus's Currency Exchange. Faustus's own window lists only the client's CurrencyExchange rows, so
 /// the shop is a CbUi panel (RankedShopClient) that talks to the server through hidden chat commands. The price is paid
 /// from the inventory, then the stash, and the orbs go into the inventory in the same transaction.
@@ -28,7 +28,23 @@ internal static class RankedShop
     internal static readonly int[] Quantities = [1, 5, 10, 25];
     internal const int MaxQuantity = 100;
 
-    internal static int Slots => CurrencyCrafting.Families.Length * CurrencyCrafting.RankNames.Length;
+    /// <summary>A currency of the panel: its ranks I–V are <see cref="IdPrefix"/> + 1–5, at <see cref="Prices"/> Divine
+    /// Orbs. <paramref name="Multipliers"/>: the ranked synthesis orbs' value multipliers (null for the ranked orbs).</summary>
+    internal sealed record ShopFamily(string Name, string IdPrefix, int[] Prices, double[]? Multipliers = null)
+    {
+        internal string Id(int rank) => IdPrefix + rank;
+    }
+
+    /// <summary>The ranked orbs, then the ranked synthesis orbs (owner, December 29: in this panel).</summary>
+    internal static readonly ShopFamily[] Families =
+    [
+        .. CurrencyCrafting.Families.Select(family =>
+            new ShopFamily(family.Name, $"{CurrencyCrafting.CurrencyPath}CustomBalance{family.Key}", RankPrices)),
+        .. CurrencyCrafting.SynthesisOrbFamilies.Select(family => new ShopFamily(family.Name,
+            CurrencyCrafting.CurrencyPath + family.Key, family.Prices, CurrencyCrafting.SynthesisRankMultipliers)),
+    ];
+
+    internal static int Slots => Families.Length * CurrencyCrafting.RankNames.Length;
 
     internal static int Slot(int family, int rank) => family * CurrencyCrafting.RankNames.Length + rank - 1;
 
@@ -65,8 +81,8 @@ internal static class RankedShop
         var stash = Game.PersonalStashOf(player);
         long Held(string id) => catalog.Find(id) is { } type
             ? (long)items.Count(PlayerInventories.MainInventory, type.Hash) + stash.CountOf(type.Hash) : 0;
-        var owned = CurrencyCrafting.Families.SelectMany(family => Enumerable.Range(1, CurrencyCrafting.RankNames.Length)
-            .Select(rank => Held(CurrencyCrafting.VariantId(family, rank))));
+        var owned = Families.SelectMany(family => Enumerable.Range(1, CurrencyCrafting.RankNames.Length)
+            .Select(rank => Held(family.Id(rank))));
         var fields = new long[] { ExchangeOpen(player) ? 1 : 0, Held(DivineId) }.Concat(owned)
             .Select(value => value.ToString(System.Globalization.CultureInfo.InvariantCulture));
         return $"{MessagePrefix}{string.Join('|', fields)}|{code}|{message.Replace('|', '/')}";
@@ -109,15 +125,15 @@ internal static class RankedShop
 
     static async Task<(bool Done, string Message)> Buy(Player player, int family, int rank, int quantity)
     {
-        if ((uint)family >= CurrencyCrafting.Families.Length || rank is < 1 or > 5 || quantity is < 1 or > MaxQuantity)
+        if ((uint)family >= Families.Length || rank is < 1 or > 5 || quantity is < 1 or > MaxQuantity)
             return (false, "Unknown orb or quantity.");
         if (!ExchangeOpen(player)) return (false, "Open Faustus's Currency Exchange.");
         var catalog = Game.ItemsFor(player);
-        var orbFamily = CurrencyCrafting.Families[family];
+        var orbFamily = Families[family];
         string name = $"{orbFamily.Name} {CurrencyCrafting.RankNames[rank - 1]}";
-        if (catalog.Find(DivineId) is not { } divine || catalog.Find(CurrencyCrafting.VariantId(orbFamily, rank)) is not { } orb)
-            return (false, $"{name} is not available (Currency Crafting must be on).");
-        int price = RankPrices[rank - 1] * quantity;
+        if (catalog.Find(DivineId) is not { } divine || catalog.Find(orbFamily.Id(rank)) is not { } orb)
+            return (false, $"{name} is not available (its setting is off: Currency Crafting or Synthesis Orbs).");
+        int price = orbFamily.Prices[rank - 1] * quantity;
         var items = Game.ItemsOf(player);
         IReadOnlyList<PlayerInventories.Stacking> stacks = [];
         bool paid;
