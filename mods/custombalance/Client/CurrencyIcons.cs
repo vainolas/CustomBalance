@@ -30,14 +30,19 @@ internal static class CurrencyIcons
     {
         foreach (var family in CurrencyCrafting.Families)
             RegisterRanks(context, $"Art/2DItems/Currency/{family.IconFile ?? family.StockId}.dds",
-                rank => CurrencyCrafting.VariantId(family, rank)[CurrencyCrafting.CurrencyPath.Length..], fallback: false);
+                rank => CurrencyCrafting.VariantId(family, rank)[CurrencyCrafting.CurrencyPath.Length..], fallback: false, tint: 0);
         // Ranked synthesis orbs (December 29): the plain orbs' hideout art. Their datpatch rows point at these files
-        // only, so an icon that cannot be drawn is served without its numeral rather than left missing.
+        // only, so an icon that cannot be drawn is served without its numeral rather than left missing. The medallion
+        // fills its whole cell, leaving no room for the halo, so the art itself takes the rank colour (owner: Synthesis I
+        // and III looked alike).
         foreach (var family in CurrencyCrafting.SynthesisOrbFamilies)
-            RegisterRanks(context, family.StockIcon, rank => family.Key + rank, fallback: true);
+            RegisterRanks(context, family.StockIcon, rank => family.Key + rank, fallback: true, tint: SynthesisTint);
     }
 
-    private static void RegisterRanks(IClientContext context, string stockPath, Func<int, string> idOf, bool fallback)
+    /// <summary>How far the ranked synthesis orbs' art moves toward the rank colour (0 none, 1 flat colour).</summary>
+    private const float SynthesisTint = 0.45f;
+
+    private static void RegisterRanks(IClientContext context, string stockPath, Func<int, string> idOf, bool fallback, float tint)
     {
         var files = context.Game.Files;
         byte[]? stock;
@@ -59,9 +64,7 @@ internal static class CurrencyIcons
             byte[] dds = stock;
             if (drawable)
             {
-                var top = Compose(stock.AsSpan(HeaderSize, width * height * 4), width, height, Colours[rank - 1],
-                    CurrencyCrafting.RankNames[rank - 1]);
-                dds = BuildDds(stock.AsSpan(0, HeaderSize), top, width, height, mips);
+                dds = BuildDds(stock, width, height, mips, Colours[rank - 1], CurrencyCrafting.RankNames[rank - 1], tint);
             }
             context.TrackDisposable(files.RegisterVirtualFile(Folder + idOf(rank) + ".dds", dds, priority: 50));
         }
@@ -76,29 +79,41 @@ internal static class CurrencyIcons
         height = BitConverter.ToInt32(dds, 12);
         width = BitConverter.ToInt32(dds, 16);
         mips = Math.Max(1, BitConverter.ToInt32(dds, 28));
-        return width is > 0 and <= 512 && height is > 0 and <= 512 && dds.Length >= HeaderSize + width * height * 4;
+        if (width is <= 0 or > 512 || height is <= 0 or > 512) return false;
+        // Only the levels the file really holds (the header keeps its own count; missing levels are averaged).
+        while (mips > 1 && dds.Length < HeaderSize + MipBytes(width, height, mips)) mips--;
+        return dds.Length >= HeaderSize + width * height * 4;
     }
 
-    /// <summary>Keeps the stock header (same size, format and mip count) and rebuilds every mip from the new top level.</summary>
-    private static byte[] BuildDds(ReadOnlySpan<byte> header, byte[] top, int width, int height, int mips)
+    private static int MipBytes(int width, int height, int mips)
     {
-        var levels = new List<byte[]> { top };
-        int w = width, h = height;
-        for (int level = 1; level < mips; level++)
-        {
-            int nw = Math.Max(1, w / 2), nh = Math.Max(1, h / 2);
-            levels.Add(Downsample(levels[^1], w, h, nw, nh));
-            (w, h) = (nw, nh);
-        }
-        int size = HeaderSize;
-        foreach (var level in levels) size += level.Length;
-        var dds = new byte[size];
-        header.CopyTo(dds);
+        int total = 0;
+        for (int level = 0; level < mips; level++)
+            total += Math.Max(1, width >> level) * Math.Max(1, height >> level) * 4;
+        return total;
+    }
+
+    /// <summary>Keeps the stock header (same size, format and mip count) and draws the rank on each of the stock's own mip
+    /// levels (December 29: rebuilding the small levels by averaging the big one made the icons blurry next to stock
+    /// ones; the game shows those small levels in the inventory). Levels under 16 pixels are averaged from the level above.</summary>
+    private static byte[] BuildDds(byte[] stock, int width, int height, int mips, (float R, float G, float B) col, string numeral,
+        float tint)
+    {
+        int levels = Math.Max(mips, Math.Max(1, BitConverter.ToInt32(stock, 28)));
+        var dds = new byte[HeaderSize + MipBytes(width, height, levels)];
+        Buffer.BlockCopy(stock, 0, dds, 0, HeaderSize);
         int offset = HeaderSize;
-        foreach (var level in levels)
+        byte[]? previous = null;
+        int pw = 0, ph = 0;
+        for (int level = 0; level < levels; level++)
         {
-            Buffer.BlockCopy(level, 0, dds, offset, level.Length);
-            offset += level.Length;
+            int w = Math.Max(1, width >> level), h = Math.Max(1, height >> level);
+            byte[] pixels = level == 0 || (level < mips && Math.Min(w, h) >= 16)
+                ? Compose(stock.AsSpan(offset, w * h * 4), w, h, col, numeral, tint)
+                : Downsample(previous!, pw, ph, w, h);
+            Buffer.BlockCopy(pixels, 0, dds, offset, pixels.Length);
+            offset += pixels.Length;
+            (previous, pw, ph) = (pixels, w, h);
         }
         return dds;
     }
@@ -126,15 +141,25 @@ internal static class CurrencyIcons
     /// PoE item icons are premultiplied alpha (stock RGB never exceeds A), so every step composites premultiplied:
     /// out = top + bottom × (1 − top alpha). Straight-alpha colours filled the whole inventory cell in game.
     /// </summary>
-    private static byte[] Compose(ReadOnlySpan<byte> src, int w, int h, (float R, float G, float B) col, string numeral)
+    private static byte[] Compose(ReadOnlySpan<byte> src, int w, int h, (float R, float G, float B) col, string numeral,
+        float tint)
     {
         var px = new float[w * h * 4];
         for (int i = 0; i < px.Length; i++) px[i] = src[i] / 255f;
+        float[] c = [col.R, col.G, col.B];
+        // Tint (premultiplied): the art's brightness in the rank colour, mixed in.
+        if (tint > 0)
+            for (int i = 0; i < px.Length; i += 4)
+            {
+                float lum = 0.3f * px[i] + 0.59f * px[i + 1] + 0.11f * px[i + 2];
+                for (int k = 0; k < 3; k++) px[i + k] = px[i + k] * (1 - tint) + Math.Min(px[i + 3], lum * 1.25f * c[k]) * tint;
+            }
         var alpha = new float[w * h];
         for (int i = 0; i < w * h; i++) alpha[i] = px[i * 4 + 3];
-        // Halo: the orb's alpha, dilated and blurred, in the rank colour behind the orb.
-        var glow = Blur(Blur(Dilate(alpha, w, h, 3), w, h, 3), w, h, 2);
-        float[] c = [col.R, col.G, col.B];
+        // Halo: the orb's alpha, dilated and blurred, in the rank colour behind the orb (radii follow the level's size).
+        float size = h / 80f;
+        int r = Math.Max(1, (int)MathF.Round(3 * size)), r2 = Math.Max(1, (int)MathF.Round(2 * size));
+        var glow = Blur(Blur(Dilate(alpha, w, h, r), w, h, r), w, h, r2);
         for (int i = 0; i < w * h; i++)
         {
             float ga = Math.Min(1f, glow[i]) * 0.75f, oa = px[i * 4 + 3];
@@ -143,7 +168,9 @@ internal static class CurrencyIcons
         }
         // Numeral: straight strokes in the bottom-right corner, a dark outline then the rank colour.
         float scale = h / 80f;
-        var strokes = NumeralStrokes(numeral, w - 4 * scale, h - 4 * scale, 20f * scale, scale);
+        // Small mip levels keep a stroke at least about 2 pixels wide, or the numeral fades out.
+        float stroke = Math.Max(1.7f * scale, 1.15f), outline = Math.Max(3.4f * scale, stroke + 0.9f);
+        var strokes = NumeralStrokes(numeral, w - 4 * scale, h - 4 * scale, 20f * scale, scale, 2 * outline);
         float[] dark = [0.04f, 0.04f, 0.04f];
         for (int y = 0; y < h; y++)
             for (int x = 0; x < w; x++)
@@ -151,8 +178,8 @@ internal static class CurrencyIcons
                 float d = float.MaxValue;
                 foreach (var (ax, ay, bx, by) in strokes) d = Math.Min(d, SegDist(x + 0.5f, y + 0.5f, ax, ay, bx, by));
                 int i = (y * w + x) * 4;
-                Over(px, i, dark, Math.Clamp(3.4f * scale - d, 0, 1) * 0.95f);
-                Over(px, i, c, Math.Clamp(1.7f * scale - d, 0, 1));
+                Over(px, i, dark, Math.Clamp(outline - d, 0, 1) * 0.95f);
+                Over(px, i, c, Math.Clamp(stroke - d, 0, 1));
             }
         var dst = new byte[w * h * 4];
         for (int i = 0; i < dst.Length; i++) dst[i] = (byte)Math.Clamp(MathF.Round(px[i] * 255), 0, 255);
@@ -169,11 +196,11 @@ internal static class CurrencyIcons
     }
 
     private static List<(float, float, float, float)> NumeralStrokes(string numeral, float right, float bottom, float height,
-        float scale)
+        float scale, float minGap)
     {
         // The strokes of II/III/IV stay apart: the gap is wider than a stroke with its outline (December 29: III read as
         // one thick bar).
-        float top = bottom - height, gap = 7f * scale, vHalf = 6f * scale, total = 0;
+        float top = bottom - height, gap = Math.Max(7f * scale, minGap), vHalf = 6f * scale, total = 0;
         foreach (char ch in numeral) total += ch == 'V' ? vHalf * 2 : 0;
         total += gap * (numeral.Length - 1);
         float x = right - total;
