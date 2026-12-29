@@ -220,12 +220,20 @@ internal sealed class RankedShopClient(IClientContext context, Func<bool> enable
         for (int i = 0; i < RankedShop.Families.Length; i++)
         {
             int cell = i;
-            panel.Require<IButton>("family" + i).Clicked += () => Pick(() => family = cell);
+            // An unranked currency has one price: its rank is chosen with it.
+            panel.Require<IButton>("family" + i).Clicked += () => Pick(() =>
+            {
+                family = cell;
+                if (!RankedShop.Families[cell].Ranked) rank = 0;
+            });
         }
         for (int i = 0; i < 5; i++)
         {
             int cell = i;
-            panel.Require<IButton>("rank" + i).Clicked += () => Pick(() => rank = cell);
+            panel.Require<IButton>("rank" + i).Clicked += () => Pick(() =>
+            {
+                if (family < 0 || RankedShop.Families[family].Ranked) rank = cell;
+            });
         }
         for (int i = 0; i < RankedShop.Quantities.Length; i++)
         {
@@ -312,10 +320,11 @@ internal sealed class RankedShopClient(IClientContext context, Func<bool> enable
         for (int i = 0; i < families.Length; i++)
             CbUiControls.SetRow(panel, "family" + i, true, ShortName(families[i].Name), "",
                 busy ? CbUiControls.RowState.Disabled : family == i ? CbUiControls.RowState.Selected : CbUiControls.RowState.Normal);
+        bool ranked = family < 0 || families[family].Ranked;
         for (int i = 0; i < 5; i++)
         {
             CbUiControls.SetRow(panel, "rank" + i, true, CurrencyCrafting.RankNames[i], "",
-                busy ? CbUiControls.RowState.Disabled : rank == i ? CbUiControls.RowState.Selected : CbUiControls.RowState.Normal);
+                busy || !ranked ? CbUiControls.RowState.Disabled : rank == i ? CbUiControls.RowState.Selected : CbUiControls.RowState.Normal);
             CbUiControls.SetText(panel, "rank" + i + "_name", CurrencyCrafting.RankNames[i], HarvestRankedLayout.RankColours[i]);
         }
         for (int i = 0; i < RankedShop.Quantities.Length; i++)
@@ -324,11 +333,13 @@ internal sealed class RankedShopClient(IClientContext context, Func<bool> enable
 
         CbUiControls.SetText(panel, "subtitle", "Paid in Divine Orbs from the inventory, then the stash.");
         bool chosen = family >= 0 && rank >= 0;
-        string name = chosen ? $"{families[family].Name} {CurrencyCrafting.RankNames[rank]}" : family >= 0 ? families[family].Name : "Ranked orb";
+        string name = chosen ? families[family].NameAt(rank + 1) : family >= 0 ? families[family].Name : "Ranked orb";
         CbUiControls.SetText(panel, "detail_title", chosen ? $"{name}  x{RankedShop.Quantities[quantity]}" : name);
         CbUiControls.SetText(panel, "detail_desc", family >= 0 ? families[family].Description : "Choose a currency to see what it does.");
         var prices = (family >= 0 ? families[family].Prices : RankedShop.RankPrices).Select(value => value * RankedShop.ShopMarkup);
-        CbUiControls.SetText(panel, "detail_text", chosen
+        CbUiControls.SetText(panel, "detail_text", chosen && !ranked
+            ? "No rank."
+            : chosen
             ? families[family].Multipliers is { } multipliers
                 ? FormattableString.Invariant($"Synthesis implicits ×{multipliers[rank]} (item level 84+).")
                 : $"Rolls {SeriesName(rank)} modifiers."
@@ -347,7 +358,8 @@ internal sealed class RankedShopClient(IClientContext context, Func<bool> enable
         // Short name, like the Divine tile ("11" over "ALTERATION I"): the long "ORB OF ALTERATION I OWNED" wrapped over
         // the value (December 19).
         CbUiControls.SetText(panel, "bal1_name", chosen
-            ? $"{ShortName(families[family].Name)} {CurrencyCrafting.RankNames[rank]}".ToUpperInvariant() : "CHOOSE A CURRENCY");
+            ? (ranked ? $"{ShortName(families[family].Name)} {CurrencyCrafting.RankNames[rank]}" : ShortName(families[family].Name))
+                .ToUpperInvariant() : "CHOOSE A CURRENCY");
 
         string? blocker = Blocker();
         CbUiControls.SetText(panel, "status", status.Length > 0 ? status : blocker ?? "");

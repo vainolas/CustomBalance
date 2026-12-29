@@ -36,10 +36,13 @@ internal static class RankedShop
     internal const int MaxQuantity = 100;
 
     /// <summary>A currency of the panel: its ranks I–V are <see cref="IdPrefix"/> + 1–5, with farm values
-    /// <see cref="Prices"/> in Divine Orbs (sold at <see cref="ShopPrice"/>). <paramref name="Multipliers"/>: the ranked synthesis orbs' value multipliers (null for the ranked orbs).</summary>
-    internal sealed record ShopFamily(string Name, string IdPrefix, int[] Prices, string Description, double[]? Multipliers = null)
+    /// <see cref="Prices"/> in Divine Orbs (sold at <see cref="ShopPrice"/>). <paramref name="Multipliers"/>: the ranked synthesis orbs' value multipliers (null for the ranked orbs).
+    /// An unranked currency (<paramref name="Ranked"/> false) is <see cref="IdPrefix"/> itself at every rank, sold as rank 1.</summary>
+    internal sealed record ShopFamily(string Name, string IdPrefix, int[] Prices, string Description, double[]? Multipliers = null,
+        bool Ranked = true)
     {
-        internal string Id(int rank) => IdPrefix + rank;
+        internal string Id(int rank) => Ranked ? IdPrefix + rank : IdPrefix;
+        internal string NameAt(int rank) => Ranked ? $"{Name} {CurrencyCrafting.RankNames[rank - 1]}" : Name;
     }
 
     /// <summary>What each orb does, shown in the panel (owner, December 29: without it you had to read the README).</summary>
@@ -57,7 +60,8 @@ internal static class RankedShop
         ["CustomBalanceRecollectionOrb"] = "Replaces one random synthesis implicit with a new one; the others stay.",
     };
 
-    /// <summary>The ranked orbs, then the ranked synthesis orbs (owner, December 29: in this panel).</summary>
+    /// <summary>The ranked orbs, then the ranked synthesis orbs (owner, December 29: in this panel), then the Orb of
+    /// Imprinting (owner, December 29: at the value its drop rate gives).</summary>
     internal static readonly ShopFamily[] Families =
     [
         .. CurrencyCrafting.Families.Select(family => new ShopFamily(family.Name,
@@ -65,6 +69,9 @@ internal static class RankedShop
         .. CurrencyCrafting.SynthesisOrbFamilies.Select(family => new ShopFamily(family.Name,
             CurrencyCrafting.CurrencyPath + family.Key, family.Prices, Descriptions.GetValueOrDefault(family.Key, ""),
             CurrencyCrafting.SynthesisRankMultipliers)),
+        new ShopFamily(CurrencyCrafting.ImprintOrbName, CurrencyCrafting.ImprintOrbId,
+            [.. Enumerable.Repeat(CurrencyCrafting.ImprintOrbPrice, CurrencyCrafting.RankNames.Length)],
+            "Creates an Imprint of a Synthesised item; using the Imprint restores the item to that state.", Ranked: false),
     ];
 
     internal static int Slots => Families.Length * CurrencyCrafting.RankNames.Length;
@@ -153,7 +160,8 @@ internal static class RankedShop
         if (!ExchangeOpen(player)) return (false, "Open Faustus's Currency Exchange.");
         var catalog = Game.ItemsFor(player);
         var orbFamily = Families[family];
-        string name = $"{orbFamily.Name} {CurrencyCrafting.RankNames[rank - 1]}";
+        if (!orbFamily.Ranked) rank = 1;
+        string name = orbFamily.NameAt(rank);
         if (catalog.Find(DivineId) is not { } divine || catalog.Find(orbFamily.Id(rank)) is not { } orb)
             return (false, $"{name} is not available (its setting is off: Currency Crafting or Synthesis Orbs).");
         int price = ShopPrice(orbFamily, rank) * quantity;
