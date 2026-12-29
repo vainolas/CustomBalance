@@ -25,9 +25,9 @@ internal static class RankedShop
     /// <see cref="ShopMarkup"/> times the value.</summary>
     internal static readonly int[] RankPrices = [15, 25, 40, 60, 100];
 
-    /// <summary>Shop price = farm value × this (owner, December 29: buying must cost more than farming, or nobody farms;
-    /// Divine Orbs also come from cards, strongboxes and Faustus, so even an equal price favoured the shop).</summary>
-    internal const int ShopMarkup = 2;
+    /// <summary>Shop price = farm value × this. Owner, December 29: buying and farming must cost the same (×2 was too
+    /// expensive), so it is 1.</summary>
+    internal const int ShopMarkup = 1;
 
     internal static int ShopPrice(ShopFamily family, int rank) => family.Prices[rank - 1] * ShopMarkup;
 
