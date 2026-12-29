@@ -508,6 +508,10 @@ internal static class ItemImport
     static readonly (Regex Old, string Current)[] Wordings =
     [
         (new(@"\bReservation Efficiency while affected by\b", RegexOptions.IgnoreCase), "Reservation Efficiency of Skills while affected by"),
+        // The Dark Seer, Kalandra's Touch, Intuitive Leap (owner's aura bot, December 30).
+        (new(@"^Blind does not affect your Chance to Hit$", RegexOptions.IgnoreCase), "Unaffected by Blind"),
+        (new(@"^Reflects your other Ring$", RegexOptions.IgnoreCase), "Reflects opposite Ring"),
+        (new(@"^Passives in Radius can be Allocated\b", RegexOptions.IgnoreCase), "Passive Skills in Radius can be Allocated"),
     ];
 
     static string CurrentWording(string line)
