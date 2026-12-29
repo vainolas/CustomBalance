@@ -37,7 +37,7 @@ static class CurrencyCrafting
 
     /// <summary>Ranked synthesis orbs (December 29), shared by the server (SynthesisOrbs), the shop and the client icons:
     /// the Id is <c>Metadata/Items/Currency/{Key}{rank}</c>, <paramref name="Prices"/> are ranks I–V in Divine Orbs (they
-    /// set the drop weights; the shop sells at RankedShop.ShopMarkup times them), <paramref name="StockIcon"/> is the plain orb's art.</summary>
+    /// set the drop weights; the shop sells at the same price), <paramref name="StockIcon"/> is the plain orb's art.</summary>
     internal sealed record SynthesisOrbFamily(string Key, string Name, int[] Prices, ushort[] Visuals, bool RollsCount, string StockIcon);
     internal static readonly SynthesisOrbFamily[] SynthesisOrbFamilies =
     [
@@ -477,7 +477,7 @@ static class CurrencyCrafting
 
     /// <summary>World drop weight of ranks I–V for each family, in the units of the world currency table (Chaos 42,
     /// Divine 0.85, Sacred 0.28). Each rank is as rare as a set price in Divine Orbs says (weight = 0.85 / price):
-    /// 15, 25, 40, 60 and 100 Divines for ranks I–V (the farm value; the shop sells at twice it). No drop level: a lucky drop can happen anywhere in the game.</summary>
+    /// 15, 25, 40, 60 and 100 Divines for ranks I–V (the farm value; the shop sells at the same price). No drop level: a lucky drop can happen anywhere in the game.</summary>
     internal static readonly double[] RankDropWeights = [0.0567, 0.034, 0.02125, 0.01417, 0.0085];
 
     /// <summary>Every ranked orb with its world drop weight.</summary>
