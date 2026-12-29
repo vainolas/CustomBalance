@@ -394,6 +394,96 @@
             "Name": "Orb of Recollection",
             "ItemVisualIdentity": "$ref:ItemVisualIdentity:ivi_CustomBalanceRecollectionOrb"
           }
+        },
+        {
+          "key": "synthesis_orb_1",
+          "cloneFromId": "Metadata/Items/Currency/CurrencyRerollImplicit",
+          "fields": {
+            "Id": "Metadata/Items/Currency/CustomBalanceSynthesisOrb1",
+            "Name": "Orb of Synthesis I",
+            "ItemVisualIdentity": "$ref:ItemVisualIdentity:ivi_CustomBalanceSynthesisOrb1"
+          }
+        },
+        {
+          "key": "synthesis_orb_2",
+          "cloneFromId": "Metadata/Items/Currency/CurrencyRerollImplicit",
+          "fields": {
+            "Id": "Metadata/Items/Currency/CustomBalanceSynthesisOrb2",
+            "Name": "Orb of Synthesis II",
+            "ItemVisualIdentity": "$ref:ItemVisualIdentity:ivi_CustomBalanceSynthesisOrb2"
+          }
+        },
+        {
+          "key": "synthesis_orb_3",
+          "cloneFromId": "Metadata/Items/Currency/CurrencyRerollImplicit",
+          "fields": {
+            "Id": "Metadata/Items/Currency/CustomBalanceSynthesisOrb3",
+            "Name": "Orb of Synthesis III",
+            "ItemVisualIdentity": "$ref:ItemVisualIdentity:ivi_CustomBalanceSynthesisOrb3"
+          }
+        },
+        {
+          "key": "synthesis_orb_4",
+          "cloneFromId": "Metadata/Items/Currency/CurrencyRerollImplicit",
+          "fields": {
+            "Id": "Metadata/Items/Currency/CustomBalanceSynthesisOrb4",
+            "Name": "Orb of Synthesis IV",
+            "ItemVisualIdentity": "$ref:ItemVisualIdentity:ivi_CustomBalanceSynthesisOrb4"
+          }
+        },
+        {
+          "key": "synthesis_orb_5",
+          "cloneFromId": "Metadata/Items/Currency/CurrencyRerollImplicit",
+          "fields": {
+            "Id": "Metadata/Items/Currency/CustomBalanceSynthesisOrb5",
+            "Name": "Orb of Synthesis V",
+            "ItemVisualIdentity": "$ref:ItemVisualIdentity:ivi_CustomBalanceSynthesisOrb5"
+          }
+        },
+        {
+          "key": "recollection_orb_1",
+          "cloneFromId": "Metadata/Items/Currency/CurrencyRerollImplicit",
+          "fields": {
+            "Id": "Metadata/Items/Currency/CustomBalanceRecollectionOrb1",
+            "Name": "Orb of Recollection I",
+            "ItemVisualIdentity": "$ref:ItemVisualIdentity:ivi_CustomBalanceRecollectionOrb1"
+          }
+        },
+        {
+          "key": "recollection_orb_2",
+          "cloneFromId": "Metadata/Items/Currency/CurrencyRerollImplicit",
+          "fields": {
+            "Id": "Metadata/Items/Currency/CustomBalanceRecollectionOrb2",
+            "Name": "Orb of Recollection II",
+            "ItemVisualIdentity": "$ref:ItemVisualIdentity:ivi_CustomBalanceRecollectionOrb2"
+          }
+        },
+        {
+          "key": "recollection_orb_3",
+          "cloneFromId": "Metadata/Items/Currency/CurrencyRerollImplicit",
+          "fields": {
+            "Id": "Metadata/Items/Currency/CustomBalanceRecollectionOrb3",
+            "Name": "Orb of Recollection III",
+            "ItemVisualIdentity": "$ref:ItemVisualIdentity:ivi_CustomBalanceRecollectionOrb3"
+          }
+        },
+        {
+          "key": "recollection_orb_4",
+          "cloneFromId": "Metadata/Items/Currency/CurrencyRerollImplicit",
+          "fields": {
+            "Id": "Metadata/Items/Currency/CustomBalanceRecollectionOrb4",
+            "Name": "Orb of Recollection IV",
+            "ItemVisualIdentity": "$ref:ItemVisualIdentity:ivi_CustomBalanceRecollectionOrb4"
+          }
+        },
+        {
+          "key": "recollection_orb_5",
+          "cloneFromId": "Metadata/Items/Currency/CurrencyRerollImplicit",
+          "fields": {
+            "Id": "Metadata/Items/Currency/CustomBalanceRecollectionOrb5",
+            "Name": "Orb of Recollection V",
+            "ItemVisualIdentity": "$ref:ItemVisualIdentity:ivi_CustomBalanceRecollectionOrb5"
+          }
         }
       ]
     },
@@ -733,6 +823,86 @@
           "fields": {
             "BaseItemTypesKey": "$ref:BaseItemTypes:recollection_orb",
             "Description": "Rerolls the synthesis implicits on a Synthesised item, keeping their number"
+          }
+        },
+        {
+          "key": "synthesis_orb_1_currency",
+          "cloneFromId": "Metadata/Items/Currency/CurrencyRerollImplicit",
+          "fields": {
+            "BaseItemTypesKey": "$ref:BaseItemTypes:synthesis_orb_1",
+            "Description": "Rerolls the number of synthesis implicits on a Synthesised item of item level 84 or more (1, 2 or 3) and the implicits themselves, with values multiplied by 1.5"
+          }
+        },
+        {
+          "key": "synthesis_orb_2_currency",
+          "cloneFromId": "Metadata/Items/Currency/CurrencyRerollImplicit",
+          "fields": {
+            "BaseItemTypesKey": "$ref:BaseItemTypes:synthesis_orb_2",
+            "Description": "Rerolls the number of synthesis implicits on a Synthesised item of item level 84 or more (1, 2 or 3) and the implicits themselves, with values multiplied by 2"
+          }
+        },
+        {
+          "key": "synthesis_orb_3_currency",
+          "cloneFromId": "Metadata/Items/Currency/CurrencyRerollImplicit",
+          "fields": {
+            "BaseItemTypesKey": "$ref:BaseItemTypes:synthesis_orb_3",
+            "Description": "Rerolls the number of synthesis implicits on a Synthesised item of item level 84 or more (1, 2 or 3) and the implicits themselves, with values multiplied by 2.5"
+          }
+        },
+        {
+          "key": "synthesis_orb_4_currency",
+          "cloneFromId": "Metadata/Items/Currency/CurrencyRerollImplicit",
+          "fields": {
+            "BaseItemTypesKey": "$ref:BaseItemTypes:synthesis_orb_4",
+            "Description": "Rerolls the number of synthesis implicits on a Synthesised item of item level 84 or more (1, 2 or 3) and the implicits themselves, with values multiplied by 3"
+          }
+        },
+        {
+          "key": "synthesis_orb_5_currency",
+          "cloneFromId": "Metadata/Items/Currency/CurrencyRerollImplicit",
+          "fields": {
+            "BaseItemTypesKey": "$ref:BaseItemTypes:synthesis_orb_5",
+            "Description": "Rerolls the number of synthesis implicits on a Synthesised item of item level 84 or more (1, 2 or 3) and the implicits themselves, with values multiplied by 4"
+          }
+        },
+        {
+          "key": "recollection_orb_1_currency",
+          "cloneFromId": "Metadata/Items/Currency/CurrencyRerollImplicit",
+          "fields": {
+            "BaseItemTypesKey": "$ref:BaseItemTypes:recollection_orb_1",
+            "Description": "Rerolls the synthesis implicits on a Synthesised item of item level 84 or more, keeping their number, with values multiplied by 1.5"
+          }
+        },
+        {
+          "key": "recollection_orb_2_currency",
+          "cloneFromId": "Metadata/Items/Currency/CurrencyRerollImplicit",
+          "fields": {
+            "BaseItemTypesKey": "$ref:BaseItemTypes:recollection_orb_2",
+            "Description": "Rerolls the synthesis implicits on a Synthesised item of item level 84 or more, keeping their number, with values multiplied by 2"
+          }
+        },
+        {
+          "key": "recollection_orb_3_currency",
+          "cloneFromId": "Metadata/Items/Currency/CurrencyRerollImplicit",
+          "fields": {
+            "BaseItemTypesKey": "$ref:BaseItemTypes:recollection_orb_3",
+            "Description": "Rerolls the synthesis implicits on a Synthesised item of item level 84 or more, keeping their number, with values multiplied by 2.5"
+          }
+        },
+        {
+          "key": "recollection_orb_4_currency",
+          "cloneFromId": "Metadata/Items/Currency/CurrencyRerollImplicit",
+          "fields": {
+            "BaseItemTypesKey": "$ref:BaseItemTypes:recollection_orb_4",
+            "Description": "Rerolls the synthesis implicits on a Synthesised item of item level 84 or more, keeping their number, with values multiplied by 3"
+          }
+        },
+        {
+          "key": "recollection_orb_5_currency",
+          "cloneFromId": "Metadata/Items/Currency/CurrencyRerollImplicit",
+          "fields": {
+            "BaseItemTypesKey": "$ref:BaseItemTypes:recollection_orb_5",
+            "Description": "Rerolls the synthesis implicits on a Synthesised item of item level 84 or more, keeping their number, with values multiplied by 4"
           }
         }
       ]
@@ -349625,6 +349795,96 @@
             "Id": "CustomBalanceRecollectionOrb",
             "DDSFile": "Art/2DItems/Hideout/SynthesisMemoryStabiliser.dds",
             "HASH16": 60051
+          }
+        },
+        {
+          "key": "ivi_CustomBalanceSynthesisOrb1",
+          "cloneFromId": "HideoutSynthesisMedallion_",
+          "fields": {
+            "Id": "CustomBalanceSynthesisOrb1",
+            "DDSFile": "Art/2DItems/Currency/CustomBalance/CustomBalanceSynthesisOrb1.dds",
+            "HASH16": 60052
+          }
+        },
+        {
+          "key": "ivi_CustomBalanceSynthesisOrb2",
+          "cloneFromId": "HideoutSynthesisMedallion_",
+          "fields": {
+            "Id": "CustomBalanceSynthesisOrb2",
+            "DDSFile": "Art/2DItems/Currency/CustomBalance/CustomBalanceSynthesisOrb2.dds",
+            "HASH16": 60053
+          }
+        },
+        {
+          "key": "ivi_CustomBalanceSynthesisOrb3",
+          "cloneFromId": "HideoutSynthesisMedallion_",
+          "fields": {
+            "Id": "CustomBalanceSynthesisOrb3",
+            "DDSFile": "Art/2DItems/Currency/CustomBalance/CustomBalanceSynthesisOrb3.dds",
+            "HASH16": 60057
+          }
+        },
+        {
+          "key": "ivi_CustomBalanceSynthesisOrb4",
+          "cloneFromId": "HideoutSynthesisMedallion_",
+          "fields": {
+            "Id": "CustomBalanceSynthesisOrb4",
+            "DDSFile": "Art/2DItems/Currency/CustomBalance/CustomBalanceSynthesisOrb4.dds",
+            "HASH16": 60058
+          }
+        },
+        {
+          "key": "ivi_CustomBalanceSynthesisOrb5",
+          "cloneFromId": "HideoutSynthesisMedallion_",
+          "fields": {
+            "Id": "CustomBalanceSynthesisOrb5",
+            "DDSFile": "Art/2DItems/Currency/CustomBalance/CustomBalanceSynthesisOrb5.dds",
+            "HASH16": 60059
+          }
+        },
+        {
+          "key": "ivi_CustomBalanceRecollectionOrb1",
+          "cloneFromId": "HideoutMemoryStabilizer",
+          "fields": {
+            "Id": "CustomBalanceRecollectionOrb1",
+            "DDSFile": "Art/2DItems/Currency/CustomBalance/CustomBalanceRecollectionOrb1.dds",
+            "HASH16": 60060
+          }
+        },
+        {
+          "key": "ivi_CustomBalanceRecollectionOrb2",
+          "cloneFromId": "HideoutMemoryStabilizer",
+          "fields": {
+            "Id": "CustomBalanceRecollectionOrb2",
+            "DDSFile": "Art/2DItems/Currency/CustomBalance/CustomBalanceRecollectionOrb2.dds",
+            "HASH16": 60061
+          }
+        },
+        {
+          "key": "ivi_CustomBalanceRecollectionOrb3",
+          "cloneFromId": "HideoutMemoryStabilizer",
+          "fields": {
+            "Id": "CustomBalanceRecollectionOrb3",
+            "DDSFile": "Art/2DItems/Currency/CustomBalance/CustomBalanceRecollectionOrb3.dds",
+            "HASH16": 60064
+          }
+        },
+        {
+          "key": "ivi_CustomBalanceRecollectionOrb4",
+          "cloneFromId": "HideoutMemoryStabilizer",
+          "fields": {
+            "Id": "CustomBalanceRecollectionOrb4",
+            "DDSFile": "Art/2DItems/Currency/CustomBalance/CustomBalanceRecollectionOrb4.dds",
+            "HASH16": 60066
+          }
+        },
+        {
+          "key": "ivi_CustomBalanceRecollectionOrb5",
+          "cloneFromId": "HideoutMemoryStabilizer",
+          "fields": {
+            "Id": "CustomBalanceRecollectionOrb5",
+            "DDSFile": "Art/2DItems/Currency/CustomBalance/CustomBalanceRecollectionOrb5.dds",
+            "HASH16": 60069
           }
         }
       ]

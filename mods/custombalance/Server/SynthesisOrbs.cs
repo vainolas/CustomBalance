@@ -9,20 +9,38 @@ using GameServer.Core.Protocol.Instance;
 /// <item><b>Orb of Recollection</b> (5 Divines): keeps the number of synthesis implicits and rolls new ones (mods and
 /// values).</item>
 /// </list>
+/// <b>Ranked orbs</b> (owner, December 29): Orb of Synthesis I–V and Orb of Recollection I–V do the same, then multiply
+/// the rolled values of the new synthesis implicits by <see cref="RankMultipliers"/> (×1.5 at I up to ×4 at V). They use
+/// the stock synthesis mods (no new mod rows: HASH16 room is short), so the values sit above the mod's range; saves keep
+/// them (<c>ModCatalog.Mod.With</c>), and a Blessed Orb rolls them back into the stock range. Like the ranked currencies,
+/// they need item level <see cref="CurrencyCrafting.MinimumItemLevel"/> or more. A stat whose stock range is a fixed 1
+/// (a flag, or +1 to a count such as gem levels or charges) is not multiplied.
 /// The pool is the client's SynthesisImplicit* mods that spawn on the base (its tags and influences) at or below its item
 /// level, with distinct families and stats. Explicit mods, the base's own implicits and Legendary Implicits (the
 /// CustomBalance* mods) are kept. The orbs are rare: world drop weight 0.85 / price, like the ranked orbs.
 /// </summary>
 static class SynthesisOrbs
 {
-    internal sealed record Orb(string Id, string Name, int Price, ushort Visual, bool RollsCount);
+    /// <summary><paramref name="Rank"/>: 0 for the plain orbs, 1–5 for the ranked ones.</summary>
+    internal sealed record Orb(string Id, string Name, int Price, ushort Visual, bool RollsCount, int Rank = 0);
 
-    /// <summary>Visual HASH16 values match the ItemVisualIdentity rows of <c>advanced-crafting.datpatch.json</c>.</summary>
+    /// <summary>Value multiplier of ranks I–V (carte blanche, December 29).</summary>
+    internal static readonly double[] RankMultipliers = [1.5, 2, 2.5, 3, 4];
+
+    /// <summary>Visual HASH16 values match the ItemVisualIdentity rows of <c>advanced-crafting.datpatch.json</c>. Prices in
+    /// Divine Orbs set the drop weights.</summary>
     internal static readonly Orb[] Orbs =
     [
         new(CurrencyCrafting.CurrencyPath + "CustomBalanceSynthesisOrb", "Orb of Synthesis", 8, 60050, true),
         new(CurrencyCrafting.CurrencyPath + "CustomBalanceRecollectionOrb", "Orb of Recollection", 5, 60051, false),
+        .. Ranked("CustomBalanceSynthesisOrb", "Orb of Synthesis", [20, 35, 55, 80, 130], [60052, 60053, 60057, 60058, 60059], true),
+        .. Ranked("CustomBalanceRecollectionOrb", "Orb of Recollection", [12, 22, 35, 50, 80], [60060, 60061, 60064, 60066, 60069], false),
     ];
+
+    static IEnumerable<Orb> Ranked(string key, string name, int[] prices, ushort[] visuals, bool rollsCount) =>
+        Enumerable.Range(1, CurrencyCrafting.RankNames.Length).Select(rank => new Orb(
+            $"{CurrencyCrafting.CurrencyPath}{key}{rank}", $"{name} {CurrencyCrafting.RankNames[rank - 1]}",
+            prices[rank - 1], visuals[rank - 1], rollsCount, rank));
 
     /// <summary>Weights of 1, 2 and 3 synthesis implicits for the Orb of Synthesis (owner: 70/25/5).</summary>
     internal static readonly int[] CountWeights = [70, 25, 5];
@@ -106,6 +124,8 @@ static class SynthesisOrbs
         if (!target.Identified) return Refuse(player, orb, "identify the item first");
         if (!rolls.Modifiable(target) || catalog.ByHash(target.TypeHash) is not { } type)
             return Refuse(player, orb, "this item cannot be modified (corrupted or mirrored)");
+        if (orb.Rank > 0 && target.ItemLevel < CurrencyCrafting.MinimumItemLevel)
+            return Refuse(player, orb, $"ranked orbs need item level {CurrencyCrafting.MinimumItemLevel} or more ({target.ItemLevel})");
 
         bool IsSynthesis(ModCatalog.Mod? m) => m is not null && !m.Id.StartsWith(LegendaryPrefix, StringComparison.Ordinal);
         var implicits = target.Mods.Where(m => m.Section == ModSection.Implicit).ToList();
@@ -122,8 +142,24 @@ static class SynthesisOrbs
         if (chosen.Count == 0) return Refuse(player, orb, "no synthesis implicit can roll on this base");
         return target with
         {
-            Mods = [.. chosen.Select(m => m.Roll(ModSection.Implicit, random)), .. keptImplicits,
+            Mods = [.. chosen.Select(m => Scaled(m, m.Roll(ModSection.Implicit, random), orb.Rank)), .. keptImplicits,
                 .. target.Mods.Where(m => m.Section != ModSection.Implicit)],
+        };
+    }
+
+    /// <summary>The rolled implicit with its values multiplied by the rank's multiplier (rank 0: unchanged), rounded away
+    /// from zero; a stat with a fixed stock value of 1 or -1 stays as it is.</summary>
+    internal static ItemMod Scaled(ModCatalog.Mod mod, ItemMod rolled, int rank)
+    {
+        if (rank <= 0) return rolled;
+        double factor = RankMultipliers[rank - 1];
+        return rolled with
+        {
+            Values = [.. rolled.Values.Select((value, i) =>
+            {
+                var (min, max) = mod.RangeAt(i);
+                return min == max && Math.Abs(max) <= 1 ? value : (int)Math.Round(value * factor, MidpointRounding.AwayFromZero);
+            })],
         };
     }
 
