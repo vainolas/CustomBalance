@@ -376,6 +376,24 @@
             "Name": "Veiled Exalted Orb V",
             "ItemVisualIdentity": "$ref:ItemVisualIdentity:ivi_CustomBalanceVeiledExaltedOrb5"
           }
+        },
+        {
+          "key": "synthesis_orb",
+          "cloneFromId": "Metadata/Items/Currency/CurrencyRerollImplicit",
+          "fields": {
+            "Id": "Metadata/Items/Currency/CustomBalanceSynthesisOrb",
+            "Name": "Orb of Synthesis",
+            "ItemVisualIdentity": "$ref:ItemVisualIdentity:ivi_CustomBalanceSynthesisOrb"
+          }
+        },
+        {
+          "key": "recollection_orb",
+          "cloneFromId": "Metadata/Items/Currency/CurrencyRerollImplicit",
+          "fields": {
+            "Id": "Metadata/Items/Currency/CustomBalanceRecollectionOrb",
+            "Name": "Orb of Recollection",
+            "ItemVisualIdentity": "$ref:ItemVisualIdentity:ivi_CustomBalanceRecollectionOrb"
+          }
         }
       ]
     },
@@ -699,6 +717,22 @@
           "fields": {
             "BaseItemTypesKey": "$ref:BaseItemTypes:VeiledExaltedOrb_5",
             "Description": "Removes a random modifier and adds a ranked Jun modifier to a rare item"
+          }
+        },
+        {
+          "key": "synthesis_orb_currency",
+          "cloneFromId": "Metadata/Items/Currency/CurrencyRerollImplicit",
+          "fields": {
+            "BaseItemTypesKey": "$ref:BaseItemTypes:synthesis_orb",
+            "Description": "Rerolls the number of synthesis implicits on a Synthesised item (1, 2 or 3) and the implicits themselves"
+          }
+        },
+        {
+          "key": "recollection_orb_currency",
+          "cloneFromId": "Metadata/Items/Currency/CurrencyRerollImplicit",
+          "fields": {
+            "BaseItemTypesKey": "$ref:BaseItemTypes:recollection_orb",
+            "Description": "Rerolls the synthesis implicits on a Synthesised item, keeping their number"
           }
         }
       ]
@@ -399133,6 +399167,24 @@
             "Id": "CustomBalanceVeiledExaltedOrb5",
             "DDSFile": "Art/2DItems/Currency/CustomBalance/CustomBalanceVeiledExaltedOrb5.dds",
             "HASH16": 60048
+          }
+        },
+        {
+          "key": "ivi_CustomBalanceSynthesisOrb",
+          "cloneFromId": "HideoutSynthesisMedallion_",
+          "fields": {
+            "Id": "CustomBalanceSynthesisOrb",
+            "DDSFile": "Art/2DItems/Hideout/SynthesisMedallion.dds",
+            "HASH16": 60050
+          }
+        },
+        {
+          "key": "ivi_CustomBalanceRecollectionOrb",
+          "cloneFromId": "HideoutMemoryStabilizer",
+          "fields": {
+            "Id": "CustomBalanceRecollectionOrb",
+            "DDSFile": "Art/2DItems/Hideout/SynthesisMemoryStabiliser.dds",
+            "HASH16": 60051
           }
         }
       ]

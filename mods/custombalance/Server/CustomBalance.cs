@@ -47,6 +47,7 @@ public sealed class CustomBalance : IMod
         if (settings.PortalsOnDeath) DeathPortals.Register(mod);
         if (settings.RingAuraCorruptions) RingAuraCorruptions.Register(mod);
         if (settings.RestoredFlaskSuffixes) RestoredFlaskSuffixes.Register(mod);
+        if (settings.SynthesisOrbs) SynthesisOrbs.Register(mod);
         // Last of the map-opening changes: it steers the box weights every other change set.
         if (settings.Scarabs && settings.MapChisels) ChiselStrongboxes.Register(mod);
         // Temporary: fog difficulty and its pay on delirious maps, until LocalExile does it.
@@ -89,4 +90,5 @@ public sealed class CustomBalanceSettings
     public bool PortalsOnDeath { get; set; }
     public bool RingAuraCorruptions { get; set; }
     public bool RestoredFlaskSuffixes { get; set; }
+    public bool SynthesisOrbs { get; set; }
 }

@@ -1016,6 +1016,12 @@
       "default": true,
       "label": "Restored Utility Flask Suffixes",
       "description": "Utility flasks can roll the old \"during effect\" suffixes again: increased Attack Speed, increased Cast Speed, increased Accuracy Rating and reduced Mana Cost of Skills."
+    },
+    "synthesisOrbs": {
+      "type": "bool",
+      "default": true,
+      "label": "Synthesis Orbs",
+      "description": "Two rare currencies for Synthesised items only. Orb of Synthesis (about 8 Divines): rolls 1, 2 or 3 synthesis implicits again (70/25/5%). Orb of Recollection (about 5 Divines): rolls new synthesis implicits, same number. Explicit mods and Legendary Implicits stay. Needs the client table rows."
     }
   }
 }
