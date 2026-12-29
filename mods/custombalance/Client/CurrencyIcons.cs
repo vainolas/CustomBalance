@@ -31,7 +31,8 @@ internal static class CurrencyIcons
         foreach (var family in CurrencyCrafting.Families)
             RegisterRanks(context, $"Art/2DItems/Currency/{family.IconFile ?? family.StockId}.dds",
                 rank => CurrencyCrafting.VariantId(family, rank)[CurrencyCrafting.CurrencyPath.Length..], fallback: false, tint: 0);
-        // Ranked synthesis orbs (December 29): the plain orbs' hideout art. Their datpatch rows point at these files
+        // Ranked synthesis orbs (December 29): Synthesis art that is no inventory item's icon (the Synthesiser for
+        // Synthesis, the Synthesis pet's light for Recollection; the medallion and stabiliser first used were unreadable). Their datpatch rows point at these files
         // only, so an icon that cannot be drawn is served without its numeral rather than left missing. That art is a
         // 156-pixel, two-cell hideout picture the game shrank into one cell, blurry and dark (owner: low quality, both
         // families looked alike): it is redrawn as an 80-pixel currency icon, brighter and sharper, inset so the rank
