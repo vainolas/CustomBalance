@@ -20,12 +20,11 @@ using GameServer.Core.Protocol.Instance;
 /// </summary>
 static class SynthesisImprint
 {
-    internal const string OrbId = CurrencyCrafting.CurrencyPath + "CustomBalanceImprintOrb";
-    internal const string OrbName = "Orb of Imprinting";
+    internal const string OrbId = CurrencyCrafting.ImprintOrbId;
+    internal const string OrbName = CurrencyCrafting.ImprintOrbName;
     /// <summary>The ItemVisualIdentity row of <c>advanced-crafting.datpatch.json</c> (the Eternal Orb's art).</summary>
     internal const ushort Visual = 60070;
-    /// <summary>Price in Divine Orbs, which sets the drop weight (0.85 / price, like the synthesis orbs).</summary>
-    internal const int Price = 4;
+    internal const int Price = CurrencyCrafting.ImprintOrbPrice;
 
     const string ImprintType = CurrencyCrafting.CurrencyPath + "CurrencyImprint";
     /// <summary>The stock imprint id key (<c>BestiaryAltar.ImprintIdKey</c>), shared so the Bestiary's handler accepts it.</summary>

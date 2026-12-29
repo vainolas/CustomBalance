@@ -58,6 +58,13 @@ static class CurrencyCrafting
     /// ranked synthesis implicit, then that range multiplied by the implicit's rank.</summary>
     internal const string SynthesisRangesPrefix = "CBSYNTH1|";
 
+    /// <summary>The Orb of Imprinting (Server/SynthesisImprint.cs), here because the shop panel sells it too.</summary>
+    internal const string ImprintOrbId = CurrencyPath + "CustomBalanceImprintOrb";
+    internal const string ImprintOrbName = "Orb of Imprinting";
+    /// <summary>Farm value in Divine Orbs, which sets the drop weight (0.85 / value, like the synthesis orbs) and the
+    /// shop price.</summary>
+    internal const int ImprintOrbPrice = 4;
+
     sealed record ExtendedTier(string Id, ushort Hash, string Name, int Min, int Max, int Weight, params (int Min, int Max)[] AdditionalRanges)
     {
         internal (int Min, int Max) Range(int index) => index == 0 ? (Min, Max) : AdditionalRanges[index - 1];
