@@ -324,8 +324,9 @@ internal sealed class RankedShopClient(IClientContext context, Func<bool> enable
 
         CbUiControls.SetText(panel, "subtitle", "Paid in Divine Orbs from the inventory, then the stash.");
         bool chosen = family >= 0 && rank >= 0;
-        string name = chosen ? $"{families[family].Name} {CurrencyCrafting.RankNames[rank]}" : "Ranked orb";
+        string name = chosen ? $"{families[family].Name} {CurrencyCrafting.RankNames[rank]}" : family >= 0 ? families[family].Name : "Ranked orb";
         CbUiControls.SetText(panel, "detail_title", chosen ? $"{name}  x{RankedShop.Quantities[quantity]}" : name);
+        CbUiControls.SetText(panel, "detail_desc", family >= 0 ? families[family].Description : "Choose a currency to see what it does.");
         var prices = (family >= 0 ? families[family].Prices : RankedShop.RankPrices).Select(value => value * RankedShop.ShopMarkup);
         CbUiControls.SetText(panel, "detail_text", chosen
             ? families[family].Multipliers is { } multipliers

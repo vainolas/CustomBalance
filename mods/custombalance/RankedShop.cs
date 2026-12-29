@@ -37,18 +37,34 @@ internal static class RankedShop
 
     /// <summary>A currency of the panel: its ranks I–V are <see cref="IdPrefix"/> + 1–5, with farm values
     /// <see cref="Prices"/> in Divine Orbs (sold at <see cref="ShopPrice"/>). <paramref name="Multipliers"/>: the ranked synthesis orbs' value multipliers (null for the ranked orbs).</summary>
-    internal sealed record ShopFamily(string Name, string IdPrefix, int[] Prices, double[]? Multipliers = null)
+    internal sealed record ShopFamily(string Name, string IdPrefix, int[] Prices, string Description, double[]? Multipliers = null)
     {
         internal string Id(int rank) => IdPrefix + rank;
     }
 
+    /// <summary>What each orb does, shown in the panel (owner, December 29: without it you had to read the README).</summary>
+    static readonly Dictionary<string, string> Descriptions = new(StringComparer.Ordinal)
+    {
+        ["ChaosOrb"] = "Rerolls every modifier of a rare item, with ranked modifiers of the chosen rank.",
+        ["AlterationOrb"] = "Rerolls the modifiers of a magic item, with ranked modifiers of the chosen rank.",
+        ["AugmentationOrb"] = "Adds one ranked modifier of the chosen rank to a magic item.",
+        ["RegalOrb"] = "Upgrades a magic item to rare and adds one ranked modifier of the chosen rank.",
+        ["ExaltedOrb"] = "Adds one ranked modifier of the chosen rank to a rare item.",
+        ["AlchemyOrb"] = "Upgrades a normal item to rare with ranked modifiers of the chosen rank.",
+        ["VeiledChaosOrb"] = "Rerolls every modifier of a rare item and adds a ranked Jun (veiled) modifier.",
+        ["VeiledExaltedOrb"] = "Removes one random modifier of a rare item and adds a ranked Jun (veiled) modifier.",
+        ["CustomBalanceSynthesisOrb"] = "Rerolls the number of synthesis implicits (1, 2 or 3) and all of them.",
+        ["CustomBalanceRecollectionOrb"] = "Replaces one random synthesis implicit with a new one; the others stay.",
+    };
+
     /// <summary>The ranked orbs, then the ranked synthesis orbs (owner, December 29: in this panel).</summary>
     internal static readonly ShopFamily[] Families =
     [
-        .. CurrencyCrafting.Families.Select(family =>
-            new ShopFamily(family.Name, $"{CurrencyCrafting.CurrencyPath}CustomBalance{family.Key}", RankPrices)),
+        .. CurrencyCrafting.Families.Select(family => new ShopFamily(family.Name,
+            $"{CurrencyCrafting.CurrencyPath}CustomBalance{family.Key}", RankPrices, Descriptions.GetValueOrDefault(family.Key, ""))),
         .. CurrencyCrafting.SynthesisOrbFamilies.Select(family => new ShopFamily(family.Name,
-            CurrencyCrafting.CurrencyPath + family.Key, family.Prices, CurrencyCrafting.SynthesisRankMultipliers)),
+            CurrencyCrafting.CurrencyPath + family.Key, family.Prices, Descriptions.GetValueOrDefault(family.Key, ""),
+            CurrencyCrafting.SynthesisRankMultipliers)),
     ];
 
     internal static int Slots => Families.Length * CurrencyCrafting.RankNames.Length;
