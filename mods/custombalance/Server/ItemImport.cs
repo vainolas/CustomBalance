@@ -493,7 +493,7 @@ internal static class ItemImport
             ["states"] = new JsonArray([.. states.Distinct().Select(s => JsonValue.Create(s))]),
             ["mods"] = mods,
         };
-        if (sockets is not null) spec["sockets"] = Sockets(sockets);
+        if (sockets is not null && Sockets(sockets) is { } words) spec["sockets"] = words;
         var item = ItemCrafter.Build(items, rolls, spec.ToJsonString(), itemLevel, Random.Shared, out string? error);
         var unmatched = implicitLeft.Concat(enchantLeft).Concat(affixLeft).Select(l => l.Text).ToList();
         return item is null ? new(null, name, unmatched, error ?? "Could not build the item.") : new(item, name, unmatched, null);
@@ -715,9 +715,16 @@ internal static class ItemImport
         return new(item, name, unmatched, null);
     }
 
-    /// <summary>PoB "R-G-B B" (dash links) as /sockets words ("RGB B").</summary>
-    static string Sockets(string pob) => string.Join(' ', pob.Split(' ', StringSplitOptions.RemoveEmptyEntries)
-        .Select(group => group.Replace("-", "").ToUpperInvariant().Replace("A", "W")));
+    /// <summary>PoB "R-G-B B" (dash links) as /sockets words ("RGB B"), or null when none is left. PoB's "A" is an
+    /// abyssal socket, which the item's own "Has 1 Abyssal Socket" modifier makes: it is left out (December 29: read as
+    /// a white socket, it made a Stygian Vise "can't have sockets" and the belt was not imported).</summary>
+    static string? Sockets(string pob)
+    {
+        var groups = pob.Split(' ', StringSplitOptions.RemoveEmptyEntries)
+            .Select(group => group.Replace("-", "").ToUpperInvariant().Replace("A", ""))
+            .Where(group => group.Length > 0).ToList();
+        return groups.Count > 0 ? string.Join(' ', groups) : null;
+    }
 
     /// <summary>
     /// Path of Building writes unique names in plain ASCII ("Doppelganger Guise" for Doppelgänger Guise, "Ngamahu's Sign"
@@ -841,8 +848,8 @@ internal static class ItemImport
             Corrupted = chosen.Item.Corrupted || states.Contains("corrupted"),
             Mirrored = chosen.Item.Mirrored || states.Contains("mirrored"),
         };
-        if (sockets is not null && items.Find(definition.BaseTypeId) is { } type
-            && SocketLayout.Parse(Sockets(sockets).Split(' ', StringSplitOptions.RemoveEmptyEntries), out _) is var (colours, links)
+        if (sockets is not null && Sockets(sockets) is { } words && items.Find(definition.BaseTypeId) is { } type
+            && SocketLayout.Parse(words.Split(' ', StringSplitOptions.RemoveEmptyEntries), out _) is var (colours, links)
             && SocketLayout.Apply(item, type, colours, links, out _, SocketLayout.CapacityOverride) is { } socketed)
             item = socketed;
         return new(item, name, [.. chosen.Left.Select(l => l.Text)], null);
