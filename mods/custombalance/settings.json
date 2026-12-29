@@ -1023,6 +1023,12 @@
       "label": "Synthesis Orbs",
       "description": "Two rare currencies for Synthesised items only. Orb of Synthesis (about 8 Divines): rolls 1, 2 or 3 synthesis implicits again (70/25/5%). Orb of Recollection (about 5 Divines): rolls new synthesis implicits, same number. Explicit mods and Legendary Implicits stay. Needs the client table rows."
     },
+    "synthesisedDrops": {
+      "type": "bool",
+      "default": true,
+      "label": "Synthesised Drops",
+      "description": "In the Synthesis memories (Distant Memory maps) and Cortex, part of the equipment drops comes out Synthesised, with 1, 2 or 3 synthesis implicits (70/25/5%): every equipment drop of the map boss plus 2 more, 30% of a rare's, 6% of other monsters'. Item level at most 84 in the memories, 85 in Cortex."
+    },
     "petPickup": {
       "type": "bool",
       "default": true,

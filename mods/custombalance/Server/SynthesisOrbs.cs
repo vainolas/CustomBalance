@@ -25,7 +25,7 @@ static class SynthesisOrbs
     ];
 
     /// <summary>Weights of 1, 2 and 3 synthesis implicits for the Orb of Synthesis (owner: 70/25/5).</summary>
-    static readonly int[] CountWeights = [70, 25, 5];
+    internal static readonly int[] CountWeights = [70, 25, 5];
 
     const string StockId = CurrencyCrafting.CurrencyPath + "CurrencyRerollImplicit";
     const string PoolPrefix = "SynthesisImplicit";
@@ -68,11 +68,11 @@ static class SynthesisOrbs
                 : null);
     }
 
-    /// <summary>Item class → synthesis implicits (synthesis-implicits.json): Ring, the pool of the synthesised Circle of
-    /// Fear (the Winter's Embrace card reward); Sceptre, the server's Nebulis pool.</summary>
-    static IReadOnlyDictionary<string, string[]> CardPools = new Dictionary<string, string[]>();
+    /// <summary>Item class → synthesis implicits (synthesis-implicits.json, from poedb's item class pages: this client no
+    /// longer ships ItemSynthesisMods).</summary>
+    internal static IReadOnlyDictionary<string, string[]> CardPools = new Dictionary<string, string[]>();
 
-    static Dictionary<string, string[]> LoadCardPools(IModContext mod)
+    internal static Dictionary<string, string[]> LoadCardPools(IModContext mod)
     {
         var pools = new Dictionary<string, string[]>(StringComparer.Ordinal);
         string path = System.IO.Path.Combine(mod.Folder, "synthesis-implicits.json");
@@ -84,18 +84,14 @@ static class SynthesisOrbs
     }
 
     /// <summary>The synthesis implicits that may roll on the item, with weights: the client's spawn weights when any is
-    /// above zero; otherwise (this version has none) the class's list (synthesis-implicits.json; Jewels: every
-    /// SynthesisImplicit*Jewel* mod but the Abyss Jewel ones, as the server rolls Rational Doctrine), all at the same
+    /// above zero; otherwise (this version has none) the class's list (synthesis-implicits.json), all at the same
     /// weight, as Bestiary's synthesis reroll does.</summary>
-    static List<(ModCatalog.Mod Mod, int Weight)> Pool(ModCatalog mods, ItemCatalog.BaseType type, IReadOnlySet<string> tags, int level)
+    internal static List<(ModCatalog.Mod Mod, int Weight)> Pool(ModCatalog mods, ItemCatalog.BaseType type, IReadOnlySet<string> tags, int level)
     {
         var weighted = mods.All.Where(m => m.Id.StartsWith(PoolPrefix, StringComparison.Ordinal) && m.Level <= level)
             .Select(m => (Mod: m, Weight: m.WeightFor(tags))).Where(p => p.Weight > 0).ToList();
         if (weighted.Count > 0) return weighted;
-        IEnumerable<ModCatalog.Mod> listed = type.Class == "Jewel"
-            ? mods.All.Where(m => m.Id.StartsWith(PoolPrefix, StringComparison.Ordinal)
-                && m.Id.Contains("Jewel", StringComparison.Ordinal) && !m.Id.Contains("AbyssJewel", StringComparison.Ordinal))
-            : (CardPools.GetValueOrDefault(type.Class) ?? []).Select(mods.ById).OfType<ModCatalog.Mod>();
+        var listed = (CardPools.GetValueOrDefault(type.Class) ?? []).Select(mods.ById).OfType<ModCatalog.Mod>();
         return [.. listed.Where(m => m.Level <= level && m.Stats.Count > 0).DistinctBy(m => m.Id)
             .OrderBy(m => m.Id, StringComparer.Ordinal).Select(m => (m, 1))];
     }
@@ -122,7 +118,20 @@ static class SynthesisOrbs
         var pool = Pool(mods, type, tags, level);
         if (pool.Count == 0) return Refuse(player, orb, "no synthesis implicit can roll on this base");
 
-        // Distinct families and stats, also against the implicits that stay.
+        var chosen = RollImplicits(mods, pool, keptImplicits, count, random);
+        if (chosen.Count == 0) return Refuse(player, orb, "no synthesis implicit can roll on this base");
+        return target with
+        {
+            Mods = [.. chosen.Select(m => m.Roll(ModSection.Implicit, random)), .. keptImplicits,
+                .. target.Mods.Where(m => m.Section != ModSection.Implicit)],
+        };
+    }
+
+    /// <summary>Up to <paramref name="count"/> implicits from the pool, with distinct families and stats, also against
+    /// the implicits that stay.</summary>
+    internal static List<ModCatalog.Mod> RollImplicits(ModCatalog mods, List<(ModCatalog.Mod Mod, int Weight)> pool,
+        IEnumerable<ItemMod> keptImplicits, int count, Random random)
+    {
         var families = new HashSet<int>();
         var stats = new HashSet<uint>();
         foreach (var kept in keptImplicits)
@@ -142,15 +151,10 @@ static class SynthesisOrbs
             families.UnionWith(pick.Families);
             foreach (var stat in pick.Stats) stats.Add(stat.Id);
         }
-        if (chosen.Count == 0) return Refuse(player, orb, "no synthesis implicit can roll on this base");
-        return target with
-        {
-            Mods = [.. chosen.Select(m => m.Roll(ModSection.Implicit, random)), .. keptImplicits,
-                .. target.Mods.Where(m => m.Section != ModSection.Implicit)],
-        };
+        return chosen;
     }
 
-    static int WeightedIndex(IReadOnlyList<int> weights, Random random)
+    internal static int WeightedIndex(IReadOnlyList<int> weights, Random random)
     {
         int roll = random.Next(weights.Sum());
         for (int i = 0; i < weights.Count; i++)
