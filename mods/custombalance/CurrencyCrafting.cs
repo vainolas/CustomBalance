@@ -50,6 +50,14 @@ static class CurrencyCrafting
     /// <summary>Value multiplier of the synthesis implicits of ranks I–V (carte blanche, December 29).</summary>
     internal static readonly double[] SynthesisRankMultipliers = [1.5, 2, 2.5, 3, 4];
 
+    /// <summary>Hidden command: the client asks for the ranked ranges of a synthesised item's implicits
+    /// (<c>/nm cbsynth &lt;inventory id&gt; &lt;item id&gt;</c>), to show them when Alt is held.</summary>
+    internal const string SynthesisRangesCommand = "/nm cbsynth";
+
+    /// <summary>The answer: <c>CBSYNTH1|inventory|item|min~max&gt;min~max;…</c>, the stock range of each multiplied stat of a
+    /// ranked synthesis implicit, then that range multiplied by the implicit's rank.</summary>
+    internal const string SynthesisRangesPrefix = "CBSYNTH1|";
+
     sealed record ExtendedTier(string Id, ushort Hash, string Name, int Min, int Max, int Weight, params (int Min, int Max)[] AdditionalRanges)
     {
         internal (int Min, int Max) Range(int index) => index == 0 ? (Min, Max) : AdditionalRanges[index - 1];

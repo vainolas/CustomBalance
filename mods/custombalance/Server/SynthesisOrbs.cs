@@ -83,6 +83,7 @@ static class SynthesisOrbs
         DropPoolOverlays.RegisterRange(mod.Manifest.Id,
             DropWeights().Select(drop => new DropPoolEntry(DropPoolCategory.Currency, drop.Id, drop.Weight)));
         SynthesisImprint.Register(mod, stock);
+        Client.OnCommand(mod.Manifest.Id, AnswerRanges);
         CardPools = LoadCardPools(mod);
         mod.Log($"Synthesis orbs: {Orbs.Length} currencies; implicit lists for {string.Join(", ",
             CardPools.Select(p => $"{p.Key} ({p.Value.Length} implicits)"))}.");
@@ -111,6 +112,42 @@ static class SynthesisOrbs
     }
 
     static bool ValidRank(int rank) => rank >= 1 && rank <= CurrencyCrafting.RankNames.Length;
+
+    /// <summary>Answers <see cref="CurrencyCrafting.SynthesisRangesCommand"/> for an item of the player's inventories or
+    /// stash.</summary>
+    static async Task<bool> AnswerRanges(IClientChannel channel, string command)
+    {
+        var words = command.Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        if (words.Length > 0 && words[0].Equals(Client.CommandPrefix, StringComparison.OrdinalIgnoreCase)) words = words[1..];
+        if (words.Length != 3 || !words[0].Equals("cbsynth", StringComparison.OrdinalIgnoreCase)) return false;
+        if (!uint.TryParse(words[1], out uint inventory) || !uint.TryParse(words[2], out uint itemId)) return true;
+        var player = channel.Player;
+        Item? item = null;
+        if (PlayerInventories.Row(inventory) is byte row)
+            item = Game.ItemsOf(player).Items(row).FirstOrDefault(i => i.Id == itemId)?.Item;
+        else if (Game.PersonalStashOf(player) is { } stash && stash.TabOf(inventory) is int tab)
+            item = stash.Inventory(tab).Items.FirstOrDefault(i => i.Id == itemId)?.Item;
+        var entries = new List<string>();
+        if (item is { Synthesised: true })
+        {
+            var mods = Game.ItemsFor(player).Mods;
+            var ranks = RanksOf(item);
+            foreach (var m in item.Mods.Where(m => m.Section == ModSection.Implicit))
+                if (ranks.TryGetValue(m.Hash, out int rank) && mods.ByHash(m.Hash) is { } row2 && IsSynthesisImplicit(row2))
+                {
+                    double factor = CurrencyCrafting.SynthesisRankMultipliers[rank - 1];
+                    for (int i = 0; i < row2.Stats.Count; i++)
+                    {
+                        var (min, max) = row2.RangeAt(i);
+                        if (min == max && Math.Abs(max) <= 1) continue;
+                        int Scale(int v) => (int)Math.Round(v * factor, MidpointRounding.AwayFromZero);
+                        entries.Add($"{min}~{max}>{Scale(min)}~{Scale(max)}");
+                    }
+                }
+        }
+        await channel.SendChat($"{CurrencyCrafting.SynthesisRangesPrefix}{inventory}|{itemId}|{string.Join(';', entries)}");
+        return true;
+    }
 
     /// <summary>The older whole-item rank (<see cref="RankKey"/>), 0 when absent.</summary>
     static int LegacyRankOf(Item item) =>
