@@ -32,17 +32,16 @@ internal static class CurrencyIcons
             RegisterRanks(context, $"Art/2DItems/Currency/{family.IconFile ?? family.StockId}.dds",
                 rank => CurrencyCrafting.VariantId(family, rank)[CurrencyCrafting.CurrencyPath.Length..], fallback: false, tint: 0);
         // Ranked synthesis orbs (December 29): the plain orbs' hideout art. Their datpatch rows point at these files
-        // only, so an icon that cannot be drawn is served without its numeral rather than left missing. The medallion
-        // fills its whole cell, leaving no room for the halo, so the art itself takes the rank colour (owner: Synthesis I
-        // and III looked alike).
+        // only, so an icon that cannot be drawn is served without its numeral rather than left missing. That art is a
+        // 156-pixel, two-cell hideout picture the game shrank into one cell, blurry and dark (owner: low quality, both
+        // families looked alike): it is redrawn as an 80-pixel currency icon, brighter and sharper, inset so the rank
+        // halo shows around it.
         foreach (var family in CurrencyCrafting.SynthesisOrbFamilies)
-            RegisterRanks(context, family.StockIcon, rank => family.Key + rank, fallback: true, tint: SynthesisTint);
+            RegisterRanks(context, family.StockIcon, rank => family.Key + rank, fallback: true, tint: 0, asCurrency: true);
     }
 
-    /// <summary>How far the ranked synthesis orbs' art moves toward the rank colour (0 none, 1 flat colour).</summary>
-    private const float SynthesisTint = 0.45f;
-
-    private static void RegisterRanks(IClientContext context, string stockPath, Func<int, string> idOf, bool fallback, float tint)
+    private static void RegisterRanks(IClientContext context, string stockPath, Func<int, string> idOf, bool fallback, float tint,
+        bool asCurrency = false)
     {
         var files = context.Game.Files;
         byte[]? stock;
@@ -59,6 +58,11 @@ internal static class CurrencyIcons
             context.Logger.Warn($"Currency icons: {stockPath} is not an uncompressed RGBA8 DDS; stock icon kept.");
             if (!fallback) return;
         }
+        if (drawable && asCurrency && width != CurrencySize)
+        {
+            stock = AsCurrencyIcon(stock, width, height);
+            (width, height, mips) = (CurrencySize, CurrencySize, CurrencyMips);
+        }
         for (int rank = 1; rank <= CurrencyCrafting.RankNames.Length; rank++)
         {
             byte[] dds = stock;
@@ -68,6 +72,70 @@ internal static class CurrencyIcons
             }
             context.TrackDisposable(files.RegisterVirtualFile(Folder + idOf(rank) + ".dds", dds, priority: 50));
         }
+    }
+
+    private const int CurrencySize = 80, CurrencyMips = 7;
+    /// <summary>The art's share of the icon: the rest is room for the halo.</summary>
+    private const float ArtShare = 0.86f;
+
+    /// <summary>A stock-sized currency icon (80 pixels, 7 levels) from bigger art: each level is the art's top level
+    /// averaged down to that size, inset, brightened (gamma 0.8, saturation +25%) and sharpened (unsharp mask).</summary>
+    private static byte[] AsCurrencyIcon(byte[] stock, int width, int height)
+    {
+        var dds = new byte[HeaderSize + MipBytes(CurrencySize, CurrencySize, CurrencyMips)];
+        Buffer.BlockCopy(stock, 0, dds, 0, HeaderSize);
+        BitConverter.GetBytes(CurrencySize).CopyTo(dds, 12);
+        BitConverter.GetBytes(CurrencySize).CopyTo(dds, 16);
+        BitConverter.GetBytes(CurrencySize * 4).CopyTo(dds, 20);
+        BitConverter.GetBytes(CurrencyMips).CopyTo(dds, 28);
+        var top = stock.AsSpan(HeaderSize, width * height * 4).ToArray();
+        int offset = HeaderSize;
+        for (int level = 0; level < CurrencyMips; level++)
+        {
+            int size = Math.Max(1, CurrencySize >> level);
+            int art = Math.Max(1, (int)MathF.Round(size * ArtShare)), pad = (size - art) / 2;
+            var small = Enhance(Downsample(top, width, height, art, art), art, art);
+            for (int y = 0; y < art; y++)
+                Buffer.BlockCopy(small, y * art * 4, dds, offset + ((y + pad) * size + pad) * 4, art * 4);
+            offset += size * size * 4;
+        }
+        return dds;
+    }
+
+    private static byte[] Enhance(byte[] src, int w, int h)
+    {
+        int n = w * h;
+        var col = new float[n * 3];
+        for (int i = 0; i < n; i++)
+        {
+            float a = src[i * 4 + 3] / 255f;
+            for (int k = 0; k < 3; k++)
+                col[i * 3 + k] = a > 0 ? MathF.Pow(Math.Min(1f, src[i * 4 + k] / 255f / a), 0.8f) : 0;
+            float lum = 0.3f * col[i * 3] + 0.59f * col[i * 3 + 1] + 0.11f * col[i * 3 + 2];
+            for (int k = 0; k < 3; k++) col[i * 3 + k] = lum + (col[i * 3 + k] - lum) * 1.25f;
+        }
+        var dst = new byte[n * 4];
+        for (int y = 0; y < h; y++)
+            for (int x = 0; x < w; x++)
+            {
+                int i = y * w + x;
+                float a = src[i * 4 + 3] / 255f;
+                for (int k = 0; k < 3; k++)
+                {
+                    float sum = 0; int count = 0;
+                    for (int dy = -1; dy <= 1; dy++)
+                        for (int dx = -1; dx <= 1; dx++)
+                        {
+                            int xx = x + dx, yy = y + dy;
+                            if (xx < 0 || yy < 0 || xx >= w || yy >= h) continue;
+                            sum += col[(yy * w + xx) * 3 + k]; count++;
+                        }
+                    float v = col[i * 3 + k], sharp = w >= 16 ? v + 0.6f * (v - sum / count) : v;
+                    dst[i * 4 + k] = (byte)Math.Clamp(MathF.Round(Math.Clamp(sharp, 0, 1) * a * 255), 0, 255);
+                }
+                dst[i * 4 + 3] = src[i * 4 + 3];
+            }
+        return dst;
     }
 
     private static bool TryReadRgba8(byte[] dds, out int width, out int height, out int mips)
