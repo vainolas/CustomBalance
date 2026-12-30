@@ -20,6 +20,8 @@ internal static class CraftItem
     internal const string MessagePrefix = "CBCRAFT1|";
     internal const int PageSize = 8;
     internal static readonly int[] ItemLevels = [68, 75, 82, 84, 86, 100];
+    /// <summary>The item level the tool's affix lists are built at, whatever the item's own (owner, December 31).</summary>
+    const int ToolItemLevel = 100;
     internal static readonly string[] InfluenceNames = ["Shaper", "Elder", "Crusader", "Redeemer", "Hunter", "Warlord"];
     /// <summary>Affix sources: 0 the base's stock pool, 1–5 the ranked series of that rank.</summary>
     internal static readonly string[] SourceNames = ["Base", "I", "II", "III", "IV", "V", "Veiled", "Elevated"];
@@ -250,18 +252,20 @@ internal static class CraftItem
     {
         var items = Game.ItemsFor(player);
         if (draft.BaseId is null || items.Find(draft.BaseId) is not { } type) return [];
-        var pool = Game.RollsFor(player).Pool(type, draft.ItemLevel, draft.Influences);
+        // Owner, December 31: a build-testing tool, so the item-level rules (stock tiers, ranked level gate) do not limit
+        // which affixes it offers; the item level chosen is only the made item's.
+        var pool = Game.RollsFor(player).Pool(type, ToolItemLevel, draft.Influences);
         int wanted = draft.Suffix ? 2 : 1;
         // The Veiled and Elevated pages list those affixes alone, whatever influences the draft has: an Elevated affix
         // brings its influence when it is added.
         if (draft.Source is VeiledSource or ElevatedSource)
-            return [.. (draft.Source == VeiledSource ? Unveiled(items, type, draft.ItemLevel) : ElevatedForAllInfluences(player, type, draft.ItemLevel))
+            return [.. (draft.Source == VeiledSource ? Unveiled(items, type, ToolItemLevel) : ElevatedForAllInfluences(player, type, ToolItemLevel))
                 .Where(e => e.Mod.GenerationType == wanted).DistinctBy(e => e.Mod.Id)
                 .Select(e => (e.Mod, 0, e.Source))
                 .OrderBy(e => FamilyKey(e.Mod), StringComparer.Ordinal).ThenByDescending(e => e.Mod.Level)];
         IEnumerable<ModCatalog.Mod> mods = draft.Source == 0 || CurrencyCrafting.RankedPool is null
             ? pool.Select(p => p.Mod)
-            : CurrencyCrafting.RankedPool(pool, items.Mods, draft.Source, draft.ItemLevel, type.Tags).Select(p => p.Mod);
+            : CurrencyCrafting.RankedPool(pool, items.Mods, draft.Source, ToolItemLevel, type.Tags).Select(p => p.Mod);
         int generation = draft.Suffix ? 2 : 1;
         var list = mods.Where(m => m.GenerationType == generation).Distinct().ToList();
         // Tier: rank by required level, then by size (a negative stat like "-40 to Total Mana Cost" is better than -32),
@@ -280,7 +284,7 @@ internal static class CraftItem
         if (draft.Source == 0)
         {
             var seen = list.Select(m => m.Id).ToHashSet(StringComparer.Ordinal);
-            foreach (var (mod, source) in ExtraAffixes(items, type, draft.ItemLevel, list))
+            foreach (var (mod, source) in ExtraAffixes(items, type, ToolItemLevel, list))
                 if (mod.GenerationType == generation && seen.Add(mod.Id)) result.Add((mod, 0, source));
         }
         return [.. result.OrderBy(e => FamilyKey(e.Item1), StringComparer.Ordinal).ThenBy(e => e.Item2 == 0 ? 0 : 1).ThenBy(e => e.Item2)];
@@ -369,7 +373,7 @@ internal static class CraftItem
     {
         var items = Game.ItemsFor(player);
         if (draft.BaseId is null || items.Find(draft.BaseId) is not { } type) return [];
-        return [.. Game.RollsFor(player).CorruptedImplicitPool(type, draft.ItemLevel).Select(p => p.Mod).DistinctBy(m => m.Id)
+        return [.. Game.RollsFor(player).CorruptedImplicitPool(type, ToolItemLevel).Select(p => p.Mod).DistinctBy(m => m.Id)
             .OrderBy(FamilyKey, StringComparer.Ordinal).ThenByDescending(m => m.Level)];
     }
 
