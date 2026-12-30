@@ -520,6 +520,11 @@ static class CurrencyCrafting
     /// <summary>Each ranked affix's tier in its series, 1 the best (Craft Item labels it; tiers of equal values keep
     /// their own number and weight).</summary>
     internal static IReadOnlyDictionary<string, int> RankedTiers = new Dictionary<string, int>();
+    /// <summary>The ranked series (rank 1-5, worst tier first) of the family an affix belongs to (a stock member or a
+    /// ranked tier), whatever the base: for Craft Item, which ignores the rolling rules (December 31).</summary>
+    internal static Func<string, int, ModCatalog.Mod[]?>? RankedSeriesOf;
+    /// <summary>Every family's ranked series for a rank (1-5), whatever the base (Craft Item).</summary>
+    internal static Func<int, IEnumerable<ModCatalog.Mod[]>>? RankedSeriesAll;
 
     /// <summary>Without <paramref name="craftTags"/> (Harvest) only the normal series roll: Jun's unveiled families need the
     /// Veiled orbs and the Elevated series the ranked orbs (December 19 and 20; the orbs call AdjustPool with
@@ -574,6 +579,14 @@ static class CurrencyCrafting
             .Select(m => (uint)m.Hash).ToHashSet();
         RankedPool = (pool, catalog, rank, itemLevel, craftTags) =>
             AdjustPool(pool, catalog, rank, itemLevel, families, generatedMembers, craftTags);
+        var familyOf = new Dictionary<string, int>(generatedMembers, StringComparer.Ordinal);
+        for (int i = 0; i < families.Count; i++)
+            foreach (var tier in families[i].Series.SelectMany(s => s)) familyOf.TryAdd(tier.Id, i);
+        foreach (var stock in catalog.Mods.All)
+            for (int i = 0; i < AffixFamilies.Length; i++)
+                if (AffixFamilies[i].StockTier(stock.Id) >= 0) { familyOf.TryAdd(stock.Id, i); break; }
+        RankedSeriesAll = rank => rank is >= 1 and <= 5 ? families.Select(f => f.Series[rank - 1]) : [];
+        RankedSeriesOf = (id, rank) => rank is >= 1 and <= 5 && familyOf.TryGetValue(id, out int at) ? families[at].Series[rank - 1] : null;
 
         var variants = new Dictionary<uint, (CurrencyFamily Family, int Rank)>();
         foreach (var family in Families)

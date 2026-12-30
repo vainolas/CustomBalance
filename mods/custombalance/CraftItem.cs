@@ -671,6 +671,18 @@ internal static class CraftItem
         return draft.AddList = list;
     }
 
+    /// <summary>The ranked tiers (T1 last in each series) of every family for a rank page, whatever the base.</summary>
+    static List<(ModCatalog.Mod Mod, string Tag, int Source)> AnyBaseAffixes(int source)
+    {
+        if (source is < 1 or > 5 || CurrencyCrafting.RankedSeriesAll is not { } all) return [];
+        var list = new List<(ModCatalog.Mod, string, int)>();
+        foreach (var series in all(source))
+            for (int i = 0; i < series.Length; i++)
+                if (series[i].GenerationType is 1 or 2)
+                    list.Add((series[i], $"{(series[i].GenerationType == 2 ? "Suffix" : "Prefix")} · Rank {SourceNames[source]} T{series.Length - i} · any base", source));
+        return list;
+    }
+
     /// <summary>uupgrade: every affix of the imported item becomes the best tier of its family on the chosen source page
     /// (Base, ranks I-V, Veiled, Elevated), best roll with Max rolls, else a random one. An affix with no such version
     /// stays.</summary>
@@ -691,6 +703,9 @@ internal static class CraftItem
             // The best tier of the same kind and family (or the same stats) on the page.
             var best = page.FirstOrDefault(e => e.Mod.GenerationType == mod.GenerationType && FamilyKey(e.Mod) == FamilyKey(mod)).Mod
                 ?? page.FirstOrDefault(e => e.Mod.GenerationType == mod.GenerationType && Stats(e.Mod) == Stats(mod)).Mod;
+            // An affix the base never rolls (a ranked crit multiplier on a ring) still takes its family's best tier.
+            if (best is null && draft.Source is >= 1 and <= 5 && CurrencyCrafting.RankedSeriesOf?.Invoke(mod.Id, draft.Source) is { Length: > 0 } series)
+                best = series[^1];
             if (best is null) { kept++; continue; }
             int[] values = [.. best.Stats.Select(s => draft.MaxRolls ? s.Max : Random.Shared.Next(Math.Min(s.Min, s.Max), Math.Max(s.Min, s.Max) + 1))];
             lines[i] = new ItemMod(ModSection.Explicit, best.Hash, values);
@@ -718,6 +733,7 @@ internal static class CraftItem
         if (!draft.Imported || draft.UniqueItem is not { } item) return "Import an item first.";
         var mods = Game.ItemsFor(player).Mods;
         var listed = ImportAffixes(player, draft, item).FirstOrDefault(e => e.Mod.Id == id);
+        if (listed.Mod is null) listed = AnyBaseAffixes(draft.Source).FirstOrDefault(e => e.Mod.Id == id);
         if (listed.Mod is not { } mod) return "That affix cannot go on this base.";
         var explicits = item.Mods.Where(m => m.Section == ModSection.Explicit).Select(m => mods.ByHash(m.Hash)).OfType<ModCatalog.Mod>().ToList();
         if (explicits.Any(c => c.Id == id)) return "Already on the item.";
@@ -993,6 +1009,13 @@ internal static class CraftItem
                     // The source chips pick the page (Base, ranks I-V, Veiled, Elevated), as for a rare.
                     var affixes = ImportAffixes(player, draft, importedItem).Where(e => e.Source == draft.Source
                         && Found(draft.BaseQuery, Words(e.Mod) + " " + e.Mod.Name + " " + e.Tag)).ToList();
+                    // A search also finds the ranked tiers of families this base never rolls (owner, December 31).
+                    if (draft.BaseQuery.Trim().Length > 0)
+                    {
+                        var listedIds = affixes.Select(e => e.Mod.Id).ToHashSet(StringComparer.Ordinal);
+                        affixes.AddRange(AnyBaseAffixes(draft.Source).Where(e => !listedIds.Contains(e.Mod.Id)
+                            && Found(draft.BaseQuery, Words(e.Mod) + " " + e.Mod.Name + " " + e.Tag)));
+                    }
                     draft.BasePage = Math.Min(draft.BasePage, Math.Max(0, (affixes.Count - 1) / PageSize));
                     lists.Add(List("base", draft.BasePage, affixes.Count, affixes.Skip(draft.BasePage * PageSize).Take(PageSize)
                         .Select(e => Row(e.Mod.Id, Words(e.Mod), e.Tag + "  ·  ilvl " + e.Mod.Level, on.Contains(e.Mod.Hash)))));
