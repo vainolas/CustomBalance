@@ -995,7 +995,7 @@ internal static class CraftItem
                         && Found(draft.BaseQuery, Words(e.Mod) + " " + e.Mod.Name + " " + e.Tag)).ToList();
                     draft.BasePage = Math.Min(draft.BasePage, Math.Max(0, (affixes.Count - 1) / PageSize));
                     lists.Add(List("base", draft.BasePage, affixes.Count, affixes.Skip(draft.BasePage * PageSize).Take(PageSize)
-                        .Select(e => Row(e.Mod.Id, Words(e.Mod), e.Tag + "  ·  ilvl " + e.Mod.Level, on.Contains(e.Mod.Hash)))));
+                        .Select(e => Row(e.Mod.Id, Words(e.Mod), e.Tag, on.Contains(e.Mod.Hash)))));
                 }
                 else
                     lists.Add(List("unique", draft.BasePage, matching.Count, matching.Skip(draft.BasePage * PageSize).Take(PageSize)
@@ -1016,7 +1016,7 @@ internal static class CraftItem
                     .Where(e => Found(draft.ModQuery, Words(e.Mod) + " " + e.Mod.Name)).ToList();
                 draft.ModPage = Math.Min(draft.ModPage, Math.Max(0, (affixes.Count - 1) / PageSize));
                 lists.Add(List("mod", draft.ModPage, affixes.Count, affixes.Skip(draft.ModPage * PageSize).Take(PageSize)
-                    .Select(e => Row(e.Mod.Id, Words(e.Mod), $"{(e.Tier > 0 ? $"T{e.Tier}" : e.Source)}  ·  ilvl {e.Mod.Level}",
+                    .Select(e => Row(e.Mod.Id, Words(e.Mod), $"{(e.Tier > 0 ? $"T{e.Tier}" : e.Source)}",
                         draft.Mods.Contains(e.Mod.Id) || e.Mod.Id == draft.CorruptedImplicit))));
                 foreach (string id in draft.Mods)
                     if (items.Mods.ById(id) is { } mod)

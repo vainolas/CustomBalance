@@ -17,9 +17,9 @@ internal sealed class CraftItemClient(IClientContext context, Func<bool> enabled
     private const float SearchDelay = 0.4f;
     // A row holds two lines of the small font: a longer modifier text (a hybrid) is cut with "…" instead of spilling
     // over the next row. The preview shows it whole.
-    private const int EditableNameChars = 44, FullNameChars = 120;
+    private const int EditableNameChars = 72, FullNameChars = 170;
     // A list row: two lines beside its tag (the left column is narrower than the affix column).
-    private const int LeftListChars = 58, AffixListChars = 110;
+    private const int LeftListChars = 84, AffixListChars = 150;
     // A preview line longer than this goes onto two lines (cut at a space) instead of running over the next one.
     private const int PreviewLineChars = 46;
 
