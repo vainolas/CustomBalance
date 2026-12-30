@@ -512,6 +512,8 @@ internal static class ItemImport
         (new(@"^Blind does not affect your Chance to Hit$", RegexOptions.IgnoreCase), "Unaffected by Blind"),
         (new(@"^Reflects your other Ring$", RegexOptions.IgnoreCase), "Reflects opposite Ring"),
         (new(@"^Passives in Radius can be Allocated\b", RegexOptions.IgnoreCase), "Passive Skills in Radius can be Allocated"),
+        // The Dark Seer's "+2 to maximum Mana per Level" (client: "+2 Maximum Mana per Level").
+        (new(@"^([+-]?\d+) to maximum (Life|Mana|Energy Shield) per Level$", RegexOptions.IgnoreCase), "$1 Maximum $2 per Level"),
     ];
 
     static string CurrentWording(string line)
