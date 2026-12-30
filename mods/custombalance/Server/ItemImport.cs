@@ -105,12 +105,18 @@ internal static class ItemImport
                     literalsMatch = false;
             if (!literalsMatch) continue;
             var facts = new Dictionary<string, int>(StringComparer.Ordinal);
+            bool shownExactly = true;
             for (int i = 0; i < template.Order.Length; i++)
             {
                 int stat = template.Order[i];
                 if (stat < 0 || stat >= template.Description.Stats.Count) continue;
-                facts[template.Description.Stats[stat]] = (int)Math.Round(Undo(template.Variant, stat, line.Numbers[i]));
+                double value = Undo(template.Variant, stat, line.Numbers[i]);
+                // A stat shown doubled (or times twenty) only ever shows multiples: "9% increased Mana Reservation
+                // Efficiency" is never mana_reservation_efficiency_-2%_per_1 at -4.5, rounded to the 8% mod.
+                if (Multiplied(template.Variant, stat) && Math.Abs(value - Math.Round(value)) > 1e-6) shownExactly = false;
+                facts[template.Description.Stats[stat]] = (int)Math.Round(value);
             }
+            if (!shownExactly) continue;
             // A description over several stats that this line words only partly: its other stats, when their condition
             // is one value, take it ("1" for a flag stat).
             for (int s = 0; s < template.Description.Stats.Count; s++)
@@ -133,6 +139,10 @@ internal static class ItemImport
         ("While a Unique Enemy is in your Presence, ", "local_influence_mod_requires_unique_monster_presence"),
         ("While a Pinnacle Atlas Boss is in your Presence, ", "local_influence_mod_requires_celestial_boss_presence"),
     ];
+
+    /// <summary>Whether the description shows this stat multiplied by a whole number, so only multiples of it.</summary>
+    static bool Multiplied(StatDescriptions.Variant variant, int index) =>
+        variant.Handlers.Any(h => h.Item2 - 1 == index && h.Item1 is "double" or "negate_and_double" or "times_twenty");
 
     /// <summary>The stat value behind a shown number: the description's handlers undone, last first.</summary>
     static double Undo(StatDescriptions.Variant variant, int index, double shown)
