@@ -246,7 +246,8 @@ internal static class ItemImport
             if (l is "Mirrored") { states.Add("mirrored"); continue; }
             if (l is "Synthesised Item") { states.Add("synthesised"); continue; }
             if (l.EndsWith(" Item", StringComparison.Ordinal) && Influences.Contains(l[..^5])) { states.Add(l[..^5].ToLowerInvariant()); continue; }
-            if (l is "Unidentified" or "Split" or "Fractured Item" or "Searing Exarch Item" or "Eater of Worlds Item") continue;
+            // "Abyss": an Abyss Jewel's class line in the game's copy, not a modifier.
+            if (l is "Unidentified" or "Split" or "Fractured Item" or "Searing Exarch Item" or "Eater of Worlds Item" or "Abyss") continue;
             // Other "Key: value" lines; a mod's line with a colon ("Left ring slot: +250 to maximum Mana (implicit)") is
             // looked up without its suffix.
             if (Regex.IsMatch(l, @"^[A-Za-z][A-Za-z ]*: ") && !l.Contains('{') && !l.StartsWith(ClusterGrant, StringComparison.OrdinalIgnoreCase)
@@ -524,11 +525,23 @@ internal static class ItemImport
         (new(@"^Passives in Radius can be Allocated\b", RegexOptions.IgnoreCase), "Passive Skills in Radius can be Allocated"),
         // The Dark Seer's "+2 to maximum Mana per Level" (client: "+2 Maximum Mana per Level").
         (new(@"^([+-]?\d+) to maximum (Life|Mana|Energy Shield) per Level$", RegexOptions.IgnoreCase), "$1 Maximum $2 per Level"),
+        // PoB reads "+150 to mana" (a hand-written line, owner's Mana Guardian ring) as maximum Mana.
+        (new(@"^([+-]?\d+) to Mana$", RegexOptions.IgnoreCase), "$1 to maximum Mana"),
+    ];
+
+    /// <summary>Rewordings that compute a number: Foulborn Choir of the Storm's "Mana is increased by 25% of Overcapped
+    /// Lightning Resistance" is the client's "1% per 4% …" (the stat holds the 4).</summary>
+    static readonly (Regex Old, MatchEvaluator Current)[] Computed =
+    [
+        (new(@"^Mana is increased by (\d+)% of Overcapped Lightning Resistance$", RegexOptions.IgnoreCase), m =>
+            int.Parse(m.Groups[1].Value, CultureInfo.InvariantCulture) is var pct and > 0 and not 50 and not 100 && 100 % pct == 0
+                ? $"Mana is increased by 1% per {100 / pct}% Overcapped Lightning Resistance" : m.Value),
     ];
 
     static string CurrentWording(string line)
     {
         foreach (var (old, current) in Wordings) line = old.Replace(line, current);
+        foreach (var (old, current) in Computed) line = old.Replace(line, current);
         return line;
     }
 
