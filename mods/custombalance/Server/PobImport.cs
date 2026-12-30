@@ -589,8 +589,14 @@ internal static class PobImport
                 }
                 int level = Math.Max(1, Int(gem, "level", 1));
                 int quality = Math.Clamp(Int(gem, "quality", 0), 0, 23);
-                int experience = items.Gem(type)?.ExperienceFor(level) ?? 0;
-                group.Add(ItemCatalog.Create(type) with { GemVariant = variant.Index, Quality = (byte)quality, GemExperience = experience });
+                // A level above the gem's last one (Determination 21, Enlighten 4) is a corrupted gem: the server stores
+                // it as experience -1 (its last level + 1), as the item crafter does (December 30: the aura bot's gems
+                // were one level low, and its last auras did not fit). Quality above 20 is corrupted too.
+                int max = items.Gem(type)?.MaxLevel ?? 20;
+                bool above = level > max;
+                int experience = above ? -1 : items.Gem(type)?.ExperienceFor(level) ?? 0;
+                group.Add(ItemCatalog.Create(type) with { GemVariant = variant.Index, Quality = (byte)quality, GemExperience = experience,
+                    Corrupted = above || quality > 20 });
             }
             if (group.Count == 0) continue;
             string key = slot + "|" + string.Join(",", skill.Elements("Gem").Select(g => (string?)g.Attribute("nameSpec")));
