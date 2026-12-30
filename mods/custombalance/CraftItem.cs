@@ -740,7 +740,9 @@ internal static class CraftItem
         if (explicits.Any(c => c.Families.Intersect(mod.Families).Any() || FamilyKey(c) == FamilyKey(mod)))
             return "The item already has an affix of that family: delete it first (X).";
         int same = explicits.Count(c => c.GenerationType == mod.GenerationType);
-        int most = mod.GenerationType == 1 ? MaxPrefixes : MaxSuffixes;
+        // The item's own limits: experimental bases change them (Helical Ring: -2 prefixes, +1 suffix).
+        var (maxPrefix, maxSuffix) = Game.RollsFor(player).RareMaxAffixes(item);
+        int most = mod.GenerationType == 1 ? maxPrefix : maxSuffix;
         if (same >= most) return $"{most} {(mod.GenerationType == 1 ? "prefixes" : "suffixes")} at most: delete one first (X).";
         var influences = item.Influences;
         int at = listed.Tag.IndexOf("Elevated ", StringComparison.Ordinal);
