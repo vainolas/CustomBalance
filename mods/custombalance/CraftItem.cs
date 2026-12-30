@@ -950,7 +950,9 @@ internal static class CraftItem
                 var matching = all.Select((d, i) => (d, i)).Where(e => draft.BaseQuery.Length == 0
                     || e.d.Name.Contains(draft.BaseQuery, StringComparison.OrdinalIgnoreCase)
                     || (items.Find(e.d.BaseTypeId)?.Name.Contains(draft.BaseQuery, StringComparison.OrdinalIgnoreCase) ?? false)).ToList();
-                draft.BasePage = Math.Min(draft.BasePage, Math.Max(0, (matching.Count - 1) / PageSize));
+                // An imported item pages through its affixes below, not through the uniques the search matches.
+                if (!draft.Imported)
+                    draft.BasePage = Math.Min(draft.BasePage, Math.Max(0, (matching.Count - 1) / PageSize));
                 if (draft.Imported && draft.UniqueItem is { } imported)
                 {
                     title = draft.ImportName;
