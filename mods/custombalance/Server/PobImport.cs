@@ -581,7 +581,10 @@ internal static class PobImport
                 if (name.Length == 0) continue;
                 if (FindGem(items, name) is not var (type, variant))
                 {
-                    warnings.Add($"Gem {name} is unknown.");
+                    // A skill an item grants (Bubonic Trail's Death Walk: PoB's group says source="Item:…"): the item
+                    // gives it, there is no gem to make.
+                    if (((string?)skill.Attribute("source"))?.StartsWith("Item:", StringComparison.Ordinal) != true)
+                        warnings.Add($"Gem {name} is unknown.");
                     continue;
                 }
                 int level = Math.Max(1, Int(gem, "level", 1));
