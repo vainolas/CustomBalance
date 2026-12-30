@@ -20,7 +20,7 @@ static class WombgiftDifficulty
         const uint stat = Stat.MapBreachWombgiftQuantityPlusPct;
         request.Opening = opening with
         {
-            Mods = opening.Mods.WithFragmentStats(new Dictionary<uint, int> { [stat] = opening.Mods.Fragments.GetValueOrDefault(stat) + bonus }),
+            Mods = HiddenMapStats.Add(opening.Mods, "wombgifts", new Dictionary<uint, int> { [stat] = bonus }),
         };
     }
 }

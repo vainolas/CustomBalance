@@ -64,8 +64,8 @@ static class LeagueEncounterRewards
         // Incursion: every room's monsters magic (the old "magic Alva"), its packs 15% larger.
         if (Count("ScarabIncursion1") > 0)
             foreach (var (stat, bonus) in BalanceData.IncursionScarabStats) Add(stat, bonus);
-        var stats = bonuses.ToDictionary(entry => entry.Key, entry => opening.Mods.Fragments.GetValueOrDefault(entry.Key) + entry.Value);
-        request.Opening = opening with { Mods = opening.Mods.WithFragmentStats(stats) };
+        // Loot tuning: applied like the map's modifiers but not listed with them (HiddenMapStats).
+        request.Opening = opening with { Mods = HiddenMapStats.Add(opening.Mods, "encounters", bonuses) };
     }
 
     /// <summary>Abyss monsters drop <see cref="BalanceData.AbyssMonsterQuantity"/> times the items and Delirium's own

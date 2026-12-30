@@ -175,10 +175,11 @@ static class OtherScarabEffects
             .ToDictionary(group => group.Key, group => group.Count(), StringComparer.Ordinal);
         int Count(string id) => scarabs.GetValueOrDefault(id);
 
+        // Loot tuning: applied like the map's modifiers but not listed with them (HiddenMapStats).
         var additions = new Dictionary<uint, int>();
         void Add(uint stat, int amount)
         {
-            if (amount > 0) additions[stat] = opening.Mods.Fragments.GetValueOrDefault(stat) + amount;
+            if (amount > 0) additions[stat] = additions.GetValueOrDefault(stat) + amount;
         }
 
         foreach (var (scarab, stat, bonus) in BalanceData.ScarabFragmentBonuses)
@@ -204,7 +205,7 @@ static class OtherScarabEffects
             : [];
 
         if (additions.Count == 0 && flags.Length == 0) return;
-        request.Opening = opening with { Mods = opening.Mods.WithFragmentStats(additions).WithContentFlags(flags) };
+        request.Opening = opening with { Mods = HiddenMapStats.Add(opening.Mods, "scarabs", additions).WithContentFlags(flags) };
     }
 
     internal static void ApplyDrops(DropRoll roll, MapMods mods, SpawnedMonster? monster)
