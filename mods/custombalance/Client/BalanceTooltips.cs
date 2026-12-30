@@ -240,6 +240,7 @@ internal static class BalanceTooltips
         (LegendaryCrafting.MagebloodsElixirsHash, new(@"\bMagic Utility Flask", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)),
         (LegendaryCrafting.BiscosFortuneHash, new(@"\bRampage\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)),
         (LegendaryCrafting.BiscosFortuneHash, new(@"\b5% increased Quantity of Items found\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)),
+        (LegendaryCrafting.EndlessBondHash, new(@"\bless Cost of Link Skills\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)),
     ];
 
     // Custom mechanics borrow a dead stock stat (the client does not load the mod's own stat descriptions), so the
