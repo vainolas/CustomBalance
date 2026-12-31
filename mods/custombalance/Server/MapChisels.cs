@@ -314,7 +314,7 @@ static class AvariceScaling
 
         void AddReward(uint stat, int bonus)
         {
-            long room = Math.Max(0L, (long)BalanceData.MaxRewardBonus - mods.Get(stat));
+            long room = Math.Max(0L, (long)BalanceData.MaxRewardBonus - HiddenMapStats.Get(mods, stat));
             AddBonus(stat, (int)Math.Min(bonus, Math.Min(room, int.MaxValue)));
         }
 

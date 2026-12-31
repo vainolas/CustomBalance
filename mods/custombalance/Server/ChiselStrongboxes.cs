@@ -149,9 +149,10 @@ static class ChiselStrongboxes
             return;
         int total = Math.Min(AllKeys.Sum(key => Chisels(map, key)), MapChiselScaling.MaxChisels);
         if (total == 0) return;
+        // Loot tuning: applied like the map's modifiers but not listed with them (HiddenMapStats), so each entry is the
+        // change to make; the map read here includes the other handlers' hidden stats.
         var stats = new Dictionary<uint, int>();
-        var mods = opening.Mods;
-        int Current(uint stat) => mods.Fragments.GetValueOrDefault(stat);
+        var mods = HiddenMapStats.WithHidden(opening.Mods);
 
         // The chisels' larger packs already bring many more box guardians: a guardian item quantity bonus (Ambush Scarab of
         // Potency) shrinks by the same factor, or both multiply (December 22 estimate: T16.5 with 2 Risk and Wisps paid
@@ -161,30 +162,29 @@ static class ChiselStrongboxes
         {
             double pack = 1 + total * BalanceData.PackSizePerChisel / 100;
             int wanted = Math.Max(0, (int)Math.Round((100 + quantity) / pack) - 100);
-            if (wanted != quantity) stats[Stat.MapStrongboxMonstersItemQuantityPlusPct] = Current(Stat.MapStrongboxMonstersItemQuantityPlusPct) + wanted - quantity;
+            if (wanted != quantity) stats[Stat.MapStrongboxMonstersItemQuantityPlusPct] = wanted - quantity;
         }
 
         if (request.Slots.Any(slot => slot.BaseId == Ambush) && !request.Slots.Any(slot => slot.BaseId == Containment))
         {
             int extra = ExtraBoxes(map, total);
-            if (extra > 0) stats[MapStrongboxes.CountStat] = Current(MapStrongboxes.CountStat) + extra;
-            var weights = SteeredWeights(request, opening, map);
-            if (weights is not null) foreach (var (stat, value) in weights) stats[stat] = Current(stat) + value;
+            if (extra > 0) stats[MapStrongboxes.CountStat] = extra;
+            var weights = SteeredWeights(request, opening, mods, map);
+            if (weights is not null) foreach (var (stat, value) in weights) stats[stat] = value;
         }
-        if (stats.Count > 0) request.Opening = opening with { Mods = mods.WithFragmentStats(stats) };
+        if (stats.Count > 0) request.Opening = opening with { Mods = HiddenMapStats.Add(opening.Mods, "chisel-boxes", stats) };
     }
 
     /// <summary>The stat changes that give each favoured box kind its share: the rare-box multiplier raises Jeweller's and
     /// Ornate boxes (they have no weight stat of their own), and each box kind with a weight stat is set to the weight it
     /// should have under that multiplier. The plain boxes have neither, so they keep their weight and anchor the rest.</summary>
-    static Dictionary<uint, int>? SteeredWeights(MapOpening request, MapDevice.Opening opening, Item map)
+    static Dictionary<uint, int>? SteeredWeights(MapOpening request, MapDevice.Opening opening, MapMods mods, Item map)
     {
         var counts = Steering.Select(kind => Chisels(map, kind.Key)).ToArray();
         int steering = counts.Sum();
         if (steering == 0) return null;
         int level = opening.Area.Level;
         bool hardMode = Program.LeagueFor(request.Player).HardMode;
-        var mods = opening.Mods;
         var types = StrongboxCatalog.All.Select(type => (Type: type, Weight: (double)StrongboxCatalog.Weight(type, level, hardMode, mods)))
             .Where(entry => entry.Weight > 0).ToArray();
         int Group(StrongboxCatalog.Definition type)
