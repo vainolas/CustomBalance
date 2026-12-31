@@ -107,9 +107,26 @@ internal sealed class HarvestRankedClient(IClientContext context, Func<bool> ena
         launcher = button;
         button.Closed += () => launcher = null;
         button.Require<IButton>("launch").Clicked += Open;
-        // On the row of the station's five lifeforce tabs, right of the last tab.
-        if (title is { } t) button.MoveTo(t.X + t.Width + 78, t.Y + t.Height / 2 + 82 - button.Rect.Height / 2);
+        PlaceLauncher(button);
     }
+
+    /// <summary>On the row of the station's five lifeforce tabs, right of the last tab, kept on screen.</summary>
+    private void PlaceLauncher(IUiWindow button)
+    {
+        if (title is not { } t) return;
+        float w = button.Rect.Width, h = button.Rect.Height;
+        float x = t.X + t.Width + 78, y = t.Y + t.Height / 2 + 82 - h / 2;
+        if (context.Game.Ui.GetRootControl()?.Rect is { Width: > 0, Height: > 0 } screen)
+        {
+            x = Math.Clamp(x, screen.X + 4, Math.Max(screen.X + 4, screen.X + screen.Width - w - 4));
+            y = Math.Clamp(y, screen.Y + 4, Math.Max(screen.Y + 4, screen.Y + screen.Height - h - 4));
+        }
+        button.MoveTo(x, y);
+        placedFor = t;
+    }
+
+    // The title rect the launcher was last placed for: the launcher follows the window when another panel moves it.
+    private UiRect? placedFor;
 
     private void HideLauncher()
     {
@@ -124,7 +141,13 @@ internal sealed class HarvestRankedClient(IClientContext context, Func<bool> ena
         if (stationOpen && enabled() && (titleCheckIn -= elapsed) <= 0)
         {
             titleCheckIn = 0.15f;
-            bool shown = FindTitle() is not null;
+            var titleControl = FindTitle();
+            bool shown = titleControl is not null;
+            if (titleControl is not null && launcher is { IsOpen: true } open && !Equals(titleControl.Rect, placedFor))
+            {
+                title = titleControl.Rect;
+                PlaceLauncher(open);
+            }
             if (!shown && launcher is { IsOpen: true }) HideLauncher();
             else if (shown && launcher is not { IsOpen: true }) ShowLauncher();
         }

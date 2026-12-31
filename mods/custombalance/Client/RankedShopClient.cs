@@ -146,10 +146,31 @@ internal sealed class RankedShopClient(IClientContext context, Func<bool> enable
         shop.Clicked += Open;
         shop.Visible = enabled();
         if (craft) button.Require<IButton>("craft").Clicked += CraftItemClient.OpenPanel;
-        // Centred under the Currency Exchange window (December 19: right of the title sat badly).
-        if (frame is { } f) button.MoveTo(f.X + f.Width / 2 - button.Rect.Width / 2, f.Y + f.Height + 6);
-        else if (title is { } t) button.MoveTo(t.X + t.Width / 2 - button.Rect.Width / 2, t.Y + t.Height + 6);
+        PlaceLauncher(button);
     }
+
+    /// <summary>Centred under the Currency Exchange window (December 19: right of the title sat badly). When that is
+    /// below the screen (a small or tall client window), it goes inside the window's bottom edge instead; it never
+    /// leaves the screen (owner, December 31).</summary>
+    private void PlaceLauncher(IUiWindow button)
+    {
+        var anchor = frame ?? title;
+        if (anchor is not { } f) return;
+        float w = button.Rect.Width, h = button.Rect.Height;
+        float x = f.X + f.Width / 2 - w / 2, y = f.Y + f.Height + 6;
+        if (context.Game.Ui.GetRootControl()?.Rect is { Width: > 0, Height: > 0 } screen)
+        {
+            if (y + h > screen.Y + screen.Height - 4) y = f.Y + f.Height - h - 12;
+            x = Math.Clamp(x, screen.X + 4, Math.Max(screen.X + 4, screen.X + screen.Width - w - 4));
+            y = Math.Clamp(y, screen.Y + 4, Math.Max(screen.Y + 4, screen.Y + screen.Height - h - 4));
+        }
+        button.MoveTo(x, y);
+        placedFor = anchor;
+    }
+
+    // The window rect the launcher was last placed for: opening the inventory or the stash moves the Currency
+    // Exchange window, and the launcher follows it.
+    private UiRect? placedFor;
 
     private void HideLauncher()
     {
@@ -165,8 +186,15 @@ internal sealed class RankedShopClient(IClientContext context, Func<bool> enable
         if (exchangeOpen && enabled() && (titleCheckIn -= elapsed) <= 0)
         {
             titleCheckIn = 0.15f;
-            bool found = FindTitle() is not null;
+            var titleControl = FindTitle();
+            bool found = titleControl is not null;
             titleSeen |= found;
+            if (titleControl is not null && launcher is { IsOpen: true } open)
+            {
+                title = titleControl.Rect;
+                frame = WindowFrame(titleControl);
+                if (!Equals(frame ?? title, placedFor)) PlaceLauncher(open);
+            }
             bool shown = found || !titleSeen;
             if (!shown && launcher is { IsOpen: true } && window is not { IsOpen: true }) HideLauncher();
             else if (shown && launcher is not { IsOpen: true }) ShowLauncher();
