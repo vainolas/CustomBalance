@@ -73,6 +73,9 @@ internal static class LegendaryCrafting
     internal const int MagebloodFlasks = 4;
     internal const int BiscoRampageKills = 15;
     internal const int BiscoQuantity = 5;
+    // Helmets (owner request, December 30): links cost nothing, so an aura or link support character can keep its links
+    // in maps where nothing regenerates. A stock stat: link skills only cost mana per second while attached.
+    internal const ushort EndlessBondHash = 61207;
 
     static readonly string[] OneHandMelee =
         ["Claw", "Dagger", "One Hand Sword", "Thrusting One Hand Sword", "One Hand Axe", "One Hand Mace"];
@@ -108,6 +111,7 @@ internal static class LegendaryCrafting
             $"Leftmost {MagebloodFlasks} Magic Utility Flasks always apply; they cannot be used", ["Belt"]),
         new(BiscosFortuneHash, "Bisco's Fortune",
             $"Rampage; 1% Item Rarity per {BiscoRampageKills} Rampage Kills; {BiscoQuantity}% Item Quantity", ["Belt"]),
+        new(EndlessBondHash, "Endless Bond", "100% less Cost of Link Skills", ["Helmet"]),
     ];
 
     internal static bool IsCompatible(string? itemClass, ushort hash) =>
@@ -180,6 +184,7 @@ internal static class LegendaryCrafting
         new("BiscosFortune", "Bisco's Fortune", BiscosFortuneHash, "SimulatedRampageDexInt6",
             Stat.PlayerGainRampageStacks, 1, Stat.ItemFoundRarityPlus1PctPerXRampageStacks, BiscoRampageKills,
             Stat.BaseItemFoundQuantityPlusPct, BiscoQuantity),
+        new("EndlessBond", "Endless Bond", EndlessBondHash, "LinkSkillsCostLifeUnique__1", Stat.LinkSkillCostPlusPctFinal, -100),
         // Retired on December 18 (second pass, too weak for the price); kept so items that carry them still load.
         new("ArcaneBarrage", "Arcane Barrage", ArcaneBarrageHash, "AdditionalProjectilesUnique__1__",
             Stat.NumberOfAdditionalProjectiles, 2),

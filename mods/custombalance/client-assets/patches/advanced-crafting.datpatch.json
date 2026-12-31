@@ -310806,6 +310806,20 @@
             "Stat1Min": -15,
             "Stat1Max": -15
           }
+        },
+        {
+          "key": "EndlessBond",
+          "cloneFromId": "LinkSkillsCostLifeUnique__1",
+          "fields": {
+            "Id": "CustomBalanceEndlessBond",
+            "Name": "Endless Bond",
+            "HASH16": 61207,
+            "StatsKey1": 22930,
+            "Stat1Min": -100,
+            "Stat1Max": -100,
+            "SpawnWeight_TagsKeys": [],
+            "SpawnWeight_Values": []
+          }
         }
       ]
     },
