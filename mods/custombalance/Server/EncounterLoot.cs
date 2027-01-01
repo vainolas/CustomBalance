@@ -99,7 +99,7 @@ static class EncounterLoot
             if (IsCurrency(drop.Type))
             {
                 double moreCurrency = PositiveMapStat(player, Stat.MapCurrencyDropChancePlusPctFinalFromUberMod);
-                int amount = ScaledStack(drop.Item.StackSize, drop.Type.MaxStack, bonus.Quantity + moreCurrency * BalanceData.EncounterCurrencyStackShare, rng);
+                int amount = ScaledStack(drop.Item.StackSize, BigStacks.Of(drop.Type), bonus.Quantity + moreCurrency * BalanceData.EncounterCurrencyStackShare, rng);
                 drop = drop with { Item = drop.Item with { StackSize = (ushort)amount } };
             }
 
@@ -133,14 +133,14 @@ static class EncounterLoot
 
         var target = type;
         if (rng.NextDouble() < bonus.UpgradeChance && NextTier(type.Id) is { } next &&
-            catalog.Find(next) is { Supported: true } upgraded && upgraded.MaxStack >= item.StackSize)
+            catalog.Find(next) is { Supported: true } upgraded && BigStacks.Of(upgraded) >= item.StackSize)
             target = upgraded;
         double extra = target.Id.StartsWith("Metadata/Items/Scarabs/", StringComparison.Ordinal)
             ? PositiveMapStat(player, Stat.MapScarabDropChancePlusPctFinalFromUberMod) * BalanceData.EncounterScarabStackShare
             : target.Class == "DivinationCard"
                 ? PositiveMapStat(player, Stat.MapDivinationCardDropChancePlusPctFinalFromQuality) * BalanceData.EncounterCardStackShare
                 : 0;
-        int amount = ScaledStack(item.StackSize, target.MaxStack, bonus.Quantity + extra, rng);
+        int amount = ScaledStack(item.StackSize, BigStacks.Of(target), bonus.Quantity + extra, rng);
         return target == type
             ? amount == item.StackSize ? item : item with { StackSize = (ushort)amount }
             : ItemCatalog.Create(target) with { ItemLevel = item.ItemLevel, StackSize = (ushort)amount };
