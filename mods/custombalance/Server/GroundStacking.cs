@@ -128,7 +128,7 @@ static class GroundStacking
         foreach (var group in drops.GroupBy(drop => (drop.Item.TypeHash, Key: Key(drop.Item))))
         {
             var spots = group.ToList();
-            int maxStack = Math.Min(ushort.MaxValue, Stackable(player, spots[0].Item)?.MaxStack ?? 1);
+            int maxStack = Math.Min(ushort.MaxValue, Stackable(player, spots[0].Item) is { } stackable ? BigStacks.Of(stackable) : 1);
             if (group.Key.Key.Length == 0 || maxStack <= 1)
             {
                 foreach (var drop in spots) piles.Add((drop, null, maxStack));
@@ -235,7 +235,7 @@ static class GroundStacking
         if (Game.ItemsFor(player).ByHash(drop.Item.TypeHash) is not { Class: "StackableCurrency", Quest: null, MaxStack: > 1 } type)
             return false;
         var ground = instance.Ground;
-        if (Nearest(player, ground, drop, type.MaxStack, null) is not { } found) return false;
+        if (Nearest(player, ground, drop, BigStacks.Of(type), null) is not { } found) return false;
         var (bestId, best) = found;
         string key = Key(drop.Item);
         var origin0 = ground.Origin(bestId);

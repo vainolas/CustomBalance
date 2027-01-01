@@ -68,7 +68,7 @@ static class AreaCardWeights
             if (!banned.Contains(drop.Type.Id)) continue;
             if (others.Length == 0) { drops.RemoveAt(i); continue; }
             var type = others[Random.Shared.Next(others.Length)];
-            int stack = Math.Clamp((int)drop.Item.StackSize, 1, Math.Max(1, (int)type.MaxStack));
+            int stack = Math.Clamp((int)drop.Item.StackSize, 1, Math.Max(1, BigStacks.Of(type)));
             drops[i] = new ItemDrops.Drop(ItemCatalog.Create(type) with { ItemLevel = drop.Item.ItemLevel, StackSize = (ushort)stack }, type);
         }
     }

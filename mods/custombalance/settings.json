@@ -1034,6 +1034,12 @@
       "default": true,
       "label": "Pet Pickup",
       "description": "The pet a character wears fetches gold, currency (orbs, shards) and scarabs near its owner and puts them in the inventory, except the cheap currencies and scarabs of the Loot Cleanup lists (what a strict loot filter hides). /petpickup on|off per character. Turn Pet Loot off."
+    },
+    "bigStacks": {
+      "type": "bool",
+      "default": true,
+      "label": "Big Stacks",
+      "description": "One cell holds up to 65,535 of a stackable item, the most the game allows: in the inventory, in normal stash tabs and in the currency, fragment, essence, delve, blight, delirium and divination tabs. Divination cards keep their set size in the inventory (the trade window takes one set), and shards that turn into an orb when full keep their size. Turn Bigger Stacks off."
     }
   }
 }

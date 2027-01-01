@@ -81,9 +81,9 @@ static class ChiselStrongboxes
                 double factor = keep * (1 + weight * (full - 1));
                 if (factor == 1) continue;
                 double scaled = Math.Max(1, (int)drop.Item.StackSize) * factor;
-                long total = Math.Min((long)Math.Floor(scaled) + (rng.NextDouble() < scaled - Math.Floor(scaled) ? 1 : 0), BalanceData.ChiselBoxMaxStacks * (long)drop.Type.MaxStack);
+                long total = Math.Min((long)Math.Floor(scaled) + (rng.NextDouble() < scaled - Math.Floor(scaled) ? 1 : 0), BalanceData.ChiselBoxMaxStacks * (long)BigStacks.Of(drop.Type));
                 if (total <= 0) { empty.Add(i); continue; }
-                int step = drop.Type.MaxStack;
+                int step = BigStacks.Of(drop.Type);
                 drops[i] = drop with { Item = drop.Item with { StackSize = (ushort)Math.Min(total, step) } };
                 for (long left = total - step; left > 0; left -= step)
                     drops.Add(drop with { Item = drop.Item with { StackSize = (ushort)Math.Min(left, step) } });

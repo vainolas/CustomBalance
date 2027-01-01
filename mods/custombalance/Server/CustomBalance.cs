@@ -3,6 +3,8 @@ public sealed class CustomBalance : IMod
     public void Load(IModContext mod)
     {
         var settings = mod.Settings<CustomBalanceSettings>();
+        // First: the loot rules below size their stacks with BigStacks.Of.
+        if (settings.BigStacks) BigStacks.Register(mod);
         // First of the drop handlers: it scales only the rewards the league modules added to a kill.
         HiddenMapStats.Register(mod);
         MechanicLoot.Register(mod, settings.AffixLoot);
@@ -96,4 +98,5 @@ public sealed class CustomBalanceSettings
     public bool SynthesisOrbs { get; set; }
     public bool SynthesisedDrops { get; set; }
     public bool PetPickup { get; set; }
+    public bool BigStacks { get; set; }
 }

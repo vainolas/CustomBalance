@@ -48,7 +48,7 @@ static class PantheonLoot
     {
         while (amount > 0)
         {
-            ushort count = (ushort)Math.Min(amount, seed.Type.MaxStack);
+            ushort count = (ushort)Math.Min(amount, BigStacks.Of(seed.Type));
             yield return seed with { Item = seed.Item with { StackSize = count } };
             amount -= count;
         }

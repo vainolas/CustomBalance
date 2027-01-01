@@ -147,7 +147,7 @@ static class LeagueEncounterRewards
                     ? BalanceData.BlightScarabStackFactor : BalanceData.BlightChestStackFactor) * juice;
             long total = (long)Math.Floor(scaled) + (rng.NextDouble() < scaled - Math.Floor(scaled) ? 1 : 0);
             // The first stack keeps its place; the rest drop beside it in full stacks.
-            int step = drop.Type.MaxStack;
+            int step = BigStacks.Of(drop.Type);
             drops[i] = drop with { Item = drop.Item with { StackSize = (ushort)Math.Min(total, step) } };
             for (long left = total - step; left > 0; left -= step)
                 drops.Add(drop with { Item = drop.Item with { StackSize = (ushort)Math.Min(left, step) } });

@@ -66,6 +66,7 @@ values you change in `data/mods/custombalance.json`. A change reloads the mod; m
 | `synthesisOrbs` | Synthesis Orbs | on |
 | `synthesisedDrops` | Synthesised Drops | on |
 | `petPickup` | Pet Pickup | on |
+| `bigStacks` | Big Stacks | on |
 
 To play with Pantheon-touched as your only custom mechanic, enable **Pantheon-Touched Monsters** and turn off the other categories.
 
@@ -212,6 +213,15 @@ Requires **Currency Crafting**. On by default.
 - A pile that drops within 5 metres of an identical stack already on the ground joins that stack, up to its max stack size.
 - Only identical items merge: never a ranked orb with its base orb, or two different currencies. Stacks held for another party member and items a player dropped are left alone.
 - Loot is unchanged: the same orbs drop, in fewer piles. Loot filter rules on stack size see the merged stack.
+
+## Big Stacks
+
+- One cell holds up to 65,535 of a stackable item, the most the game allows: in the inventory, in normal stash tabs and in the special tabs (currency, fragment, essence, delve, blight, delirium, ultimatum and divination). Before, the currency tab stopped at 10,000 and the other special tabs at 5,000.
+- Divination cards keep their set size in the inventory, because the card trade window only takes one full set. Shards and fragments that turn into an orb or a scroll when their stack is full keep their size. Items that do not stack stay single.
+- In a special tab, Ctrl + click moves a whole cell, up to 65,535, into the inventory. A plain click or a split picks up one normal stack, as in the game.
+- Ground piles, chisel strongbox and encounter rewards are split into stacks of this size, so a big reward is one pile, not dozens.
+- The game's own drop sizes do not change: a currency that drops as a full stack (Atlas passives, Breach fruit) is still a normal full stack.
+- Replaces the Bigger Stacks mod: turn it off.
 
 ## Map Portals Close Only on Death
 
