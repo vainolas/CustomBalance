@@ -264688,8 +264688,8 @@
             "ModTypeKey": "$ref:ModType:cb_mt2_JunMasterVeiledFlaskEffectAndFlaskChargesGained_1",
             "Stat1Min": 19,
             "Stat1Max": 19,
-            "Stat2Min": -35,
-            "Stat2Max": -35
+            "Stat2Min": -33,
+            "Stat2Max": -33
           }
         },
         {
@@ -264705,8 +264705,8 @@
             "ModTypeKey": "$ref:ModType:cb_mt2_JunMasterVeiledFlaskEffectAndFlaskChargesGained_1",
             "Stat1Min": 20,
             "Stat1Max": 22,
-            "Stat2Min": -40,
-            "Stat2Max": -40
+            "Stat2Min": -33,
+            "Stat2Max": -33
           }
         },
         {
@@ -264722,8 +264722,8 @@
             "ModTypeKey": "$ref:ModType:cb_mt2_JunMasterVeiledFlaskEffectAndFlaskChargesGained_1",
             "Stat1Min": 21,
             "Stat1Max": 24,
-            "Stat2Min": -45,
-            "Stat2Max": -45
+            "Stat2Min": -33,
+            "Stat2Max": -33
           }
         },
         {
@@ -264739,8 +264739,8 @@
             "ModTypeKey": "$ref:ModType:cb_mt2_JunMasterVeiledFlaskEffectAndFlaskChargesGained_1",
             "Stat1Min": 23,
             "Stat1Max": 27,
-            "Stat2Min": -50,
-            "Stat2Max": -50
+            "Stat2Min": -33,
+            "Stat2Max": -33
           }
         },
         {
@@ -264756,8 +264756,8 @@
             "ModTypeKey": "$ref:ModType:cb_mt2_JunMasterVeiledFlaskEffectAndFlaskChargesGained_2",
             "Stat1Min": 25,
             "Stat1Max": 30,
-            "Stat2Min": -55,
-            "Stat2Max": -55
+            "Stat2Min": -33,
+            "Stat2Max": -33
           }
         },
         {
@@ -264773,8 +264773,8 @@
             "ModTypeKey": "$ref:ModType:cb_mt2_JunMasterVeiledFlaskEffectAndFlaskChargesGained_2",
             "Stat1Min": 27,
             "Stat1Max": 33,
-            "Stat2Min": -60,
-            "Stat2Max": -60
+            "Stat2Min": -33,
+            "Stat2Max": -33
           }
         },
         {
@@ -264790,8 +264790,8 @@
             "ModTypeKey": "$ref:ModType:cb_mt2_JunMasterVeiledFlaskEffectAndFlaskChargesGained_2",
             "Stat1Min": 30,
             "Stat1Max": 36,
-            "Stat2Min": -65,
-            "Stat2Max": -65
+            "Stat2Min": -33,
+            "Stat2Max": -33
           }
         },
         {
@@ -264807,8 +264807,8 @@
             "ModTypeKey": "$ref:ModType:cb_mt2_JunMasterVeiledFlaskEffectAndFlaskChargesGained_2",
             "Stat1Min": 32,
             "Stat1Max": 38,
-            "Stat2Min": -71,
-            "Stat2Max": -71
+            "Stat2Min": -33,
+            "Stat2Max": -33
           }
         },
         {
@@ -264824,8 +264824,8 @@
             "ModTypeKey": "$ref:ModType:cb_mt2_JunMasterVeiledFlaskEffectAndFlaskChargesGained_3",
             "Stat1Min": 34,
             "Stat1Max": 41,
-            "Stat2Min": -76,
-            "Stat2Max": -76
+            "Stat2Min": -33,
+            "Stat2Max": -33
           }
         },
         {
@@ -264841,8 +264841,8 @@
             "ModTypeKey": "$ref:ModType:cb_mt2_JunMasterVeiledFlaskEffectAndFlaskChargesGained_3",
             "Stat1Min": 37,
             "Stat1Max": 44,
-            "Stat2Min": -81,
-            "Stat2Max": -81
+            "Stat2Min": -33,
+            "Stat2Max": -33
           }
         },
         {
@@ -264858,8 +264858,8 @@
             "ModTypeKey": "$ref:ModType:cb_mt2_JunMasterVeiledFlaskEffectAndFlaskChargesGained_3",
             "Stat1Min": 39,
             "Stat1Max": 47,
-            "Stat2Min": -86,
-            "Stat2Max": -86
+            "Stat2Min": -33,
+            "Stat2Max": -33
           }
         },
         {
@@ -264875,8 +264875,8 @@
             "ModTypeKey": "$ref:ModType:cb_mt2_JunMasterVeiledFlaskEffectAndFlaskChargesGained_3",
             "Stat1Min": 41,
             "Stat1Max": 50,
-            "Stat2Min": -91,
-            "Stat2Max": -91
+            "Stat2Min": -33,
+            "Stat2Max": -33
           }
         },
         {
@@ -264892,8 +264892,8 @@
             "ModTypeKey": "$ref:ModType:cb_mt2_JunMasterVeiledFlaskEffectAndFlaskChargesGained_4",
             "Stat1Min": 44,
             "Stat1Max": 52,
-            "Stat2Min": -96,
-            "Stat2Max": -96
+            "Stat2Min": -33,
+            "Stat2Max": -33
           }
         },
         {
@@ -264909,8 +264909,8 @@
             "ModTypeKey": "$ref:ModType:cb_mt2_JunMasterVeiledFlaskEffectAndFlaskChargesGained_4",
             "Stat1Min": 46,
             "Stat1Max": 55,
-            "Stat2Min": -101,
-            "Stat2Max": -101
+            "Stat2Min": -33,
+            "Stat2Max": -33
           }
         },
         {
@@ -264926,8 +264926,8 @@
             "ModTypeKey": "$ref:ModType:cb_mt2_JunMasterVeiledFlaskEffectAndFlaskChargesGained_4",
             "Stat1Min": 48,
             "Stat1Max": 58,
-            "Stat2Min": -106,
-            "Stat2Max": -106
+            "Stat2Min": -33,
+            "Stat2Max": -33
           }
         },
         {
@@ -264943,8 +264943,8 @@
             "ModTypeKey": "$ref:ModType:cb_mt2_JunMasterVeiledFlaskEffectAndFlaskChargesGained_4",
             "Stat1Min": 51,
             "Stat1Max": 61,
-            "Stat2Min": -112,
-            "Stat2Max": -112
+            "Stat2Min": -33,
+            "Stat2Max": -33
           }
         },
         {
@@ -264960,8 +264960,8 @@
             "ModTypeKey": "$ref:ModType:cb_mt2_JunMasterVeiledFlaskEffectAndFlaskChargesGained_5",
             "Stat1Min": 53,
             "Stat1Max": 64,
-            "Stat2Min": -117,
-            "Stat2Max": -117
+            "Stat2Min": -33,
+            "Stat2Max": -33
           }
         },
         {
@@ -264977,8 +264977,8 @@
             "ModTypeKey": "$ref:ModType:cb_mt2_JunMasterVeiledFlaskEffectAndFlaskChargesGained_5",
             "Stat1Min": 55,
             "Stat1Max": 66,
-            "Stat2Min": -122,
-            "Stat2Max": -122
+            "Stat2Min": -33,
+            "Stat2Max": -33
           }
         },
         {
@@ -264994,8 +264994,8 @@
             "ModTypeKey": "$ref:ModType:cb_mt2_JunMasterVeiledFlaskEffectAndFlaskChargesGained_5",
             "Stat1Min": 58,
             "Stat1Max": 69,
-            "Stat2Min": -127,
-            "Stat2Max": -127
+            "Stat2Min": -33,
+            "Stat2Max": -33
           }
         },
         {
@@ -265011,8 +265011,8 @@
             "ModTypeKey": "$ref:ModType:cb_mt2_JunMasterVeiledFlaskEffectAndFlaskChargesGained_5",
             "Stat1Min": 60,
             "Stat1Max": 72,
-            "Stat2Min": -132,
-            "Stat2Max": -132
+            "Stat2Min": -33,
+            "Stat2Max": -33
           }
         },
         {
