@@ -521,6 +521,10 @@ static class CurrencyCrafting
     /// their own number and weight).</summary>
     internal static IReadOnlyDictionary<string, int> RankedTiers = new Dictionary<string, int>();
 
+    /// <summary>The stock affix each generated ranked affix was made from, for the affixes whose effect is a granted skill
+    /// or support (ScaledSupports reads the stock numbers there).</summary>
+    internal static IReadOnlyDictionary<string, ModCatalog.Mod> GrantTemplates = new Dictionary<string, ModCatalog.Mod>();
+
     /// <summary>Without <paramref name="craftTags"/> (Harvest) only the normal series roll: Jun's unveiled families need the
     /// Veiled orbs and the Elevated series the ranked orbs (December 19 and 20; the orbs call AdjustPool with
     /// <c>elevated</c>). Craft Item passes
@@ -732,7 +736,7 @@ static class CurrencyCrafting
         var candidates = new List<(RankedFamily Family, long Weight)>();
         foreach (var family in families)
         {
-            if (family.Unveiled is not { } members) continue;
+            if (family.Unveiled is not { } members || !family.Offered) continue;
             var series = family.Series[rank - 1];
             int side = series[0].GenerationType;
             if (have.Count(h => h.GenerationType == side) >= (side == ItemRolls.Prefix ? max.Prefix : max.Suffix) ||
@@ -762,9 +766,15 @@ static class CurrencyCrafting
 
     /// <summary>One ranked family: <c>Series[rank - 1]</c> holds that rank's tiers, T4 first, and their weights.
     /// <c>Unveiled</c>: the Jun family's stock members. <c>ElevatedOf</c>: for an Elevated series, the stock
-    /// members whose presence in the pool offers it (Craft Item only).</summary>
+    /// members whose presence in the pool offers it (Craft Item only). <c>Offered</c>: false when no orb and no
+    /// Craft Item page offers the family (<see cref="Unoffered"/>).</summary>
     sealed record RankedFamily(ModCatalog.Mod[][] Series, int[] Weights, ModCatalog.Mod[]? Unveiled = null,
-        IReadOnlySet<string>? ElevatedOf = null);
+        IReadOnlySet<string>? ElevatedOf = null, bool Offered = true);
+
+    /// <summary>Stock affixes whose ranked copies no orb and no Craft Item page offers (owner, January 2). LocalExile
+    /// summons an item's minions only for the stock affix Ids (LocalExile issue #2895), so a ranked "Trigger Level 10
+    /// Summon Spectral Wolf on Kill" would summon nothing. Their tiers stay loaded, so an item that has one keeps it.</summary>
+    static readonly HashSet<string> Unoffered = new(StringComparer.Ordinal) { "JunMasterVeiledWolfOnKill___" };
 
     /// <summary>Adds the generated families (tools/generate-ranked-affixes.py in the repository): every multi-tier base affix family
     /// without a hand-made series, with values and HASH16 matching the client datpatch. Returns stock Id to family index.</summary>
@@ -776,6 +786,7 @@ static class CurrencyCrafting
         if (!System.IO.File.Exists(path)) return members;
         using var document = System.Text.Json.JsonDocument.Parse(System.IO.File.ReadAllBytes(path));
         int loaded = 0;
+        var grantTemplates = new Dictionary<string, ModCatalog.Mod>(StringComparer.Ordinal);
         foreach (var family in document.RootElement.GetProperty("families").EnumerateArray())
         {
             string top = family.GetProperty("stockTop").GetString()!;
@@ -788,6 +799,10 @@ static class CurrencyCrafting
             int level = family.TryGetProperty("level", out var lv) ? lv.GetInt32() : template.Level;
             bool unveiled = family.TryGetProperty("unveiled", out var uv) && uv.ValueKind == System.Text.Json.JsonValueKind.True;
             bool elevated = family.TryGetProperty("elevated", out var ev) && ev.ValueKind == System.Text.Json.JsonValueKind.True;
+            bool grants = template.GrantedEffectLevels.Count > 0;
+            // "Grants Level 22 Hatred", "Supported by Level 20 Faster Attacks": every tier holds one gem level
+            // (tools/fix-ranked-levels.py) and grants that level's rows, not the stock level.
+            int levelStat = grants ? ScaledSupports.GrantLevelStat(template) : -1;
             var series = family.GetProperty("ranks").EnumerateArray().Select(rank => rank.EnumerateArray().Select(tier =>
             {
                 ushort hash = (ushort)tier.GetProperty("hash").GetInt32();
@@ -803,26 +818,35 @@ static class CurrencyCrafting
                     SpawnWeights = [],
                     Stats = [.. template.Stats.Select((stat, i) =>
                         i < ranges.Length ? stat with { Min = ranges[i].Min, Max = ranges[i].Max } : stat)],
+                    GrantedEffectLevels = levelStat >= 0 && levelStat < ranges.Length
+                        ? ScaledSupports.AtLevel(template.GrantedEffectLevels, ranges[levelStat].Min)
+                        : template.GrantedEffectLevels,
                 };
             }).ToArray()).ToArray();
+            if (grants)
+                foreach (var ranked in series.SelectMany(s => s)) grantTemplates[ranked.Id] = template;
             // "retired": [old Id, kept Id] of the tiers removed when every family went to four tiers.
             if (family.TryGetProperty("retired", out var gone))
             {
                 var byId = series.SelectMany(s => s).ToDictionary(m => m.Id, StringComparer.Ordinal);
                 foreach (var pair in gone.EnumerateArray())
                     if (byId.TryGetValue(pair[1].GetString()!, out var kept))
+                    {
                         retired.Add(kept with { Row = -1, Id = pair[0].GetString()! });
+                        if (grants) grantTemplates[pair[0].GetString()!] = template;
+                    }
             }
             int index = families.Count;
             var memberIds = family.GetProperty("members").EnumerateArray().Select(m => m.GetString()!).ToArray();
             families.Add(new(series, [.. family.GetProperty("weights").EnumerateArray().Select(w => w.GetInt32())],
                 unveiled ? [.. memberIds.Select(catalog.Mods.ById).OfType<ModCatalog.Mod>()] : null,
-                elevated ? memberIds.ToHashSet(StringComparer.Ordinal) : null));
+                elevated ? memberIds.ToHashSet(StringComparer.Ordinal) : null, Offered: !Unoffered.Contains(top)));
             if (!unveiled && !elevated)
                 foreach (string member in memberIds)
                     members[member] = index;
             loaded++;
         }
+        GrantTemplates = grantTemplates;
         mod.Log($"Currency Crafting: {loaded} generated affix families.");
         return members;
     }
@@ -909,7 +933,7 @@ static class CurrencyCrafting
         for (int i = 0; i < families.Count; i++)
         {
             var series = families[i].Series[rank - 1];
-            if (familyWeights[i] <= 0 || itemLevel < Math.Min(series[0].Level, MaximumFamilyLevel)) continue;
+            if (!families[i].Offered || familyWeights[i] <= 0 || itemLevel < Math.Min(series[0].Level, MaximumFamilyLevel)) continue;
             var weights = families[i].Weights;
             long tierTotal = weights.Sum(w => (long)w);
             for (int tier = 0; tier < series.Length; tier++)
