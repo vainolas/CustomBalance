@@ -26,6 +26,13 @@ internal static class CurrencyIcons
     private const int HeaderSize = 148;
     private const uint Rgba8Unorm = 28;
 
+    /// <summary>Texture pixels per UI unit: a Picture draws its texture at the texture's own size whatever size the control
+    /// has (January 2, in game at 1920x1080: the 80-pixel icons drew about 59 units wide in cells of 43, 55 and 59 units).
+    /// The shop draws its icons at the size of its grid cells from copies made at that size (<see cref="AtSize"/>).</summary>
+    internal const float PixelsPerUnit = 2160f / 1600f;
+    private static readonly Dictionary<string, byte[]> Drawn = new(StringComparer.OrdinalIgnoreCase);
+    private static readonly Dictionary<(string Path, int Pixels), (string Path, IDisposable File)> Sized = [];
+
     internal static void Register(IClientContext context)
     {
         foreach (var family in CurrencyCrafting.Families)
@@ -77,7 +84,88 @@ internal static class CurrencyIcons
                 dds = BuildDds(stock, width, height, mips, Colours[rank - 1], CurrencyCrafting.RankNames[rank - 1], tint);
             }
             context.TrackDisposable(files.RegisterVirtualFile(Folder + idOf(rank) + ".dds", dds, priority: 50));
+            if (drawable) Drawn[Folder + idOf(rank) + ".dds"] = dds;
         }
+    }
+
+    /// <summary>The icon at <paramref name="path"/> (one of ours, or a stock RGBA8 one) redrawn square at
+    /// <paramref name="pixels"/> pixels, served at a virtual path made once per size; the path itself when it cannot be
+    /// redrawn.</summary>
+    internal static string AtSize(IClientContext context, string path, int pixels)
+    {
+        if (Sized.TryGetValue((path, pixels), out var made)) return made.Path;
+        if (!Drawn.TryGetValue(path, out var dds))
+        {
+            try { dds = context.Game.Files.ReadStockGameFile(path); }
+            catch (Exception) { dds = null; }
+            if (dds is null || !TryReadRgba8(dds, out _, out _, out _)) return path;
+            Drawn[path] = dds;
+        }
+        if (!TryReadRgba8(dds, out int width, out int height, out _)) return path;
+        var top = dds.AsSpan(HeaderSize, width * height * 4).ToArray();
+        // Bilinear down to half the size (a box average at ratios under 2 keeps one source pixel here and two there).
+        var level = pixels * 2 >= width && pixels * 2 >= height
+            ? Resample(top, width, height, pixels, pixels)
+            : Downsample(top, width, height, pixels, pixels);
+        int mips = 1;
+        while ((pixels >> mips) > 0) mips++;
+        var result = new byte[HeaderSize + MipBytes(pixels, pixels, mips)];
+        Buffer.BlockCopy(dds, 0, result, 0, HeaderSize);
+        BitConverter.GetBytes(pixels).CopyTo(result, 12);
+        BitConverter.GetBytes(pixels).CopyTo(result, 16);
+        BitConverter.GetBytes(pixels * 4).CopyTo(result, 20);
+        BitConverter.GetBytes(mips).CopyTo(result, 28);
+        int offset = HeaderSize, size = pixels;
+        for (int i = 0; i < mips; i++)
+        {
+            Buffer.BlockCopy(level, 0, result, offset, level.Length);
+            offset += level.Length;
+            int next = Math.Max(1, size >> 1);
+            if (i + 1 < mips) level = Downsample(level, size, size, next, next);
+            size = next;
+        }
+        string name = path[(path.LastIndexOf('/') + 1)..];
+        if (name.EndsWith(".dds", StringComparison.OrdinalIgnoreCase)) name = name[..^4];
+        string sizedPath = $"{Folder}Sized/{name}_{pixels}.dds";
+        Sized[(path, pixels)] = (sizedPath, context.Game.Files.RegisterVirtualFile(sizedPath, result, priority: 50));
+        return sizedPath;
+    }
+
+    /// <summary>Drops the redrawn icons of the sizes <paramref name="keep"/> refuses.</summary>
+    internal static void ReleaseSizes(Func<int, bool> keep)
+    {
+        foreach (var key in new List<(string Path, int Pixels)>(Sized.Keys))
+        {
+            if (keep(key.Pixels)) continue;
+            try { Sized[key].File.Dispose(); }
+            catch (Exception) { }
+            Sized.Remove(key);
+        }
+    }
+
+    /// <summary>Bilinear resampling (premultiplied pixels blend as they are).</summary>
+    private static byte[] Resample(byte[] src, int w, int h, int nw, int nh)
+    {
+        var dst = new byte[nw * nh * 4];
+        for (int y = 0; y < nh; y++)
+        {
+            float sy = Math.Clamp((y + 0.5f) * h / nh - 0.5f, 0, h - 1);
+            int y0 = (int)sy, y1 = Math.Min(y0 + 1, h - 1);
+            float fy = sy - y0;
+            for (int x = 0; x < nw; x++)
+            {
+                float sx = Math.Clamp((x + 0.5f) * w / nw - 0.5f, 0, w - 1);
+                int x0 = (int)sx, x1 = Math.Min(x0 + 1, w - 1);
+                float fx = sx - x0;
+                for (int c = 0; c < 4; c++)
+                {
+                    float top = src[(y0 * w + x0) * 4 + c] * (1 - fx) + src[(y0 * w + x1) * 4 + c] * fx;
+                    float bottom = src[(y1 * w + x0) * 4 + c] * (1 - fx) + src[(y1 * w + x1) * 4 + c] * fx;
+                    dst[(y * nw + x) * 4 + c] = (byte)Math.Clamp(MathF.Round(top * (1 - fy) + bottom * fy), 0, 255);
+                }
+            }
+        }
+        return dst;
     }
 
     private const int CurrencySize = 80, CurrencyMips = 7;

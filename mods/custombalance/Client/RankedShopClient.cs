@@ -325,7 +325,14 @@ internal sealed class RankedShopClient(IClientContext context, Func<bool> enable
                 Place(panel.Find<IUiControl>(id + "_h2"), box.X + 9, box.Y + 11, 10, 2);
             }
         }
-        RebindTextures();
+        // The icons are redrawn at the cell's size when the window opens and when a resize ends (not at every step).
+        if (!resizing && RankedShopLayout.IconPixels(g.Cell) is var pixels && pixels != iconPixels)
+        {
+            int old = iconPixels;
+            iconPixels = pixels;
+            CurrencyIcons.ReleaseSizes(size => size == pixels || size == old);
+        }
+        UpdateIcons();
         PlaceSelection(panel);
     }
 
@@ -339,8 +346,11 @@ internal sealed class RankedShopClient(IClientContext context, Func<bool> enable
             input.DragEnabled = true;
             input.DragThreshold = 2;
             (float X, float Y, int Width, int Height) start = default;
-            input.DragStarted += pointer => start = (pointer.X, pointer.Y, geometry?.Width ?? RankedShopLayout.DefaultWidth,
-                geometry?.Height ?? 1);
+            input.DragStarted += pointer =>
+            {
+                resizing = true;
+                start = (pointer.X, pointer.Y, geometry?.Width ?? RankedShopLayout.DefaultWidth, geometry?.Height ?? 1);
+            };
             input.DragMoved += pointer =>
             {
                 if (window is not { IsOpen: true } open || start.Height <= 0) return;
@@ -351,6 +361,7 @@ internal sealed class RankedShopClient(IClientContext context, Func<bool> enable
             };
             input.DragEnded += _ =>
             {
+                resizing = false;
                 if (window is not { IsOpen: true } open || geometry is not { } g) return;
                 Arrange(open, g.Width);
                 CbUiWindow.SaveValue(context, WindowKey, "width", g.Width);
@@ -367,13 +378,17 @@ internal sealed class RankedShopClient(IClientContext context, Func<bool> enable
     // Arrange like every other control and never destroyed while the window is open. The SDK item grid was dropped:
     // rebuilding it while resizing crashed the game (ACCESS_VIOLATION at exe RVA 0x1836E68, a size or position call on
     // a destroyed control), and its stock hit buttons hid the icons. Pictures created at runtime were dropped too: they
-    // started about their frame's centre and kept the size they had when their art was set.
+    // started about their frame's centre. A Picture draws its texture at the texture's own size, so in a cell smaller
+    // than an icon each icon is a copy redrawn at the cell's size (CurrencyIcons.AtSize); a full-size cell shows the
+    // icon's own texture.
 
     private const int Cells = RankedShopLayout.Rows * RankedShopLayout.Columns;
     private readonly IPicture?[] pictures = new IPicture?[Cells];
     private readonly IUiControl?[] counts = new IUiControl?[Cells];
     private readonly string?[] textures = new string?[Cells];
     private readonly System.Collections.Generic.List<IDisposable> iconInputs = [];
+    private int iconPixels;
+    private bool resizing;
 
     /// <summary>The shop item shown in a cell of the current tab: its family and rank number, or null.</summary>
     private (int Family, int Rank)? CellItem(int row, int column)
@@ -421,18 +436,12 @@ internal sealed class RankedShopClient(IClientContext context, Func<bool> enable
             catch (Exception) { }
         }
         iconInputs.Clear();
+        resizing = false;
         Array.Clear(pictures);
         Array.Clear(counts);
         Array.Clear(textures);
     }
 
-    /// <summary>Sets each shown picture's art again after a resize: a picture draws its art at the size it had when the
-    /// art was set (January 2, in game: the icons kept their first size while the window shrank).</summary>
-    private void RebindTextures()
-    {
-        for (int i = 0; i < Cells; i++)
-            if (pictures[i] is { } picture && textures[i] is { } path) picture.SetTexture(path);
-    }
 
     /// <summary>Shows the current tab's items: art, owned count; empty cells hidden.</summary>
     private void UpdateIcons()
@@ -450,7 +459,9 @@ internal sealed class RankedShopClient(IClientContext context, Func<bool> enable
                 bool visible = item is not null;
                 if (item is var (f, rankNumber))
                 {
-                    string path = IconPath(RankedShop.Families[f], rankNumber);
+                    string path = iconPixels > 0
+                        ? CurrencyIcons.AtSize(context, IconPath(RankedShop.Families[f], rankNumber), iconPixels)
+                        : IconPath(RankedShop.Families[f], rankNumber);
                     if (textures[i] != path)
                     {
                         picture.SetTexture(path);
@@ -495,11 +506,11 @@ internal sealed class RankedShopClient(IClientContext context, Func<bool> enable
             frame.Visible = false;
             return;
         }
-        int step = g.Cell + RankedShopLayout.Gap, edge = RankedShopLayout.Gap - 1;
+        int edge = RankedShopLayout.Gap - 1;
         var o = panel.Rect;
         frame.Visible = true;
         frame.SetSize(g.Cell + 2 * edge, g.Cell + 2 * edge);
-        frame.MoveTo(o.X + g.GridX + rank * step - edge, o.Y + g.GridY + row * step - edge);
+        frame.MoveTo(o.X + g.GridX + rank * g.ColumnStep - edge, o.Y + g.GridY + row * g.RowStep - edge);
     }
 
     private bool Receive(string sender, string text)
@@ -580,7 +591,7 @@ internal sealed class RankedShopClient(IClientContext context, Func<bool> enable
         if (chosen)
             CbUiControls.SetText(panel, "cost", FormattableString.Invariant($"Price: {Price:N0} Divine Orbs ({Each} each)"),
                 divines >= Price ? CbUi.Positive : CbUi.Negative);
-        else CbUiControls.SetText(panel, "cost", "Hover an icon for details, click it to choose it.", CbUi.Muted);
+        else CbUiControls.SetText(panel, "cost", "Hover for details, click to choose.", CbUi.Muted);
 
         CbUiControls.SetText(panel, "bal0_value", divines.ToString("N0", CultureInfo.InvariantCulture),
             chosen && divines < Price ? CbUi.Negative : CbUi.Text);
@@ -619,5 +630,6 @@ internal sealed class RankedShopClient(IClientContext context, Func<bool> enable
         context.Game.Lifecycle.Frame -= Tick;
         context.Game.Lifecycle.AreaLeft -= OnAreaLeft;
         HideLauncher();
+        CurrencyIcons.ReleaseSizes(_ => false);
     }
 }

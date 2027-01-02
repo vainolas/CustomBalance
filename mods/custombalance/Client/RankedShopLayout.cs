@@ -7,7 +7,8 @@ using System.Text;
 /// icons with one row per currency and one column per rank I–V (a layout slot per icon with its picture and owned count;
 /// <see cref="RankedShopClient"/> sets the art), quantity chips, the chosen item and price, the balance tiles and Buy.
 /// The window resizes freely from its bottom-right grip: <see cref="Compute"/> gives every control's place for a window
-/// width, the icons take the room and the fonts stay. The narrowest window still fits the title on one line. Every control placed by <see cref="Compute"/> sits at 0, 0 in the
+/// width. The icons shrink with a narrow window and stop at their own size (owner, January 2): past it the columns
+/// spread and the chips, tiles and buttons keep widening. The fonts stay; the narrowest window still fits the title. Every control placed by <see cref="Compute"/> sits at 0, 0 in the
 /// layout and is moved at runtime, so the result does not depend on whether the game adds a control's new location to
 /// its layout location or replaces it.
 /// </summary>
@@ -21,8 +22,8 @@ internal static class RankedShopLayout
     internal const int Tabs = 3;
     internal const int Tiles = 2;
     internal const int Gap = 6;
-    internal const int MinWidth = 540;
-    internal const int MaxWidth = 1200;
+    internal const int MinWidth = 500;
+    internal const int MaxWidth = 860;
     internal const int DefaultWidth = 560;
     private const int Pad = CbUi.Padding;
     private const int NameWidth = 190;
@@ -35,16 +36,33 @@ internal static class RankedShopLayout
     internal static string CountId(int row, int column) => CellId(row, column) + "_qty";
     private const int CountHeight = 22;
 
+    /// <summary>The largest cell: an icon's own size (80 pixels draw about 59 units, <see cref="CurrencyIcons.PixelsPerUnit"/>).</summary>
+    internal const int NativeCell = 60;
+    private const int NativeIcon = 59;
+    /// <summary>How much wider than a cell a column may get once the cells stopped growing; the rest centres the grid.</summary>
+    private const int MaxColumnSpread = 36;
+
+    /// <summary>The icon texture size for a cell under <see cref="NativeCell"/>: the largest multiple of 4 pixels a
+    /// Picture draws inside the cell; 0 for a full-size cell (the icon's own texture).</summary>
+    internal static int IconPixels(int cell) =>
+        cell >= NativeCell ? 0 : Math.Max(16, (int)(cell * CurrencyIcons.PixelsPerUnit) / 4 * 4);
+
+    private static int IconUnits(int cell) =>
+        IconPixels(cell) is var pixels and > 0 ? (int)MathF.Round(pixels / CurrencyIcons.PixelsPerUnit) : NativeIcon;
+
     internal readonly record struct Box(int X, int Y, int Width, int Height);
 
-    internal sealed record Geometry(int Width, int Height, int Cell, int GridX, int GridY, Dictionary<string, Box> Boxes);
+    internal sealed record Geometry(int Width, int Height, int Cell, int ColumnStep, int RowStep, int GridX, int GridY,
+        Dictionary<string, Box> Boxes);
 
     /// <summary>Every arranged control's box for a window <paramref name="width"/> (clamped).</summary>
     internal static Geometry Compute(int width)
     {
         width = Math.Clamp(width, MinWidth, MaxWidth);
         int inner = width - 2 * Pad;
-        int cell = (inner - NameWidth - (Columns - 1) * Gap) / Columns;
+        int area = inner - NameWidth;
+        int cell = Math.Min(NativeCell, (area - (Columns - 1) * Gap) / Columns);
+        int columnStep = Math.Min(cell + MaxColumnSpread, (area - cell) / (Columns - 1)), rowStep = cell + Gap;
         var boxes = new Dictionary<string, Box>();
         int y = CbUi.ModernContentTop;
 
@@ -52,8 +70,8 @@ internal static class RankedShopLayout
         for (int i = 0; i < Tabs; i++) boxes["tab" + i] = new(Pad + i * (tabWidth + ChipGap), y, tabWidth, 40);
         y += 40 + 16;
 
-        int gridX = Pad + NameWidth;
-        for (int c = 0; c < Columns; c++) boxes["rankhead" + c] = new(gridX + c * (cell + Gap), y, cell, 24);
+        int gridX = Pad + NameWidth + (area - (Columns - 1) * columnStep - cell) / 2;
+        for (int c = 0; c < Columns; c++) boxes["rankhead" + c] = new(gridX + c * columnStep, y, cell, 24);
         y += 28;
         int gridY = y;
         int gridHeight = Rows * cell + (Rows - 1) * Gap;
@@ -61,12 +79,13 @@ internal static class RankedShopLayout
             for (int c = 0; c < Columns; c++)
             {
                 // The slot first, then its picture and count: a slot's move carries its children, which are placed after.
-                int x = gridX + c * (cell + Gap), top = gridY + r * (cell + Gap);
+                int x = gridX + c * columnStep, top = gridY + r * rowStep;
                 boxes[CellId(r, c)] = new(x, top, cell, cell);
-                boxes[PictureId(r, c)] = new(x, top, cell, cell);
+                int icon = IconUnits(cell), inset = (cell - icon) / 2;
+                boxes[PictureId(r, c)] = new(x + inset, top + inset, icon, icon);
                 boxes[CountId(r, c)] = new(x + 4, top + 2, cell - 6, CountHeight);
             }
-        for (int r = 0; r < Rows; r++) boxes["rowname" + r] = new(Pad, gridY + r * (cell + Gap), NameWidth - 12, cell);
+        for (int r = 0; r < Rows; r++) boxes["rowname" + r] = new(Pad, gridY + r * rowStep, NameWidth - 12, cell);
         y += gridHeight + 16;
 
         boxes["quantity_heading"] = new(Pad, y, inner, 22);
@@ -96,9 +115,11 @@ internal static class RankedShopLayout
         boxes["window_stone"] = new(1, 1, width - 2, height - 2);
         boxes["window_tint"] = new(1, 1, width - 2, height - 2);
         boxes[CbUi.DragBarId] = new(1, 1, width - Pad - 41 - 12, 122);
-        // The title is centred between margins that clear the close button: about 400 units wide at the narrowest window
-        // (January 2, in game: "Custom Balance Shop" needs about 395 and wrapped at 480).
+        // The title is centred between margins that clear the close button; in a narrow window it starts at the padding
+        // and ends before the close button (January 2, in game: "Custom Balance Shop" is about 390 units wide and wrapped
+        // at 480).
         int titleX = Pad + 44, titleWidth = width - 2 * titleX;
+        if (titleWidth < 400) (titleX, titleWidth) = (Pad, width - Pad - 41 - 4 - Pad);
         boxes["title_shadow"] = new(titleX + 2, 32, titleWidth, 46);
         boxes["title"] = new(titleX, 30, titleWidth, 46);
         boxes["title_bold"] = new(titleX + 1, 30, titleWidth, 46);
@@ -106,7 +127,7 @@ internal static class RankedShopLayout
         boxes["close"] = new(width - Pad - 41, 32, 41, 41);
         boxes["title_rule"] = new(Pad + 40, 124, inner - 80, 1);
         boxes[GripId] = new(width - 24, height - 24, 22, 22);
-        return new Geometry(width, height, cell, gridX, gridY, boxes);
+        return new Geometry(width, height, cell, columnStep, rowStep, gridX, gridY, boxes);
     }
 
     /// <summary>The widest window whose height fits <paramref name="screenHeight"/>.</summary>
