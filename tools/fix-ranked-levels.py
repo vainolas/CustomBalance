@@ -1,13 +1,16 @@
-"""Give ranked affixes that grant a gem one fixed gem level per rank, inside the game's level tables.
+"""Give ranked affixes that grant a gem one fixed gem level per tier, inside the game's level tables.
 
 "Grants Level 22 Hatred" or "Socketed Gems are Supported by Level 20 Faster Attacks": the rank series multiplied
 every value, levels too, so rank V showed "Grants Level 78-88 Hatred", above the 40 levels of the gem tables, while the
 server granted the stock level. A family's level stat is the stock top's stat named for a level (it holds "level" or
 "supported_by" and does not start with "local_display_trigger_") whose fixed value equals the level of every row the
 affix grants. CurrencyCrafting.GrantLevelStat applies the same rule on the server, which then grants the level the
-item shows. With T the stock level and M the highest level every granted effect has, rank r (1-5) aims at T + r when
-T <= 5, else T + round((M - T) * r / 5), and takes the nearest level the tables hold. The client rows get that level
-and its GrantedEffectsPerLevel rows.
+item shows. With T the stock level and M the highest level every granted effect has (owner, January 2: levels climb
+tier by tier up to the real maximum, reached at rank V T1), the tiers in order (rank I T4 .. rank V T1) aim at
+T + (M - T) * f, where f = (r - 1 + j / n) / 5 for the j-th of rank r's n tiers counted from the weakest (1 .. n).
+Each takes the level the tables hold nearest its target (the lower one on a tie), above T and never below the tier
+before: from level 20, rank I is 21-24, rank II 25-28 and rank V 37-40. The client rows get that level and its
+GrantedEffectsPerLevel rows.
 
 usage: fix-ranked-levels.py <client.db> <ranked-affixes.json> <advanced-crafting.datpatch.json>
 Rewrites both files in place with their formatting kept. Running it again changes nothing.
@@ -59,15 +62,21 @@ def stats_of(row):
     return out
 
 
-def rank_levels(stock, choices):
-    """Each rank's level: the available level nearest its target (the lower one on a tie), never below the rank
-    before. Envy has only levels 1, 15 and 25."""
+def tier_levels(stock, choices, sizes):
+    """Each tier's level, per rank (sizes: the tier count of each rank): the available level above the stock level
+    nearest the tier's target (the lower one on a tie), never below the tier before. Envy has only levels 1, 15
+    and 25, so every tier gets 25."""
     top = max(choices)
-    levels = []
-    for rank in range(1, 6):
-        target = stock + rank if stock <= 5 else stock + int((top - stock) * rank / 5 + 0.5)
-        level = min(choices, key=lambda level: (abs(level - target), level))
-        levels.append(max([level] + levels))
+    above = [level for level in choices if level > stock] or [stock]
+    levels, last = [], min(above)
+    for rank, size in enumerate(sizes):
+        row = []
+        for j in range(1, size + 1):
+            target = stock + (top - stock) * (rank + j / size) / 5
+            level = min(above, key=lambda level: (abs(level - target), level))
+            last = max(last, level)
+            row.append(last)
+        levels.append(row)
     return levels
 
 
@@ -94,19 +103,19 @@ for family in ranked["families"]:
     stat = found[0]
     choices = {level for (effect, level) in row_of if effect == grants[0][0]}
     choices = [level for level in choices if level >= stock and all(usable(effect, level) for effect, _ in grants)]
-    levels = rank_levels(stock, choices)
+    levels = tier_levels(stock, choices, [len(tiers) for tiers in family["ranks"]])
     for rank, tiers in enumerate(family["ranks"]):
-        for tier in tiers:
+        for tier, level in zip(tiers, levels[rank]):
             assert stat < len(tier["ranges"]), f"{tier['id']}: no range for the level stat"
-            tier["ranges"][stat] = [levels[rank], levels[rank]]
-            rows = [row_of[(effect, levels[rank])] for effect, _ in grants]
-            assert all(usable(effect, levels[rank]) for effect, _ in grants), tier["id"]
-            targets[tier["id"]] = (stat + 1, levels[rank], rows)
+            tier["ranges"][stat] = [level, level]
+            rows = [row_of[(effect, level)] for effect, _ in grants]
+            assert all(usable(effect, level) for effect, _ in grants), tier["id"]
+            targets[tier["id"]] = (stat + 1, level, rows)
     kept = {tier["id"]: targets[tier["id"]] for tiers in family["ranks"] for tier in tiers}
     for old, current in family.get("retired", []):
         targets[old] = kept[current]
     names = "/".join(effect_ids[effect] for effect, _ in grants)
-    print(f"{family['stockTop']}: {names} stock {stock}, max {max(choices)}, ranks {levels}")
+    print(f"{family['stockTop']}: {names} stock {stock}, max {max(choices)}, tiers {levels}")
 
 patched = set()
 for row in datpatch["tables"]["Mods"]["append"]:
