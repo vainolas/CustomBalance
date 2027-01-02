@@ -289,18 +289,9 @@ internal sealed class RankedShopClient(IClientContext context, Func<bool> enable
         var corner = panel.Rect;
         panel.SetSize(g.Width, g.Height);
         if (corner.Width > 0) panel.MoveTo(corner.X, corner.Y);
+        HideTip();
         var o = panel.Rect;
-        void Place(IUiControl? control, float x, float y, float w, float h)
-        {
-            if (control is null) return;
-            control.SetSize(w, h);
-            // MoveTo measures only a visible control: a hidden one (a chip's selected overlay) is shown for the move;
-            // nothing is drawn between these steps.
-            bool visible = control.Visible;
-            if (!visible) control.Visible = true;
-            control.MoveTo(o.X + x, o.Y + y);
-            if (!visible) control.Visible = false;
-        }
+        void Place(IUiControl? control, float x, float y, float w, float h) => PlaceAt(o, control, x, y, w, h);
         foreach (var (id, box) in g.Boxes)
         {
             if (panel.Find<IUiControl>(id) is not { } control) continue;
@@ -334,6 +325,19 @@ internal sealed class RankedShopClient(IClientContext context, Func<bool> enable
         }
         UpdateIcons();
         PlaceSelection(panel);
+    }
+
+    /// <summary>Sizes a control and moves it to a place inside the window whose corner is <paramref name="o"/>.
+    /// MoveTo measures only a visible control: a hidden one (a chip's selected overlay) is shown for the move; nothing
+    /// is drawn between these steps.</summary>
+    private static void PlaceAt(UiRect o, IUiControl? control, float x, float y, float w, float h)
+    {
+        if (control is null) return;
+        control.SetSize(w, h);
+        bool visible = control.Visible;
+        if (!visible) control.Visible = true;
+        control.MoveTo(o.X + x, o.Y + y);
+        if (!visible) control.Visible = false;
     }
 
     /// <summary>Dragging the grip resizes the window: wider or taller, the aspect ratio follows the content.</summary>
@@ -383,7 +387,10 @@ internal sealed class RankedShopClient(IClientContext context, Func<bool> enable
     // icon's own texture.
 
     private const int Cells = RankedShopLayout.Rows * RankedShopLayout.Columns;
+    private readonly IUiControl?[] arts = new IUiControl?[Cells];
     private readonly IPicture?[] pictures = new IPicture?[Cells];
+    // Whether the game took an item icon as a stretched background; null until the first try of this window.
+    private bool? artWorks;
     private readonly IUiControl?[] counts = new IUiControl?[Cells];
     private readonly string?[] textures = new string?[Cells];
     private readonly System.Collections.Generic.List<IDisposable> iconInputs = [];
@@ -406,6 +413,7 @@ internal sealed class RankedShopClient(IClientContext context, Func<bool> enable
             {
                 int i = r * RankedShopLayout.Columns + c, row = r, column = c;
                 if (panel.Find<IUiControl>(RankedShopLayout.CellId(r, c)) is not { } cell) continue;
+                arts[i] = panel.Find<IUiControl>(RankedShopLayout.ArtId(r, c));
                 pictures[i] = panel.Find<IPicture>(RankedShopLayout.PictureId(r, c));
                 counts[i] = panel.Find<IUiControl>(RankedShopLayout.CountId(r, c));
                 if (pictures[i] is null) context.Logger.Warn($"Custom Balance shop: icon {r},{c} has no picture.");
@@ -416,9 +424,9 @@ internal sealed class RankedShopClient(IClientContext context, Func<bool> enable
                     {
                         if (CellItem(row, column) is var (f, rankNumber)) Pick(() => (family, rank) = (f, rankNumber - 1));
                     };
+                    input.MouseEnter += _ => ShowTip(row, column);
+                    input.MouseLeave += _ => HideTip();
                     iconInputs.Add(input);
-                    iconInputs.Add(context.Game.Tooltips.AttachTooltip(cell, () =>
-                        CellItem(row, column) is var (f, rankNumber) ? Tooltip(f, rankNumber) : null!));
                 }
                 catch (Exception error)
                 {
@@ -437,6 +445,8 @@ internal sealed class RankedShopClient(IClientContext context, Func<bool> enable
         }
         iconInputs.Clear();
         resizing = false;
+        artWorks = null;
+        Array.Clear(arts);
         Array.Clear(pictures);
         Array.Clear(counts);
         Array.Clear(textures);
@@ -454,9 +464,8 @@ internal sealed class RankedShopClient(IClientContext context, Func<bool> enable
             for (int c = 0; c < RankedShopLayout.Columns; c++)
             {
                 int i = r * RankedShopLayout.Columns + c;
-                if (pictures[i] is not { } picture) continue;
                 var item = CellItem(r, c);
-                bool visible = item is not null;
+                bool visible = item is not null, asArt = false;
                 if (item is var (f, rankNumber))
                 {
                     string path = iconPixels > 0
@@ -464,30 +473,94 @@ internal sealed class RankedShopClient(IClientContext context, Func<bool> enable
                         : IconPath(RankedShop.Families[f], rankNumber);
                     if (textures[i] != path)
                     {
-                        picture.SetTexture(path);
                         textures[i] = path;
+                        if (artWorks != false && arts[i] is { } frame) TryArt(panel, frame, path);
+                        if (artWorks != true) pictures[i]?.SetTexture(path);
                     }
+                    asArt = artWorks == true;
                     long held = owned[RankedShop.Slot(f, rankNumber)];
                     if (counts[i] is { } count) count.Text = held > 0 ? held.ToString("N0", CultureInfo.InvariantCulture) : "";
                 }
                 else if (counts[i] is { } count) count.Text = "";
-                if (picture.Visible != visible) picture.Visible = visible;
+                if (arts[i] is { } art && art.Visible != (visible && asArt)) art.Visible = visible && asArt;
+                if (pictures[i] is { } picture && picture.Visible != (visible && !asArt)) picture.Visible = visible && !asArt;
             }
     }
 
-    private TooltipContent Tooltip(int familyIndex, int rankNumber)
+    /// <summary>Sets an item icon as a slot's stretched background. The first try of a window decides for all slots and is
+    /// logged: when the game refuses it, the slots keep their pictures.</summary>
+    private void TryArt(IUiWindow panel, IUiControl frame, string path)
     {
-        var shop = RankedShop.Families[familyIndex];
-        int slot = RankedShop.Slot(familyIndex, rankNumber);
-        var lines = new System.Collections.Generic.List<TooltipLine>();
-        if (shop.Description.Length > 0) lines.Add(new TooltipLine(shop.Description, CbUi.Text, false, 0));
+        bool ok;
+        try { ok = frame.SetBackgroundTexture(path); }
+        catch (Exception error)
+        {
+            ok = false;
+            context.Logger.Warn($"Custom Balance shop: stretched icon failed ({error.Message}).");
+        }
+        if (artWorks is null)
+        {
+            artWorks = ok;
+            context.Logger.Info($"Custom Balance shop: icons as stretched backgrounds {(ok ? "work" : "refused, pictures kept")}; " +
+                $"cell {geometry?.Cell}, art {frame.Rect}, window {panel.Rect}, texture {path}.");
+        }
+    }
+
+    /// <summary>Shows the hovered icon's details over the window, under its row (above it in the lower half of the grid).</summary>
+    private void ShowTip(int row, int column)
+    {
+        if (window is not { IsOpen: true } panel || geometry is not { } g || CellItem(row, column) is not var (f, rankNumber)) return;
+        if (panel.Find<IUiControl>(RankedShopLayout.TipId) is not { } tip) return;
+        var shop = RankedShop.Families[f];
+        var lines = new System.Collections.Generic.List<(string Text, string Colour)>();
+        if (shop.Description.Length > 0) lines.Add((shop.Description, CbUi.Text));
         if (shop.Multipliers is { } multipliers)
-            lines.Add(new TooltipLine(FormattableString.Invariant($"Synthesis implicits ×{multipliers[rankNumber - 1]} (item level 84+)"), CbUi.Magic, false, 0));
-        else if (shop.Ranked)
-            lines.Add(new TooltipLine($"Rolls {SeriesName(rankNumber - 1)} modifiers (item level 84+)", CbUi.Magic, false, 0));
-        lines.Add(new TooltipLine(FormattableString.Invariant($"Price: {RankedShop.ShopPrice(shop, rankNumber):N0} Divine Orbs each"), CbUi.Gold, false, 0));
-        lines.Add(new TooltipLine(FormattableString.Invariant($"In your inventory and stash: {owned[slot]:N0}"), CbUi.Muted, false, 0));
-        return TooltipContent.FromLines(shop.NameAt(rankNumber), lines, ItemRarity.Normal);
+            lines.Add((FormattableString.Invariant($"Synthesis implicits x{multipliers[rankNumber - 1]} (item level 84+)"), CbUi.Magic));
+        else if (shop.Ranked) lines.Add(($"Rolls {SeriesName(rankNumber - 1)} modifiers (item level 84+)", CbUi.Magic));
+        lines.Add((FormattableString.Invariant($"Price: {RankedShop.ShopPrice(shop, rankNumber):N0} Divine Orbs each"), CbUi.Gold));
+        lines.Add((FormattableString.Invariant($"In your inventory and stash: {owned[RankedShop.Slot(f, rankNumber)]:N0}"), CbUi.Muted));
+
+        int width = Math.Min(g.Width - 2 * CbUi.Padding, 460), text = width - 24;
+        CbUiControls.SetText(panel, RankedShopLayout.TipId + "_title", shop.NameAt(rankNumber), CbUi.Gold);
+        var heights = new int[RankedShopLayout.TipLines];
+        int height = 12 + 34 + 8;
+        for (int i = 0; i < RankedShopLayout.TipLines; i++)
+        {
+            string id = $"{RankedShopLayout.TipId}_line{i}";
+            if (i >= lines.Count)
+            {
+                CbUiControls.SetText(panel, id, "");
+                continue;
+            }
+            CbUiControls.SetText(panel, id, lines[i].Text, lines[i].Colour);
+            // Measured in game units when the host can; otherwise about 10 units a character in the small font.
+            float measured = panel.Find<IUiControl>(id)?.MeasureText(lines[i].Text).Width ?? 0;
+            if (measured <= 0) measured = lines[i].Text.Length * 10f;
+            heights[i] = 24 * Math.Max(1, (int)Math.Ceiling(measured / text));
+            height += heights[i] + 2;
+        }
+        height += 8;
+        var cellBox = g.Boxes[RankedShopLayout.CellId(row, column)];
+        int x = Math.Clamp(cellBox.X + cellBox.Width / 2 - width / 2, CbUi.Padding, g.Width - CbUi.Padding - width);
+        int y = row < RankedShopLayout.Rows / 2 ? cellBox.Y + cellBox.Height + 8 : cellBox.Y - height - 8;
+        var o = panel.Rect;
+        tip.Visible = true;
+        PlaceAt(o, tip, x, y, width, height);
+        PlaceAt(o, panel.Find<IUiControl>(RankedShopLayout.TipId + "_title"), x + 12, y + 12, text, 34);
+        PlaceAt(o, panel.Find<IUiControl>(RankedShopLayout.TipId + "_rule"), x + 40, y + 12 + 34 + 3, width - 80, 1);
+        int lineY = y + 12 + 34 + 8;
+        for (int i = 0; i < RankedShopLayout.TipLines; i++)
+        {
+            var label = panel.Find<IUiControl>($"{RankedShopLayout.TipId}_line{i}");
+            if (i >= lines.Count) { PlaceAt(o, label, x + 12, lineY, text, 1); continue; }
+            PlaceAt(o, label, x + 12, lineY, text, heights[i]);
+            lineY += heights[i] + 2;
+        }
+    }
+
+    private void HideTip()
+    {
+        if (window is { IsOpen: true } panel && panel.Find<IUiControl>(RankedShopLayout.TipId) is { Visible: true } tip) tip.Visible = false;
     }
 
     /// <summary>The item art registered by <see cref="CurrencyIcons"/> (the rank numeral on it); the Orb of Imprinting

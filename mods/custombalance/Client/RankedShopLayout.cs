@@ -17,6 +17,8 @@ internal static class RankedShopLayout
     internal const string RootId = "custombalance_shop";
     internal const string SelectionId = "shop_selection";
     internal const string GripId = "shop_resize_grip";
+    internal const string TipId = "shop_tip";
+    internal const int TipLines = 4;
     internal const int Columns = 5;
     internal const int Rows = 8;
     internal const int Tabs = 3;
@@ -32,6 +34,7 @@ internal static class RankedShopLayout
     internal static readonly string[] TabNames = ["Currency", "Essences", "Synthesis"];
 
     internal static string CellId(int row, int column) => $"icon_{row}_{column}";
+    internal static string ArtId(int row, int column) => CellId(row, column) + "_art";
     internal static string PictureId(int row, int column) => CellId(row, column) + "_pic";
     internal static string CountId(int row, int column) => CellId(row, column) + "_qty";
     private const int CountHeight = 22;
@@ -47,8 +50,8 @@ internal static class RankedShopLayout
     internal static int IconPixels(int cell) =>
         cell >= NativeCell ? 0 : Math.Max(16, (int)(cell * CurrencyIcons.PixelsPerUnit) / 4 * 4);
 
-    private static int IconUnits(int cell) =>
-        IconPixels(cell) is var pixels and > 0 ? (int)MathF.Round(pixels / CurrencyIcons.PixelsPerUnit) : NativeIcon;
+    /// <summary>The icon's drawn size in a cell: the cell, up to the icon's own size.</summary>
+    private static int IconUnits(int cell) => Math.Min(cell, NativeIcon);
 
     internal readonly record struct Box(int X, int Y, int Width, int Height);
 
@@ -82,6 +85,7 @@ internal static class RankedShopLayout
                 int x = gridX + c * columnStep, top = gridY + r * rowStep;
                 boxes[CellId(r, c)] = new(x, top, cell, cell);
                 int icon = IconUnits(cell), inset = (cell - icon) / 2;
+                boxes[ArtId(r, c)] = new(x + inset, top + inset, icon, icon);
                 boxes[PictureId(r, c)] = new(x + inset, top + inset, icon, icon);
                 boxes[CountId(r, c)] = new(x + 4, top + 2, cell - 6, CountHeight);
             }
@@ -162,8 +166,10 @@ internal static class RankedShopLayout
             end
 
             """);
-        // One dark slot per icon with its picture and owned count. Both are in the layout and placed like every other
-        // control: a picture created at runtime starts about its frame's centre and kept its first size (January 2).
+        // One dark slot per icon with its art, a fallback picture and the owned count, all placed like every other control.
+        // The art is a stretched background set at runtime (RankedShopClient): a Frame's stretched background follows the
+        // Frame's size like the window body does, while a Picture did not follow its size in game (January 2). The stock
+        // sprite only sets the stretch mode; the frame stays hidden until the item art replaced it.
         for (int r = 0; r < Rows; r++)
             for (int c = 0; c < Columns; c++)
                 content.Append($$"""
@@ -173,6 +179,14 @@ internal static class RankedShopLayout
                         size = {{g.Cell}}, {{g.Cell}};
                         mouse_enabled = true;
                         background_colour = argb( 120, 8, 8, 10 );
+                        begin Frame
+                            id = {{ArtId(r, c)}};
+                            location = 0, 0;
+                            size = {{g.Cell}}, {{g.Cell}};
+                            mouse_enabled = false;
+                            visible = false;
+                            background = "Art/2DArt/UIImages/Common/SearchLine", stretch;
+                        end
                         begin Picture
                             id = {{PictureId(r, c)}};
                             location = 0, 0;
@@ -194,7 +208,36 @@ internal static class RankedShopLayout
         content.Append(CbUi.Label("status", 0, 0, Size("status").Width, 44, CbUi.SmallFont, CbUi.Gold, "MiddleLeft"));
         content.Append(CbUi.Button("buy", 0, 0, BuyWidth, "Buy"));
         content.Append(Grip());
+        content.Append(Tip());
         return CbUi.ModernWindow(RootId, g.Width, g.Height, "Custom Balance Shop", content.ToString(), arranged: true);
+    }
+
+    /// <summary>The item details shown while an icon is hovered, last so it draws over the whole window (the client's
+    /// shared tooltip window was drawn under the shop, January 2). RankedShopClient sizes and places it.</summary>
+    private static string Tip()
+    {
+        var lines = new StringBuilder();
+        for (int i = 0; i < TipLines; i++)
+            lines.Append(CbUi.Indent(CbUi.Label($"{TipId}_line{i}", 0, 0, 100, 24, CbUi.SmallFont, CbUi.Text, "MiddleCentre")));
+        return $$"""
+            begin Frame
+                id = {{TipId}};
+                location = 0, 0;
+                size = 300, 120;
+                mouse_enabled = false;
+                visible = false;
+                background_colour = argb( 240, 6, 5, 4 );
+                pixel_border_colour = {{CbUi.GoldLine}};
+            {{CbUi.Indent(CbUi.Label(TipId + "_title", 0, 0, 300, 34, CbUi.HeadingFont, CbUi.Gold, "MiddleCentre"))}}    begin Frame
+                    id = {{TipId}}_rule;
+                    location = 0, 0;
+                    size = 280, 1;
+                    mouse_enabled = false;
+                    background_colour = {{CbUi.GoldLine}};
+                end
+            {{lines}}end
+
+            """;
     }
 
     /// <summary>Two nested gold corners; dragging them resizes the window.</summary>
