@@ -539,6 +539,10 @@ static class CurrencyCrafting
     /// their own number and weight).</summary>
     internal static IReadOnlyDictionary<string, int> RankedTiers = new Dictionary<string, int>();
 
+    /// <summary>The stock affix each generated ranked affix was made from, for the affixes whose effect is a granted skill
+    /// or support (ScaledSupports reads the stock numbers there).</summary>
+    internal static IReadOnlyDictionary<string, ModCatalog.Mod> GrantTemplates = new Dictionary<string, ModCatalog.Mod>();
+
     /// <summary>Without <paramref name="craftTags"/> (Harvest) only the normal series roll: Jun's unveiled families need the
     /// Veiled orbs and the Elevated series the ranked orbs (December 19 and 20; the orbs call AdjustPool with
     /// <c>elevated</c>). Craft Item passes
@@ -870,6 +874,7 @@ static class CurrencyCrafting
         if (!System.IO.File.Exists(path)) return members;
         using var document = System.Text.Json.JsonDocument.Parse(System.IO.File.ReadAllBytes(path));
         int loaded = 0;
+        var grantTemplates = new Dictionary<string, ModCatalog.Mod>(StringComparer.Ordinal);
         foreach (var family in document.RootElement.GetProperty("families").EnumerateArray())
         {
             string top = family.GetProperty("stockTop").GetString()!;
@@ -885,6 +890,10 @@ static class CurrencyCrafting
             // An essence family is reached only through its ranked essence: never a pool member (some of Zeal's
             // modifiers are also natural affixes of another family).
             bool essence = family.TryGetProperty("essence", out var es) && es.ValueKind == System.Text.Json.JsonValueKind.True;
+            bool grants = template.GrantedEffectLevels.Count > 0;
+            // "Grants Level 22 Hatred", "Supported by Level 20 Faster Attacks": every tier holds one gem level
+            // (tools/fix-ranked-levels.py) and grants that level's rows, not the stock level.
+            int levelStat = grants ? ScaledSupports.GrantLevelStat(template) : -1;
             var series = family.GetProperty("ranks").EnumerateArray().Select(rank => rank.EnumerateArray().Select(tier =>
             {
                 ushort hash = (ushort)tier.GetProperty("hash").GetInt32();
@@ -900,15 +909,23 @@ static class CurrencyCrafting
                     SpawnWeights = [],
                     Stats = [.. template.Stats.Select((stat, i) =>
                         i < ranges.Length ? stat with { Min = ranges[i].Min, Max = ranges[i].Max } : stat)],
+                    GrantedEffectLevels = levelStat >= 0 && levelStat < ranges.Length
+                        ? ScaledSupports.AtLevel(template.GrantedEffectLevels, ranges[levelStat].Min)
+                        : template.GrantedEffectLevels,
                 };
             }).ToArray()).ToArray();
+            if (grants)
+                foreach (var ranked in series.SelectMany(s => s)) grantTemplates[ranked.Id] = template;
             // "retired": [old Id, kept Id] of the tiers removed when every family went to four tiers.
             if (family.TryGetProperty("retired", out var gone))
             {
                 var byId = series.SelectMany(s => s).ToDictionary(m => m.Id, StringComparer.Ordinal);
                 foreach (var pair in gone.EnumerateArray())
                     if (byId.TryGetValue(pair[1].GetString()!, out var kept))
+                    {
                         retired.Add(kept with { Row = -1, Id = pair[0].GetString()! });
+                        if (grants) grantTemplates[pair[0].GetString()!] = template;
+                    }
             }
             int index = families.Count;
             var memberIds = family.GetProperty("members").EnumerateArray().Select(m => m.GetString()!).ToArray();
@@ -927,6 +944,7 @@ static class CurrencyCrafting
             foreach (var essence in essences.EnumerateArray())
                 essenceSlots[essence.GetProperty("key").GetString()!] = essence.GetProperty("slots").EnumerateObject()
                     .ToDictionary(slot => slot.Name, slot => slot.Value.GetString()!, StringComparer.Ordinal);
+        GrantTemplates = grantTemplates;
         mod.Log($"Currency Crafting: {loaded} generated affix families.");
         return members;
     }
