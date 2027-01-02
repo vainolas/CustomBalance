@@ -118,9 +118,11 @@ internal static class CbUi
     // The window body is the stock tutorial panel's warm brown stone, opaque to its edges, stretched once under a light
     // tint (owner, December 22: the grey repeating squares looked dull, a flat fill looked cheap, and the stash panel
     // stone left dark bands: its edges are rounded and its lower part fades out).
-    internal static string ModernWindow(string id, int width, int height, string title, string content)
+    internal static string ModernWindow(string id, int width, int height, string title, string content, bool arranged = false)
     {
         int inner = width - 2 * Padding;
+        // An arranged window (RankedShopLayout) moves its close button at runtime: it starts at 0, 0.
+        int closeX = arranged ? 0 : width - Padding - 41, closeY = arranged ? 0 : 32;
         return $$"""
             // Custom Balance UI - {{title}}.
             <DEFINITIONS>
@@ -154,7 +156,7 @@ internal static class CbUi
                 end
             {{Indent(Label("title_shadow", Padding + 62, 32, inner - 120, 46, TitleFont, Outline, "MiddleCentre", title))}}{{Indent(Label("title", Padding + 60, 30, inner - 120, 46, TitleFont, TitleOrange, "MiddleCentre", title))}}{{Indent(Label("title_bold", Padding + 61, 30, inner - 120, 46, TitleFont, TitleOrange, "MiddleCentre", title))}}{{Indent(Label("subtitle", Padding + 20, 78, inner - 40, 40, SmallFont, Muted, "MiddleCentre"))}}    begin BasicButton
                     id = close;
-                    location = {{width - Padding - 41}}, 32;
+                    location = {{closeX}}, {{closeY}};
                     size = 41, 41;
                     mouse_enabled = true;
                     background = "{{Art}}Common/ButtonCloseNormal", stretch;

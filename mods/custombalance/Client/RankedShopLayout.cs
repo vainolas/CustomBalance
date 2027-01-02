@@ -1,70 +1,187 @@
+using System;
+using System.Collections.Generic;
 using System.Text;
 
-// Custom Balance shop panel (December 19): the Ranked Harvest look (CbUi modern components) with currency, rank
-// and quantity chips, a summary card with the price, and balance tiles. Currency chips show short names (Chaos,
-// Alteration...) in three columns and add rows as the shop gains currencies (December 19: more are coming).
+/// <summary>
+/// Custom Balance shop panel (January 2 redesign, owner): category tabs (Currency, Essences, Synthesis), a grid of item
+/// icons with one row per currency and one column per rank I–V (the grid itself is created by the client at runtime,
+/// <see cref="RankedShopClient"/>), quantity chips, the chosen item and price, the balance tiles and Buy.
+/// The window resizes freely from its bottom-right grip: <see cref="Compute"/> gives every control's place for a window
+/// width, the icons take the room and the fonts stay. Every control placed by <see cref="Compute"/> sits at 0, 0 in the
+/// layout and is moved at runtime, so the result does not depend on whether the game adds a control's new location to
+/// its layout location or replaces it.
+/// </summary>
 internal static class RankedShopLayout
 {
     internal const string RootId = "custombalance_shop";
-    internal const int FamilyColumns = 3;
+    internal const string GridHostId = "shop_grid_host";
+    internal const string SelectionId = "shop_selection";
+    internal const string GripId = "shop_resize_grip";
+    internal const int Columns = 5;
+    internal const int Rows = 8;
+    internal const int Tabs = 3;
     internal const int Tiles = 2;
-    private const int Width = 640;
-    private const int X = CbUi.Padding;
-    private const int Inner = Width - 2 * CbUi.Padding;
-    private const int Gap = 8;
+    internal const int Gap = 6;
+    internal const int MinWidth = 480;
+    internal const int MaxWidth = 1200;
+    internal const int DefaultWidth = 560;
+    private const int Pad = CbUi.Padding;
+    private const int NameWidth = 170;
+    private const int ChipGap = 8;
+    private const int BuyWidth = 200;
+    internal static readonly string[] TabNames = ["Currency", "Essences", "Synthesis"];
+
+    internal readonly record struct Box(int X, int Y, int Width, int Height);
+
+    internal sealed record Geometry(int Width, int Height, int Cell, int GridX, int GridY, Dictionary<string, Box> Boxes);
+
+    /// <summary>Every arranged control's box for a window <paramref name="width"/> (clamped).</summary>
+    internal static Geometry Compute(int width)
+    {
+        width = Math.Clamp(width, MinWidth, MaxWidth);
+        int inner = width - 2 * Pad;
+        int cell = (inner - NameWidth - (Columns - 1) * Gap) / Columns;
+        var boxes = new Dictionary<string, Box>();
+        int y = CbUi.ModernContentTop;
+
+        int tabWidth = (inner - (Tabs - 1) * ChipGap) / Tabs;
+        for (int i = 0; i < Tabs; i++) boxes["tab" + i] = new(Pad + i * (tabWidth + ChipGap), y, tabWidth, 40);
+        y += 40 + 16;
+
+        int gridX = Pad + NameWidth;
+        for (int c = 0; c < Columns; c++) boxes["rankhead" + c] = new(gridX + c * (cell + Gap), y, cell, 24);
+        y += 28;
+        int gridY = y;
+        int gridWidth = Columns * cell + (Columns - 1) * Gap, gridHeight = Rows * cell + (Rows - 1) * Gap;
+        boxes[GridHostId] = new(gridX, gridY, gridWidth, gridHeight);
+        for (int r = 0; r < Rows; r++) boxes["rowname" + r] = new(Pad, gridY + r * (cell + Gap), NameWidth - 12, cell);
+        y += gridHeight + 16;
+
+        boxes["quantity_heading"] = new(Pad, y, inner, 22);
+        y += 26;
+        int quantities = RankedShop.Quantities.Length;
+        int quantityWidth = (inner - (quantities - 1) * ChipGap) / quantities;
+        for (int i = 0; i < quantities; i++) boxes["qty" + i] = new(Pad + i * (quantityWidth + ChipGap), y, quantityWidth, 40);
+        y += 40 + 16;
+
+        boxes["detail_title"] = new(Pad, y, inner, 30);
+        y += 30;
+        boxes["cost"] = new(Pad, y, inner, 26);
+        y += 26 + 12;
+
+        int tileWidth = (inner - (Tiles - 1) * ChipGap) / Tiles;
+        for (int i = 0; i < Tiles; i++) boxes["bal" + i] = new(Pad + i * (tileWidth + ChipGap), y, tileWidth, 56);
+        y += 56 + 14;
+
+        boxes["footer_rule"] = new(Pad, y, inner, 1);
+        y += 14;
+        boxes["status"] = new(Pad, y - 2, inner - BuyWidth - 16, 44);
+        boxes["buy"] = new(Pad + inner - BuyWidth, y, BuyWidth, CbUi.ButtonHeight);
+        y += CbUi.ButtonHeight + Pad;
+
+        int height = y;
+        // The window frame (CbUi.ModernWindow): only what depends on the width.
+        boxes["window_stone"] = new(1, 1, width - 2, height - 2);
+        boxes["window_tint"] = new(1, 1, width - 2, height - 2);
+        boxes[CbUi.DragBarId] = new(1, 1, width - Pad - 41 - 12, 122);
+        boxes["title_shadow"] = new(Pad + 62, 32, inner - 120, 46);
+        boxes["title"] = new(Pad + 60, 30, inner - 120, 46);
+        boxes["title_bold"] = new(Pad + 61, 30, inner - 120, 46);
+        boxes["subtitle"] = new(Pad + 20, 78, inner - 40, 40);
+        boxes["close"] = new(width - Pad - 41, 32, 41, 41);
+        boxes["title_rule"] = new(Pad + 40, 124, inner - 80, 1);
+        boxes[GripId] = new(width - 24, height - 24, 22, 22);
+        return new Geometry(width, height, cell, gridX, gridY, boxes);
+    }
+
+    /// <summary>The widest window whose height fits <paramref name="screenHeight"/>.</summary>
+    internal static int FitWidth(int width, float screenHeight)
+    {
+        width = Math.Clamp(width, MinWidth, MaxWidth);
+        while (width > MinWidth && screenHeight > 0 && Compute(width).Height > screenHeight - 20) width -= 10;
+        return width;
+    }
 
     internal static string Build()
     {
+        var g = Compute(DefaultWidth);
         var content = new StringBuilder();
-        int y = CbUi.ModernContentTop;
+        // Arranged controls sit at 0, 0 and get their default size; RankedShopClient moves them (see the class summary).
+        Box Size(string id) => g.Boxes[id];
 
-        content.Append(CbUi.Caption("family_heading", X, y, Inner, "CURRENCY"));
-        y += 26;
-        int families = RankedShop.Families.Length;
-        int column = (Inner - (FamilyColumns - 1) * Gap) / FamilyColumns;
-        for (int i = 0; i < families; i++)
-            content.Append(CbUi.Chip("family" + i, X + i % FamilyColumns * (column + Gap), y + i / FamilyColumns * (40 + 6), column, 40));
-        y += (families + FamilyColumns - 1) / FamilyColumns * (40 + 6) + 10;
+        for (int i = 0; i < Tabs; i++) content.Append(CbUi.Chip("tab" + i, 0, 0, Size("tab" + i).Width, 40, underline: true));
+        for (int c = 0; c < Columns; c++)
+            content.Append(CbUi.Label("rankhead" + c, 0, 0, g.Cell, 24, CbUi.HeadingFont, HarvestRankedLayout.RankColours[c],
+                "MiddleCentre", CurrencyCrafting.RankNames[c]));
+        // The selected icon's gold frame, behind the grid (it shows in the gap around the cell).
+        content.Append($$"""
+            begin Frame
+                id = {{SelectionId}};
+                location = 0, 0;
+                size = {{g.Cell + 2 * Gap - 2}}, {{g.Cell + 2 * Gap - 2}};
+                mouse_enabled = false;
+                visible = false;
+                background_colour = argb( 70, 227, 194, 146 );
+                pixel_border_colour = {{CbUi.GoldLine}};
+            end
+            begin Frame
+                id = {{GridHostId}};
+                location = 0, 0;
+                size = {{Size(GridHostId).Width}}, {{Size(GridHostId).Height}};
+                mouse_enabled = false;
+            end
 
-        content.Append(CbUi.Caption("rank_heading", X, y, Inner, "RANK"));
-        y += 26;
-        int rankWidth = (Inner - 4 * Gap) / 5;
-        for (int i = 0; i < 5; i++)
-            content.Append(CbUi.Chip("rank" + i, X + i * (rankWidth + Gap), y, rankWidth, 46, accent: HarvestRankedLayout.RankColours[i]));
-        y += 46 + 16;
-
-        content.Append(CbUi.Caption("quantity_heading", X, y, Inner, "QUANTITY"));
-        y += 26;
-        int quantities = RankedShop.Quantities.Length;
-        int quantityWidth = (Inner - (quantities - 1) * Gap) / quantities;
-        for (int i = 0; i < quantities; i++)
-            content.Append(CbUi.Chip("qty" + i, X + i * (quantityWidth + Gap), y, quantityWidth, 40));
-        y += 40 + 18;
-
-        // The description wraps on up to three lines, top-aligned so it never runs into the title (owner, December 29).
-        const int cardHeight = 186;
-        int text = Inner - 36;
-        content.Append(CbUi.AccentCard("details", X, y, Inner, cardHeight,
-            CbUi.Label("detail_title", 20, 10, text, 30, CbUi.HeadingFont, CbUi.Gold) +
-            CbUi.Label("detail_desc", 20, 46, text, 70, CbUi.SmallFont, CbUi.Text, "TopLeft") +
-            CbUi.Label("detail_text", 20, 120, text, 26, CbUi.SmallFont, CbUi.Magic) +
-            CbUi.Label("cost", 20, 148, text, 26, CbUi.SmallFont, CbUi.Text)));
-        y += cardHeight + 18;
-
-        content.Append(CbUi.Caption("balance_heading", X, y, Inner, "INVENTORY AND STASH"));
-        y += 26;
-        int tileWidth = (Inner - (Tiles - 1) * Gap) / Tiles;
-        for (int i = 0; i < Tiles; i++)
-            content.Append(CbUi.Tile("bal" + i, X + i * (tileWidth + Gap), y, tileWidth, 56));
-        y += 56 + 16;
-
-        content.Append(CbUi.Rule("footer_rule", X, y, Inner));
-        y += 14;
-        const int buyWidth = 200;
-        content.Append(CbUi.Label("status", X, y - 2, Inner - buyWidth - 16, 44, CbUi.SmallFont, CbUi.Gold, "MiddleLeft"));
-        content.Append(CbUi.Button("buy", X + Inner - buyWidth, y, buyWidth, "Buy"));
-        y += CbUi.ButtonHeight + CbUi.Padding;
-
-        return CbUi.ModernWindow(RootId, Width, y, "Custom Balance Shop", content.ToString());
+            """);
+        for (int r = 0; r < Rows; r++)
+            content.Append(CbUi.Label("rowname" + r, 0, 0, Size("rowname" + r).Width, g.Cell, CbUi.BodyFont, CbUi.Gold, "MiddleLeft"));
+        content.Append(CbUi.Caption("quantity_heading", 0, 0, Size("quantity_heading").Width, "QUANTITY"));
+        for (int i = 0; i < RankedShop.Quantities.Length; i++) content.Append(CbUi.Chip("qty" + i, 0, 0, Size("qty" + i).Width, 40));
+        content.Append(CbUi.Label("detail_title", 0, 0, Size("detail_title").Width, 30, CbUi.HeadingFont, CbUi.Gold));
+        content.Append(CbUi.Label("cost", 0, 0, Size("cost").Width, 26, CbUi.SmallFont, CbUi.Text));
+        for (int i = 0; i < Tiles; i++) content.Append(CbUi.Tile("bal" + i, 0, 0, Size("bal" + i).Width, 56));
+        content.Append(CbUi.Rule("footer_rule", 0, 0, Size("footer_rule").Width));
+        content.Append(CbUi.Label("status", 0, 0, Size("status").Width, 44, CbUi.SmallFont, CbUi.Gold, "MiddleLeft"));
+        content.Append(CbUi.Button("buy", 0, 0, BuyWidth, "Buy"));
+        content.Append(Grip());
+        return CbUi.ModernWindow(RootId, g.Width, g.Height, "Custom Balance Shop", content.ToString(), arranged: true);
     }
+
+    /// <summary>Two nested gold corners; dragging them resizes the window.</summary>
+    private static string Grip() => $$"""
+        begin Frame
+            id = {{GripId}};
+            location = 0, 0;
+            size = 22, 22;
+            mouse_enabled = true;
+            begin Frame
+                id = {{GripId}}_v;
+                location = 17, 3;
+                size = 2, 16;
+                mouse_enabled = false;
+                background_colour = argb( 220, 227, 194, 146 );
+            end
+            begin Frame
+                id = {{GripId}}_h;
+                location = 3, 17;
+                size = 16, 2;
+                mouse_enabled = false;
+                background_colour = argb( 220, 227, 194, 146 );
+            end
+            begin Frame
+                id = {{GripId}}_v2;
+                location = 11, 9;
+                size = 2, 10;
+                mouse_enabled = false;
+                background_colour = argb( 160, 227, 194, 146 );
+            end
+            begin Frame
+                id = {{GripId}}_h2;
+                location = 9, 11;
+                size = 10, 2;
+                mouse_enabled = false;
+                background_colour = argb( 160, 227, 194, 146 );
+            end
+        end
+
+        """;
 }
