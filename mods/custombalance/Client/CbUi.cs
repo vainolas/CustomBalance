@@ -118,8 +118,11 @@ internal static class CbUi
     // The window body is the stock tutorial panel's warm brown stone, opaque to its edges, stretched once under a light
     // tint (owner, December 22: the grey repeating squares looked dull, a flat fill looked cheap, and the stash panel
     // stone left dark bands: its edges are rounded and its lower part fades out).
-    internal static string ModernWindow(string id, int width, int height, string title, string content, bool arranged = false)
+    // A resizable window (CbUiResize) ends with the gold resize grip in its bottom-right padding, drawn over the content.
+    internal static string ModernWindow(string id, int width, int height, string title, string content, bool arranged = false,
+        bool resizable = false)
     {
+        string grip = resizable ? Indent(Grip(GripId, width - 24, height - 24)) : "";
         int inner = width - 2 * Padding;
         // An arranged window (RankedShopLayout) moves its close button at runtime: it starts at 0, 0.
         int closeX = arranged ? 0 : width - Padding - 41, closeY = arranged ? 0 : 32;
@@ -161,12 +164,57 @@ internal static class CbUi
                     mouse_enabled = true;
                     background = "{{Art}}Common/ButtonCloseNormal", stretch;
                 end
-            {{Indent(Rule("title_rule", Padding + 40, 124, inner - 80))}}{{Indent(content)}}end
+            {{Indent(Rule("title_rule", Padding + 40, 124, inner - 80))}}{{Indent(content)}}{{grip}}end
 
             """;
     }
 
     internal const int ModernContentTop = 138;
+
+    /// <summary>A resizable window's grip (<see cref="CbUiResize"/>).</summary>
+    internal const string GripId = "cb_resize_grip";
+
+    /// <summary>Resize grip: two nested gold corners, 22 px; dragging it resizes the window (the shop, CbUiResize).</summary>
+    internal static string Grip(string id, int x, int y) => $$"""
+        begin Frame
+            id = {{id}};
+            location = {{x}}, {{y}};
+            size = 22, 22;
+            mouse_enabled = true;
+            begin Frame
+                id = {{id}}_v;
+                location = 17, 3;
+                size = 2, 16;
+                mouse_enabled = false;
+                background_colour = argb( 220, 227, 194, 146 );
+            end
+            begin Frame
+                id = {{id}}_h;
+                location = 3, 17;
+                size = 16, 2;
+                mouse_enabled = false;
+                background_colour = argb( 220, 227, 194, 146 );
+            end
+            begin Frame
+                id = {{id}}_v2;
+                location = 11, 9;
+                size = 2, 10;
+                mouse_enabled = false;
+                background_colour = argb( 160, 227, 194, 146 );
+            end
+            begin Frame
+                id = {{id}}_h2;
+                location = 9, 11;
+                size = 10, 2;
+                mouse_enabled = false;
+                background_colour = argb( 160, 227, 194, 146 );
+            end
+        end
+
+        """;
+
+    /// <summary>A resizable window's width range; <see cref="Default"/> is the width its registered layout is built for.</summary>
+    internal readonly record struct Widths(int Min, int Default, int Max);
 
     /// <summary>Transparent header area that drags the window (<see cref="CbUiWindow"/>). It stops short of the close
     /// button and covers only the title and subtitle, which take no mouse input.</summary>

@@ -43,7 +43,9 @@ internal sealed class LootCleanupClient(IClientContext context, Func<bool> enabl
         status = "";
         CbUiEscape.Track(panel);
         panel.Closed += () => window = null;
+        var sizing = CbUiResize.Restore(context, panel, "loot-cleanup", LootCleanupLayout.Build, LootCleanupLayout.Widths);
         CbUiWindow.Attach(context, panel, "loot-cleanup");
+        sizing.Attach();
         panel.Require<IButton>("close").Clicked += panel.Close;
         panel.Require<IButton>("all_on").Clicked += () => Set(LootCleanupShared.AllId, LootCleanupShared.AllMask, true);
         panel.Require<IButton>("all_off").Clicked += () => Set(LootCleanupShared.AllId, LootCleanupShared.AllMask, false);

@@ -220,7 +220,7 @@ internal static class RankedShopLayout
         content.Append(CbUi.Rule("footer_rule", 0, 0, Size("footer_rule").Width));
         content.Append(CbUi.Label("status", 0, 0, Size("status").Width, 44, CbUi.SmallFont, CbUi.Gold, "MiddleLeft"));
         content.Append(CbUi.Button("buy", 0, 0, BuyWidth, "Buy"));
-        content.Append(Grip());
+        content.Append(CbUi.Grip(GripId, 0, 0));
         content.Append(Tip());
         return CbUi.ModernWindow(RootId, g.Width, g.Height, "Custom Balance Shop", content.ToString(), arranged: true);
     }
@@ -252,43 +252,4 @@ internal static class RankedShopLayout
 
             """;
     }
-
-    /// <summary>Two nested gold corners; dragging them resizes the window.</summary>
-    private static string Grip() => $$"""
-        begin Frame
-            id = {{GripId}};
-            location = 0, 0;
-            size = 22, 22;
-            mouse_enabled = true;
-            begin Frame
-                id = {{GripId}}_v;
-                location = 17, 3;
-                size = 2, 16;
-                mouse_enabled = false;
-                background_colour = argb( 220, 227, 194, 146 );
-            end
-            begin Frame
-                id = {{GripId}}_h;
-                location = 3, 17;
-                size = 16, 2;
-                mouse_enabled = false;
-                background_colour = argb( 220, 227, 194, 146 );
-            end
-            begin Frame
-                id = {{GripId}}_v2;
-                location = 11, 9;
-                size = 2, 10;
-                mouse_enabled = false;
-                background_colour = argb( 160, 227, 194, 146 );
-            end
-            begin Frame
-                id = {{GripId}}_h2;
-                location = 9, 11;
-                size = 10, 2;
-                mouse_enabled = false;
-                background_colour = argb( 160, 227, 194, 146 );
-            end
-        end
-
-        """;
 }
