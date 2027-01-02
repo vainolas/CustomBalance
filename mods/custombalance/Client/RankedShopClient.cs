@@ -378,19 +378,20 @@ internal sealed class RankedShopClient(IClientContext context, Func<bool> enable
         }
     }
 
-    // ---- Icons (January 2, third design): each grid slot of the layout holds a picture and an owned count, placed by
-    // Arrange like every other control and never destroyed while the window is open. The SDK item grid was dropped:
-    // rebuilding it while resizing crashed the game (ACCESS_VIOLATION at exe RVA 0x1836E68, a size or position call on
-    // a destroyed control), and its stock hit buttons hid the icons. Pictures created at runtime were dropped too: they
-    // started about their frame's centre. A Picture draws its texture at the texture's own size, so in a cell smaller
-    // than an icon each icon is a copy redrawn at the cell's size (CurrencyIcons.AtSize); a full-size cell shows the
-    // icon's own texture.
+    // ---- Icons (January 2, fourth design): each grid slot of the layout holds an art frame, a picture and an owned count,
+    // placed by Arrange like every other control and never destroyed while the window is open. The SDK item grid was
+    // dropped: rebuilding it while resizing crashed the game (ACCESS_VIOLATION at exe RVA 0x1836E68, a size or position
+    // call on a destroyed control), and its stock hit buttons hid the icons. Pictures created at runtime were dropped too:
+    // they started about their frame's centre. A Picture draws its texture at about the texture's own size whatever its
+    // box, and a frame background given a texture path draws nothing (owner tests 6 to 8), so the icon is its sprite
+    // (CurrencyIcons.SpriteName) as the art frame's stretched background, drawn at the frame's size. An icon whose sprite
+    // the game did not load at startup is a picture (a copy redrawn smaller in a small cell, CurrencyIcons.AtSize).
 
     private const int Cells = RankedShopLayout.Rows * RankedShopLayout.Columns;
     private readonly IUiControl?[] arts = new IUiControl?[Cells];
     private readonly IPicture?[] pictures = new IPicture?[Cells];
-    // Whether the game took an item icon as a stretched background; null until the first try of this window.
-    private bool? artWorks;
+    // Set when the host refused a sprite as a background: every icon is then a picture.
+    private bool artRefused, artLogged;
     private readonly IUiControl?[] counts = new IUiControl?[Cells];
     private readonly string?[] textures = new string?[Cells];
     private readonly System.Collections.Generic.List<IDisposable> iconInputs = [];
@@ -445,7 +446,6 @@ internal sealed class RankedShopClient(IClientContext context, Func<bool> enable
         }
         iconInputs.Clear();
         resizing = false;
-        artWorks = null;
         Array.Clear(arts);
         Array.Clear(pictures);
         Array.Clear(counts);
@@ -468,16 +468,20 @@ internal sealed class RankedShopClient(IClientContext context, Func<bool> enable
                 bool visible = item is not null, asArt = false;
                 if (item is var (f, rankNumber))
                 {
-                    string path = iconPixels > 0
-                        ? CurrencyIcons.AtSize(context, IconPath(RankedShop.Families[f], rankNumber), iconPixels)
-                        : IconPath(RankedShop.Families[f], rankNumber);
+                    string icon = IconPath(RankedShop.Families[f], rankNumber), sprite = CurrencyIcons.SpriteName(icon);
+                    asArt = !artRefused && arts[i] is not null && CurrencyIcons.ServedSprites(context).Contains(sprite);
+                    string path = asArt ? sprite : iconPixels > 0 ? CurrencyIcons.AtSize(context, icon, iconPixels) : icon;
                     if (textures[i] != path)
                     {
                         textures[i] = path;
-                        if (artWorks != false && arts[i] is { } frame) TryArt(panel, frame, path);
-                        if (artWorks != true) pictures[i]?.SetTexture(path);
+                        if (asArt && !SetArt(panel, arts[i]!, sprite))
+                        {
+                            asArt = false;
+                            path = iconPixels > 0 ? CurrencyIcons.AtSize(context, icon, iconPixels) : icon;
+                            textures[i] = path;
+                        }
+                        if (!asArt) pictures[i]?.SetTexture(path);
                     }
-                    asArt = artWorks == true;
                     long held = owned[RankedShop.Slot(f, rankNumber)];
                     if (counts[i] is { } count) count.Text = held > 0 ? held.ToString("N0", CultureInfo.InvariantCulture) : "";
                 }
@@ -487,23 +491,26 @@ internal sealed class RankedShopClient(IClientContext context, Func<bool> enable
             }
     }
 
-    /// <summary>Sets an item icon as a slot's stretched background. The first try of a window decides for all slots and is
-    /// logged: when the game refuses it, the slots keep their pictures.</summary>
-    private void TryArt(IUiWindow panel, IUiControl frame, string path)
+    /// <summary>Sets an icon's sprite as its art frame's stretched background; false when the host refused it (every icon
+    /// is then a picture). The first one of a session is logged, with how many shop sprites the game loaded.</summary>
+    private bool SetArt(IUiWindow panel, IUiControl frame, string sprite)
     {
         bool ok;
-        try { ok = frame.SetBackgroundTexture(path); }
+        try { ok = frame.SetBackgroundTexture(sprite); }
         catch (Exception error)
         {
             ok = false;
-            context.Logger.Warn($"Custom Balance shop: stretched icon failed ({error.Message}).");
+            context.Logger.Warn($"Custom Balance shop: sprite icon failed ({error.Message}).");
         }
-        if (artWorks is null)
+        if (!ok) artRefused = true;
+        if (!artLogged || !ok)
         {
-            artWorks = ok;
-            context.Logger.Info($"Custom Balance shop: icons as stretched backgrounds {(ok ? "work" : "refused, pictures kept")}; " +
-                $"cell {geometry?.Cell}, art {frame.Rect}, window {panel.Rect}, texture {path}.");
+            artLogged = true;
+            context.Logger.Info($"Custom Balance shop: icons as stretched sprites {(ok ? "set" : "refused, pictures shown")}; " +
+                $"{CurrencyIcons.ServedSprites(context).Count} shop sprites loaded, cell {geometry?.Cell}, art {frame.Rect}, " +
+                $"window {panel.Rect}, sprite {sprite}.");
         }
+        return ok;
     }
 
     /// <summary>Shows the hovered icon's details over the window, beside its row.</summary>
@@ -525,7 +532,7 @@ internal sealed class RankedShopClient(IClientContext context, Func<bool> enable
         lines.Add((FormattableString.Invariant($"Price: {RankedShop.ShopPrice(shop, rankNumber):N0} Divine Orbs each"), CbUi.Gold));
         lines.Add((FormattableString.Invariant($"In your inventory and stash: {owned[RankedShop.Slot(f, rankNumber)]:N0}"), CbUi.Muted));
 
-        int width = Math.Min(g.Width - 2 * CbUi.Padding, 460), text = width - 24;
+        int width = Math.Min(g.Width - 2 * CbUi.Padding, TipWidth), text = width - 24;
         CbUiControls.SetText(panel, RankedShopLayout.TipId + "_title", shop.NameAt(rankNumber), CbUi.Gold);
         var heights = new int[RankedShopLayout.TipLines];
         int height = 12 + 34 + 8;
@@ -538,11 +545,10 @@ internal sealed class RankedShopClient(IClientContext context, Func<bool> enable
                 continue;
             }
             CbUiControls.SetText(panel, id, lines[i].Text, lines[i].Colour);
-            // Measured in game units when the host can; otherwise about 10 units a character in the small font.
-            float measured = panel.Find<IUiControl>(id)?.MeasureText(lines[i].Text).Width ?? 0;
-            if (measured <= 0) measured = lines[i].Text.Length * 10f;
-            heights[i] = 24 * Math.Max(1, (int)Math.Ceiling(measured / text));
-            height += heights[i] + 2;
+            // Each line wraps at word breaks, so its height is its wrapped line count times the font's line pitch
+            // (owner test 8: lines estimated at 10 units a character and 24 units high overlapped).
+            heights[i] = TipLineHeight(panel.Find<IUiControl>(id), lines[i].Text, text);
+            height += heights[i] + 4;
         }
         height += 8;
         var cellBox = g.Boxes[RankedShopLayout.CellId(row, column)];
@@ -564,8 +570,55 @@ internal sealed class RankedShopClient(IClientContext context, Func<bool> enable
             var label = panel.Find<IUiControl>($"{RankedShopLayout.TipId}_line{i}");
             if (i >= lines.Count) { PlaceAt(o, label, x + 12, lineY, text, 1); continue; }
             PlaceAt(o, label, x + 12, lineY, text, heights[i]);
-            lineY += heights[i] + 2;
+            lineY += heights[i] + 4;
         }
+    }
+
+    /// <summary>The tip's widest size: fewer wrapped lines in a wide window.</summary>
+    private const int TipWidth = 600;
+    /// <summary>The small font's line pitch when the host cannot measure text (owner test 8: about 27 units).</summary>
+    private const int TipPitch = 27;
+    private readonly System.Collections.Generic.Dictionary<string, float> wordWidths = [];
+    private float spaceWidth, linePitch;
+
+    /// <summary>The height of a tip label holding <paramref name="line"/> in <paramref name="width"/> units: its lines
+    /// when wrapped at word breaks (words measured in the label's font, about 11 units a character when the host cannot
+    /// measure), times the line pitch. The first measure is logged.</summary>
+    private int TipLineHeight(IUiControl? label, string line, int width)
+    {
+        if (linePitch <= 0)
+        {
+            var one = label?.MeasureText("Ag") ?? default;
+            spaceWidth = label is null ? 0 : (label.MeasureText("A A").Width - label.MeasureText("AA").Width);
+            if (spaceWidth <= 0) spaceWidth = 6;
+            linePitch = one.Height > 0 ? Math.Max(TipPitch, MathF.Ceiling(one.Height * 1.12f)) : TipPitch;
+            context.Logger.Info(FormattableString.Invariant(
+                $"Custom Balance shop: tip text measures 'Ag' {one.Width}x{one.Height}, space {spaceWidth}, pitch {linePitch}."));
+        }
+        float room = width - 8, x = 0;
+        int count = 1;
+        foreach (string word in line.Split(' ', StringSplitOptions.RemoveEmptyEntries))
+        {
+            if (!wordWidths.TryGetValue(word, out float w))
+            {
+                w = label?.MeasureText(word).Width ?? 0;
+                if (w <= 0) w = word.Length * 11f;
+                wordWidths[word] = w;
+            }
+            if (x > 0 && x + spaceWidth + w > room)
+            {
+                count++;
+                x = 0;
+            }
+            x += (x > 0 ? spaceWidth : 0) + w;
+            // A word wider than the line runs on to the next ones.
+            while (x > room)
+            {
+                count++;
+                x -= room;
+            }
+        }
+        return count * (int)linePitch;
     }
 
     private void HideTip()

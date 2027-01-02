@@ -26,12 +26,58 @@ internal static class CurrencyIcons
     private const int HeaderSize = 148;
     private const uint Rgba8Unorm = 28;
 
-    /// <summary>Texture pixels per UI unit: a Picture draws its texture at the texture's own size whatever size the control
-    /// has (January 2, in game at 1920x1080: the 80-pixel icons drew about 59 units wide in cells of 43, 55 and 59 units).
-    /// The shop draws its icons at the size of its grid cells from copies made at that size (<see cref="AtSize"/>).</summary>
+    /// <summary>Texture pixels per UI unit for the shop's fallback pictures: a Picture draws its texture at about its own
+    /// size whatever size the control has (January 2, 1920x1080: 80-pixel icons drew about 59 units wide in cells of 43,
+    /// 55 and 59 units; 60-pixel copies drew about 52). Only used when the shop's sprites are not served.</summary>
     internal const float PixelsPerUnit = 2160f / 1600f;
     private static readonly Dictionary<string, byte[]> Drawn = new(StringComparer.OrdinalIgnoreCase);
     private static readonly Dictionary<(string Path, int Pixels), (string Path, IDisposable File)> Sized = [];
+
+    /// <summary>The shop's icon sprites (January 2): <c>mod.json</c> <c>nativeClient.spritePatches</c> names one per
+    /// icon, the whole 80-pixel texture (the rectangle's end is inclusive, like <c>RegisterSprite</c>). A frame background
+    /// draws a sprite stretched to the frame, so the icon takes the size the shop gives it; a Picture cannot. The game
+    /// reads its sprite list once at startup, and ClientExtender merges the declared sprites into it when the game
+    /// starts.</summary>
+    internal const string SpriteFolder = "Art/2DArt/UIImages/InGame/CustomBalance/Shop/";
+    private static HashSet<string>? served;
+
+    /// <summary>The sprite declared for the icon at <paramref name="iconPath"/>.</summary>
+    internal static string SpriteName(string iconPath)
+    {
+        string name = iconPath[(iconPath.LastIndexOf('/') + 1)..];
+        return SpriteFolder + (name.EndsWith(".dds", StringComparison.OrdinalIgnoreCase) ? name[..^4] : name);
+    }
+
+    /// <summary>The shop sprites in the sprite list the game read at startup, read once: a frame given a sprite the game
+    /// does not know draws nothing (and a <c>.ui</c> naming one crashes), so the shop shows pictures for the others.</summary>
+    internal static IReadOnlySet<string> ServedSprites(IClientContext context)
+    {
+        if (served is not null) return served;
+        var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        try
+        {
+            if (context.Game.Files.ReadAllBytes("art/uiimages1.txt") is { Length: > 1 } bytes)
+            {
+                // UTF-16LE, with or without a byte order mark.
+                string list = bytes[0] == 0xFF && bytes[1] == 0xFE
+                    ? System.Text.Encoding.Unicode.GetString(bytes, 2, bytes.Length - 2)
+                    : System.Text.Encoding.Unicode.GetString(bytes);
+                string marker = "\"" + SpriteFolder;
+                for (int at = list.IndexOf(marker, StringComparison.OrdinalIgnoreCase); at >= 0;
+                     at = list.IndexOf(marker, at + marker.Length, StringComparison.OrdinalIgnoreCase))
+                {
+                    int end = list.IndexOf('"', at + 1);
+                    if (end > at) names.Add(list[(at + 1)..end]);
+                }
+            }
+        }
+        catch (Exception e)
+        {
+            context.Logger.Warn($"Currency icons: cannot read the sprite list ({e.Message}); the shop shows pictures.");
+        }
+        context.Logger.Info($"Currency icons: the game's sprite list has {names.Count} shop sprites.");
+        return served = names;
+    }
 
     internal static void Register(IClientContext context)
     {

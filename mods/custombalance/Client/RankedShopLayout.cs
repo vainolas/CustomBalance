@@ -40,7 +40,7 @@ internal static class RankedShopLayout
     internal static string CountId(int row, int column) => CellId(row, column) + "_qty";
     private const int CountHeight = 22;
 
-    /// <summary>The largest cell: an icon's own size (80 pixels draw about 59 units, <see cref="CurrencyIcons.PixelsPerUnit"/>).</summary>
+    /// <summary>The largest cell: an icon's own size (an 80-pixel icon, about an inventory cell, 59 units).</summary>
     internal const int NativeCell = 60;
     private const int NativeIcon = 59;
     /// <summary>How much wider than a cell a column may get once the cells stopped growing; the rest centres the grid.</summary>
@@ -227,7 +227,7 @@ internal static class RankedShopLayout
                 size = 300, 120;
                 mouse_enabled = false;
                 visible = false;
-                background_colour = argb( 240, 6, 5, 4 );
+                background_colour = argb( 255, 6, 5, 4 );
                 pixel_border_colour = {{CbUi.GoldLine}};
             {{CbUi.Indent(CbUi.Label(TipId + "_title", 0, 0, 300, 34, CbUi.HeadingFont, CbUi.Gold, "MiddleCentre"))}}    begin Frame
                     id = {{TipId}}_rule;
