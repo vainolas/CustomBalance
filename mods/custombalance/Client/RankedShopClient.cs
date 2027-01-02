@@ -329,7 +329,8 @@ internal sealed class RankedShopClient(IClientContext context, Func<bool> enable
             }
         }
         if (rebuildGrid || grid is null || Math.Abs(grid.CellSize - g.Cell) >= 1) BuildGrid(panel);
-        grid?.MoveTo(o.X + g.GridX, o.Y + g.GridY);
+        // The grid stays at 0, 0 in its host: runtime-created controls keep a top-left origin (its cells do), and a
+        // MoveTo on it landed it lower right (January 2, in game).
         PlaceSelection(panel);
     }
 

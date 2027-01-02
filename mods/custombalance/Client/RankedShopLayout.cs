@@ -26,7 +26,7 @@ internal static class RankedShopLayout
     internal const int MaxWidth = 1200;
     internal const int DefaultWidth = 560;
     private const int Pad = CbUi.Padding;
-    private const int NameWidth = 170;
+    private const int NameWidth = 190;
     private const int ChipGap = 8;
     private const int BuyWidth = 200;
     internal static readonly string[] TabNames = ["Currency", "Essences", "Synthesis"];
