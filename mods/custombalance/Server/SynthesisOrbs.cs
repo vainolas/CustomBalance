@@ -132,10 +132,11 @@ static class SynthesisOrbs
                 if (ranks.TryGetValue(m.Hash, out int rank) && mods.ByHash(m.Hash) is { } row && IsSynthesisImplicit(row))
                 {
                     double factor = CurrencyCrafting.SynthesisRankMultipliers[rank - 1];
+                    int level = ScaledSupports.GrantLevelStat(row);
                     for (int i = 0; i < row.Stats.Count; i++)
                     {
                         var (min, max) = row.RangeAt(i);
-                        if (min == max && Math.Abs(max) <= 1) continue;
+                        if (min == max && Math.Abs(max) <= 1 || i == level) continue;
                         entries.Add($"{min}~{max}>{ScaleValue(row.Stats[i], min, factor)}~{ScaleValue(row.Stats[i], max, factor)}");
                     }
                 }
@@ -296,17 +297,19 @@ static class SynthesisOrbs
     }
 
     /// <summary>The rolled implicit with its values multiplied by the rank's multiplier (rank 0: unchanged), rounded away
-    /// from zero; a stat with a fixed stock value of 1 or -1 stays as it is.</summary>
+    /// from zero. A stat with a fixed stock value of 1 or -1 stays as it is, and so does a granted gem's level: the server
+    /// grants the implicit's own level ("Grants Level 10 Anger").</summary>
     internal static ItemMod Scaled(ModCatalog.Mod mod, ItemMod rolled, int rank)
     {
         if (rank <= 0) return rolled;
         double factor = CurrencyCrafting.SynthesisRankMultipliers[rank - 1];
+        int level = ScaledSupports.GrantLevelStat(mod);
         return rolled with
         {
             Values = [.. rolled.Values.Select((value, i) =>
             {
                 var (min, max) = mod.RangeAt(i);
-                return min == max && Math.Abs(max) <= 1 ? value
+                return min == max && Math.Abs(max) <= 1 || i == level ? value
                     : i < mod.Stats.Count ? ScaleValue(mod.Stats[i], value, factor)
                     : (int)Math.Round(value * factor, MidpointRounding.AwayFromZero);
             })],
