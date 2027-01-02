@@ -830,7 +830,7 @@ static class CurrencyCrafting
         var candidates = new List<(RankedFamily Family, long Weight)>();
         foreach (var family in families)
         {
-            if (family.Unveiled is not { } members) continue;
+            if (family.Unveiled is not { } members || !family.Offered) continue;
             var series = family.Series[rank - 1];
             int side = series[0].GenerationType;
             if (have.Count(h => h.GenerationType == side) >= (side == ItemRolls.Prefix ? max.Prefix : max.Suffix) ||
@@ -860,9 +860,15 @@ static class CurrencyCrafting
 
     /// <summary>One ranked family: <c>Series[rank - 1]</c> holds that rank's tiers, T4 first, and their weights.
     /// <c>Unveiled</c>: the Jun family's stock members. <c>ElevatedOf</c>: for an Elevated series, the stock
-    /// members whose presence in the pool offers it (Craft Item only).</summary>
+    /// members whose presence in the pool offers it (Craft Item only). <c>Offered</c>: false when no orb and no
+    /// Craft Item page offers the family (<see cref="Unoffered"/>).</summary>
     sealed record RankedFamily(ModCatalog.Mod[][] Series, int[] Weights, ModCatalog.Mod[]? Unveiled = null,
-        IReadOnlySet<string>? ElevatedOf = null);
+        IReadOnlySet<string>? ElevatedOf = null, bool Offered = true);
+
+    /// <summary>Stock affixes whose ranked copies no orb and no Craft Item page offers (owner, January 2). LocalExile
+    /// summons an item's minions only for the stock affix Ids (LocalExile issue #2895), so a ranked "Trigger Level 10
+    /// Summon Spectral Wolf on Kill" would summon nothing. Their tiers stay loaded, so an item that has one keeps it.</summary>
+    static readonly HashSet<string> Unoffered = new(StringComparer.Ordinal) { "JunMasterVeiledWolfOnKill___" };
 
     /// <summary>Adds the generated families (tools/generate-ranked-affixes.py in the repository): every multi-tier base affix family
     /// without a hand-made series, with values and HASH16 matching the client datpatch. Returns stock Id to family index.</summary>
@@ -931,7 +937,7 @@ static class CurrencyCrafting
             var memberIds = family.GetProperty("members").EnumerateArray().Select(m => m.GetString()!).ToArray();
             families.Add(new(series, [.. family.GetProperty("weights").EnumerateArray().Select(w => w.GetInt32())],
                 unveiled ? [.. memberIds.Select(catalog.Mods.ById).OfType<ModCatalog.Mod>()] : null,
-                elevated ? memberIds.ToHashSet(StringComparer.Ordinal) : null));
+                elevated ? memberIds.ToHashSet(StringComparer.Ordinal) : null, Offered: !Unoffered.Contains(top)));
             if (essence)
                 essenceTops[top] = index;
             else if (!unveiled && !elevated)
@@ -1031,7 +1037,7 @@ static class CurrencyCrafting
         for (int i = 0; i < families.Count; i++)
         {
             var series = families[i].Series[rank - 1];
-            if (familyWeights[i] <= 0 || itemLevel < Math.Min(series[0].Level, MaximumFamilyLevel)) continue;
+            if (!families[i].Offered || familyWeights[i] <= 0 || itemLevel < Math.Min(series[0].Level, MaximumFamilyLevel)) continue;
             var weights = families[i].Weights;
             long tierTotal = weights.Sum(w => (long)w);
             for (int tier = 0; tier < series.Length; tier++)
