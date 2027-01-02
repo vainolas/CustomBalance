@@ -67,6 +67,16 @@ internal static class CbUiWindow
         }
     }
 
+    /// <summary>A window's own saved number, such as the shop's width (<c>window.&lt;key&gt;.&lt;name&gt;</c>).</summary>
+    internal static int? SavedValue(IClientContext context, string key, string name) =>
+        Int(context.Settings.GetRawValues(), KeyPrefix + key + "." + name);
+
+    internal static void SaveValue(IClientContext context, string key, string name, int value)
+    {
+        var values = new Dictionary<string, object?>(context.Settings.GetRawValues()) { [KeyPrefix + key + "." + name] = value };
+        context.Settings.SaveRawValues(values);
+    }
+
     private static (int X, int Y)? Saved(IClientContext context, string key)
     {
         var values = context.Settings.GetRawValues();

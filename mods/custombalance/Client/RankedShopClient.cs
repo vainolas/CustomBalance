@@ -71,6 +71,10 @@ internal sealed class RankedShopClient(IClientContext context, Func<bool> enable
     private float refreshIn;
     private bool busy;
 
+    private const string WindowKey = "shop";
+    private int tab;
+    private IUiControlInteractions? gripInput;
+    private RankedShopLayout.Geometry? geometry;
     private int family = -1;
     private int rank = -1;
     private int quantity;
@@ -213,34 +217,40 @@ internal sealed class RankedShopClient(IClientContext context, Func<bool> enable
         busy = false;
         status = Reading;
         CbUiEscape.Track(panel);
-        panel.Closed += () => window = null;
+        panel.Closed += () =>
+        {
+            gripInput?.Dispose();
+            gripInput = null;
+            ForgetIcons();
+            window = null;
+        };
+        float screenHeight = context.Game.Ui.GetRootControl()?.Rect.Height ?? 0;
+        int width = RankedShopLayout.FitWidth(
+            CbUiWindow.SavedValue(context, WindowKey, "width") ?? RankedShopLayout.DefaultWidth, screenHeight);
+        CreateIcons(panel);
+        Arrange(panel, width);
         if (title is { } t) panel.MoveTo(t.X + t.Width / 2 - panel.Rect.Width / 2, t.Y + t.Height);
-        CbUiWindow.Attach(context, panel, "shop");
+        CbUiWindow.Attach(context, panel, WindowKey);
+        // Placed again from the window's final corner (the default place and the saved one moved it).
+        Arrange(panel, width);
         panel.Require<IButton>("close").Clicked += panel.Close;
         panel.Require<IButton>("buy").Clicked += Buy;
-        for (int i = 0; i < RankedShop.Families.Length; i++)
+        for (int i = 0; i < RankedShopLayout.Tabs; i++)
         {
             int cell = i;
-            // An unranked currency has one price: its rank is chosen with it.
-            panel.Require<IButton>("family" + i).Clicked += () => Pick(() =>
+            panel.Require<IButton>("tab" + i).Clicked += () =>
             {
-                family = cell;
-                if (!RankedShop.Families[cell].Ranked) rank = 0;
-            });
-        }
-        for (int i = 0; i < 5; i++)
-        {
-            int cell = i;
-            panel.Require<IButton>("rank" + i).Clicked += () => Pick(() =>
-            {
-                if (family < 0 || RankedShop.Families[family].Ranked) rank = cell;
-            });
+                if (busy || tab == cell) return;
+                tab = cell;
+                Render();
+            };
         }
         for (int i = 0; i < RankedShop.Quantities.Length; i++)
         {
             int cell = i;
             panel.Require<IButton>("qty" + i).Clicked += () => Pick(() => quantity = cell);
         }
+        AttachGrip(panel, screenHeight);
         Render();
         RequestState();
     }
@@ -251,6 +261,394 @@ internal sealed class RankedShopClient(IClientContext context, Func<bool> enable
         change();
         status = "";
         Render();
+    }
+
+    /// <summary>The families of a tab, in shop order: Currency (the ranked orbs), Essences, Synthesis (the two ranked
+    /// synthesis orbs and the Orb of Imprinting).</summary>
+    private static int[] TabFamilies(int index)
+    {
+        int orbs = CurrencyCrafting.Families.Length, synthesis = CurrencyCrafting.SynthesisOrbFamilies.Length + 1;
+        var (start, count) = index switch
+        {
+            0 => (0, orbs),
+            1 => (orbs + synthesis, RankedShop.Families.Length - orbs - synthesis),
+            _ => (orbs, synthesis),
+        };
+        return Enumerable.Range(start, Math.Min(count, RankedShopLayout.Rows)).ToArray();
+    }
+
+    /// <summary>Places every control for a window width: the layout's places from <see cref="RankedShopLayout.Compute"/>,
+    /// the chips' and tiles' inner parts, the icons and the selection frame.
+    /// Controls are placed with <see cref="IUiControl.MoveTo"/> from the window's top-left corner: SetPosition is
+    /// relative to an origin the game picks from the parent's size (January 2, in game: every control landed lower
+    /// right), and MoveTo measures it. Resizing the window moves that origin, so every control is placed again.</summary>
+    private void Arrange(IUiWindow panel, int width)
+    {
+        var g = RankedShopLayout.Compute(width);
+        geometry = g;
+        var corner = panel.Rect;
+        panel.SetSize(g.Width, g.Height);
+        if (corner.Width > 0) panel.MoveTo(corner.X, corner.Y);
+        HideTip();
+        var o = panel.Rect;
+        void Place(IUiControl? control, float x, float y, float w, float h) => PlaceAt(o, control, x, y, w, h);
+        foreach (var (id, box) in g.Boxes)
+        {
+            if (panel.Find<IUiControl>(id) is not { } control) continue;
+            Place(control, box.X, box.Y, box.Width, box.Height);
+            if (id.StartsWith("tab", StringComparison.Ordinal) || id.StartsWith("qty", StringComparison.Ordinal))
+            {
+                Place(panel.Find<IUiControl>(id + "_selected"), box.X, box.Y, box.Width, box.Height);
+                Place(panel.Find<IUiControl>(id + "_dimmed"), box.X, box.Y, box.Width, box.Height);
+                Place(panel.Find<IUiControl>(id + "_name"), box.X + 4, box.Y, box.Width - 8, box.Height);
+                Place(panel.Find<IUiControl>(id + "_bar"), box.X, box.Y + box.Height - 3, box.Width, 3);
+            }
+            else if (id.StartsWith("bal", StringComparison.Ordinal))
+            {
+                Place(panel.Find<IUiControl>(id + "_value"), box.X + 4, box.Y + 4, box.Width - 8, box.Height / 2);
+                Place(panel.Find<IUiControl>(id + "_name"), box.X + 4, box.Y + box.Height / 2, box.Width - 8, box.Height / 2 - 4);
+            }
+            else if (id == RankedShopLayout.GripId)
+            {
+                Place(panel.Find<IUiControl>(id + "_v"), box.X + 17, box.Y + 3, 2, 16);
+                Place(panel.Find<IUiControl>(id + "_h"), box.X + 3, box.Y + 17, 16, 2);
+                Place(panel.Find<IUiControl>(id + "_v2"), box.X + 11, box.Y + 9, 2, 10);
+                Place(panel.Find<IUiControl>(id + "_h2"), box.X + 9, box.Y + 11, 10, 2);
+            }
+        }
+        // The icons are redrawn at the cell's size when the window opens and when a resize ends (not at every step).
+        if (!resizing && RankedShopLayout.IconPixels(g.Cell) is var pixels && pixels != iconPixels)
+        {
+            int old = iconPixels;
+            iconPixels = pixels;
+            CurrencyIcons.ReleaseSizes(size => size == pixels || size == old);
+        }
+        UpdateIcons();
+        PlaceSelection(panel);
+    }
+
+    /// <summary>Sizes a control and moves it to a place inside the window whose corner is <paramref name="o"/>.
+    /// MoveTo measures only a visible control: a hidden one (a chip's selected overlay) is shown for the move; nothing
+    /// is drawn between these steps.</summary>
+    private static void PlaceAt(UiRect o, IUiControl? control, float x, float y, float w, float h)
+    {
+        if (control is null) return;
+        control.SetSize(w, h);
+        bool visible = control.Visible;
+        if (!visible) control.Visible = true;
+        control.MoveTo(o.X + x, o.Y + y);
+        if (!visible) control.Visible = false;
+    }
+
+    /// <summary>Dragging the grip resizes the window: wider or taller, the aspect ratio follows the content.</summary>
+    private void AttachGrip(IUiWindow panel, float screenHeight)
+    {
+        if (panel.Find<IUiControl>(RankedShopLayout.GripId) is not { } gripControl) return;
+        try
+        {
+            var input = context.Game.Ui.AttachInteractions(gripControl, true);
+            input.DragEnabled = true;
+            input.DragThreshold = 2;
+            (float X, float Y, int Width, int Height) start = default;
+            input.DragStarted += pointer =>
+            {
+                resizing = true;
+                start = (pointer.X, pointer.Y, geometry?.Width ?? RankedShopLayout.DefaultWidth, geometry?.Height ?? 1);
+            };
+            input.DragMoved += pointer =>
+            {
+                if (window is not { IsOpen: true } open || start.Height <= 0) return;
+                float dx = pointer.X - start.X, dy = (pointer.Y - start.Y) * start.Width / start.Height;
+                int width = RankedShopLayout.FitWidth(start.Width + (int)Math.Round(Math.Max(dx, dy)), screenHeight);
+                // Every step places about a hundred controls: follow the pointer in 4-unit steps.
+                if (Math.Abs(width - (geometry?.Width ?? width)) >= 4) Arrange(open, width);
+            };
+            input.DragEnded += _ =>
+            {
+                resizing = false;
+                if (window is not { IsOpen: true } open || geometry is not { } g) return;
+                Arrange(open, g.Width);
+                CbUiWindow.SaveValue(context, WindowKey, "width", g.Width);
+            };
+            gripInput = input;
+        }
+        catch (Exception error)
+        {
+            context.Logger.Warn($"Custom Balance shop: the window cannot be resized ({error.Message}).");
+        }
+    }
+
+    // ---- Icons (January 2, fourth design): each grid slot of the layout holds an art frame, a picture and an owned count,
+    // placed by Arrange like every other control and never destroyed while the window is open. The SDK item grid was
+    // dropped: rebuilding it while resizing crashed the game (ACCESS_VIOLATION at exe RVA 0x1836E68, a size or position
+    // call on a destroyed control), and its stock hit buttons hid the icons. Pictures created at runtime were dropped too:
+    // they started about their frame's centre. A Picture draws its texture at about the texture's own size whatever its
+    // box, and a frame background given a texture path draws nothing (owner tests 6 to 8), so the icon is its sprite
+    // (CurrencyIcons.SpriteName) as the art frame's stretched background, drawn at the frame's size. An icon whose sprite
+    // the game did not load at startup is a picture (a copy redrawn smaller in a small cell, CurrencyIcons.AtSize).
+
+    private const int Cells = RankedShopLayout.Rows * RankedShopLayout.Columns;
+    private readonly IUiControl?[] arts = new IUiControl?[Cells];
+    private readonly IPicture?[] pictures = new IPicture?[Cells];
+    // Set when the host refused a sprite as a background: every icon is then a picture.
+    private bool artRefused, artLogged;
+    private readonly IUiControl?[] counts = new IUiControl?[Cells];
+    private readonly string?[] textures = new string?[Cells];
+    private readonly System.Collections.Generic.List<IDisposable> iconInputs = [];
+    private int iconPixels;
+    private bool resizing;
+
+    /// <summary>The shop item shown in a cell of the current tab: its family and rank number, or null.</summary>
+    private (int Family, int Rank)? CellItem(int row, int column)
+    {
+        var families = TabFamilies(tab);
+        if (row >= families.Length) return null;
+        var shop = RankedShop.Families[families[row]];
+        return shop.Ranked || column == 0 ? (families[row], column + 1) : null;
+    }
+
+    private void CreateIcons(IUiWindow panel)
+    {
+        for (int r = 0; r < RankedShopLayout.Rows; r++)
+            for (int c = 0; c < RankedShopLayout.Columns; c++)
+            {
+                int i = r * RankedShopLayout.Columns + c, row = r, column = c;
+                if (panel.Find<IUiControl>(RankedShopLayout.CellId(r, c)) is not { } cell) continue;
+                arts[i] = panel.Find<IUiControl>(RankedShopLayout.ArtId(r, c));
+                pictures[i] = panel.Find<IPicture>(RankedShopLayout.PictureId(r, c));
+                counts[i] = panel.Find<IUiControl>(RankedShopLayout.CountId(r, c));
+                if (pictures[i] is null) context.Logger.Warn($"Custom Balance shop: icon {r},{c} has no picture.");
+                try
+                {
+                    var input = context.Game.Ui.AttachInteractions(cell, true);
+                    input.Clicked += _ =>
+                    {
+                        if (CellItem(row, column) is var (f, rankNumber)) Pick(() => (family, rank) = (f, rankNumber - 1));
+                    };
+                    input.MouseEnter += _ => ShowTip(row, column);
+                    input.MouseLeave += _ => HideTip();
+                    iconInputs.Add(input);
+                }
+                catch (Exception error)
+                {
+                    context.Logger.Warn($"Custom Balance shop: icon {r},{c} failed ({error.Message}).");
+                }
+            }
+    }
+
+    /// <summary>Forgets the icons when the window closed (its teardown destroyed them).</summary>
+    private void ForgetIcons()
+    {
+        foreach (var input in iconInputs)
+        {
+            try { input.Dispose(); }
+            catch (Exception) { }
+        }
+        iconInputs.Clear();
+        resizing = false;
+        Array.Clear(arts);
+        Array.Clear(pictures);
+        Array.Clear(counts);
+        Array.Clear(textures);
+    }
+
+
+    /// <summary>Shows the current tab's items: art, owned count; empty cells hidden.</summary>
+    private void UpdateIcons()
+    {
+        if (window is not { IsOpen: true } panel) return;
+        var families = TabFamilies(tab);
+        for (int row = 0; row < RankedShopLayout.Rows; row++)
+            CbUiControls.SetText(panel, "rowname" + row, row < families.Length ? RowName(RankedShop.Families[families[row]].Name) : "");
+        for (int r = 0; r < RankedShopLayout.Rows; r++)
+            for (int c = 0; c < RankedShopLayout.Columns; c++)
+            {
+                int i = r * RankedShopLayout.Columns + c;
+                var item = CellItem(r, c);
+                bool visible = item is not null, asArt = false;
+                if (item is var (f, rankNumber))
+                {
+                    string icon = IconPath(RankedShop.Families[f], rankNumber), sprite = CurrencyIcons.SpriteName(icon);
+                    asArt = !artRefused && arts[i] is not null && CurrencyIcons.ServedSprites(context).Contains(sprite);
+                    string path = asArt ? sprite : iconPixels > 0 ? CurrencyIcons.AtSize(context, icon, iconPixels) : icon;
+                    if (textures[i] != path)
+                    {
+                        textures[i] = path;
+                        if (asArt && !SetArt(panel, arts[i]!, sprite))
+                        {
+                            asArt = false;
+                            path = iconPixels > 0 ? CurrencyIcons.AtSize(context, icon, iconPixels) : icon;
+                            textures[i] = path;
+                        }
+                        if (!asArt) pictures[i]?.SetTexture(path);
+                    }
+                    long held = owned[RankedShop.Slot(f, rankNumber)];
+                    if (counts[i] is { } count) count.Text = held > 0 ? held.ToString("N0", CultureInfo.InvariantCulture) : "";
+                }
+                else if (counts[i] is { } count) count.Text = "";
+                if (arts[i] is { } art && art.Visible != (visible && asArt)) art.Visible = visible && asArt;
+                if (pictures[i] is { } picture && picture.Visible != (visible && !asArt)) picture.Visible = visible && !asArt;
+            }
+    }
+
+    /// <summary>Sets an icon's sprite as its art frame's stretched background; false when the host refused it (every icon
+    /// is then a picture). The first one of a session is logged, with how many shop sprites the game loaded.</summary>
+    private bool SetArt(IUiWindow panel, IUiControl frame, string sprite)
+    {
+        bool ok;
+        try { ok = frame.SetBackgroundTexture(sprite); }
+        catch (Exception error)
+        {
+            ok = false;
+            context.Logger.Warn($"Custom Balance shop: sprite icon failed ({error.Message}).");
+        }
+        if (!ok) artRefused = true;
+        if (!artLogged || !ok)
+        {
+            artLogged = true;
+            context.Logger.Info($"Custom Balance shop: icons as stretched sprites {(ok ? "set" : "refused, pictures shown")}; " +
+                $"{CurrencyIcons.ServedSprites(context).Count} shop sprites loaded, cell {geometry?.Cell}, art {frame.Rect}, " +
+                $"window {panel.Rect}, sprite {sprite}.");
+        }
+        return ok;
+    }
+
+    /// <summary>Shows the hovered icon's details over the window, beside its row.</summary>
+    private void ShowTip(int row, int column)
+    {
+        if (window is not { IsOpen: true } panel || geometry is not { } g || CellItem(row, column) is not var (f, rankNumber)) return;
+        if (panel.Find<IUiControl>(RankedShopLayout.TipId) is not { } tip) return;
+        var shop = RankedShop.Families[f];
+        var lines = new System.Collections.Generic.List<(string Text, string Colour)>();
+        if (shop.Description.Length > 0) lines.Add((shop.Description, CbUi.Text));
+        if (shop.Multipliers is { } multipliers)
+            lines.Add((FormattableString.Invariant($"Synthesis implicits x{multipliers[rankNumber - 1]} (item level 84+)"), CbUi.Magic));
+        else if (shop.Ranked) lines.Add(($"Rolls {SeriesName(rankNumber - 1)} modifiers (item level 84+)", CbUi.Magic));
+        // A ranked essence: the modifier its rank puts on each item type, with its values (owner, January 2).
+        string itemId = shop.Id(rankNumber);
+        if (Array.Find(CurrencyCrafting.EssenceFamilies, e => CurrencyCrafting.EssenceVariantId(e, rankNumber) == itemId) is { } essence
+            && EssenceTooltips.Lines(essence.Key, rankNumber) is { } essenceLines)
+            foreach (string line in essenceLines.Take(RankedShopLayout.TipLines - 4)) lines.Add((line, CbUi.Text));
+        lines.Add((FormattableString.Invariant($"Price: {RankedShop.ShopPrice(shop, rankNumber):N0} Divine Orbs each"), CbUi.Gold));
+        lines.Add((FormattableString.Invariant($"In your inventory and stash: {owned[RankedShop.Slot(f, rankNumber)]:N0}"), CbUi.Muted));
+
+        int width = Math.Min(g.Width - 2 * CbUi.Padding, TipWidth), text = width - 24;
+        CbUiControls.SetText(panel, RankedShopLayout.TipId + "_title", shop.NameAt(rankNumber), CbUi.Gold);
+        var heights = new int[RankedShopLayout.TipLines];
+        int height = 12 + 34 + 8;
+        for (int i = 0; i < RankedShopLayout.TipLines; i++)
+        {
+            string id = $"{RankedShopLayout.TipId}_line{i}";
+            if (i >= lines.Count)
+            {
+                CbUiControls.SetText(panel, id, "");
+                continue;
+            }
+            CbUiControls.SetText(panel, id, lines[i].Text, lines[i].Colour);
+            // Each line wraps at word breaks, so its height is its wrapped line count times the font's line pitch
+            // (owner test 8: lines estimated at 10 units a character and 24 units high overlapped).
+            heights[i] = TipLineHeight(panel.Find<IUiControl>(id), lines[i].Text, text);
+            height += heights[i] + 4;
+        }
+        height += 8;
+        var cellBox = g.Boxes[RankedShopLayout.CellId(row, column)];
+        int x = Math.Clamp(cellBox.X + cellBox.Width / 2 - width / 2, CbUi.Padding, g.Width - CbUi.Padding - width);
+        // Under the row in the grid's upper half, above it in the lower half; the other side when that one has no room,
+        // and always inside the window (an essence's tip is tall).
+        int below = cellBox.Y + cellBox.Height + 8, above = cellBox.Y - height - 8;
+        bool belowFits = below + height <= g.Height - 8, aboveFits = above >= 8;
+        int y = (row < RankedShopLayout.Rows / 2 ? belowFits || !aboveFits : !aboveFits && belowFits) ? below : above;
+        y = Math.Clamp(y, 8, Math.Max(8, g.Height - 8 - height));
+        var o = panel.Rect;
+        tip.Visible = true;
+        PlaceAt(o, tip, x, y, width, height);
+        PlaceAt(o, panel.Find<IUiControl>(RankedShopLayout.TipId + "_title"), x + 12, y + 12, text, 34);
+        PlaceAt(o, panel.Find<IUiControl>(RankedShopLayout.TipId + "_rule"), x + 40, y + 12 + 34 + 3, width - 80, 1);
+        int lineY = y + 12 + 34 + 8;
+        for (int i = 0; i < RankedShopLayout.TipLines; i++)
+        {
+            var label = panel.Find<IUiControl>($"{RankedShopLayout.TipId}_line{i}");
+            if (i >= lines.Count) { PlaceAt(o, label, x + 12, lineY, text, 1); continue; }
+            PlaceAt(o, label, x + 12, lineY, text, heights[i]);
+            lineY += heights[i] + 4;
+        }
+    }
+
+    /// <summary>The tip's widest size: fewer wrapped lines in a wide window.</summary>
+    private const int TipWidth = 600;
+    /// <summary>The small font's line pitch when the host cannot measure text (owner test 8: about 27 units).</summary>
+    private const int TipPitch = 27;
+    private readonly System.Collections.Generic.Dictionary<string, float> wordWidths = [];
+    private float spaceWidth, linePitch;
+
+    /// <summary>The height of a tip label holding <paramref name="line"/> in <paramref name="width"/> units: its lines
+    /// when wrapped at word breaks (words measured in the label's font, about 11 units a character when the host cannot
+    /// measure), times the line pitch. The first measure is logged. The game wraps a little before the measured width, so
+    /// the line is counted against a narrower room: one line too many leaves a gap, one too few overlaps the next line
+    /// (owner test 9: "Amulet: (24-28)% Chance to Block Spell Damage" wrapped to two lines and overlapped).</summary>
+    private int TipLineHeight(IUiControl? label, string line, int width)
+    {
+        if (linePitch <= 0)
+        {
+            var one = label?.MeasureText("Ag") ?? default;
+            spaceWidth = label is null ? 0 : (label.MeasureText("A A").Width - label.MeasureText("AA").Width);
+            if (spaceWidth <= 0) spaceWidth = 6;
+            linePitch = one.Height > 0 ? Math.Max(TipPitch, MathF.Ceiling(one.Height * 1.12f)) : TipPitch;
+            context.Logger.Info(FormattableString.Invariant(
+                $"Custom Balance shop: tip text measures 'Ag' {one.Width}x{one.Height}, space {spaceWidth}, pitch {linePitch}."));
+        }
+        float room = (width - 16) * 0.94f, x = 0;
+        int count = 1;
+        foreach (string word in line.Split(' ', StringSplitOptions.RemoveEmptyEntries))
+        {
+            if (!wordWidths.TryGetValue(word, out float w))
+            {
+                w = label?.MeasureText(word).Width ?? 0;
+                if (w <= 0) w = word.Length * 11f;
+                wordWidths[word] = w;
+            }
+            if (x > 0 && x + spaceWidth + w > room)
+            {
+                count++;
+                x = 0;
+            }
+            x += (x > 0 ? spaceWidth : 0) + w;
+            // A word wider than the line runs on to the next ones.
+            while (x > room)
+            {
+                count++;
+                x -= room;
+            }
+        }
+        return count * (int)linePitch;
+    }
+
+    private void HideTip()
+    {
+        if (window is { IsOpen: true } panel && panel.Find<IUiControl>(RankedShopLayout.TipId) is { Visible: true } tip) tip.Visible = false;
+    }
+
+    /// <summary>The item art registered by <see cref="CurrencyIcons"/> (the rank numeral on it); the Orb of Imprinting
+    /// uses the stock imprint art of its datpatch row.</summary>
+    private static string IconPath(RankedShop.ShopFamily shop, int rankNumber) => shop.Ranked
+        ? CurrencyIcons.Folder + shop.Id(rankNumber)[CurrencyCrafting.CurrencyPath.Length..] + ".dds"
+        : "Art/2DItems/Currency/CurrencyImprintOrb.dds";
+
+    /// <summary>The gold frame behind the chosen icon, shown when it is in the current tab.</summary>
+    private void PlaceSelection(IUiWindow panel)
+    {
+        if (panel.Find<IUiControl>(RankedShopLayout.SelectionId) is not { } frame || geometry is not { } g) return;
+        int row = Array.IndexOf(TabFamilies(tab), family);
+        if (row < 0 || rank < 0)
+        {
+            frame.Visible = false;
+            return;
+        }
+        int edge = RankedShopLayout.Gap - 1;
+        var o = panel.Rect;
+        frame.Visible = true;
+        frame.SetSize(g.Cell + 2 * edge, g.Cell + 2 * edge);
+        frame.MoveTo(o.X + g.GridX + rank * g.ColumnStep - edge, o.Y + g.GridY + row * g.RowStep - edge);
     }
 
     private bool Receive(string sender, string text)
@@ -297,8 +695,7 @@ internal sealed class RankedShopClient(IClientContext context, Func<bool> enable
     private string? Blocker()
     {
         if (!exchangeOpen) return "Open Faustus's Currency Exchange.";
-        if (family < 0) return "Choose a currency.";
-        if (rank < 0) return "Choose a rank.";
+        if (family < 0 || rank < 0) return "Choose an item.";
         if (divines < Price) return $"Not enough Divine Orbs ({Price} needed, {divines} owned).";
         return null;
     }
@@ -318,53 +715,35 @@ internal sealed class RankedShopClient(IClientContext context, Func<bool> enable
     {
         if (window is not { IsOpen: true } panel) return;
         var families = RankedShop.Families;
-        for (int i = 0; i < families.Length; i++)
-            CbUiControls.SetRow(panel, "family" + i, true, ShortName(families[i].Name), "",
-                busy ? CbUiControls.RowState.Disabled : family == i ? CbUiControls.RowState.Selected : CbUiControls.RowState.Normal);
-        bool ranked = family < 0 || families[family].Ranked;
-        for (int i = 0; i < 5; i++)
-        {
-            CbUiControls.SetRow(panel, "rank" + i, true, CurrencyCrafting.RankNames[i], "",
-                busy || !ranked ? CbUiControls.RowState.Disabled : rank == i ? CbUiControls.RowState.Selected : CbUiControls.RowState.Normal);
-            CbUiControls.SetText(panel, "rank" + i + "_name", CurrencyCrafting.RankNames[i], HarvestRankedLayout.RankColours[i]);
-        }
+        for (int i = 0; i < RankedShopLayout.Tabs; i++)
+            CbUiControls.SetRow(panel, "tab" + i, true, RankedShopLayout.TabNames[i], "",
+                busy ? CbUiControls.RowState.Disabled : tab == i ? CbUiControls.RowState.Selected : CbUiControls.RowState.Normal);
         for (int i = 0; i < RankedShop.Quantities.Length; i++)
             CbUiControls.SetRow(panel, "qty" + i, true, "x" + RankedShop.Quantities[i].ToString(CultureInfo.InvariantCulture), "",
                 busy ? CbUiControls.RowState.Disabled : quantity == i ? CbUiControls.RowState.Selected : CbUiControls.RowState.Normal);
 
-        CbUiControls.SetText(panel, "subtitle", "Paid in Divine Orbs from the inventory, then the stash.");
+        CbUiControls.SetText(panel, "subtitle", "Paid in Divine Orbs: inventory first, then stash.");
         bool chosen = family >= 0 && rank >= 0;
-        string name = chosen ? families[family].NameAt(rank + 1) : family >= 0 ? families[family].Name : "Ranked orb";
-        CbUiControls.SetText(panel, "detail_title", chosen ? $"{name}  x{RankedShop.Quantities[quantity]}" : name);
-        CbUiControls.SetText(panel, "detail_desc", family >= 0 ? families[family].Description : "Choose a currency to see what it does.");
-        var prices = (family >= 0 ? families[family].Prices : RankedShop.RankPrices).Select(value => value * RankedShop.ShopMarkup);
-        CbUiControls.SetText(panel, "detail_text", chosen && !ranked
-            ? "No rank."
-            : chosen
-            ? families[family].Multipliers is { } multipliers
-                ? FormattableString.Invariant($"Synthesis implicits ×{multipliers[rank]} (item level 84+).")
-                : $"Rolls {SeriesName(rank)} modifiers."
-            : "Divine Orbs each: " + string.Join(", ", prices.Select((price, i) =>
-                $"{CurrencyCrafting.RankNames[i]} {price}")) + ".");
+        CbUiControls.SetText(panel, "detail_title", chosen
+            ? $"{families[family].NameAt(rank + 1)}  x{RankedShop.Quantities[quantity]}" : "Choose an item above");
         if (chosen)
-            CbUiControls.SetText(panel, "cost", FormattableString.Invariant(
-                    $"Price: {Price:N0} Divine Orbs ({Each} each)"),
+            CbUiControls.SetText(panel, "cost", FormattableString.Invariant($"Price: {Price:N0} Divine Orbs ({Each} each)"),
                 divines >= Price ? CbUi.Positive : CbUi.Negative);
-        else CbUiControls.SetText(panel, "cost", "Choose a currency and a rank.", CbUi.Muted);
+        else CbUiControls.SetText(panel, "cost", "Hover for details, click to choose.", CbUi.Muted);
 
         CbUiControls.SetText(panel, "bal0_value", divines.ToString("N0", CultureInfo.InvariantCulture),
             chosen && divines < Price ? CbUi.Negative : CbUi.Text);
         CbUiControls.SetText(panel, "bal0_name", "DIVINE ORBS");
-        CbUiControls.SetText(panel, "bal1_value", chosen ? owned[RankedShop.Slot(family, rank + 1)].ToString(CultureInfo.InvariantCulture) : "-");
-        // Short name, like the Divine tile ("11" over "ALTERATION I"): the long "ORB OF ALTERATION I OWNED" wrapped over
-        // the value (December 19).
+        CbUiControls.SetText(panel, "bal1_value", chosen ? owned[RankedShop.Slot(family, rank + 1)].ToString("N0", CultureInfo.InvariantCulture) : "-");
         CbUiControls.SetText(panel, "bal1_name", chosen
-            ? (ranked ? $"{ShortName(families[family].Name)} {CurrencyCrafting.RankNames[rank]}" : ShortName(families[family].Name))
-                .ToUpperInvariant() : "CHOOSE A CURRENCY");
+            ? (families[family].Ranked ? $"{ShortName(families[family].Name)} {CurrencyCrafting.RankNames[rank]}" : ShortName(families[family].Name))
+                .ToUpperInvariant() : "OWNED");
 
         string? blocker = Blocker();
         CbUiControls.SetText(panel, "status", status.Length > 0 ? status : blocker ?? "");
         panel.Require<IButton>("buy").Enabled = !busy && blocker is null;
+        UpdateIcons();
+        PlaceSelection(panel);
     }
 
     /// <summary>The chip name: "Orb of Alteration" → "Alteration", "Chaos Orb" → "Chaos", "Essence of Horror" → "Horror
@@ -373,6 +752,11 @@ internal sealed class RankedShopClient(IClientContext context, Func<bool> enable
         name.IndexOf("Essence of ", StringComparison.Ordinal) is int at and >= 0 ? name[(at + 11)..] + " Essence"
         : name.StartsWith("Orb of ", StringComparison.Ordinal) ? name[7..]
         : name.EndsWith(" Orb", StringComparison.Ordinal) ? name[..^4] : name;
+
+    /// <summary>A grid row's name: the chip name without " Essence" (the Essences tab says it; "Desolation Essence" took
+    /// two lines at the narrowest window).</summary>
+    private static string RowName(string name) => ShortName(name) is var shortName && shortName.EndsWith(" Essence", StringComparison.Ordinal)
+        ? shortName[..^8] : shortName;
 
     private static string SeriesName(int rank) => rank switch
     {
@@ -384,5 +768,6 @@ internal sealed class RankedShopClient(IClientContext context, Func<bool> enable
         context.Game.Lifecycle.Frame -= Tick;
         context.Game.Lifecycle.AreaLeft -= OnAreaLeft;
         HideLauncher();
+        CurrencyIcons.ReleaseSizes(_ => false);
     }
 }

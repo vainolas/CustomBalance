@@ -26,6 +26,59 @@ internal static class CurrencyIcons
     private const int HeaderSize = 148;
     private const uint Rgba8Unorm = 28;
 
+    /// <summary>Texture pixels per UI unit for the shop's fallback pictures: a Picture draws its texture at about its own
+    /// size whatever size the control has (January 2, 1920x1080: 80-pixel icons drew about 59 units wide in cells of 43,
+    /// 55 and 59 units; 60-pixel copies drew about 52). Only used when the shop's sprites are not served.</summary>
+    internal const float PixelsPerUnit = 2160f / 1600f;
+    private static readonly Dictionary<string, byte[]> Drawn = new(StringComparer.OrdinalIgnoreCase);
+    private static readonly Dictionary<(string Path, int Pixels), (string Path, IDisposable File)> Sized = [];
+
+    /// <summary>The shop's icon sprites (January 2): <c>mod.json</c> <c>nativeClient.spritePatches</c> names one per
+    /// icon, the whole 80-pixel texture (the rectangle's end is inclusive, like <c>RegisterSprite</c>). A frame background
+    /// draws a sprite stretched to the frame, so the icon takes the size the shop gives it; a Picture cannot. The game
+    /// reads its sprite list once at startup, and ClientExtender merges the declared sprites into it when the game
+    /// starts.</summary>
+    internal const string SpriteFolder = "Art/2DArt/UIImages/InGame/CustomBalance/Shop/";
+    private static HashSet<string>? served;
+
+    /// <summary>The sprite declared for the icon at <paramref name="iconPath"/>.</summary>
+    internal static string SpriteName(string iconPath)
+    {
+        string name = iconPath[(iconPath.LastIndexOf('/') + 1)..];
+        return SpriteFolder + (name.EndsWith(".dds", StringComparison.OrdinalIgnoreCase) ? name[..^4] : name);
+    }
+
+    /// <summary>The shop sprites in the sprite list the game read at startup, read once: a frame given a sprite the game
+    /// does not know draws nothing (and a <c>.ui</c> naming one crashes), so the shop shows pictures for the others.</summary>
+    internal static IReadOnlySet<string> ServedSprites(IClientContext context)
+    {
+        if (served is not null) return served;
+        var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        try
+        {
+            if (context.Game.Files.ReadAllBytes("art/uiimages1.txt") is { Length: > 1 } bytes)
+            {
+                // UTF-16LE, with or without a byte order mark.
+                string list = bytes[0] == 0xFF && bytes[1] == 0xFE
+                    ? System.Text.Encoding.Unicode.GetString(bytes, 2, bytes.Length - 2)
+                    : System.Text.Encoding.Unicode.GetString(bytes);
+                string marker = "\"" + SpriteFolder;
+                for (int at = list.IndexOf(marker, StringComparison.OrdinalIgnoreCase); at >= 0;
+                     at = list.IndexOf(marker, at + marker.Length, StringComparison.OrdinalIgnoreCase))
+                {
+                    int end = list.IndexOf('"', at + 1);
+                    if (end > at) names.Add(list[(at + 1)..end]);
+                }
+            }
+        }
+        catch (Exception e)
+        {
+            context.Logger.Warn($"Currency icons: cannot read the sprite list ({e.Message}); the shop shows pictures.");
+        }
+        context.Logger.Info($"Currency icons: the game's sprite list has {names.Count} shop sprites.");
+        return served = names;
+    }
+
     internal static void Register(IClientContext context)
     {
         foreach (var family in CurrencyCrafting.Families)
@@ -77,7 +130,88 @@ internal static class CurrencyIcons
                 dds = BuildDds(stock, width, height, mips, Colours[rank - 1], CurrencyCrafting.RankNames[rank - 1], tint);
             }
             context.TrackDisposable(files.RegisterVirtualFile(Folder + idOf(rank) + ".dds", dds, priority: 50));
+            if (drawable) Drawn[Folder + idOf(rank) + ".dds"] = dds;
         }
+    }
+
+    /// <summary>The icon at <paramref name="path"/> (one of ours, or a stock RGBA8 one) redrawn square at
+    /// <paramref name="pixels"/> pixels, served at a virtual path made once per size; the path itself when it cannot be
+    /// redrawn.</summary>
+    internal static string AtSize(IClientContext context, string path, int pixels)
+    {
+        if (Sized.TryGetValue((path, pixels), out var made)) return made.Path;
+        if (!Drawn.TryGetValue(path, out var dds))
+        {
+            try { dds = context.Game.Files.ReadStockGameFile(path); }
+            catch (Exception) { dds = null; }
+            if (dds is null || !TryReadRgba8(dds, out _, out _, out _)) return path;
+            Drawn[path] = dds;
+        }
+        if (!TryReadRgba8(dds, out int width, out int height, out _)) return path;
+        var top = dds.AsSpan(HeaderSize, width * height * 4).ToArray();
+        // Bilinear down to half the size (a box average at ratios under 2 keeps one source pixel here and two there).
+        var level = pixels * 2 >= width && pixels * 2 >= height
+            ? Resample(top, width, height, pixels, pixels)
+            : Downsample(top, width, height, pixels, pixels);
+        int mips = 1;
+        while ((pixels >> mips) > 0) mips++;
+        var result = new byte[HeaderSize + MipBytes(pixels, pixels, mips)];
+        Buffer.BlockCopy(dds, 0, result, 0, HeaderSize);
+        BitConverter.GetBytes(pixels).CopyTo(result, 12);
+        BitConverter.GetBytes(pixels).CopyTo(result, 16);
+        BitConverter.GetBytes(pixels * 4).CopyTo(result, 20);
+        BitConverter.GetBytes(mips).CopyTo(result, 28);
+        int offset = HeaderSize, size = pixels;
+        for (int i = 0; i < mips; i++)
+        {
+            Buffer.BlockCopy(level, 0, result, offset, level.Length);
+            offset += level.Length;
+            int next = Math.Max(1, size >> 1);
+            if (i + 1 < mips) level = Downsample(level, size, size, next, next);
+            size = next;
+        }
+        string name = path[(path.LastIndexOf('/') + 1)..];
+        if (name.EndsWith(".dds", StringComparison.OrdinalIgnoreCase)) name = name[..^4];
+        string sizedPath = $"{Folder}Sized/{name}_{pixels}.dds";
+        Sized[(path, pixels)] = (sizedPath, context.Game.Files.RegisterVirtualFile(sizedPath, result, priority: 50));
+        return sizedPath;
+    }
+
+    /// <summary>Drops the redrawn icons of the sizes <paramref name="keep"/> refuses.</summary>
+    internal static void ReleaseSizes(Func<int, bool> keep)
+    {
+        foreach (var key in new List<(string Path, int Pixels)>(Sized.Keys))
+        {
+            if (keep(key.Pixels)) continue;
+            try { Sized[key].File.Dispose(); }
+            catch (Exception) { }
+            Sized.Remove(key);
+        }
+    }
+
+    /// <summary>Bilinear resampling (premultiplied pixels blend as they are).</summary>
+    private static byte[] Resample(byte[] src, int w, int h, int nw, int nh)
+    {
+        var dst = new byte[nw * nh * 4];
+        for (int y = 0; y < nh; y++)
+        {
+            float sy = Math.Clamp((y + 0.5f) * h / nh - 0.5f, 0, h - 1);
+            int y0 = (int)sy, y1 = Math.Min(y0 + 1, h - 1);
+            float fy = sy - y0;
+            for (int x = 0; x < nw; x++)
+            {
+                float sx = Math.Clamp((x + 0.5f) * w / nw - 0.5f, 0, w - 1);
+                int x0 = (int)sx, x1 = Math.Min(x0 + 1, w - 1);
+                float fx = sx - x0;
+                for (int c = 0; c < 4; c++)
+                {
+                    float top = src[(y0 * w + x0) * 4 + c] * (1 - fx) + src[(y0 * w + x1) * 4 + c] * fx;
+                    float bottom = src[(y1 * w + x0) * 4 + c] * (1 - fx) + src[(y1 * w + x1) * 4 + c] * fx;
+                    dst[(y * nw + x) * 4 + c] = (byte)Math.Clamp(MathF.Round(top * (1 - fy) + bottom * fy), 0, 255);
+                }
+            }
+        }
+        return dst;
     }
 
     private const int CurrencySize = 80, CurrencyMips = 7;

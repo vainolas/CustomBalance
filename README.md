@@ -20,6 +20,8 @@ browse it through [mods.json](mods.json) and the mod folder can be proposed ther
 
 Install **Custom Balance** from Waypoint, or extract a release ZIP into `Mods/Binaries/custombalance/` of a LocalExile
 installation, then enable it in Waypoint. Install ClientExtender through Waypoint for the client-side features.
+Restart the game after installing or updating the mod: ClientExtender adds the shop's icons to the game's sprite
+list when the game starts.
 
 ## Build from source
 
