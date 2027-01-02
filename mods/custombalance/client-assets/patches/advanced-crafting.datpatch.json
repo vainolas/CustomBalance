@@ -354690,2170 +354690,2170 @@
           "key": "cb_mt3_SocketedGemsDealMoreElementalDamageEssence1_1",
           "cloneFromRow": 4247,
           "fields": {
-            "Name": "CustomBalanceSocketedGemsDealMoreElementalDamageEssenceTranscendent"
+            "Name": "CustomBalanceSocketedGemsDealMoreElementalDamageEssence1Transcendent"
           }
         },
         {
           "key": "cb_mt3_SocketedGemsDealMoreElementalDamageEssence1_2",
           "cloneFromRow": 4247,
           "fields": {
-            "Name": "CustomBalanceSocketedGemsDealMoreElementalDamageEssenceAscendant"
+            "Name": "CustomBalanceSocketedGemsDealMoreElementalDamageEssence1Ascendant"
           }
         },
         {
           "key": "cb_mt3_SocketedGemsDealMoreElementalDamageEssence1_3",
           "cloneFromRow": 4247,
           "fields": {
-            "Name": "CustomBalanceSocketedGemsDealMoreElementalDamageEssenceExalted"
+            "Name": "CustomBalanceSocketedGemsDealMoreElementalDamageEssence1Exalted"
           }
         },
         {
           "key": "cb_mt3_SocketedGemsDealMoreElementalDamageEssence1_4",
           "cloneFromRow": 4247,
           "fields": {
-            "Name": "CustomBalanceSocketedGemsDealMoreElementalDamageEssenceMythic"
+            "Name": "CustomBalanceSocketedGemsDealMoreElementalDamageEssence1Mythic"
           }
         },
         {
           "key": "cb_mt3_SocketedGemsDealMoreElementalDamageEssence1_5",
           "cloneFromRow": 4247,
           "fields": {
-            "Name": "CustomBalanceSocketedGemsDealMoreElementalDamageEssenceEternal"
+            "Name": "CustomBalanceSocketedGemsDealMoreElementalDamageEssence1Eternal"
           }
         },
         {
           "key": "cb_mt3_ReducedDamageFromCriticalStrikesPerEnduranceChargeEssence1_1",
           "cloneFromRow": 4252,
           "fields": {
-            "Name": "CustomBalanceReducedDamageFromCriticalStrikesPerEnduranceChargeEssenceTranscendent"
+            "Name": "CustomBalanceReducedDamageFromCriticalStrikesPerEnduranceChargeEssence1Transcendent"
           }
         },
         {
           "key": "cb_mt3_ReducedDamageFromCriticalStrikesPerEnduranceChargeEssence1_2",
           "cloneFromRow": 4252,
           "fields": {
-            "Name": "CustomBalanceReducedDamageFromCriticalStrikesPerEnduranceChargeEssenceAscendant"
+            "Name": "CustomBalanceReducedDamageFromCriticalStrikesPerEnduranceChargeEssence1Ascendant"
           }
         },
         {
           "key": "cb_mt3_ReducedDamageFromCriticalStrikesPerEnduranceChargeEssence1_3",
           "cloneFromRow": 4252,
           "fields": {
-            "Name": "CustomBalanceReducedDamageFromCriticalStrikesPerEnduranceChargeEssenceExalted"
+            "Name": "CustomBalanceReducedDamageFromCriticalStrikesPerEnduranceChargeEssence1Exalted"
           }
         },
         {
           "key": "cb_mt3_ReducedDamageFromCriticalStrikesPerEnduranceChargeEssence1_4",
           "cloneFromRow": 4252,
           "fields": {
-            "Name": "CustomBalanceReducedDamageFromCriticalStrikesPerEnduranceChargeEssenceMythic"
+            "Name": "CustomBalanceReducedDamageFromCriticalStrikesPerEnduranceChargeEssence1Mythic"
           }
         },
         {
           "key": "cb_mt3_ReducedDamageFromCriticalStrikesPerEnduranceChargeEssence1_5",
           "cloneFromRow": 4252,
           "fields": {
-            "Name": "CustomBalanceReducedDamageFromCriticalStrikesPerEnduranceChargeEssenceEternal"
+            "Name": "CustomBalanceReducedDamageFromCriticalStrikesPerEnduranceChargeEssence1Eternal"
           }
         },
         {
           "key": "cb_mt3_ElementalDamageTakenWhileStationaryEssence1_1",
           "cloneFromRow": 4248,
           "fields": {
-            "Name": "CustomBalanceElementalDamageTakenWhileStationaryEssenceTranscendent"
+            "Name": "CustomBalanceElementalDamageTakenWhileStationaryEssence1Transcendent"
           }
         },
         {
           "key": "cb_mt3_ElementalDamageTakenWhileStationaryEssence1_2",
           "cloneFromRow": 4248,
           "fields": {
-            "Name": "CustomBalanceElementalDamageTakenWhileStationaryEssenceAscendant"
+            "Name": "CustomBalanceElementalDamageTakenWhileStationaryEssence1Ascendant"
           }
         },
         {
           "key": "cb_mt3_ElementalDamageTakenWhileStationaryEssence1_3",
           "cloneFromRow": 4248,
           "fields": {
-            "Name": "CustomBalanceElementalDamageTakenWhileStationaryEssenceExalted"
+            "Name": "CustomBalanceElementalDamageTakenWhileStationaryEssence1Exalted"
           }
         },
         {
           "key": "cb_mt3_ElementalDamageTakenWhileStationaryEssence1_4",
           "cloneFromRow": 4248,
           "fields": {
-            "Name": "CustomBalanceElementalDamageTakenWhileStationaryEssenceMythic"
+            "Name": "CustomBalanceElementalDamageTakenWhileStationaryEssence1Mythic"
           }
         },
         {
           "key": "cb_mt3_ElementalDamageTakenWhileStationaryEssence1_5",
           "cloneFromRow": 4248,
           "fields": {
-            "Name": "CustomBalanceElementalDamageTakenWhileStationaryEssenceEternal"
+            "Name": "CustomBalanceElementalDamageTakenWhileStationaryEssence1Eternal"
           }
         },
         {
           "key": "cb_mt3_SocketedSkillsCriticalChanceEssence1_1",
           "cloneFromRow": 4259,
           "fields": {
-            "Name": "CustomBalanceSocketedSkillsCriticalChanceEssenceTranscendent"
+            "Name": "CustomBalanceSocketedSkillsCriticalChanceEssence1Transcendent"
           }
         },
         {
           "key": "cb_mt3_SocketedSkillsCriticalChanceEssence1_2",
           "cloneFromRow": 4259,
           "fields": {
-            "Name": "CustomBalanceSocketedSkillsCriticalChanceEssenceAscendant"
+            "Name": "CustomBalanceSocketedSkillsCriticalChanceEssence1Ascendant"
           }
         },
         {
           "key": "cb_mt3_SocketedSkillsCriticalChanceEssence1_3",
           "cloneFromRow": 4259,
           "fields": {
-            "Name": "CustomBalanceSocketedSkillsCriticalChanceEssenceExalted"
+            "Name": "CustomBalanceSocketedSkillsCriticalChanceEssence1Exalted"
           }
         },
         {
           "key": "cb_mt3_SocketedSkillsCriticalChanceEssence1_4",
           "cloneFromRow": 4259,
           "fields": {
-            "Name": "CustomBalanceSocketedSkillsCriticalChanceEssenceMythic"
+            "Name": "CustomBalanceSocketedSkillsCriticalChanceEssence1Mythic"
           }
         },
         {
           "key": "cb_mt3_SocketedSkillsCriticalChanceEssence1_5",
           "cloneFromRow": 4259,
           "fields": {
-            "Name": "CustomBalanceSocketedSkillsCriticalChanceEssenceEternal"
+            "Name": "CustomBalanceSocketedSkillsCriticalChanceEssence1Eternal"
           }
         },
         {
           "key": "cb_mt3_PowerFrenzyOrEnduranceChargeOnKillEssence1_1",
           "cloneFromRow": 4281,
           "fields": {
-            "Name": "CustomBalancePowerFrenzyOrEnduranceChargeOnKillEssenceTranscendent"
+            "Name": "CustomBalancePowerFrenzyOrEnduranceChargeOnKillEssence1Transcendent"
           }
         },
         {
           "key": "cb_mt3_PowerFrenzyOrEnduranceChargeOnKillEssence1_2",
           "cloneFromRow": 4281,
           "fields": {
-            "Name": "CustomBalancePowerFrenzyOrEnduranceChargeOnKillEssenceAscendant"
+            "Name": "CustomBalancePowerFrenzyOrEnduranceChargeOnKillEssence1Ascendant"
           }
         },
         {
           "key": "cb_mt3_PowerFrenzyOrEnduranceChargeOnKillEssence1_3",
           "cloneFromRow": 4281,
           "fields": {
-            "Name": "CustomBalancePowerFrenzyOrEnduranceChargeOnKillEssenceExalted"
+            "Name": "CustomBalancePowerFrenzyOrEnduranceChargeOnKillEssence1Exalted"
           }
         },
         {
           "key": "cb_mt3_PowerFrenzyOrEnduranceChargeOnKillEssence1_4",
           "cloneFromRow": 4281,
           "fields": {
-            "Name": "CustomBalancePowerFrenzyOrEnduranceChargeOnKillEssenceMythic"
+            "Name": "CustomBalancePowerFrenzyOrEnduranceChargeOnKillEssence1Mythic"
           }
         },
         {
           "key": "cb_mt3_PowerFrenzyOrEnduranceChargeOnKillEssence1_5",
           "cloneFromRow": 4281,
           "fields": {
-            "Name": "CustomBalancePowerFrenzyOrEnduranceChargeOnKillEssenceEternal"
+            "Name": "CustomBalancePowerFrenzyOrEnduranceChargeOnKillEssence1Eternal"
           }
         },
         {
           "key": "cb_mt3_AlchemistsGeniusOnFlaskEssence1__1",
           "cloneFromRow": 4274,
           "fields": {
-            "Name": "CustomBalanceAlchemistsGeniusOnFlaskUseChanceEssenceTranscendent"
+            "Name": "CustomBalanceAlchemistsGeniusOnFlaskEssence1_Transcendent"
           }
         },
         {
           "key": "cb_mt3_AlchemistsGeniusOnFlaskEssence1__2",
           "cloneFromRow": 4274,
           "fields": {
-            "Name": "CustomBalanceAlchemistsGeniusOnFlaskUseChanceEssenceAscendant"
+            "Name": "CustomBalanceAlchemistsGeniusOnFlaskEssence1_Ascendant"
           }
         },
         {
           "key": "cb_mt3_AlchemistsGeniusOnFlaskEssence1__3",
           "cloneFromRow": 4274,
           "fields": {
-            "Name": "CustomBalanceAlchemistsGeniusOnFlaskUseChanceEssenceExalted"
+            "Name": "CustomBalanceAlchemistsGeniusOnFlaskEssence1_Exalted"
           }
         },
         {
           "key": "cb_mt3_AlchemistsGeniusOnFlaskEssence1__4",
           "cloneFromRow": 4274,
           "fields": {
-            "Name": "CustomBalanceAlchemistsGeniusOnFlaskUseChanceEssenceMythic"
+            "Name": "CustomBalanceAlchemistsGeniusOnFlaskEssence1_Mythic"
           }
         },
         {
           "key": "cb_mt3_AlchemistsGeniusOnFlaskEssence1__5",
           "cloneFromRow": 4274,
           "fields": {
-            "Name": "CustomBalanceAlchemistsGeniusOnFlaskUseChanceEssenceEternal"
+            "Name": "CustomBalanceAlchemistsGeniusOnFlaskEssence1_Eternal"
           }
         },
         {
           "key": "cb_mt3_CrushOnHitChanceEssence1_1",
           "cloneFromRow": 4273,
           "fields": {
-            "Name": "CustomBalanceCrushOnHitChanceEssenceTranscendent"
+            "Name": "CustomBalanceCrushOnHitChanceEssence1Transcendent"
           }
         },
         {
           "key": "cb_mt3_CrushOnHitChanceEssence1_2",
           "cloneFromRow": 4273,
           "fields": {
-            "Name": "CustomBalanceCrushOnHitChanceEssenceAscendant"
+            "Name": "CustomBalanceCrushOnHitChanceEssence1Ascendant"
           }
         },
         {
           "key": "cb_mt3_CrushOnHitChanceEssence1_3",
           "cloneFromRow": 4273,
           "fields": {
-            "Name": "CustomBalanceCrushOnHitChanceEssenceExalted"
+            "Name": "CustomBalanceCrushOnHitChanceEssence1Exalted"
           }
         },
         {
           "key": "cb_mt3_CrushOnHitChanceEssence1_4",
           "cloneFromRow": 4273,
           "fields": {
-            "Name": "CustomBalanceCrushOnHitChanceEssenceMythic"
+            "Name": "CustomBalanceCrushOnHitChanceEssence1Mythic"
           }
         },
         {
           "key": "cb_mt3_CrushOnHitChanceEssence1_5",
           "cloneFromRow": 4273,
           "fields": {
-            "Name": "CustomBalanceCrushOnHitChanceEssenceEternal"
+            "Name": "CustomBalanceCrushOnHitChanceEssence1Eternal"
           }
         },
         {
           "key": "cb_mt3_AddedColdDamagePerFrenzyChargeEssence1_1",
           "cloneFromRow": 4261,
           "fields": {
-            "Name": "CustomBalanceAddedColdDamagePerFrenzyChargeEssenceTranscendent"
+            "Name": "CustomBalanceAddedColdDamagePerFrenzyChargeEssence1Transcendent"
           }
         },
         {
           "key": "cb_mt3_AddedColdDamagePerFrenzyChargeEssence1_2",
           "cloneFromRow": 4261,
           "fields": {
-            "Name": "CustomBalanceAddedColdDamagePerFrenzyChargeEssenceAscendant"
+            "Name": "CustomBalanceAddedColdDamagePerFrenzyChargeEssence1Ascendant"
           }
         },
         {
           "key": "cb_mt3_AddedColdDamagePerFrenzyChargeEssence1_3",
           "cloneFromRow": 4261,
           "fields": {
-            "Name": "CustomBalanceAddedColdDamagePerFrenzyChargeEssenceExalted"
+            "Name": "CustomBalanceAddedColdDamagePerFrenzyChargeEssence1Exalted"
           }
         },
         {
           "key": "cb_mt3_AddedColdDamagePerFrenzyChargeEssence1_4",
           "cloneFromRow": 4261,
           "fields": {
-            "Name": "CustomBalanceAddedColdDamagePerFrenzyChargeEssenceMythic"
+            "Name": "CustomBalanceAddedColdDamagePerFrenzyChargeEssence1Mythic"
           }
         },
         {
           "key": "cb_mt3_AddedColdDamagePerFrenzyChargeEssence1_5",
           "cloneFromRow": 4261,
           "fields": {
-            "Name": "CustomBalanceAddedColdDamagePerFrenzyChargeEssenceEternal"
+            "Name": "CustomBalanceAddedColdDamagePerFrenzyChargeEssence1Eternal"
           }
         },
         {
           "key": "cb_mt3_NearbyEnemiesChilledOnBlockEssence1_1",
           "cloneFromRow": 4268,
           "fields": {
-            "Name": "CustomBalanceNearbyEnemiesChilledOnBlockEssenceTranscendent"
+            "Name": "CustomBalanceNearbyEnemiesChilledOnBlockEssence1Transcendent"
           }
         },
         {
           "key": "cb_mt3_NearbyEnemiesChilledOnBlockEssence1_2",
           "cloneFromRow": 4268,
           "fields": {
-            "Name": "CustomBalanceNearbyEnemiesChilledOnBlockEssenceAscendant"
+            "Name": "CustomBalanceNearbyEnemiesChilledOnBlockEssence1Ascendant"
           }
         },
         {
           "key": "cb_mt3_NearbyEnemiesChilledOnBlockEssence1_3",
           "cloneFromRow": 4268,
           "fields": {
-            "Name": "CustomBalanceNearbyEnemiesChilledOnBlockEssenceExalted"
+            "Name": "CustomBalanceNearbyEnemiesChilledOnBlockEssence1Exalted"
           }
         },
         {
           "key": "cb_mt3_NearbyEnemiesChilledOnBlockEssence1_4",
           "cloneFromRow": 4268,
           "fields": {
-            "Name": "CustomBalanceNearbyEnemiesChilledOnBlockEssenceMythic"
+            "Name": "CustomBalanceNearbyEnemiesChilledOnBlockEssence1Mythic"
           }
         },
         {
           "key": "cb_mt3_NearbyEnemiesChilledOnBlockEssence1_5",
           "cloneFromRow": 4268,
           "fields": {
-            "Name": "CustomBalanceNearbyEnemiesChilledOnBlockEssenceEternal"
+            "Name": "CustomBalanceNearbyEnemiesChilledOnBlockEssence1Eternal"
           }
         },
         {
           "key": "cb_mt3_AddedColdDamagePerFrenzyChargeEssenceQuiver1_1",
           "cloneFromRow": 4261,
           "fields": {
-            "Name": "CustomBalanceAddedColdDamagePerFrenzyChargeEssenceTranscendent"
+            "Name": "CustomBalanceAddedColdDamagePerFrenzyChargeEssenceQuiver1Transcendent"
           }
         },
         {
           "key": "cb_mt3_AddedColdDamagePerFrenzyChargeEssenceQuiver1_2",
           "cloneFromRow": 4261,
           "fields": {
-            "Name": "CustomBalanceAddedColdDamagePerFrenzyChargeEssenceAscendant"
+            "Name": "CustomBalanceAddedColdDamagePerFrenzyChargeEssenceQuiver1Ascendant"
           }
         },
         {
           "key": "cb_mt3_AddedColdDamagePerFrenzyChargeEssenceQuiver1_3",
           "cloneFromRow": 4261,
           "fields": {
-            "Name": "CustomBalanceAddedColdDamagePerFrenzyChargeEssenceExalted"
+            "Name": "CustomBalanceAddedColdDamagePerFrenzyChargeEssenceQuiver1Exalted"
           }
         },
         {
           "key": "cb_mt3_AddedColdDamagePerFrenzyChargeEssenceQuiver1_4",
           "cloneFromRow": 4261,
           "fields": {
-            "Name": "CustomBalanceAddedColdDamagePerFrenzyChargeEssenceMythic"
+            "Name": "CustomBalanceAddedColdDamagePerFrenzyChargeEssenceQuiver1Mythic"
           }
         },
         {
           "key": "cb_mt3_AddedColdDamagePerFrenzyChargeEssenceQuiver1_5",
           "cloneFromRow": 4261,
           "fields": {
-            "Name": "CustomBalanceAddedColdDamagePerFrenzyChargeEssenceEternal"
+            "Name": "CustomBalanceAddedColdDamagePerFrenzyChargeEssenceQuiver1Eternal"
           }
         },
         {
           "key": "cb_mt3_SocketedAuraGemLevelsEssence1_1",
           "cloneFromRow": 337,
           "fields": {
-            "Name": "CustomBalanceLocalIncreaseSocketedAuraLevelEssenceTranscendent"
+            "Name": "CustomBalanceSocketedAuraGemLevelsEssence1Transcendent"
           }
         },
         {
           "key": "cb_mt3_SocketedAuraGemLevelsEssence1_2",
           "cloneFromRow": 337,
           "fields": {
-            "Name": "CustomBalanceLocalIncreaseSocketedAuraLevelEssenceAscendant"
+            "Name": "CustomBalanceSocketedAuraGemLevelsEssence1Ascendant"
           }
         },
         {
           "key": "cb_mt3_SocketedAuraGemLevelsEssence1_3",
           "cloneFromRow": 337,
           "fields": {
-            "Name": "CustomBalanceLocalIncreaseSocketedAuraLevelEssenceExalted"
+            "Name": "CustomBalanceSocketedAuraGemLevelsEssence1Exalted"
           }
         },
         {
           "key": "cb_mt3_SocketedAuraGemLevelsEssence1_4",
           "cloneFromRow": 337,
           "fields": {
-            "Name": "CustomBalanceLocalIncreaseSocketedAuraLevelEssenceMythic"
+            "Name": "CustomBalanceSocketedAuraGemLevelsEssence1Mythic"
           }
         },
         {
           "key": "cb_mt3_SocketedAuraGemLevelsEssence1_5",
           "cloneFromRow": 337,
           "fields": {
-            "Name": "CustomBalanceLocalIncreaseSocketedAuraLevelEssenceEternal"
+            "Name": "CustomBalanceSocketedAuraGemLevelsEssence1Eternal"
           }
         },
         {
           "key": "cb_mt3_ChaosDamageOverTimeTakenEssence1_1",
           "cloneFromRow": 4258,
           "fields": {
-            "Name": "CustomBalanceChaosDamageOverTimeTakenEssenceTranscendent"
+            "Name": "CustomBalanceChaosDamageOverTimeTakenEssence1Transcendent"
           }
         },
         {
           "key": "cb_mt3_ChaosDamageOverTimeTakenEssence1_2",
           "cloneFromRow": 4258,
           "fields": {
-            "Name": "CustomBalanceChaosDamageOverTimeTakenEssenceAscendant"
+            "Name": "CustomBalanceChaosDamageOverTimeTakenEssence1Ascendant"
           }
         },
         {
           "key": "cb_mt3_ChaosDamageOverTimeTakenEssence1_3",
           "cloneFromRow": 4258,
           "fields": {
-            "Name": "CustomBalanceChaosDamageOverTimeTakenEssenceExalted"
+            "Name": "CustomBalanceChaosDamageOverTimeTakenEssence1Exalted"
           }
         },
         {
           "key": "cb_mt3_ChaosDamageOverTimeTakenEssence1_4",
           "cloneFromRow": 4258,
           "fields": {
-            "Name": "CustomBalanceChaosDamageOverTimeTakenEssenceMythic"
+            "Name": "CustomBalanceChaosDamageOverTimeTakenEssence1Mythic"
           }
         },
         {
           "key": "cb_mt3_ChaosDamageOverTimeTakenEssence1_5",
           "cloneFromRow": 4258,
           "fields": {
-            "Name": "CustomBalanceChaosDamageOverTimeTakenEssenceEternal"
+            "Name": "CustomBalanceChaosDamageOverTimeTakenEssence1Eternal"
           }
         },
         {
           "key": "cb_mt3_CannotBePoisonedEssence1_1",
           "cloneFromRow": 3959,
           "fields": {
-            "Name": "CustomBalanceCannotBePoisonedEssenceTranscendent"
+            "Name": "CustomBalanceCannotBePoisonedEssence1Transcendent"
           }
         },
         {
           "key": "cb_mt3_CannotBePoisonedEssence1_2",
           "cloneFromRow": 3959,
           "fields": {
-            "Name": "CustomBalanceCannotBePoisonedEssenceAscendant"
+            "Name": "CustomBalanceCannotBePoisonedEssence1Ascendant"
           }
         },
         {
           "key": "cb_mt3_CannotBePoisonedEssence1_3",
           "cloneFromRow": 3959,
           "fields": {
-            "Name": "CustomBalanceCannotBePoisonedEssenceExalted"
+            "Name": "CustomBalanceCannotBePoisonedEssence1Exalted"
           }
         },
         {
           "key": "cb_mt3_CannotBePoisonedEssence1_4",
           "cloneFromRow": 3959,
           "fields": {
-            "Name": "CustomBalanceCannotBePoisonedEssenceMythic"
+            "Name": "CustomBalanceCannotBePoisonedEssence1Mythic"
           }
         },
         {
           "key": "cb_mt3_CannotBePoisonedEssence1_5",
           "cloneFromRow": 3959,
           "fields": {
-            "Name": "CustomBalanceCannotBePoisonedEssenceEternal"
+            "Name": "CustomBalanceCannotBePoisonedEssence1Eternal"
           }
         },
         {
           "key": "cb_mt3_SupportDamageOverTimeEssence1_1",
           "cloneFromRow": 4335,
           "fields": {
-            "Name": "CustomBalanceSupportDamageOverTimeEssenceTranscendent"
+            "Name": "CustomBalanceSupportDamageOverTimeEssence1Transcendent"
           }
         },
         {
           "key": "cb_mt3_SupportDamageOverTimeEssence1_2",
           "cloneFromRow": 4335,
           "fields": {
-            "Name": "CustomBalanceSupportDamageOverTimeEssenceAscendant"
+            "Name": "CustomBalanceSupportDamageOverTimeEssence1Ascendant"
           }
         },
         {
           "key": "cb_mt3_SupportDamageOverTimeEssence1_3",
           "cloneFromRow": 4335,
           "fields": {
-            "Name": "CustomBalanceSupportDamageOverTimeEssenceExalted"
+            "Name": "CustomBalanceSupportDamageOverTimeEssence1Exalted"
           }
         },
         {
           "key": "cb_mt3_SupportDamageOverTimeEssence1_4",
           "cloneFromRow": 4335,
           "fields": {
-            "Name": "CustomBalanceSupportDamageOverTimeEssenceMythic"
+            "Name": "CustomBalanceSupportDamageOverTimeEssence1Mythic"
           }
         },
         {
           "key": "cb_mt3_SupportDamageOverTimeEssence1_5",
           "cloneFromRow": 4335,
           "fields": {
-            "Name": "CustomBalanceSupportDamageOverTimeEssenceEternal"
+            "Name": "CustomBalanceSupportDamageOverTimeEssence1Eternal"
           }
         },
         {
           "key": "cb_mt3_DecayOnHitEssence1_1",
           "cloneFromRow": 4336,
           "fields": {
-            "Name": "CustomBalanceDecayOnHitEssenceTranscendent"
+            "Name": "CustomBalanceDecayOnHitEssence1Transcendent"
           }
         },
         {
           "key": "cb_mt3_DecayOnHitEssence1_2",
           "cloneFromRow": 4336,
           "fields": {
-            "Name": "CustomBalanceDecayOnHitEssenceAscendant"
+            "Name": "CustomBalanceDecayOnHitEssence1Ascendant"
           }
         },
         {
           "key": "cb_mt3_DecayOnHitEssence1_3",
           "cloneFromRow": 4336,
           "fields": {
-            "Name": "CustomBalanceDecayOnHitEssenceExalted"
+            "Name": "CustomBalanceDecayOnHitEssence1Exalted"
           }
         },
         {
           "key": "cb_mt3_DecayOnHitEssence1_4",
           "cloneFromRow": 4336,
           "fields": {
-            "Name": "CustomBalanceDecayOnHitEssenceMythic"
+            "Name": "CustomBalanceDecayOnHitEssence1Mythic"
           }
         },
         {
           "key": "cb_mt3_DecayOnHitEssence1_5",
           "cloneFromRow": 4336,
           "fields": {
-            "Name": "CustomBalanceDecayOnHitEssenceEternal"
+            "Name": "CustomBalanceDecayOnHitEssence1Eternal"
           }
         },
         {
           "key": "cb_mt3_ChaosResistanceWhileUsingFlaskEssence1_1",
           "cloneFromRow": 1634,
           "fields": {
-            "Name": "CustomBalanceChaosResistanceWhileUsingFlaskEssenceTranscendent"
+            "Name": "CustomBalanceChaosResistanceWhileUsingFlaskEssence1Transcendent"
           }
         },
         {
           "key": "cb_mt3_ChaosResistanceWhileUsingFlaskEssence1_2",
           "cloneFromRow": 1634,
           "fields": {
-            "Name": "CustomBalanceChaosResistanceWhileUsingFlaskEssenceAscendant"
+            "Name": "CustomBalanceChaosResistanceWhileUsingFlaskEssence1Ascendant"
           }
         },
         {
           "key": "cb_mt3_ChaosResistanceWhileUsingFlaskEssence1_3",
           "cloneFromRow": 1634,
           "fields": {
-            "Name": "CustomBalanceChaosResistanceWhileUsingFlaskEssenceExalted"
+            "Name": "CustomBalanceChaosResistanceWhileUsingFlaskEssence1Exalted"
           }
         },
         {
           "key": "cb_mt3_ChaosResistanceWhileUsingFlaskEssence1_4",
           "cloneFromRow": 1634,
           "fields": {
-            "Name": "CustomBalanceChaosResistanceWhileUsingFlaskEssenceMythic"
+            "Name": "CustomBalanceChaosResistanceWhileUsingFlaskEssence1Mythic"
           }
         },
         {
           "key": "cb_mt3_ChaosResistanceWhileUsingFlaskEssence1_5",
           "cloneFromRow": 1634,
           "fields": {
-            "Name": "CustomBalanceChaosResistanceWhileUsingFlaskEssenceEternal"
+            "Name": "CustomBalanceChaosResistanceWhileUsingFlaskEssence1Eternal"
           }
         },
         {
           "key": "cb_mt3_SpellBlockAmuletEssence1_1",
           "cloneFromRow": 1748,
           "fields": {
-            "Name": "CustomBalanceSpellBlockPercentageEssenceTranscendent"
+            "Name": "CustomBalanceSpellBlockAmuletEssence1Transcendent"
           }
         },
         {
           "key": "cb_mt3_SpellBlockAmuletEssence1_2",
           "cloneFromRow": 1748,
           "fields": {
-            "Name": "CustomBalanceSpellBlockPercentageEssenceAscendant"
+            "Name": "CustomBalanceSpellBlockAmuletEssence1Ascendant"
           }
         },
         {
           "key": "cb_mt3_SpellBlockAmuletEssence1_3",
           "cloneFromRow": 1748,
           "fields": {
-            "Name": "CustomBalanceSpellBlockPercentageEssenceExalted"
+            "Name": "CustomBalanceSpellBlockAmuletEssence1Exalted"
           }
         },
         {
           "key": "cb_mt3_SpellBlockAmuletEssence1_4",
           "cloneFromRow": 1748,
           "fields": {
-            "Name": "CustomBalanceSpellBlockPercentageEssenceMythic"
+            "Name": "CustomBalanceSpellBlockAmuletEssence1Mythic"
           }
         },
         {
           "key": "cb_mt3_SpellBlockAmuletEssence1_5",
           "cloneFromRow": 1748,
           "fields": {
-            "Name": "CustomBalanceSpellBlockPercentageEssenceEternal"
+            "Name": "CustomBalanceSpellBlockAmuletEssence1Eternal"
           }
         },
         {
           "key": "cb_mt3_GlobalDamageOverTimeMultiplierRingEssence1_1",
           "cloneFromRow": 6875,
           "fields": {
-            "Name": "CustomBalanceGlobalDamageOverTimeMultiplierEssenceTranscendent"
+            "Name": "CustomBalanceGlobalDamageOverTimeMultiplierRingEssence1Transcendent"
           }
         },
         {
           "key": "cb_mt3_GlobalDamageOverTimeMultiplierRingEssence1_2",
           "cloneFromRow": 6875,
           "fields": {
-            "Name": "CustomBalanceGlobalDamageOverTimeMultiplierEssenceAscendant"
+            "Name": "CustomBalanceGlobalDamageOverTimeMultiplierRingEssence1Ascendant"
           }
         },
         {
           "key": "cb_mt3_GlobalDamageOverTimeMultiplierRingEssence1_3",
           "cloneFromRow": 6875,
           "fields": {
-            "Name": "CustomBalanceGlobalDamageOverTimeMultiplierEssenceExalted"
+            "Name": "CustomBalanceGlobalDamageOverTimeMultiplierRingEssence1Exalted"
           }
         },
         {
           "key": "cb_mt3_GlobalDamageOverTimeMultiplierRingEssence1_4",
           "cloneFromRow": 6875,
           "fields": {
-            "Name": "CustomBalanceGlobalDamageOverTimeMultiplierEssenceMythic"
+            "Name": "CustomBalanceGlobalDamageOverTimeMultiplierRingEssence1Mythic"
           }
         },
         {
           "key": "cb_mt3_GlobalDamageOverTimeMultiplierRingEssence1_5",
           "cloneFromRow": 6875,
           "fields": {
-            "Name": "CustomBalanceGlobalDamageOverTimeMultiplierEssenceEternal"
+            "Name": "CustomBalanceGlobalDamageOverTimeMultiplierRingEssence1Eternal"
           }
         },
         {
           "key": "cb_mt3_SpellBlockOnLowLifeEssence1_1",
           "cloneFromRow": 1750,
           "fields": {
-            "Name": "CustomBalanceSpellBlockPercentageOnLowLifeEssenceTranscendent"
+            "Name": "CustomBalanceSpellBlockOnLowLifeEssence1Transcendent"
           }
         },
         {
           "key": "cb_mt3_SpellBlockOnLowLifeEssence1_2",
           "cloneFromRow": 1750,
           "fields": {
-            "Name": "CustomBalanceSpellBlockPercentageOnLowLifeEssenceAscendant"
+            "Name": "CustomBalanceSpellBlockOnLowLifeEssence1Ascendant"
           }
         },
         {
           "key": "cb_mt3_SpellBlockOnLowLifeEssence1_3",
           "cloneFromRow": 1750,
           "fields": {
-            "Name": "CustomBalanceSpellBlockPercentageOnLowLifeEssenceExalted"
+            "Name": "CustomBalanceSpellBlockOnLowLifeEssence1Exalted"
           }
         },
         {
           "key": "cb_mt3_SpellBlockOnLowLifeEssence1_4",
           "cloneFromRow": 1750,
           "fields": {
-            "Name": "CustomBalanceSpellBlockPercentageOnLowLifeEssenceMythic"
+            "Name": "CustomBalanceSpellBlockOnLowLifeEssence1Mythic"
           }
         },
         {
           "key": "cb_mt3_SpellBlockOnLowLifeEssence1_5",
           "cloneFromRow": 1750,
           "fields": {
-            "Name": "CustomBalanceSpellBlockPercentageOnLowLifeEssenceEternal"
+            "Name": "CustomBalanceSpellBlockOnLowLifeEssence1Eternal"
           }
         },
         {
           "key": "cb_mt3_MarkEffectEssence1_1",
           "cloneFromRow": 9733,
           "fields": {
-            "Name": "CustomBalanceMarkEffectEssenceTranscendent"
+            "Name": "CustomBalanceMarkEffectEssence1Transcendent"
           }
         },
         {
           "key": "cb_mt3_MarkEffectEssence1_2",
           "cloneFromRow": 9733,
           "fields": {
-            "Name": "CustomBalanceMarkEffectEssenceAscendant"
+            "Name": "CustomBalanceMarkEffectEssence1Ascendant"
           }
         },
         {
           "key": "cb_mt3_MarkEffectEssence1_3",
           "cloneFromRow": 9733,
           "fields": {
-            "Name": "CustomBalanceMarkEffectEssenceExalted"
+            "Name": "CustomBalanceMarkEffectEssence1Exalted"
           }
         },
         {
           "key": "cb_mt3_MarkEffectEssence1_4",
           "cloneFromRow": 9733,
           "fields": {
-            "Name": "CustomBalanceMarkEffectEssenceMythic"
+            "Name": "CustomBalanceMarkEffectEssence1Mythic"
           }
         },
         {
           "key": "cb_mt3_MarkEffectEssence1_5",
           "cloneFromRow": 9733,
           "fields": {
-            "Name": "CustomBalanceMarkEffectEssenceEternal"
+            "Name": "CustomBalanceMarkEffectEssence1Eternal"
           }
         },
         {
           "key": "cb_mt3_SocketedSkillDamageOnLowLifeEssence1___1",
           "cloneFromRow": 1261,
           "fields": {
-            "Name": "CustomBalanceDisplaySupportedSkillsDealDamageOnLowLifeEssenceTranscendent"
+            "Name": "CustomBalanceSocketedSkillDamageOnLowLifeEssence1__Transcendent"
           }
         },
         {
           "key": "cb_mt3_SocketedSkillDamageOnLowLifeEssence1___2",
           "cloneFromRow": 1261,
           "fields": {
-            "Name": "CustomBalanceDisplaySupportedSkillsDealDamageOnLowLifeEssenceAscendant"
+            "Name": "CustomBalanceSocketedSkillDamageOnLowLifeEssence1__Ascendant"
           }
         },
         {
           "key": "cb_mt3_SocketedSkillDamageOnLowLifeEssence1___3",
           "cloneFromRow": 1261,
           "fields": {
-            "Name": "CustomBalanceDisplaySupportedSkillsDealDamageOnLowLifeEssenceExalted"
+            "Name": "CustomBalanceSocketedSkillDamageOnLowLifeEssence1__Exalted"
           }
         },
         {
           "key": "cb_mt3_SocketedSkillDamageOnLowLifeEssence1___4",
           "cloneFromRow": 1261,
           "fields": {
-            "Name": "CustomBalanceDisplaySupportedSkillsDealDamageOnLowLifeEssenceMythic"
+            "Name": "CustomBalanceSocketedSkillDamageOnLowLifeEssence1__Mythic"
           }
         },
         {
           "key": "cb_mt3_SocketedSkillDamageOnLowLifeEssence1___5",
           "cloneFromRow": 1261,
           "fields": {
-            "Name": "CustomBalanceDisplaySupportedSkillsDealDamageOnLowLifeEssenceEternal"
+            "Name": "CustomBalanceSocketedSkillDamageOnLowLifeEssence1__Eternal"
           }
         },
         {
           "key": "cb_mt3_AreaOfEffectEssence1_1",
           "cloneFromRow": 414,
           "fields": {
-            "Name": "CustomBalanceAreaOfEffectEssenceTranscendent"
+            "Name": "CustomBalanceAreaOfEffectEssence1Transcendent"
           }
         },
         {
           "key": "cb_mt3_AreaOfEffectEssence1_2",
           "cloneFromRow": 414,
           "fields": {
-            "Name": "CustomBalanceAreaOfEffectEssenceAscendant"
+            "Name": "CustomBalanceAreaOfEffectEssence1Ascendant"
           }
         },
         {
           "key": "cb_mt3_AreaOfEffectEssence1_3",
           "cloneFromRow": 414,
           "fields": {
-            "Name": "CustomBalanceAreaOfEffectEssenceExalted"
+            "Name": "CustomBalanceAreaOfEffectEssence1Exalted"
           }
         },
         {
           "key": "cb_mt3_AreaOfEffectEssence1_4",
           "cloneFromRow": 414,
           "fields": {
-            "Name": "CustomBalanceAreaOfEffectEssenceMythic"
+            "Name": "CustomBalanceAreaOfEffectEssence1Mythic"
           }
         },
         {
           "key": "cb_mt3_AreaOfEffectEssence1_5",
           "cloneFromRow": 414,
           "fields": {
-            "Name": "CustomBalanceAreaOfEffectEssenceEternal"
+            "Name": "CustomBalanceAreaOfEffectEssence1Eternal"
           }
         },
         {
           "key": "cb_mt3_BurningGroundWhileMovingEssence1_1",
           "cloneFromRow": 4249,
           "fields": {
-            "Name": "CustomBalanceBurningGroundWhileMovingEssenceTranscendent"
+            "Name": "CustomBalanceBurningGroundWhileMovingEssence1Transcendent"
           }
         },
         {
           "key": "cb_mt3_BurningGroundWhileMovingEssence1_2",
           "cloneFromRow": 4249,
           "fields": {
-            "Name": "CustomBalanceBurningGroundWhileMovingEssenceAscendant"
+            "Name": "CustomBalanceBurningGroundWhileMovingEssence1Ascendant"
           }
         },
         {
           "key": "cb_mt3_BurningGroundWhileMovingEssence1_3",
           "cloneFromRow": 4249,
           "fields": {
-            "Name": "CustomBalanceBurningGroundWhileMovingEssenceExalted"
+            "Name": "CustomBalanceBurningGroundWhileMovingEssence1Exalted"
           }
         },
         {
           "key": "cb_mt3_BurningGroundWhileMovingEssence1_4",
           "cloneFromRow": 4249,
           "fields": {
-            "Name": "CustomBalanceBurningGroundWhileMovingEssenceMythic"
+            "Name": "CustomBalanceBurningGroundWhileMovingEssence1Mythic"
           }
         },
         {
           "key": "cb_mt3_BurningGroundWhileMovingEssence1_5",
           "cloneFromRow": 4249,
           "fields": {
-            "Name": "CustomBalanceBurningGroundWhileMovingEssenceEternal"
+            "Name": "CustomBalanceBurningGroundWhileMovingEssence1Eternal"
           }
         },
         {
           "key": "cb_mt3_SocketedGemsDealAdditionalFireDamageEssence1_1",
           "cloneFromRow": 4244,
           "fields": {
-            "Name": "CustomBalanceSocketedGemsDealAdditionalFireDamageEssenceTranscendent"
+            "Name": "CustomBalanceSocketedGemsDealAdditionalFireDamageEssence1Transcendent"
           }
         },
         {
           "key": "cb_mt3_SocketedGemsDealAdditionalFireDamageEssence1_2",
           "cloneFromRow": 4244,
           "fields": {
-            "Name": "CustomBalanceSocketedGemsDealAdditionalFireDamageEssenceAscendant"
+            "Name": "CustomBalanceSocketedGemsDealAdditionalFireDamageEssence1Ascendant"
           }
         },
         {
           "key": "cb_mt3_SocketedGemsDealAdditionalFireDamageEssence1_3",
           "cloneFromRow": 4244,
           "fields": {
-            "Name": "CustomBalanceSocketedGemsDealAdditionalFireDamageEssenceExalted"
+            "Name": "CustomBalanceSocketedGemsDealAdditionalFireDamageEssence1Exalted"
           }
         },
         {
           "key": "cb_mt3_SocketedGemsDealAdditionalFireDamageEssence1_4",
           "cloneFromRow": 4244,
           "fields": {
-            "Name": "CustomBalanceSocketedGemsDealAdditionalFireDamageEssenceMythic"
+            "Name": "CustomBalanceSocketedGemsDealAdditionalFireDamageEssence1Mythic"
           }
         },
         {
           "key": "cb_mt3_SocketedGemsDealAdditionalFireDamageEssence1_5",
           "cloneFromRow": 4244,
           "fields": {
-            "Name": "CustomBalanceSocketedGemsDealAdditionalFireDamageEssenceEternal"
+            "Name": "CustomBalanceSocketedGemsDealAdditionalFireDamageEssence1Eternal"
           }
         },
         {
           "key": "cb_mt3_FireBurstOnHitEssence1_1",
           "cloneFromRow": 4283,
           "fields": {
-            "Name": "CustomBalanceFireBurstOnHitEssenceTranscendent"
+            "Name": "CustomBalanceFireBurstOnHitEssence1Transcendent"
           }
         },
         {
           "key": "cb_mt3_FireBurstOnHitEssence1_2",
           "cloneFromRow": 4283,
           "fields": {
-            "Name": "CustomBalanceFireBurstOnHitEssenceAscendant"
+            "Name": "CustomBalanceFireBurstOnHitEssence1Ascendant"
           }
         },
         {
           "key": "cb_mt3_FireBurstOnHitEssence1_3",
           "cloneFromRow": 4283,
           "fields": {
-            "Name": "CustomBalanceFireBurstOnHitEssenceExalted"
+            "Name": "CustomBalanceFireBurstOnHitEssence1Exalted"
           }
         },
         {
           "key": "cb_mt3_FireBurstOnHitEssence1_4",
           "cloneFromRow": 4283,
           "fields": {
-            "Name": "CustomBalanceFireBurstOnHitEssenceMythic"
+            "Name": "CustomBalanceFireBurstOnHitEssence1Mythic"
           }
         },
         {
           "key": "cb_mt3_FireBurstOnHitEssence1_5",
           "cloneFromRow": 4283,
           "fields": {
-            "Name": "CustomBalanceFireBurstOnHitEssenceEternal"
+            "Name": "CustomBalanceFireBurstOnHitEssence1Eternal"
           }
         },
         {
           "key": "cb_mt3_ElementalPenetrationDuringFlaskEffectEssence1_1",
           "cloneFromRow": 4264,
           "fields": {
-            "Name": "CustomBalanceElementalPenetrationDuringFlaskEffectEssenceTranscendent"
+            "Name": "CustomBalanceElementalPenetrationDuringFlaskEffectEssence1Transcendent"
           }
         },
         {
           "key": "cb_mt3_ElementalPenetrationDuringFlaskEffectEssence1_2",
           "cloneFromRow": 4264,
           "fields": {
-            "Name": "CustomBalanceElementalPenetrationDuringFlaskEffectEssenceAscendant"
+            "Name": "CustomBalanceElementalPenetrationDuringFlaskEffectEssence1Ascendant"
           }
         },
         {
           "key": "cb_mt3_ElementalPenetrationDuringFlaskEffectEssence1_3",
           "cloneFromRow": 4264,
           "fields": {
-            "Name": "CustomBalanceElementalPenetrationDuringFlaskEffectEssenceExalted"
+            "Name": "CustomBalanceElementalPenetrationDuringFlaskEffectEssence1Exalted"
           }
         },
         {
           "key": "cb_mt3_ElementalPenetrationDuringFlaskEffectEssence1_4",
           "cloneFromRow": 4264,
           "fields": {
-            "Name": "CustomBalanceElementalPenetrationDuringFlaskEffectEssenceMythic"
+            "Name": "CustomBalanceElementalPenetrationDuringFlaskEffectEssence1Mythic"
           }
         },
         {
           "key": "cb_mt3_ElementalPenetrationDuringFlaskEffectEssence1_5",
           "cloneFromRow": 4264,
           "fields": {
-            "Name": "CustomBalanceElementalPenetrationDuringFlaskEffectEssenceEternal"
+            "Name": "CustomBalanceElementalPenetrationDuringFlaskEffectEssence1Eternal"
           }
         },
         {
           "key": "cb_mt3_IncreasedLifeLeechRateEssence1_1",
           "cloneFromRow": 1960,
           "fields": {
-            "Name": "CustomBalanceIncreasedLifeLeechRateEssenceTranscendent"
+            "Name": "CustomBalanceIncreasedLifeLeechRateEssence1Transcendent"
           }
         },
         {
           "key": "cb_mt3_IncreasedLifeLeechRateEssence1_2",
           "cloneFromRow": 1960,
           "fields": {
-            "Name": "CustomBalanceIncreasedLifeLeechRateEssenceAscendant"
+            "Name": "CustomBalanceIncreasedLifeLeechRateEssence1Ascendant"
           }
         },
         {
           "key": "cb_mt3_IncreasedLifeLeechRateEssence1_3",
           "cloneFromRow": 1960,
           "fields": {
-            "Name": "CustomBalanceIncreasedLifeLeechRateEssenceExalted"
+            "Name": "CustomBalanceIncreasedLifeLeechRateEssence1Exalted"
           }
         },
         {
           "key": "cb_mt3_IncreasedLifeLeechRateEssence1_4",
           "cloneFromRow": 1960,
           "fields": {
-            "Name": "CustomBalanceIncreasedLifeLeechRateEssenceMythic"
+            "Name": "CustomBalanceIncreasedLifeLeechRateEssence1Mythic"
           }
         },
         {
           "key": "cb_mt3_IncreasedLifeLeechRateEssence1_5",
           "cloneFromRow": 1960,
           "fields": {
-            "Name": "CustomBalanceIncreasedLifeLeechRateEssenceEternal"
+            "Name": "CustomBalanceIncreasedLifeLeechRateEssence1Eternal"
           }
         },
         {
           "key": "cb_mt3_FireDamageAsPortionOfPhysicalDamageEssence1_1",
           "cloneFromRow": 307,
           "fields": {
-            "Name": "CustomBalanceFireDamageAsPortionOfDamageEssenceTranscendent"
+            "Name": "CustomBalanceFireDamageAsPortionOfPhysicalDamageEssence1Transcendent"
           }
         },
         {
           "key": "cb_mt3_FireDamageAsPortionOfPhysicalDamageEssence1_2",
           "cloneFromRow": 307,
           "fields": {
-            "Name": "CustomBalanceFireDamageAsPortionOfDamageEssenceAscendant"
+            "Name": "CustomBalanceFireDamageAsPortionOfPhysicalDamageEssence1Ascendant"
           }
         },
         {
           "key": "cb_mt3_FireDamageAsPortionOfPhysicalDamageEssence1_3",
           "cloneFromRow": 307,
           "fields": {
-            "Name": "CustomBalanceFireDamageAsPortionOfDamageEssenceExalted"
+            "Name": "CustomBalanceFireDamageAsPortionOfPhysicalDamageEssence1Exalted"
           }
         },
         {
           "key": "cb_mt3_FireDamageAsPortionOfPhysicalDamageEssence1_4",
           "cloneFromRow": 307,
           "fields": {
-            "Name": "CustomBalanceFireDamageAsPortionOfDamageEssenceMythic"
+            "Name": "CustomBalanceFireDamageAsPortionOfPhysicalDamageEssence1Mythic"
           }
         },
         {
           "key": "cb_mt3_FireDamageAsPortionOfPhysicalDamageEssence1_5",
           "cloneFromRow": 307,
           "fields": {
-            "Name": "CustomBalanceFireDamageAsPortionOfDamageEssenceEternal"
+            "Name": "CustomBalanceFireDamageAsPortionOfPhysicalDamageEssence1Eternal"
           }
         },
         {
           "key": "cb_mt3_AddedFireDamageIfBlockedRecentlyEssence1_1",
           "cloneFromRow": 4262,
           "fields": {
-            "Name": "CustomBalanceAddedFireDamageIfBlockedRecentlyEssenceTranscendent"
+            "Name": "CustomBalanceAddedFireDamageIfBlockedRecentlyEssence1Transcendent"
           }
         },
         {
           "key": "cb_mt3_AddedFireDamageIfBlockedRecentlyEssence1_2",
           "cloneFromRow": 4262,
           "fields": {
-            "Name": "CustomBalanceAddedFireDamageIfBlockedRecentlyEssenceAscendant"
+            "Name": "CustomBalanceAddedFireDamageIfBlockedRecentlyEssence1Ascendant"
           }
         },
         {
           "key": "cb_mt3_AddedFireDamageIfBlockedRecentlyEssence1_3",
           "cloneFromRow": 4262,
           "fields": {
-            "Name": "CustomBalanceAddedFireDamageIfBlockedRecentlyEssenceExalted"
+            "Name": "CustomBalanceAddedFireDamageIfBlockedRecentlyEssence1Exalted"
           }
         },
         {
           "key": "cb_mt3_AddedFireDamageIfBlockedRecentlyEssence1_4",
           "cloneFromRow": 4262,
           "fields": {
-            "Name": "CustomBalanceAddedFireDamageIfBlockedRecentlyEssenceMythic"
+            "Name": "CustomBalanceAddedFireDamageIfBlockedRecentlyEssence1Mythic"
           }
         },
         {
           "key": "cb_mt3_AddedFireDamageIfBlockedRecentlyEssence1_5",
           "cloneFromRow": 4262,
           "fields": {
-            "Name": "CustomBalanceAddedFireDamageIfBlockedRecentlyEssenceEternal"
+            "Name": "CustomBalanceAddedFireDamageIfBlockedRecentlyEssence1Eternal"
           }
         },
         {
           "key": "cb_mt3_FireDamageAsPortionOfPhysicalDamageEssence2_1",
           "cloneFromRow": 307,
           "fields": {
-            "Name": "CustomBalanceFireDamageAsPortionOfDamageEssenceTranscendent"
+            "Name": "CustomBalanceFireDamageAsPortionOfPhysicalDamageEssence2Transcendent"
           }
         },
         {
           "key": "cb_mt3_FireDamageAsPortionOfPhysicalDamageEssence2_2",
           "cloneFromRow": 307,
           "fields": {
-            "Name": "CustomBalanceFireDamageAsPortionOfDamageEssenceAscendant"
+            "Name": "CustomBalanceFireDamageAsPortionOfPhysicalDamageEssence2Ascendant"
           }
         },
         {
           "key": "cb_mt3_FireDamageAsPortionOfPhysicalDamageEssence2_3",
           "cloneFromRow": 307,
           "fields": {
-            "Name": "CustomBalanceFireDamageAsPortionOfDamageEssenceExalted"
+            "Name": "CustomBalanceFireDamageAsPortionOfPhysicalDamageEssence2Exalted"
           }
         },
         {
           "key": "cb_mt3_FireDamageAsPortionOfPhysicalDamageEssence2_4",
           "cloneFromRow": 307,
           "fields": {
-            "Name": "CustomBalanceFireDamageAsPortionOfDamageEssenceMythic"
+            "Name": "CustomBalanceFireDamageAsPortionOfPhysicalDamageEssence2Mythic"
           }
         },
         {
           "key": "cb_mt3_FireDamageAsPortionOfPhysicalDamageEssence2_5",
           "cloneFromRow": 307,
           "fields": {
-            "Name": "CustomBalanceFireDamageAsPortionOfDamageEssenceEternal"
+            "Name": "CustomBalanceFireDamageAsPortionOfPhysicalDamageEssence2Eternal"
           }
         },
         {
           "key": "cb_mt3_SocketedGemsAddPercentageOfPhysicalAsLightningEssence1_1",
           "cloneFromRow": 4246,
           "fields": {
-            "Name": "CustomBalanceSocketedGemsAddPercentageOfPhysicalAsLightningEssenceTranscendent"
+            "Name": "CustomBalanceSocketedGemsAddPercentageOfPhysicalAsLightningEssence1Transcendent"
           }
         },
         {
           "key": "cb_mt3_SocketedGemsAddPercentageOfPhysicalAsLightningEssence1_2",
           "cloneFromRow": 4246,
           "fields": {
-            "Name": "CustomBalanceSocketedGemsAddPercentageOfPhysicalAsLightningEssenceAscendant"
+            "Name": "CustomBalanceSocketedGemsAddPercentageOfPhysicalAsLightningEssence1Ascendant"
           }
         },
         {
           "key": "cb_mt3_SocketedGemsAddPercentageOfPhysicalAsLightningEssence1_3",
           "cloneFromRow": 4246,
           "fields": {
-            "Name": "CustomBalanceSocketedGemsAddPercentageOfPhysicalAsLightningEssenceExalted"
+            "Name": "CustomBalanceSocketedGemsAddPercentageOfPhysicalAsLightningEssence1Exalted"
           }
         },
         {
           "key": "cb_mt3_SocketedGemsAddPercentageOfPhysicalAsLightningEssence1_4",
           "cloneFromRow": 4246,
           "fields": {
-            "Name": "CustomBalanceSocketedGemsAddPercentageOfPhysicalAsLightningEssenceMythic"
+            "Name": "CustomBalanceSocketedGemsAddPercentageOfPhysicalAsLightningEssence1Mythic"
           }
         },
         {
           "key": "cb_mt3_SocketedGemsAddPercentageOfPhysicalAsLightningEssence1_5",
           "cloneFromRow": 4246,
           "fields": {
-            "Name": "CustomBalanceSocketedGemsAddPercentageOfPhysicalAsLightningEssenceEternal"
+            "Name": "CustomBalanceSocketedGemsAddPercentageOfPhysicalAsLightningEssence1Eternal"
           }
         },
         {
           "key": "cb_mt3_OnslaughtWhenHitNewEssence1_1",
           "cloneFromRow": 4334,
           "fields": {
-            "Name": "CustomBalanceOnslaughtWhenHitForDurationEssenceTranscendent"
+            "Name": "CustomBalanceOnslaughtWhenHitNewEssence1Transcendent"
           }
         },
         {
           "key": "cb_mt3_OnslaughtWhenHitNewEssence1_2",
           "cloneFromRow": 4334,
           "fields": {
-            "Name": "CustomBalanceOnslaughtWhenHitForDurationEssenceAscendant"
+            "Name": "CustomBalanceOnslaughtWhenHitNewEssence1Ascendant"
           }
         },
         {
           "key": "cb_mt3_OnslaughtWhenHitNewEssence1_3",
           "cloneFromRow": 4334,
           "fields": {
-            "Name": "CustomBalanceOnslaughtWhenHitForDurationEssenceExalted"
+            "Name": "CustomBalanceOnslaughtWhenHitNewEssence1Exalted"
           }
         },
         {
           "key": "cb_mt3_OnslaughtWhenHitNewEssence1_4",
           "cloneFromRow": 4334,
           "fields": {
-            "Name": "CustomBalanceOnslaughtWhenHitForDurationEssenceMythic"
+            "Name": "CustomBalanceOnslaughtWhenHitNewEssence1Mythic"
           }
         },
         {
           "key": "cb_mt3_OnslaughtWhenHitNewEssence1_5",
           "cloneFromRow": 4334,
           "fields": {
-            "Name": "CustomBalanceOnslaughtWhenHitForDurationEssenceEternal"
+            "Name": "CustomBalanceOnslaughtWhenHitNewEssence1Eternal"
           }
         },
         {
           "key": "cb_mt3_ManaRegenerationWhileShockedEssence1_1",
           "cloneFromRow": 3700,
           "fields": {
-            "Name": "CustomBalanceManaRegenerationWhileShockedEssenceTranscendent"
+            "Name": "CustomBalanceManaRegenerationWhileShockedEssence1Transcendent"
           }
         },
         {
           "key": "cb_mt3_ManaRegenerationWhileShockedEssence1_2",
           "cloneFromRow": 3700,
           "fields": {
-            "Name": "CustomBalanceManaRegenerationWhileShockedEssenceAscendant"
+            "Name": "CustomBalanceManaRegenerationWhileShockedEssence1Ascendant"
           }
         },
         {
           "key": "cb_mt3_ManaRegenerationWhileShockedEssence1_3",
           "cloneFromRow": 3700,
           "fields": {
-            "Name": "CustomBalanceManaRegenerationWhileShockedEssenceExalted"
+            "Name": "CustomBalanceManaRegenerationWhileShockedEssence1Exalted"
           }
         },
         {
           "key": "cb_mt3_ManaRegenerationWhileShockedEssence1_4",
           "cloneFromRow": 3700,
           "fields": {
-            "Name": "CustomBalanceManaRegenerationWhileShockedEssenceMythic"
+            "Name": "CustomBalanceManaRegenerationWhileShockedEssence1Mythic"
           }
         },
         {
           "key": "cb_mt3_ManaRegenerationWhileShockedEssence1_5",
           "cloneFromRow": 3700,
           "fields": {
-            "Name": "CustomBalanceManaRegenerationWhileShockedEssenceEternal"
+            "Name": "CustomBalanceManaRegenerationWhileShockedEssence1Eternal"
           }
         },
         {
           "key": "cb_mt3_SocketedGemsHaveMoreAttackAndCastSpeedEssenceNew1_1",
           "cloneFromRow": 4245,
           "fields": {
-            "Name": "CustomBalanceSocketedGemsHaveMoreAttackAndCastSpeedEssenceTranscendent"
+            "Name": "CustomBalanceSocketedGemsHaveMoreAttackAndCastSpeedEssenceNew1Transcendent"
           }
         },
         {
           "key": "cb_mt3_SocketedGemsHaveMoreAttackAndCastSpeedEssenceNew1_2",
           "cloneFromRow": 4245,
           "fields": {
-            "Name": "CustomBalanceSocketedGemsHaveMoreAttackAndCastSpeedEssenceAscendant"
+            "Name": "CustomBalanceSocketedGemsHaveMoreAttackAndCastSpeedEssenceNew1Ascendant"
           }
         },
         {
           "key": "cb_mt3_SocketedGemsHaveMoreAttackAndCastSpeedEssenceNew1_3",
           "cloneFromRow": 4245,
           "fields": {
-            "Name": "CustomBalanceSocketedGemsHaveMoreAttackAndCastSpeedEssenceExalted"
+            "Name": "CustomBalanceSocketedGemsHaveMoreAttackAndCastSpeedEssenceNew1Exalted"
           }
         },
         {
           "key": "cb_mt3_SocketedGemsHaveMoreAttackAndCastSpeedEssenceNew1_4",
           "cloneFromRow": 4245,
           "fields": {
-            "Name": "CustomBalanceSocketedGemsHaveMoreAttackAndCastSpeedEssenceMythic"
+            "Name": "CustomBalanceSocketedGemsHaveMoreAttackAndCastSpeedEssenceNew1Mythic"
           }
         },
         {
           "key": "cb_mt3_SocketedGemsHaveMoreAttackAndCastSpeedEssenceNew1_5",
           "cloneFromRow": 4245,
           "fields": {
-            "Name": "CustomBalanceSocketedGemsHaveMoreAttackAndCastSpeedEssenceEternal"
+            "Name": "CustomBalanceSocketedGemsHaveMoreAttackAndCastSpeedEssenceNew1Eternal"
           }
         },
         {
           "key": "cb_mt3_SpiritMinionEssence1_1",
           "cloneFromRow": 4332,
           "fields": {
-            "Name": "CustomBalanceGrantsEssenceMinionEssenceTranscendent"
+            "Name": "CustomBalanceSpiritMinionEssence1Transcendent"
           }
         },
         {
           "key": "cb_mt3_SpiritMinionEssence1_2",
           "cloneFromRow": 4332,
           "fields": {
-            "Name": "CustomBalanceGrantsEssenceMinionEssenceAscendant"
+            "Name": "CustomBalanceSpiritMinionEssence1Ascendant"
           }
         },
         {
           "key": "cb_mt3_SpiritMinionEssence1_3",
           "cloneFromRow": 4332,
           "fields": {
-            "Name": "CustomBalanceGrantsEssenceMinionEssenceExalted"
+            "Name": "CustomBalanceSpiritMinionEssence1Exalted"
           }
         },
         {
           "key": "cb_mt3_SpiritMinionEssence1_4",
           "cloneFromRow": 4332,
           "fields": {
-            "Name": "CustomBalanceGrantsEssenceMinionEssenceMythic"
+            "Name": "CustomBalanceSpiritMinionEssence1Mythic"
           }
         },
         {
           "key": "cb_mt3_SpiritMinionEssence1_5",
           "cloneFromRow": 4332,
           "fields": {
-            "Name": "CustomBalanceGrantsEssenceMinionEssenceEternal"
+            "Name": "CustomBalanceSpiritMinionEssence1Eternal"
           }
         },
         {
           "key": "cb_mt3_MovementVelocityDuringFlaskEffectEssence1_1",
           "cloneFromRow": 3701,
           "fields": {
-            "Name": "CustomBalanceMovementSpeedDuringFlaskEffectEssenceTranscendent"
+            "Name": "CustomBalanceMovementVelocityDuringFlaskEffectEssence1Transcendent"
           }
         },
         {
           "key": "cb_mt3_MovementVelocityDuringFlaskEffectEssence1_2",
           "cloneFromRow": 3701,
           "fields": {
-            "Name": "CustomBalanceMovementSpeedDuringFlaskEffectEssenceAscendant"
+            "Name": "CustomBalanceMovementVelocityDuringFlaskEffectEssence1Ascendant"
           }
         },
         {
           "key": "cb_mt3_MovementVelocityDuringFlaskEffectEssence1_3",
           "cloneFromRow": 3701,
           "fields": {
-            "Name": "CustomBalanceMovementSpeedDuringFlaskEffectEssenceExalted"
+            "Name": "CustomBalanceMovementVelocityDuringFlaskEffectEssence1Exalted"
           }
         },
         {
           "key": "cb_mt3_MovementVelocityDuringFlaskEffectEssence1_4",
           "cloneFromRow": 3701,
           "fields": {
-            "Name": "CustomBalanceMovementSpeedDuringFlaskEffectEssenceMythic"
+            "Name": "CustomBalanceMovementVelocityDuringFlaskEffectEssence1Mythic"
           }
         },
         {
           "key": "cb_mt3_MovementVelocityDuringFlaskEffectEssence1_5",
           "cloneFromRow": 3701,
           "fields": {
-            "Name": "CustomBalanceMovementSpeedDuringFlaskEffectEssenceEternal"
+            "Name": "CustomBalanceMovementVelocityDuringFlaskEffectEssence1Eternal"
           }
         },
         {
           "key": "cb_mt3_ChanceToRecoverManaOnSkillUseEssence1_1",
           "cloneFromRow": 4272,
           "fields": {
-            "Name": "CustomBalanceChanceToRecoverManaOnSkillUseEssenceTranscendent"
+            "Name": "CustomBalanceChanceToRecoverManaOnSkillUseEssence1Transcendent"
           }
         },
         {
           "key": "cb_mt3_ChanceToRecoverManaOnSkillUseEssence1_2",
           "cloneFromRow": 4272,
           "fields": {
-            "Name": "CustomBalanceChanceToRecoverManaOnSkillUseEssenceAscendant"
+            "Name": "CustomBalanceChanceToRecoverManaOnSkillUseEssence1Ascendant"
           }
         },
         {
           "key": "cb_mt3_ChanceToRecoverManaOnSkillUseEssence1_3",
           "cloneFromRow": 4272,
           "fields": {
-            "Name": "CustomBalanceChanceToRecoverManaOnSkillUseEssenceExalted"
+            "Name": "CustomBalanceChanceToRecoverManaOnSkillUseEssence1Exalted"
           }
         },
         {
           "key": "cb_mt3_ChanceToRecoverManaOnSkillUseEssence1_4",
           "cloneFromRow": 4272,
           "fields": {
-            "Name": "CustomBalanceChanceToRecoverManaOnSkillUseEssenceMythic"
+            "Name": "CustomBalanceChanceToRecoverManaOnSkillUseEssence1Mythic"
           }
         },
         {
           "key": "cb_mt3_ChanceToRecoverManaOnSkillUseEssence1_5",
           "cloneFromRow": 4272,
           "fields": {
-            "Name": "CustomBalanceChanceToRecoverManaOnSkillUseEssenceEternal"
+            "Name": "CustomBalanceChanceToRecoverManaOnSkillUseEssence1Eternal"
           }
         },
         {
           "key": "cb_mt3_DamageCannotBeReflectedPercentEssence1_1",
           "cloneFromRow": 14336,
           "fields": {
-            "Name": "CustomBalanceDamageOfYouAndMinionsCannotBeReflectedPercentEssenceTranscendent"
+            "Name": "CustomBalanceDamageCannotBeReflectedPercentEssence1Transcendent"
           }
         },
         {
           "key": "cb_mt3_DamageCannotBeReflectedPercentEssence1_2",
           "cloneFromRow": 14336,
           "fields": {
-            "Name": "CustomBalanceDamageOfYouAndMinionsCannotBeReflectedPercentEssenceAscendant"
+            "Name": "CustomBalanceDamageCannotBeReflectedPercentEssence1Ascendant"
           }
         },
         {
           "key": "cb_mt3_DamageCannotBeReflectedPercentEssence1_3",
           "cloneFromRow": 14336,
           "fields": {
-            "Name": "CustomBalanceDamageOfYouAndMinionsCannotBeReflectedPercentEssenceExalted"
+            "Name": "CustomBalanceDamageCannotBeReflectedPercentEssence1Exalted"
           }
         },
         {
           "key": "cb_mt3_DamageCannotBeReflectedPercentEssence1_4",
           "cloneFromRow": 14336,
           "fields": {
-            "Name": "CustomBalanceDamageOfYouAndMinionsCannotBeReflectedPercentEssenceMythic"
+            "Name": "CustomBalanceDamageCannotBeReflectedPercentEssence1Mythic"
           }
         },
         {
           "key": "cb_mt3_DamageCannotBeReflectedPercentEssence1_5",
           "cloneFromRow": 14336,
           "fields": {
-            "Name": "CustomBalanceDamageOfYouAndMinionsCannotBeReflectedPercentEssenceEternal"
+            "Name": "CustomBalanceDamageCannotBeReflectedPercentEssence1Eternal"
           }
         },
         {
           "key": "cb_mt3_PowerChargeOnBlockEssence1_1",
           "cloneFromRow": 4267,
           "fields": {
-            "Name": "CustomBalancePowerChargeOnBlockEssenceTranscendent"
+            "Name": "CustomBalancePowerChargeOnBlockEssence1Transcendent"
           }
         },
         {
           "key": "cb_mt3_PowerChargeOnBlockEssence1_2",
           "cloneFromRow": 4267,
           "fields": {
-            "Name": "CustomBalancePowerChargeOnBlockEssenceAscendant"
+            "Name": "CustomBalancePowerChargeOnBlockEssence1Ascendant"
           }
         },
         {
           "key": "cb_mt3_PowerChargeOnBlockEssence1_3",
           "cloneFromRow": 4267,
           "fields": {
-            "Name": "CustomBalancePowerChargeOnBlockEssenceExalted"
+            "Name": "CustomBalancePowerChargeOnBlockEssence1Exalted"
           }
         },
         {
           "key": "cb_mt3_PowerChargeOnBlockEssence1_4",
           "cloneFromRow": 4267,
           "fields": {
-            "Name": "CustomBalancePowerChargeOnBlockEssenceMythic"
+            "Name": "CustomBalancePowerChargeOnBlockEssence1Mythic"
           }
         },
         {
           "key": "cb_mt3_PowerChargeOnBlockEssence1_5",
           "cloneFromRow": 4267,
           "fields": {
-            "Name": "CustomBalancePowerChargeOnBlockEssenceEternal"
+            "Name": "CustomBalancePowerChargeOnBlockEssence1Eternal"
           }
         },
         {
           "key": "cb_mt3_AdditionalPierceEssence7_1",
           "cloneFromRow": 1814,
           "fields": {
-            "Name": "CustomBalanceAdditionalPierceEssenceTranscendent"
+            "Name": "CustomBalanceAdditionalPierceEssence7Transcendent"
           }
         },
         {
           "key": "cb_mt3_AdditionalPierceEssence7_2",
           "cloneFromRow": 1814,
           "fields": {
-            "Name": "CustomBalanceAdditionalPierceEssenceAscendant"
+            "Name": "CustomBalanceAdditionalPierceEssence7Ascendant"
           }
         },
         {
           "key": "cb_mt3_AdditionalPierceEssence7_3",
           "cloneFromRow": 1814,
           "fields": {
-            "Name": "CustomBalanceAdditionalPierceEssenceExalted"
+            "Name": "CustomBalanceAdditionalPierceEssence7Exalted"
           }
         },
         {
           "key": "cb_mt3_AdditionalPierceEssence7_4",
           "cloneFromRow": 1814,
           "fields": {
-            "Name": "CustomBalanceAdditionalPierceEssenceMythic"
+            "Name": "CustomBalanceAdditionalPierceEssence7Mythic"
           }
         },
         {
           "key": "cb_mt3_AdditionalPierceEssence7_5",
           "cloneFromRow": 1814,
           "fields": {
-            "Name": "CustomBalanceAdditionalPierceEssenceEternal"
+            "Name": "CustomBalanceAdditionalPierceEssence7Eternal"
           }
         },
         {
           "key": "cb_mt3_LocalGemLevelIfOnlySocketedGemEssence1_1",
           "cloneFromRow": 4344,
           "fields": {
-            "Name": "CustomBalanceLocalGemLevelIfOnlySocketedGemEssenceTranscendent"
+            "Name": "CustomBalanceLocalGemLevelIfOnlySocketedGemEssence1Transcendent"
           }
         },
         {
           "key": "cb_mt3_LocalGemLevelIfOnlySocketedGemEssence1_2",
           "cloneFromRow": 4344,
           "fields": {
-            "Name": "CustomBalanceLocalGemLevelIfOnlySocketedGemEssenceAscendant"
+            "Name": "CustomBalanceLocalGemLevelIfOnlySocketedGemEssence1Ascendant"
           }
         },
         {
           "key": "cb_mt3_LocalGemLevelIfOnlySocketedGemEssence1_3",
           "cloneFromRow": 4344,
           "fields": {
-            "Name": "CustomBalanceLocalGemLevelIfOnlySocketedGemEssenceExalted"
+            "Name": "CustomBalanceLocalGemLevelIfOnlySocketedGemEssence1Exalted"
           }
         },
         {
           "key": "cb_mt3_LocalGemLevelIfOnlySocketedGemEssence1_4",
           "cloneFromRow": 4344,
           "fields": {
-            "Name": "CustomBalanceLocalGemLevelIfOnlySocketedGemEssenceMythic"
+            "Name": "CustomBalanceLocalGemLevelIfOnlySocketedGemEssence1Mythic"
           }
         },
         {
           "key": "cb_mt3_LocalGemLevelIfOnlySocketedGemEssence1_5",
           "cloneFromRow": 4344,
           "fields": {
-            "Name": "CustomBalanceLocalGemLevelIfOnlySocketedGemEssenceEternal"
+            "Name": "CustomBalanceLocalGemLevelIfOnlySocketedGemEssence1Eternal"
           }
         },
         {
           "key": "cb_mt3_GlobalDefencesNoOtherDefenceModifiersOnEquipmentEssence1_1",
           "cloneFromRow": 4343,
           "fields": {
-            "Name": "CustomBalanceGlobalDefencesNoOtherDefenceModifiersOnEquipmentEssenceTranscendent"
+            "Name": "CustomBalanceGlobalDefencesNoOtherDefenceModifiersOnEquipmentEssence1Transcendent"
           }
         },
         {
           "key": "cb_mt3_GlobalDefencesNoOtherDefenceModifiersOnEquipmentEssence1_2",
           "cloneFromRow": 4343,
           "fields": {
-            "Name": "CustomBalanceGlobalDefencesNoOtherDefenceModifiersOnEquipmentEssenceAscendant"
+            "Name": "CustomBalanceGlobalDefencesNoOtherDefenceModifiersOnEquipmentEssence1Ascendant"
           }
         },
         {
           "key": "cb_mt3_GlobalDefencesNoOtherDefenceModifiersOnEquipmentEssence1_3",
           "cloneFromRow": 4343,
           "fields": {
-            "Name": "CustomBalanceGlobalDefencesNoOtherDefenceModifiersOnEquipmentEssenceExalted"
+            "Name": "CustomBalanceGlobalDefencesNoOtherDefenceModifiersOnEquipmentEssence1Exalted"
           }
         },
         {
           "key": "cb_mt3_GlobalDefencesNoOtherDefenceModifiersOnEquipmentEssence1_4",
           "cloneFromRow": 4343,
           "fields": {
-            "Name": "CustomBalanceGlobalDefencesNoOtherDefenceModifiersOnEquipmentEssenceMythic"
+            "Name": "CustomBalanceGlobalDefencesNoOtherDefenceModifiersOnEquipmentEssence1Mythic"
           }
         },
         {
           "key": "cb_mt3_GlobalDefencesNoOtherDefenceModifiersOnEquipmentEssence1_5",
           "cloneFromRow": 4343,
           "fields": {
-            "Name": "CustomBalanceGlobalDefencesNoOtherDefenceModifiersOnEquipmentEssenceEternal"
+            "Name": "CustomBalanceGlobalDefencesNoOtherDefenceModifiersOnEquipmentEssence1Eternal"
           }
         },
         {
           "key": "cb_mt3_MovementSpeedPerNearbyEnemyEssence1_1",
           "cloneFromRow": 4342,
           "fields": {
-            "Name": "CustomBalanceMovementSpeedPerNearbyEnemyEssenceTranscendent"
+            "Name": "CustomBalanceMovementSpeedPerNearbyEnemyEssence1Transcendent"
           }
         },
         {
           "key": "cb_mt3_MovementSpeedPerNearbyEnemyEssence1_2",
           "cloneFromRow": 4342,
           "fields": {
-            "Name": "CustomBalanceMovementSpeedPerNearbyEnemyEssenceAscendant"
+            "Name": "CustomBalanceMovementSpeedPerNearbyEnemyEssence1Ascendant"
           }
         },
         {
           "key": "cb_mt3_MovementSpeedPerNearbyEnemyEssence1_3",
           "cloneFromRow": 4342,
           "fields": {
-            "Name": "CustomBalanceMovementSpeedPerNearbyEnemyEssenceExalted"
+            "Name": "CustomBalanceMovementSpeedPerNearbyEnemyEssence1Exalted"
           }
         },
         {
           "key": "cb_mt3_MovementSpeedPerNearbyEnemyEssence1_4",
           "cloneFromRow": 4342,
           "fields": {
-            "Name": "CustomBalanceMovementSpeedPerNearbyEnemyEssenceMythic"
+            "Name": "CustomBalanceMovementSpeedPerNearbyEnemyEssence1Mythic"
           }
         },
         {
           "key": "cb_mt3_MovementSpeedPerNearbyEnemyEssence1_5",
           "cloneFromRow": 4342,
           "fields": {
-            "Name": "CustomBalanceMovementSpeedPerNearbyEnemyEssenceEternal"
+            "Name": "CustomBalanceMovementSpeedPerNearbyEnemyEssence1Eternal"
           }
         },
         {
           "key": "cb_mt3_AttackCastSpeedPerNearbyEnemyEssence1_1",
           "cloneFromRow": 4341,
           "fields": {
-            "Name": "CustomBalanceAttackCastSpeedPerNearbyEnemyEssenceTranscendent"
+            "Name": "CustomBalanceAttackCastSpeedPerNearbyEnemyEssence1Transcendent"
           }
         },
         {
           "key": "cb_mt3_AttackCastSpeedPerNearbyEnemyEssence1_2",
           "cloneFromRow": 4341,
           "fields": {
-            "Name": "CustomBalanceAttackCastSpeedPerNearbyEnemyEssenceAscendant"
+            "Name": "CustomBalanceAttackCastSpeedPerNearbyEnemyEssence1Ascendant"
           }
         },
         {
           "key": "cb_mt3_AttackCastSpeedPerNearbyEnemyEssence1_3",
           "cloneFromRow": 4341,
           "fields": {
-            "Name": "CustomBalanceAttackCastSpeedPerNearbyEnemyEssenceExalted"
+            "Name": "CustomBalanceAttackCastSpeedPerNearbyEnemyEssence1Exalted"
           }
         },
         {
           "key": "cb_mt3_AttackCastSpeedPerNearbyEnemyEssence1_4",
           "cloneFromRow": 4341,
           "fields": {
-            "Name": "CustomBalanceAttackCastSpeedPerNearbyEnemyEssenceMythic"
+            "Name": "CustomBalanceAttackCastSpeedPerNearbyEnemyEssence1Mythic"
           }
         },
         {
           "key": "cb_mt3_AttackCastSpeedPerNearbyEnemyEssence1_5",
           "cloneFromRow": 4341,
           "fields": {
-            "Name": "CustomBalanceAttackCastSpeedPerNearbyEnemyEssenceEternal"
+            "Name": "CustomBalanceAttackCastSpeedPerNearbyEnemyEssence1Eternal"
           }
         },
         {
           "key": "cb_mt3_AilmentDoubleDamageTwoHandEssence1_1",
           "cloneFromRow": 4340,
           "fields": {
-            "Name": "CustomBalanceAilmentDoubleDamageEssenceTranscendent"
+            "Name": "CustomBalanceAilmentDoubleDamageTwoHandEssence1Transcendent"
           }
         },
         {
           "key": "cb_mt3_AilmentDoubleDamageTwoHandEssence1_2",
           "cloneFromRow": 4340,
           "fields": {
-            "Name": "CustomBalanceAilmentDoubleDamageEssenceAscendant"
+            "Name": "CustomBalanceAilmentDoubleDamageTwoHandEssence1Ascendant"
           }
         },
         {
           "key": "cb_mt3_AilmentDoubleDamageTwoHandEssence1_3",
           "cloneFromRow": 4340,
           "fields": {
-            "Name": "CustomBalanceAilmentDoubleDamageEssenceExalted"
+            "Name": "CustomBalanceAilmentDoubleDamageTwoHandEssence1Exalted"
           }
         },
         {
           "key": "cb_mt3_AilmentDoubleDamageTwoHandEssence1_4",
           "cloneFromRow": 4340,
           "fields": {
-            "Name": "CustomBalanceAilmentDoubleDamageEssenceMythic"
+            "Name": "CustomBalanceAilmentDoubleDamageTwoHandEssence1Mythic"
           }
         },
         {
           "key": "cb_mt3_AilmentDoubleDamageTwoHandEssence1_5",
           "cloneFromRow": 4340,
           "fields": {
-            "Name": "CustomBalanceAilmentDoubleDamageEssenceEternal"
+            "Name": "CustomBalanceAilmentDoubleDamageTwoHandEssence1Eternal"
           }
         },
         {
           "key": "cb_mt3_AilmentDoubleDamageEssence1_1",
           "cloneFromRow": 4340,
           "fields": {
-            "Name": "CustomBalanceAilmentDoubleDamageEssenceTranscendent"
+            "Name": "CustomBalanceAilmentDoubleDamageEssence1Transcendent"
           }
         },
         {
           "key": "cb_mt3_AilmentDoubleDamageEssence1_2",
           "cloneFromRow": 4340,
           "fields": {
-            "Name": "CustomBalanceAilmentDoubleDamageEssenceAscendant"
+            "Name": "CustomBalanceAilmentDoubleDamageEssence1Ascendant"
           }
         },
         {
           "key": "cb_mt3_AilmentDoubleDamageEssence1_3",
           "cloneFromRow": 4340,
           "fields": {
-            "Name": "CustomBalanceAilmentDoubleDamageEssenceExalted"
+            "Name": "CustomBalanceAilmentDoubleDamageEssence1Exalted"
           }
         },
         {
           "key": "cb_mt3_AilmentDoubleDamageEssence1_4",
           "cloneFromRow": 4340,
           "fields": {
-            "Name": "CustomBalanceAilmentDoubleDamageEssenceMythic"
+            "Name": "CustomBalanceAilmentDoubleDamageEssence1Mythic"
           }
         },
         {
           "key": "cb_mt3_AilmentDoubleDamageEssence1_5",
           "cloneFromRow": 4340,
           "fields": {
-            "Name": "CustomBalanceAilmentDoubleDamageEssenceEternal"
+            "Name": "CustomBalanceAilmentDoubleDamageEssence1Eternal"
           }
         },
         {
           "key": "cb_mt3_MagicFlaskEffectNoAdjacentFlasksEssence1_1",
           "cloneFromRow": 4348,
           "fields": {
-            "Name": "CustomBalanceMagicFlaskEffectNoAdjacentFlasksEssenceTranscendent"
+            "Name": "CustomBalanceMagicFlaskEffectNoAdjacentFlasksEssence1Transcendent"
           }
         },
         {
           "key": "cb_mt3_MagicFlaskEffectNoAdjacentFlasksEssence1_2",
           "cloneFromRow": 4348,
           "fields": {
-            "Name": "CustomBalanceMagicFlaskEffectNoAdjacentFlasksEssenceAscendant"
+            "Name": "CustomBalanceMagicFlaskEffectNoAdjacentFlasksEssence1Ascendant"
           }
         },
         {
           "key": "cb_mt3_MagicFlaskEffectNoAdjacentFlasksEssence1_3",
           "cloneFromRow": 4348,
           "fields": {
-            "Name": "CustomBalanceMagicFlaskEffectNoAdjacentFlasksEssenceExalted"
+            "Name": "CustomBalanceMagicFlaskEffectNoAdjacentFlasksEssence1Exalted"
           }
         },
         {
           "key": "cb_mt3_MagicFlaskEffectNoAdjacentFlasksEssence1_4",
           "cloneFromRow": 4348,
           "fields": {
-            "Name": "CustomBalanceMagicFlaskEffectNoAdjacentFlasksEssenceMythic"
+            "Name": "CustomBalanceMagicFlaskEffectNoAdjacentFlasksEssence1Mythic"
           }
         },
         {
           "key": "cb_mt3_MagicFlaskEffectNoAdjacentFlasksEssence1_5",
           "cloneFromRow": 4348,
           "fields": {
-            "Name": "CustomBalanceMagicFlaskEffectNoAdjacentFlasksEssenceEternal"
+            "Name": "CustomBalanceMagicFlaskEffectNoAdjacentFlasksEssence1Eternal"
           }
         },
         {
           "key": "cb_mt3_AilmentDurationIfNotAppliedThatAilmentRecentlyEssence1_1",
           "cloneFromRow": 4346,
           "fields": {
-            "Name": "CustomBalanceAilmentDurationIfNotAppliedThatAilmentRecentlyEssenceTranscendent"
+            "Name": "CustomBalanceAilmentDurationIfNotAppliedThatAilmentRecentlyEssence1Transcendent"
           }
         },
         {
           "key": "cb_mt3_AilmentDurationIfNotAppliedThatAilmentRecentlyEssence1_2",
           "cloneFromRow": 4346,
           "fields": {
-            "Name": "CustomBalanceAilmentDurationIfNotAppliedThatAilmentRecentlyEssenceAscendant"
+            "Name": "CustomBalanceAilmentDurationIfNotAppliedThatAilmentRecentlyEssence1Ascendant"
           }
         },
         {
           "key": "cb_mt3_AilmentDurationIfNotAppliedThatAilmentRecentlyEssence1_3",
           "cloneFromRow": 4346,
           "fields": {
-            "Name": "CustomBalanceAilmentDurationIfNotAppliedThatAilmentRecentlyEssenceExalted"
+            "Name": "CustomBalanceAilmentDurationIfNotAppliedThatAilmentRecentlyEssence1Exalted"
           }
         },
         {
           "key": "cb_mt3_AilmentDurationIfNotAppliedThatAilmentRecentlyEssence1_4",
           "cloneFromRow": 4346,
           "fields": {
-            "Name": "CustomBalanceAilmentDurationIfNotAppliedThatAilmentRecentlyEssenceMythic"
+            "Name": "CustomBalanceAilmentDurationIfNotAppliedThatAilmentRecentlyEssence1Mythic"
           }
         },
         {
           "key": "cb_mt3_AilmentDurationIfNotAppliedThatAilmentRecentlyEssence1_5",
           "cloneFromRow": 4346,
           "fields": {
-            "Name": "CustomBalanceAilmentDurationIfNotAppliedThatAilmentRecentlyEssenceEternal"
+            "Name": "CustomBalanceAilmentDurationIfNotAppliedThatAilmentRecentlyEssence1Eternal"
           }
         },
         {
           "key": "cb_mt3_ShockwaveUnleashCountEssence1_1",
           "cloneFromRow": 4347,
           "fields": {
-            "Name": "CustomBalanceShockwaveUnleashCountEssenceTranscendent"
+            "Name": "CustomBalanceShockwaveUnleashCountEssence1Transcendent"
           }
         },
         {
           "key": "cb_mt3_ShockwaveUnleashCountEssence1_2",
           "cloneFromRow": 4347,
           "fields": {
-            "Name": "CustomBalanceShockwaveUnleashCountEssenceAscendant"
+            "Name": "CustomBalanceShockwaveUnleashCountEssence1Ascendant"
           }
         },
         {
           "key": "cb_mt3_ShockwaveUnleashCountEssence1_3",
           "cloneFromRow": 4347,
           "fields": {
-            "Name": "CustomBalanceShockwaveUnleashCountEssenceExalted"
+            "Name": "CustomBalanceShockwaveUnleashCountEssence1Exalted"
           }
         },
         {
           "key": "cb_mt3_ShockwaveUnleashCountEssence1_4",
           "cloneFromRow": 4347,
           "fields": {
-            "Name": "CustomBalanceShockwaveUnleashCountEssenceMythic"
+            "Name": "CustomBalanceShockwaveUnleashCountEssence1Mythic"
           }
         },
         {
           "key": "cb_mt3_ShockwaveUnleashCountEssence1_5",
           "cloneFromRow": 4347,
           "fields": {
-            "Name": "CustomBalanceShockwaveUnleashCountEssenceEternal"
+            "Name": "CustomBalanceShockwaveUnleashCountEssence1Eternal"
           }
         },
         {
           "key": "cb_mt3_ArmourAppliesElementalHitsIfBlockedRecentlyEssence1_1",
           "cloneFromRow": 4349,
           "fields": {
-            "Name": "CustomBalanceArmourAppliesElementalHitsIfBlockedRecentlyEssenceTranscendent"
+            "Name": "CustomBalanceArmourAppliesElementalHitsIfBlockedRecentlyEssence1Transcendent"
           }
         },
         {
           "key": "cb_mt3_ArmourAppliesElementalHitsIfBlockedRecentlyEssence1_2",
           "cloneFromRow": 4349,
           "fields": {
-            "Name": "CustomBalanceArmourAppliesElementalHitsIfBlockedRecentlyEssenceAscendant"
+            "Name": "CustomBalanceArmourAppliesElementalHitsIfBlockedRecentlyEssence1Ascendant"
           }
         },
         {
           "key": "cb_mt3_ArmourAppliesElementalHitsIfBlockedRecentlyEssence1_3",
           "cloneFromRow": 4349,
           "fields": {
-            "Name": "CustomBalanceArmourAppliesElementalHitsIfBlockedRecentlyEssenceExalted"
+            "Name": "CustomBalanceArmourAppliesElementalHitsIfBlockedRecentlyEssence1Exalted"
           }
         },
         {
           "key": "cb_mt3_ArmourAppliesElementalHitsIfBlockedRecentlyEssence1_4",
           "cloneFromRow": 4349,
           "fields": {
-            "Name": "CustomBalanceArmourAppliesElementalHitsIfBlockedRecentlyEssenceMythic"
+            "Name": "CustomBalanceArmourAppliesElementalHitsIfBlockedRecentlyEssence1Mythic"
           }
         },
         {
           "key": "cb_mt3_ArmourAppliesElementalHitsIfBlockedRecentlyEssence1_5",
           "cloneFromRow": 4349,
           "fields": {
-            "Name": "CustomBalanceArmourAppliesElementalHitsIfBlockedRecentlyEssenceEternal"
+            "Name": "CustomBalanceArmourAppliesElementalHitsIfBlockedRecentlyEssence1Eternal"
           }
         },
         {
           "key": "cb_mt3_ProjectilesChainAtCloseRangeEssence1_1",
           "cloneFromRow": 4345,
           "fields": {
-            "Name": "CustomBalanceProjectilesChainAtCloseRangeEssenceTranscendent"
+            "Name": "CustomBalanceProjectilesChainAtCloseRangeEssence1Transcendent"
           }
         },
         {
           "key": "cb_mt3_ProjectilesChainAtCloseRangeEssence1_2",
           "cloneFromRow": 4345,
           "fields": {
-            "Name": "CustomBalanceProjectilesChainAtCloseRangeEssenceAscendant"
+            "Name": "CustomBalanceProjectilesChainAtCloseRangeEssence1Ascendant"
           }
         },
         {
           "key": "cb_mt3_ProjectilesChainAtCloseRangeEssence1_3",
           "cloneFromRow": 4345,
           "fields": {
-            "Name": "CustomBalanceProjectilesChainAtCloseRangeEssenceExalted"
+            "Name": "CustomBalanceProjectilesChainAtCloseRangeEssence1Exalted"
           }
         },
         {
           "key": "cb_mt3_ProjectilesChainAtCloseRangeEssence1_4",
           "cloneFromRow": 4345,
           "fields": {
-            "Name": "CustomBalanceProjectilesChainAtCloseRangeEssenceMythic"
+            "Name": "CustomBalanceProjectilesChainAtCloseRangeEssence1Mythic"
           }
         },
         {
           "key": "cb_mt3_ProjectilesChainAtCloseRangeEssence1_5",
           "cloneFromRow": 4345,
           "fields": {
-            "Name": "CustomBalanceProjectilesChainAtCloseRangeEssenceEternal"
+            "Name": "CustomBalanceProjectilesChainAtCloseRangeEssence1Eternal"
           }
         },
         {
           "key": "cb_mt3_WarcrySpeedEssence4__1",
           "cloneFromRow": 8582,
           "fields": {
-            "Name": "CustomBalanceWarcrySpeedEssenceTranscendent"
+            "Name": "CustomBalanceWarcrySpeedEssence4_Transcendent"
           }
         },
         {
           "key": "cb_mt3_WarcrySpeedEssence4__2",
           "cloneFromRow": 8582,
           "fields": {
-            "Name": "CustomBalanceWarcrySpeedEssenceAscendant"
+            "Name": "CustomBalanceWarcrySpeedEssence4_Ascendant"
           }
         },
         {
           "key": "cb_mt3_WarcrySpeedEssence4__3",
           "cloneFromRow": 8582,
           "fields": {
-            "Name": "CustomBalanceWarcrySpeedEssenceExalted"
+            "Name": "CustomBalanceWarcrySpeedEssence4_Exalted"
           }
         },
         {
           "key": "cb_mt3_WarcrySpeedEssence4__4",
           "cloneFromRow": 8582,
           "fields": {
-            "Name": "CustomBalanceWarcrySpeedEssenceMythic"
+            "Name": "CustomBalanceWarcrySpeedEssence4_Mythic"
           }
         },
         {
           "key": "cb_mt3_WarcrySpeedEssence4__5",
           "cloneFromRow": 8582,
           "fields": {
-            "Name": "CustomBalanceWarcrySpeedEssenceEternal"
+            "Name": "CustomBalanceWarcrySpeedEssence4_Eternal"
           }
         },
         {
           "key": "cb_mt3_SummonTotemCastSpeedEssence4_1",
           "cloneFromRow": 2719,
           "fields": {
-            "Name": "CustomBalanceSummonTotemCastSpeedEssenceTranscendent"
+            "Name": "CustomBalanceSummonTotemCastSpeedEssence4Transcendent"
           }
         },
         {
           "key": "cb_mt3_SummonTotemCastSpeedEssence4_2",
           "cloneFromRow": 2719,
           "fields": {
-            "Name": "CustomBalanceSummonTotemCastSpeedEssenceAscendant"
+            "Name": "CustomBalanceSummonTotemCastSpeedEssence4Ascendant"
           }
         },
         {
           "key": "cb_mt3_SummonTotemCastSpeedEssence4_3",
           "cloneFromRow": 2719,
           "fields": {
-            "Name": "CustomBalanceSummonTotemCastSpeedEssenceExalted"
+            "Name": "CustomBalanceSummonTotemCastSpeedEssence4Exalted"
           }
         },
         {
           "key": "cb_mt3_SummonTotemCastSpeedEssence4_4",
           "cloneFromRow": 2719,
           "fields": {
-            "Name": "CustomBalanceSummonTotemCastSpeedEssenceMythic"
+            "Name": "CustomBalanceSummonTotemCastSpeedEssence4Mythic"
           }
         },
         {
           "key": "cb_mt3_SummonTotemCastSpeedEssence4_5",
           "cloneFromRow": 2719,
           "fields": {
-            "Name": "CustomBalanceSummonTotemCastSpeedEssenceEternal"
+            "Name": "CustomBalanceSummonTotemCastSpeedEssence4Eternal"
           }
         },
         {
           "key": "cb_mt3_MovementVelocityEssence7_1",
           "cloneFromRow": 130,
           "fields": {
-            "Name": "CustomBalanceMovementVelocityEssenceTranscendent"
+            "Name": "CustomBalanceMovementVelocityEssence7Transcendent"
           }
         },
         {
           "key": "cb_mt3_MovementVelocityEssence7_2",
           "cloneFromRow": 130,
           "fields": {
-            "Name": "CustomBalanceMovementVelocityEssenceAscendant"
+            "Name": "CustomBalanceMovementVelocityEssence7Ascendant"
           }
         },
         {
           "key": "cb_mt3_MovementVelocityEssence7_3",
           "cloneFromRow": 130,
           "fields": {
-            "Name": "CustomBalanceMovementVelocityEssenceExalted"
+            "Name": "CustomBalanceMovementVelocityEssence7Exalted"
           }
         },
         {
           "key": "cb_mt3_MovementVelocityEssence7_4",
           "cloneFromRow": 130,
           "fields": {
-            "Name": "CustomBalanceMovementVelocityEssenceMythic"
+            "Name": "CustomBalanceMovementVelocityEssence7Mythic"
           }
         },
         {
           "key": "cb_mt3_MovementVelocityEssence7_5",
           "cloneFromRow": 130,
           "fields": {
-            "Name": "CustomBalanceMovementVelocityEssenceEternal"
+            "Name": "CustomBalanceMovementVelocityEssence7Eternal"
           }
         },
         {
           "key": "cb_mt3_IncreasedAttackSpeedEssenceGloves7_1",
           "cloneFromRow": 100,
           "fields": {
-            "Name": "CustomBalanceIncreasedAttackSpeedEssenceTranscendent"
+            "Name": "CustomBalanceIncreasedAttackSpeedEssenceGloves7Transcendent"
           }
         },
         {
           "key": "cb_mt3_IncreasedAttackSpeedEssenceGloves7_2",
           "cloneFromRow": 100,
           "fields": {
-            "Name": "CustomBalanceIncreasedAttackSpeedEssenceAscendant"
+            "Name": "CustomBalanceIncreasedAttackSpeedEssenceGloves7Ascendant"
           }
         },
         {
           "key": "cb_mt3_IncreasedAttackSpeedEssenceGloves7_3",
           "cloneFromRow": 100,
           "fields": {
-            "Name": "CustomBalanceIncreasedAttackSpeedEssenceExalted"
+            "Name": "CustomBalanceIncreasedAttackSpeedEssenceGloves7Exalted"
           }
         },
         {
           "key": "cb_mt3_IncreasedAttackSpeedEssenceGloves7_4",
           "cloneFromRow": 100,
           "fields": {
-            "Name": "CustomBalanceIncreasedAttackSpeedEssenceMythic"
+            "Name": "CustomBalanceIncreasedAttackSpeedEssenceGloves7Mythic"
           }
         },
         {
           "key": "cb_mt3_IncreasedAttackSpeedEssenceGloves7_5",
           "cloneFromRow": 100,
           "fields": {
-            "Name": "CustomBalanceIncreasedAttackSpeedEssenceEternal"
+            "Name": "CustomBalanceIncreasedAttackSpeedEssenceGloves7Eternal"
           }
         },
         {
           "key": "cb_mt3_LocalIncreasedAttackSpeedEssenceRanged7_1",
           "cloneFromRow": 213,
           "fields": {
-            "Name": "CustomBalanceLocalIncreasedAttackSpeedEssenceTranscendent"
+            "Name": "CustomBalanceLocalIncreasedAttackSpeedEssenceRanged7Transcendent"
           }
         },
         {
           "key": "cb_mt3_LocalIncreasedAttackSpeedEssenceRanged7_2",
           "cloneFromRow": 213,
           "fields": {
-            "Name": "CustomBalanceLocalIncreasedAttackSpeedEssenceAscendant"
+            "Name": "CustomBalanceLocalIncreasedAttackSpeedEssenceRanged7Ascendant"
           }
         },
         {
           "key": "cb_mt3_LocalIncreasedAttackSpeedEssenceRanged7_3",
           "cloneFromRow": 213,
           "fields": {
-            "Name": "CustomBalanceLocalIncreasedAttackSpeedEssenceExalted"
+            "Name": "CustomBalanceLocalIncreasedAttackSpeedEssenceRanged7Exalted"
           }
         },
         {
           "key": "cb_mt3_LocalIncreasedAttackSpeedEssenceRanged7_4",
           "cloneFromRow": 213,
           "fields": {
-            "Name": "CustomBalanceLocalIncreasedAttackSpeedEssenceMythic"
+            "Name": "CustomBalanceLocalIncreasedAttackSpeedEssenceRanged7Mythic"
           }
         },
         {
           "key": "cb_mt3_LocalIncreasedAttackSpeedEssenceRanged7_5",
           "cloneFromRow": 213,
           "fields": {
-            "Name": "CustomBalanceLocalIncreasedAttackSpeedEssenceEternal"
+            "Name": "CustomBalanceLocalIncreasedAttackSpeedEssenceRanged7Eternal"
           }
         },
         {
           "key": "cb_mt3_LocalIncreasedAttackSpeedEssence7_1",
           "cloneFromRow": 213,
           "fields": {
-            "Name": "CustomBalanceLocalIncreasedAttackSpeedEssenceTranscendent"
+            "Name": "CustomBalanceLocalIncreasedAttackSpeedEssence7Transcendent"
           }
         },
         {
           "key": "cb_mt3_LocalIncreasedAttackSpeedEssence7_2",
           "cloneFromRow": 213,
           "fields": {
-            "Name": "CustomBalanceLocalIncreasedAttackSpeedEssenceAscendant"
+            "Name": "CustomBalanceLocalIncreasedAttackSpeedEssence7Ascendant"
           }
         },
         {
           "key": "cb_mt3_LocalIncreasedAttackSpeedEssence7_3",
           "cloneFromRow": 213,
           "fields": {
-            "Name": "CustomBalanceLocalIncreasedAttackSpeedEssenceExalted"
+            "Name": "CustomBalanceLocalIncreasedAttackSpeedEssence7Exalted"
           }
         },
         {
           "key": "cb_mt3_LocalIncreasedAttackSpeedEssence7_4",
           "cloneFromRow": 213,
           "fields": {
-            "Name": "CustomBalanceLocalIncreasedAttackSpeedEssenceMythic"
+            "Name": "CustomBalanceLocalIncreasedAttackSpeedEssence7Mythic"
           }
         },
         {
           "key": "cb_mt3_LocalIncreasedAttackSpeedEssence7_5",
           "cloneFromRow": 213,
           "fields": {
-            "Name": "CustomBalanceLocalIncreasedAttackSpeedEssenceEternal"
+            "Name": "CustomBalanceLocalIncreasedAttackSpeedEssence7Eternal"
           }
         },
         {
           "key": "cb_mt3_TrapAndMineThrowSpeedEssence4_1",
           "cloneFromRow": 1404,
           "fields": {
-            "Name": "CustomBalanceTrapAndMineThrowSpeedEssenceTranscendent"
+            "Name": "CustomBalanceTrapAndMineThrowSpeedEssence4Transcendent"
           }
         },
         {
           "key": "cb_mt3_TrapAndMineThrowSpeedEssence4_2",
           "cloneFromRow": 1404,
           "fields": {
-            "Name": "CustomBalanceTrapAndMineThrowSpeedEssenceAscendant"
+            "Name": "CustomBalanceTrapAndMineThrowSpeedEssence4Ascendant"
           }
         },
         {
           "key": "cb_mt3_TrapAndMineThrowSpeedEssence4_3",
           "cloneFromRow": 1404,
           "fields": {
-            "Name": "CustomBalanceTrapAndMineThrowSpeedEssenceExalted"
+            "Name": "CustomBalanceTrapAndMineThrowSpeedEssence4Exalted"
           }
         },
         {
           "key": "cb_mt3_TrapAndMineThrowSpeedEssence4_4",
           "cloneFromRow": 1404,
           "fields": {
-            "Name": "CustomBalanceTrapAndMineThrowSpeedEssenceMythic"
+            "Name": "CustomBalanceTrapAndMineThrowSpeedEssence4Mythic"
           }
         },
         {
           "key": "cb_mt3_TrapAndMineThrowSpeedEssence4_5",
           "cloneFromRow": 1404,
           "fields": {
-            "Name": "CustomBalanceTrapAndMineThrowSpeedEssenceEternal"
+            "Name": "CustomBalanceTrapAndMineThrowSpeedEssence4Eternal"
           }
         },
         {
           "key": "cb_mt3_IncreasedCastSpeed4_1",
           "cloneFromRow": 97,
           "fields": {
-            "Name": "CustomBalanceIncreasedCastSpeedEssenceTranscendent"
+            "Name": "CustomBalanceIncreasedCastSpeed4Transcendent"
           }
         },
         {
           "key": "cb_mt3_IncreasedCastSpeed4_2",
           "cloneFromRow": 97,
           "fields": {
-            "Name": "CustomBalanceIncreasedCastSpeedEssenceAscendant"
+            "Name": "CustomBalanceIncreasedCastSpeed4Ascendant"
           }
         },
         {
           "key": "cb_mt3_IncreasedCastSpeed4_3",
           "cloneFromRow": 97,
           "fields": {
-            "Name": "CustomBalanceIncreasedCastSpeedEssenceExalted"
+            "Name": "CustomBalanceIncreasedCastSpeed4Exalted"
           }
         },
         {
           "key": "cb_mt3_IncreasedCastSpeed4_4",
           "cloneFromRow": 97,
           "fields": {
-            "Name": "CustomBalanceIncreasedCastSpeedEssenceMythic"
+            "Name": "CustomBalanceIncreasedCastSpeed4Mythic"
           }
         },
         {
           "key": "cb_mt3_IncreasedCastSpeed4_5",
           "cloneFromRow": 97,
           "fields": {
-            "Name": "CustomBalanceIncreasedCastSpeedEssenceEternal"
+            "Name": "CustomBalanceIncreasedCastSpeed4Eternal"
           }
         },
         {
           "key": "cb_mt3_IncreasedCastSpeedRing4_1",
           "cloneFromRow": 97,
           "fields": {
-            "Name": "CustomBalanceIncreasedCastSpeedEssenceTranscendent"
+            "Name": "CustomBalanceIncreasedCastSpeedRing4Transcendent"
           }
         },
         {
           "key": "cb_mt3_IncreasedCastSpeedRing4_2",
           "cloneFromRow": 97,
           "fields": {
-            "Name": "CustomBalanceIncreasedCastSpeedEssenceAscendant"
+            "Name": "CustomBalanceIncreasedCastSpeedRing4Ascendant"
           }
         },
         {
           "key": "cb_mt3_IncreasedCastSpeedRing4_3",
           "cloneFromRow": 97,
           "fields": {
-            "Name": "CustomBalanceIncreasedCastSpeedEssenceExalted"
+            "Name": "CustomBalanceIncreasedCastSpeedRing4Exalted"
           }
         },
         {
           "key": "cb_mt3_IncreasedCastSpeedRing4_4",
           "cloneFromRow": 97,
           "fields": {
-            "Name": "CustomBalanceIncreasedCastSpeedEssenceMythic"
+            "Name": "CustomBalanceIncreasedCastSpeedRing4Mythic"
           }
         },
         {
           "key": "cb_mt3_IncreasedCastSpeedRing4_5",
           "cloneFromRow": 97,
           "fields": {
-            "Name": "CustomBalanceIncreasedCastSpeedEssenceEternal"
+            "Name": "CustomBalanceIncreasedCastSpeedRing4Eternal"
           }
         },
         {
           "key": "cb_mt3_StunRecoveryEssence7_1",
           "cloneFromRow": 114,
           "fields": {
-            "Name": "CustomBalanceStunRecoveryEssenceTranscendent"
+            "Name": "CustomBalanceStunRecoveryEssence7Transcendent"
           }
         },
         {
           "key": "cb_mt3_StunRecoveryEssence7_2",
           "cloneFromRow": 114,
           "fields": {
-            "Name": "CustomBalanceStunRecoveryEssenceAscendant"
+            "Name": "CustomBalanceStunRecoveryEssence7Ascendant"
           }
         },
         {
           "key": "cb_mt3_StunRecoveryEssence7_3",
           "cloneFromRow": 114,
           "fields": {
-            "Name": "CustomBalanceStunRecoveryEssenceExalted"
+            "Name": "CustomBalanceStunRecoveryEssence7Exalted"
           }
         },
         {
           "key": "cb_mt3_StunRecoveryEssence7_4",
           "cloneFromRow": 114,
           "fields": {
-            "Name": "CustomBalanceStunRecoveryEssenceMythic"
+            "Name": "CustomBalanceStunRecoveryEssence7Mythic"
           }
         },
         {
           "key": "cb_mt3_StunRecoveryEssence7_5",
           "cloneFromRow": 114,
           "fields": {
-            "Name": "CustomBalanceStunRecoveryEssenceEternal"
+            "Name": "CustomBalanceStunRecoveryEssence7Eternal"
           }
         },
         {
           "key": "cb_mt3_IncreasedAttackSpeedEssenceQuiver7____1",
           "cloneFromRow": 100,
           "fields": {
-            "Name": "CustomBalanceIncreasedAttackSpeedEssenceTranscendent"
+            "Name": "CustomBalanceIncreasedAttackSpeedEssenceQuiver7___Transcendent"
           }
         },
         {
           "key": "cb_mt3_IncreasedAttackSpeedEssenceQuiver7____2",
           "cloneFromRow": 100,
           "fields": {
-            "Name": "CustomBalanceIncreasedAttackSpeedEssenceAscendant"
+            "Name": "CustomBalanceIncreasedAttackSpeedEssenceQuiver7___Ascendant"
           }
         },
         {
           "key": "cb_mt3_IncreasedAttackSpeedEssenceQuiver7____3",
           "cloneFromRow": 100,
           "fields": {
-            "Name": "CustomBalanceIncreasedAttackSpeedEssenceExalted"
+            "Name": "CustomBalanceIncreasedAttackSpeedEssenceQuiver7___Exalted"
           }
         },
         {
           "key": "cb_mt3_IncreasedAttackSpeedEssenceQuiver7____4",
           "cloneFromRow": 100,
           "fields": {
-            "Name": "CustomBalanceIncreasedAttackSpeedEssenceMythic"
+            "Name": "CustomBalanceIncreasedAttackSpeedEssenceQuiver7___Mythic"
           }
         },
         {
           "key": "cb_mt3_IncreasedAttackSpeedEssenceQuiver7____5",
           "cloneFromRow": 100,
           "fields": {
-            "Name": "CustomBalanceIncreasedAttackSpeedEssenceEternal"
+            "Name": "CustomBalanceIncreasedAttackSpeedEssenceQuiver7___Eternal"
           }
         }
       ]

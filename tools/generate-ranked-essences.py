@@ -160,7 +160,7 @@ for key, stock, icon in ESSENCES:
         for rank in range(1, 6):
             type_key = f"cb_mt3_{top['Id']}_{rank}"
             type_appends.append({"key": type_key, "cloneFromRow": mt,
-                                 "fields": {"Name": f"CustomBalance{modtype_names[mt]}Essence{SERIES[rank - 1]}"}})
+                                 "fields": {"Name": f"CustomBalance{top['Id']}{SERIES[rank - 1]}"}})  # unique: two essence mods can share a ModType
             ranges = [value(k, s, rank, prev[i]) for i, (k, s) in enumerate(zip(keys, base))]
             prev = ranges
             mod_id = f"CustomBalance{top['Id']}_{SERIES[rank - 1]}1"

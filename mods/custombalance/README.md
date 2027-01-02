@@ -204,6 +204,7 @@ Requires **Currency Crafting**. On by default.
 - Needs **Currency Crafting**. A **Custom Balance Shop** button appears under Faustus's Currency Exchange window while it is open. `/cbshop` in the chat opens the panel too.
 - The panel sells every ranked orb (I–V) with unlimited stock: **15, 25, 40, 60 or 100 Divine Orbs** for ranks I to V, in quantities of 1, 5, 10 or 25.
 - With **Synthesis Orbs** on, it also sells the ranked synthesis orbs: Orb of Synthesis I–V **20, 35, 55, 80, 130** and Orb of Recollection I–V **12, 22, 35, 50, 80** Divine Orbs.
+- It also sells **ranked essences** I–V of Horror, Delirium, Hysteria, Insanity, Desolation and Zeal (**18, 30, 48, 72, 120** Divine Orbs, a ranked Chaos Orb of the same rank plus a fifth for the guaranteed modifier). One reforges a normal or rare item of item level 84 or more as a rare with random modifiers of its rank, one of them that essence's modifier at that rank (ranks I–V run from that modifier's best stock value to about four times it, or more gem levels). Ranked essences never drop: the shop is their only source.
 - Shop prices **equal the farm value**: an orb drops about once per *price* Divine Orbs found (Chaos Orb V: once per 100 Divine Orbs, sold at 100), so farming it or buying it costs the same.
 - Payment comes from the inventory, then the stash. If the Divine Orbs are missing or the orbs do not fit in the inventory, the purchase is refused and nothing is spent.
 
