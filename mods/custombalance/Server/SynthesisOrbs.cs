@@ -132,12 +132,11 @@ static class SynthesisOrbs
                 if (ranks.TryGetValue(m.Hash, out int rank) && mods.ByHash(m.Hash) is { } row && IsSynthesisImplicit(row))
                 {
                     double factor = CurrencyCrafting.SynthesisRankMultipliers[rank - 1];
-                    int Scale(int v) => (int)Math.Round(v * factor, MidpointRounding.AwayFromZero);
                     for (int i = 0; i < row.Stats.Count; i++)
                     {
                         var (min, max) = row.RangeAt(i);
                         if (min == max && Math.Abs(max) <= 1) continue;
-                        entries.Add($"{min}~{max}>{Scale(min)}~{Scale(max)}");
+                        entries.Add($"{min}~{max}>{ScaleValue(row.Stats[i], min, factor)}~{ScaleValue(row.Stats[i], max, factor)}");
                     }
                 }
         }
@@ -307,10 +306,21 @@ static class SynthesisOrbs
             Values = [.. rolled.Values.Select((value, i) =>
             {
                 var (min, max) = mod.RangeAt(i);
-                return min == max && Math.Abs(max) <= 1 ? value : (int)Math.Round(value * factor, MidpointRounding.AwayFromZero);
+                return min == max && Math.Abs(max) <= 1 ? value
+                    : i < mod.Stats.Count ? ScaleValue(mod.Stats[i], value, factor)
+                    : (int)Math.Round(value * factor, MidpointRounding.AwayFromZero);
             })],
         };
     }
+
+    /// <summary>A value times a rank's multiplier. A percentage where 100 means unchanged (socketed skills' mana multiplier)
+    /// scales its distance to 100 instead: 96% becomes 84% at x4, not 384%.</summary>
+    internal static int ScaleValue(ModCatalog.ModStat stat, int value, double factor) =>
+        (int)Math.Round(AroundHundred(stat) ? 100 + (value - 100) * factor : value * factor, MidpointRounding.AwayFromZero);
+
+    /// <summary>A multiplier in percent, 100 meaning unchanged (the client spells the stat "multplier").</summary>
+    internal static bool AroundHundred(ModCatalog.ModStat stat) =>
+        stat.Name.Contains("mana_multplier_%", StringComparison.Ordinal) || stat.Name.Contains("mana_multiplier_%", StringComparison.Ordinal);
 
     /// <summary>Up to <paramref name="count"/> implicits from the pool, with distinct families and stats, also against
     /// the implicits that stay.</summary>
