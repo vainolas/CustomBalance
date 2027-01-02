@@ -28,7 +28,7 @@ tooltip and loot weight mods before enabling their Custom Balance counterparts.
 | `/cbshop` | Custom Balance Shop | opens the shop panel |
 | `/cleanup [<category>\|all on\|off]` | Loot Cleanup | opens the Loot Cleanup panel (or lists the categories in the chat); `/cleanup <category> on\|off` picks the drops never created for this character |
 | `/chisel <count\|max> [avarice\|procurement\|scarabs\|divination\|proliferation]` | Map Chisel Changes | puts that many Maven's Chisels on every map in the inventory (up to 200 per map), paid from the inventory, then the stash |
-| `/cbcraft` | Craft Item (test tool) | opens Craft Item while Faustus's Currency Exchange is open |
+| `/cbcraft` | Craft Item (test tool) | opens Craft Item while Faustus's Currency Exchange is open; its affix lists ignore item-level limits (build testing) |
 | `/importitem`, `/createitem` | Craft Item (test tool) | creates the item copied in game or in Path of Building |
 | `/pob <link>`, `/pob confirm` | /pob build import (test tool) | describes, then applies, a Path of Building build |
 | `/petpickup [on\|off]` | Pet Pickup | shows, or turns on or off for this character, the pet fetching currency |
