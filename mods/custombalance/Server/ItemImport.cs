@@ -527,6 +527,8 @@ internal static class ItemImport
         (new(@"^([+-]?\d+) to maximum (Life|Mana|Energy Shield) per Level$", RegexOptions.IgnoreCase), "$1 Maximum $2 per Level"),
         // PoB reads "+150 to mana" (a hand-written line, owner's Mana Guardian ring) as maximum Mana.
         (new(@"^([+-]?\d+) to Mana$", RegexOptions.IgnoreCase), "$1 to maximum Mana"),
+        // Shavronne's Wrappings and the other ES bypass lines: "Chaos Damage taken does not bypass …" here (owner, December 31).
+        (new(@"^((?:\d+% of )?)Chaos Damage does not bypass Energy Shield", RegexOptions.IgnoreCase), "$1Chaos Damage taken does not bypass Energy Shield"),
     ];
 
     /// <summary>Rewordings that compute a number: Foulborn Choir of the Storm's "Mana is increased by 25% of Overcapped
