@@ -63,7 +63,7 @@ internal sealed class HarvestRankedClient(IClientContext context, Func<bool> ena
     internal static void Register(IClientContext context, Func<bool> enabled)
     {
         var panel = new HarvestRankedClient(context, enabled);
-        context.TrackDisposable(context.Game.Files.RegisterVirtualTextFile(LayoutPath, HarvestRankedLayout.Build(), priority: 50));
+        CbUiWindow.RegisterLayout(context, LayoutPath, HarvestRankedLayout.Build());
         context.TrackDisposable(context.Game.Files.RegisterVirtualTextFile(LauncherPath, Launcher, priority: 50));
         context.TrackDisposable(context.Game.Chat.RegisterInterceptor(panel.Receive));
         context.Game.Lifecycle.Frame += panel.Tick;
@@ -178,7 +178,7 @@ internal sealed class HarvestRankedClient(IClientContext context, Func<bool> ena
     private void Open()
     {
         if (!enabled() || window is { IsOpen: true }) return;
-        var panel = context.Game.Ui.Load(LayoutPath);
+        var panel = CbUiWindow.Load(context, "harvest", LayoutPath);
         if (panel.NativeHandle == nint.Zero)
         {
             // The native load failed (see nativemods-shim.log); a managed-only window would not receive input.
@@ -194,7 +194,7 @@ internal sealed class HarvestRankedClient(IClientContext context, Func<bool> ena
         panel.Closed += () => window = null;
         // Over the station's recipe list, leaving its item slot (right of the title) in view.
         if (title is { } t) panel.MoveTo(t.X + t.Width / 2 - panel.Rect.Width + 280, t.Y + t.Height);
-        CbUiWindow.Attach(context, panel, "harvest");
+        CbUiWindow.Attach(context, panel, "harvest", Open);
         panel.Require<IButton>("close").Clicked += panel.Close;
         panel.Require<IButton>("craft").Clicked += Craft;
         for (int i = 0; i < HarvestRanked.ModeNames.Length; i++)

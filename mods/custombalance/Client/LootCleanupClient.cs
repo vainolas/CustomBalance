@@ -28,10 +28,10 @@ internal sealed class LootCleanupClient(IClientContext context, Func<bool> enabl
         if (!enabled() || window is { IsOpen: true }) return;
         if (!layoutRegistered)
         {
-            context.TrackDisposable(context.Game.Files.RegisterVirtualTextFile(LayoutPath, LootCleanupLayout.Build(), priority: 50));
+            CbUiWindow.RegisterLayout(context, LayoutPath, LootCleanupLayout.Build());
             layoutRegistered = true;
         }
-        var panel = context.Game.Ui.Load(LayoutPath);
+        var panel = CbUiWindow.Load(context, "loot-cleanup", LayoutPath);
         if (panel.NativeHandle == nint.Zero)
         {
             // The native load failed (see nativemods-shim.log); a managed-only window would not receive input.
@@ -43,7 +43,7 @@ internal sealed class LootCleanupClient(IClientContext context, Func<bool> enabl
         status = "";
         CbUiEscape.Track(panel);
         panel.Closed += () => window = null;
-        CbUiWindow.Attach(context, panel, "loot-cleanup");
+        CbUiWindow.Attach(context, panel, "loot-cleanup", Open);
         panel.Require<IButton>("close").Clicked += panel.Close;
         panel.Require<IButton>("all_on").Clicked += () => Set(LootCleanupShared.AllId, LootCleanupShared.AllMask, true);
         panel.Require<IButton>("all_off").Clicked += () => Set(LootCleanupShared.AllId, LootCleanupShared.AllMask, false);

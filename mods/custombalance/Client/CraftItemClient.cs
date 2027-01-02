@@ -75,7 +75,7 @@ internal sealed class CraftItemClient(IClientContext context, Func<bool> enabled
         var panel = new CraftItemClient(context, enabled);
         instance = panel;
         Enabled = enabled;
-        context.TrackDisposable(context.Game.Files.RegisterVirtualTextFile(LayoutPath, CraftItemLayout.Build(), priority: 50));
+        CbUiWindow.RegisterLayout(context, LayoutPath, CraftItemLayout.Build());
         context.TrackDisposable(context.Game.Chat.RegisterInterceptor(panel.Receive));
         context.Game.Lifecycle.Frame += panel.Tick;
         context.Game.Lifecycle.AreaLeft += panel.OnAreaLeft;
@@ -99,7 +99,7 @@ internal sealed class CraftItemClient(IClientContext context, Func<bool> enabled
     private void Open()
     {
         if (!enabled() || window is { IsOpen: true }) return;
-        var panel = context.Game.Ui.Load(LayoutPath);
+        var panel = CbUiWindow.Load(context, "craft-item", LayoutPath);
         if (panel.NativeHandle == nint.Zero)
         {
             context.Logger.Error($"Craft Item panel failed to load natively from {LayoutPath}.");
@@ -111,7 +111,7 @@ internal sealed class CraftItemClient(IClientContext context, Func<bool> enabled
         panel.Closed += () => window = null;
         if (context.Game.Ui.GetRootControl() is { } root)
             panel.MoveTo(root.Rect.X + root.Rect.Width / 2 - panel.Rect.Width / 2, root.Rect.Y + Math.Max(0, root.Rect.Height / 2 - panel.Rect.Height / 2));
-        CbUiWindow.Attach(context, panel, "craft-item");
+        CbUiWindow.Attach(context, panel, "craft-item", Open);
         panel.Require<IButton>("close").Clicked += panel.Close;
         panel.Require<IButton>("mode0").Clicked += () => Send("mode rare");
         panel.Require<IButton>("mode1").Clicked += () => Send("mode unique");

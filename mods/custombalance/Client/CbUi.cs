@@ -159,7 +159,7 @@ internal static class CbUi
                     mouse_enabled = true;
                     background = "{{Art}}Common/ButtonCloseNormal", stretch;
                 end
-            {{Indent(Rule("title_rule", Padding + 40, 124, inner - 80))}}{{Indent(content)}}end
+            {{Indent(Rule("title_rule", Padding + 40, 124, inner - 80))}}{{Indent(content)}}{{Indent(ResizeControls(width, height))}}end
 
             """;
     }
@@ -169,6 +169,58 @@ internal static class CbUi
     /// <summary>Transparent header area that drags the window (<see cref="CbUiWindow"/>). It stops short of the close
     /// button and covers only the title and subtitle, which take no mouse input.</summary>
     internal const string DragBarId = "cb_drag_bar";
+
+    internal const string ResizeGripId = "cb_resize_grip";
+    internal const string ResizeOutlineId = "cb_resize_outline";
+    internal const string ResizeValueId = "cb_resize_value";
+
+    /// <summary>The bottom-right resize grip (<see cref="CbUiWindow"/>), inside the window padding so it covers no
+    /// content, drawn as two nested gold corners; the outline and the percent label show the new size while dragging
+    /// (hidden by <see cref="CbUiWindow"/> when the window opens). Last in the window, so they draw on top.</summary>
+    private static string ResizeControls(int width, int height) => $$"""
+        begin Frame
+            id = {{ResizeOutlineId}};
+            location = 0, 0;
+            size = {{width}}, {{height}};
+            mouse_enabled = false;
+            pixel_border_colour = {{GoldLine}};
+        end
+        {{Label(ResizeValueId, width - 150, height - 48, 120, 22, SmallFont, Gold, "MiddleRight")}}begin Frame
+            id = {{ResizeGripId}};
+            location = {{width - 22}}, {{height - 22}};
+            size = 20, 20;
+            mouse_enabled = true;
+            begin Frame
+                id = {{ResizeGripId}}_v;
+                location = 15, 3;
+                size = 2, 14;
+                mouse_enabled = false;
+                background_colour = argb( 200, 227, 194, 146 );
+            end
+            begin Frame
+                id = {{ResizeGripId}}_h;
+                location = 3, 15;
+                size = 14, 2;
+                mouse_enabled = false;
+                background_colour = argb( 200, 227, 194, 146 );
+            end
+            begin Frame
+                id = {{ResizeGripId}}_v2;
+                location = 10, 8;
+                size = 2, 9;
+                mouse_enabled = false;
+                background_colour = argb( 150, 227, 194, 146 );
+            end
+            begin Frame
+                id = {{ResizeGripId}}_h2;
+                location = 8, 10;
+                size = 9, 2;
+                mouse_enabled = false;
+                background_colour = argb( 150, 227, 194, 146 );
+            end
+        end
+
+        """;
 
     /// <summary>One-pixel bronze rule.</summary>
     internal static string Rule(string id, int x, int y, int width) => $$"""

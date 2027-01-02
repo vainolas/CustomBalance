@@ -81,7 +81,7 @@ internal sealed class RankedShopClient(IClientContext context, Func<bool> enable
     internal static void Register(IClientContext context, Func<bool> enabled)
     {
         var panel = new RankedShopClient(context, enabled);
-        context.TrackDisposable(context.Game.Files.RegisterVirtualTextFile(LayoutPath, RankedShopLayout.Build(), priority: 50));
+        CbUiWindow.RegisterLayout(context, LayoutPath, RankedShopLayout.Build());
         context.TrackDisposable(context.Game.Files.RegisterVirtualTextFile(LauncherPath, Launcher, priority: 50));
         context.TrackDisposable(context.Game.Files.RegisterVirtualTextFile(DoubleLauncherPath, DoubleLauncher, priority: 50));
         context.TrackDisposable(context.Game.Chat.RegisterInterceptor(panel.Receive));
@@ -202,7 +202,7 @@ internal sealed class RankedShopClient(IClientContext context, Func<bool> enable
     private void Open()
     {
         if (!enabled() || window is { IsOpen: true }) return;
-        var panel = context.Game.Ui.Load(LayoutPath);
+        var panel = CbUiWindow.Load(context, "shop", LayoutPath);
         if (panel.NativeHandle == nint.Zero)
         {
             context.Logger.Error($"Custom Balance shop panel failed to load natively from {LayoutPath}.");
@@ -215,7 +215,7 @@ internal sealed class RankedShopClient(IClientContext context, Func<bool> enable
         CbUiEscape.Track(panel);
         panel.Closed += () => window = null;
         if (title is { } t) panel.MoveTo(t.X + t.Width / 2 - panel.Rect.Width / 2, t.Y + t.Height);
-        CbUiWindow.Attach(context, panel, "shop");
+        CbUiWindow.Attach(context, panel, "shop", Open);
         panel.Require<IButton>("close").Clicked += panel.Close;
         panel.Require<IButton>("buy").Clicked += Buy;
         for (int i = 0; i < RankedShop.Families.Length; i++)

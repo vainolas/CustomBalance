@@ -35,7 +35,7 @@ internal sealed class LegendaryBenchClient(IClientContext context, Func<bool> en
     internal static void Register(IClientContext context, Func<bool> enabled)
     {
         var bench = new LegendaryBenchClient(context, enabled);
-        context.TrackDisposable(context.Game.Files.RegisterVirtualTextFile(LayoutPath, Layout, priority: 50));
+        CbUiWindow.RegisterLayout(context, LayoutPath, Layout);
         var button = context.Game.Screens.RegisterSlotButton(ScreenSlot.CraftingBenchExteriorRail,
             "custombalance.legendary-bench", "Legendary Implicits", bench.Open, new SlotAttachmentOptions(Width: 270, Height: 42));
         bench.attachment = button;
@@ -52,7 +52,7 @@ internal sealed class LegendaryBenchClient(IClientContext context, Func<bool> en
     private void Open()
     {
         if (!enabled() || !BenchOpen() || window is { IsOpen: true }) return;
-        var panel = context.Game.Ui.Load(LayoutPath);
+        var panel = CbUiWindow.Load(context, "legendary", LayoutPath);
         if (panel.NativeHandle == nint.Zero)
         {
             // The native load failed (see nativemods-shim.log); a managed-only window would not receive input.
@@ -71,7 +71,7 @@ internal sealed class LegendaryBenchClient(IClientContext context, Func<bool> en
         benchSignature = BenchSignature();
         CbUiEscape.Track(panel);
         panel.Closed += () => window = null;
-        CbUiWindow.Attach(context, panel, "legendary");
+        CbUiWindow.Attach(context, panel, "legendary", Open);
         panel.Require<IButton>("close").Clicked += panel.Close;
         panel.Require<IButton>("apply").Clicked += Apply;
         for (int i = 0; i < rowEffect.Length; i++)
