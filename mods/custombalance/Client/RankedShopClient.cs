@@ -329,8 +329,7 @@ internal sealed class RankedShopClient(IClientContext context, Func<bool> enable
             }
         }
         if (rebuildGrid || grid is null || Math.Abs(grid.CellSize - g.Cell) >= 1) BuildGrid(panel);
-        // The grid stays at 0, 0 in its host: runtime-created controls keep a top-left origin (its cells do), and a
-        // MoveTo on it landed it lower right (January 2, in game).
+        PlaceGrid(panel, g);
         PlaceSelection(panel);
     }
 
@@ -366,6 +365,23 @@ internal sealed class RankedShopClient(IClientContext context, Func<bool> enable
         {
             context.Logger.Warn($"Custom Balance shop: the window cannot be resized ({error.Message}).");
         }
+    }
+
+    private bool gridLogged;
+
+    /// <summary>Puts the grid on its host's top-left corner. In game (January 2) the grid created inside the layout's
+    /// host frame had its top-left corner at the host's centre, both at 0, 0 and after a MoveTo (its rect is not
+    /// refreshed yet right after it is created), so it is moved back by half the host's size. The rects go to the
+    /// client log once, to check it.</summary>
+    private void PlaceGrid(IUiWindow panel, RankedShopLayout.Geometry g)
+    {
+        if (grid is not { } placed || panel.Find<IUiControl>(RankedShopLayout.GridHostId) is not { } host) return;
+        var box = g.Boxes[RankedShopLayout.GridHostId];
+        placed.SetPosition(-box.Width / 2f, -box.Height / 2f);
+        if (gridLogged) return;
+        gridLogged = true;
+        placed.UpdateLayout();
+        context.Logger.Info($"Custom Balance shop: grid host {host.Rect}, grid {placed.Rect}, window {panel.Rect}.");
     }
 
     private void BuildGrid(IUiWindow panel)
