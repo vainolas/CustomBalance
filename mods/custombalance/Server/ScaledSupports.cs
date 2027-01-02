@@ -8,6 +8,9 @@ using GameServer.Core.Protocol.Instance;
 /// value in place of the stock one. A support stat held with the opposite sign (reduced reservation shows -30 and applies
 /// +30% efficiency) takes the roll with its sign flipped; a mana multiplier shown in percent is the support's cost
 /// multiplier. Level stats are left to the gem level.
+/// A modifier that grants a gem at the level one of its stats shows ("Grants Level 22 Hatred", "Supported by Level 20
+/// Faster Attacks") grants the level of its rows, whatever the item shows: <see cref="GrantLevelStat"/> finds that stat, the
+/// ranked copies hold one level per rank and grant that level's rows, and ranked synthesis keeps the stock level.
 /// Item-granted skills are indexed when the Game module loads, before this mod registers its ranked affixes, so the index
 /// is rebuilt once they are in the catalog (without it a ranked "Grants Level X" affix grants nothing).
 /// </summary>
@@ -85,4 +88,52 @@ static class ScaledSupports
     /// <summary>A display stat naming a gem level: the level picks the support's row, its numbers stay.</summary>
     static bool IsLevel(string name) =>
         name.Contains("level", StringComparison.Ordinal) || name.Contains("supported_by", StringComparison.Ordinal);
+
+    /// <summary>The stat of a granting modifier that shows the granted gem's level, or -1: named for a level, not a trigger
+    /// chance, with a fixed value equal to the level of every row the modifier grants. tools/fix-ranked-levels.py applies
+    /// the same rule to the ranked data.</summary>
+    internal static int GrantLevelStat(ModCatalog.Mod mod)
+    {
+        var levels = Levels.Value;
+        int level = -1;
+        foreach (int row in mod.GrantedEffectLevels)
+        {
+            if (row < 0 || row >= levels.Rows.Count || level >= 0 && levels.Rows[row].Level != level) return -1;
+            level = levels.Rows[row].Level;
+        }
+        int found = -1;
+        for (int i = 0; level > 0 && i < mod.Stats.Count; i++)
+        {
+            var stat = mod.Stats[i];
+            if (stat.Min != level || stat.Max != level || !IsLevel(stat.Name)
+                || stat.Name.StartsWith("local_display_trigger_", StringComparison.Ordinal)) continue;
+            if (found >= 0) return -1;
+            found = i;
+        }
+        return found;
+    }
+
+    /// <summary>A modifier's granted rows at another level of the same effects. A row whose effect lacks that level stays.</summary>
+    internal static IReadOnlyList<int> AtLevel(IReadOnlyList<int> rows, int level)
+    {
+        var levels = Levels.Value;
+        return [.. rows.Select(row => row >= 0 && row < levels.Rows.Count
+            && levels.ByLevel.TryGetValue((levels.Rows[row].Effect, level), out int moved) ? moved : row)];
+    }
+
+    sealed record LevelRows(List<(int Effect, int Level)> Rows, Dictionary<(int Effect, int Level), int> ByLevel);
+
+    /// <summary>GrantedEffectsPerLevel: each row's effect and level, and the first row of each effect at each level.</summary>
+    static readonly Lazy<LevelRows> Levels = new(() =>
+    {
+        var rows = new List<(int Effect, int Level)>();
+        var byLevel = new Dictionary<(int Effect, int Level), int>();
+        foreach (var row in GameServer.Core.ClientTables.TableOrEmpty("GrantedEffectsPerLevel"))
+        {
+            (int Effect, int Level) key = (row.IntOrNull("GrantedEffect") ?? -1, row.IntOrNull("Level") ?? 0);
+            byLevel.TryAdd(key, rows.Count);
+            rows.Add(key);
+        }
+        return new(rows, byLevel);
+    });
 }

@@ -793,6 +793,10 @@ static class CurrencyCrafting
             int level = family.TryGetProperty("level", out var lv) ? lv.GetInt32() : template.Level;
             bool unveiled = family.TryGetProperty("unveiled", out var uv) && uv.ValueKind == System.Text.Json.JsonValueKind.True;
             bool elevated = family.TryGetProperty("elevated", out var ev) && ev.ValueKind == System.Text.Json.JsonValueKind.True;
+            bool grants = template.GrantedEffectLevels.Count > 0;
+            // "Grants Level 22 Hatred", "Supported by Level 20 Faster Attacks": every tier holds one gem level
+            // (tools/fix-ranked-levels.py) and grants that level's rows, not the stock level.
+            int levelStat = grants ? ScaledSupports.GrantLevelStat(template) : -1;
             var series = family.GetProperty("ranks").EnumerateArray().Select(rank => rank.EnumerateArray().Select(tier =>
             {
                 ushort hash = (ushort)tier.GetProperty("hash").GetInt32();
@@ -808,9 +812,11 @@ static class CurrencyCrafting
                     SpawnWeights = [],
                     Stats = [.. template.Stats.Select((stat, i) =>
                         i < ranges.Length ? stat with { Min = ranges[i].Min, Max = ranges[i].Max } : stat)],
+                    GrantedEffectLevels = levelStat >= 0 && levelStat < ranges.Length
+                        ? ScaledSupports.AtLevel(template.GrantedEffectLevels, ranges[levelStat].Min)
+                        : template.GrantedEffectLevels,
                 };
             }).ToArray()).ToArray();
-            bool grants = template.GrantedEffectLevels.Count > 0;
             if (grants)
                 foreach (var ranked in series.SelectMany(s => s)) grantTemplates[ranked.Id] = template;
             // "retired": [old Id, kept Id] of the tiers removed when every family went to four tiers.
