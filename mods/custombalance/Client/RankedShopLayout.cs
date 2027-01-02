@@ -4,7 +4,7 @@ using System.Text;
 
 /// <summary>
 /// Custom Balance shop panel (January 2 redesign, owner): category tabs (Currency, Essences, Synthesis), a grid of item
-/// icons with one row per currency and one column per rank I–V (the grid itself is created by the client at runtime,
+/// icons with one row per currency and one column per rank I–V (a layout slot per icon; the client adds the pictures,
 /// <see cref="RankedShopClient"/>), quantity chips, the chosen item and price, the balance tiles and Buy.
 /// The window resizes freely from its bottom-right grip: <see cref="Compute"/> gives every control's place for a window
 /// width, the icons take the room and the fonts stay. Every control placed by <see cref="Compute"/> sits at 0, 0 in the
@@ -14,7 +14,6 @@ using System.Text;
 internal static class RankedShopLayout
 {
     internal const string RootId = "custombalance_shop";
-    internal const string GridHostId = "shop_grid_host";
     internal const string SelectionId = "shop_selection";
     internal const string GripId = "shop_resize_grip";
     internal const int Columns = 5;
@@ -30,6 +29,8 @@ internal static class RankedShopLayout
     private const int ChipGap = 8;
     private const int BuyWidth = 200;
     internal static readonly string[] TabNames = ["Currency", "Essences", "Synthesis"];
+
+    internal static string CellId(int row, int column) => $"icon_{row}_{column}";
 
     internal readonly record struct Box(int X, int Y, int Width, int Height);
 
@@ -52,8 +53,10 @@ internal static class RankedShopLayout
         for (int c = 0; c < Columns; c++) boxes["rankhead" + c] = new(gridX + c * (cell + Gap), y, cell, 24);
         y += 28;
         int gridY = y;
-        int gridWidth = Columns * cell + (Columns - 1) * Gap, gridHeight = Rows * cell + (Rows - 1) * Gap;
-        boxes[GridHostId] = new(gridX, gridY, gridWidth, gridHeight);
+        int gridHeight = Rows * cell + (Rows - 1) * Gap;
+        for (int r = 0; r < Rows; r++)
+            for (int c = 0; c < Columns; c++)
+                boxes[CellId(r, c)] = new(gridX + c * (cell + Gap), gridY + r * (cell + Gap), cell, cell);
         for (int r = 0; r < Rows; r++) boxes["rowname" + r] = new(Pad, gridY + r * (cell + Gap), NameWidth - 12, cell);
         y += gridHeight + 16;
 
@@ -124,14 +127,21 @@ internal static class RankedShopLayout
                 background_colour = argb( 70, 227, 194, 146 );
                 pixel_border_colour = {{CbUi.GoldLine}};
             end
-            begin Frame
-                id = {{GridHostId}};
-                location = 0, 0;
-                size = {{Size(GridHostId).Width}}, {{Size(GridHostId).Height}};
-                mouse_enabled = false;
-            end
 
             """);
+        // One dark slot per icon; RankedShopClient adds the picture and the count into it.
+        for (int r = 0; r < Rows; r++)
+            for (int c = 0; c < Columns; c++)
+                content.Append($$"""
+                    begin Frame
+                        id = {{CellId(r, c)}};
+                        location = 0, 0;
+                        size = {{g.Cell}}, {{g.Cell}};
+                        mouse_enabled = true;
+                        background_colour = argb( 120, 8, 8, 10 );
+                    end
+
+                    """);
         for (int r = 0; r < Rows; r++)
             content.Append(CbUi.Label("rowname" + r, 0, 0, Size("rowname" + r).Width, g.Cell, CbUi.BodyFont, CbUi.Gold, "MiddleLeft"));
         content.Append(CbUi.Caption("quantity_heading", 0, 0, Size("quantity_heading").Width, "QUANTITY"));
