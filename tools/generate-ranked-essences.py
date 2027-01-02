@@ -1,8 +1,11 @@
-"""Ranked essences I-V: one ranked series for each modifier of six essences whose effects cannot be rolled otherwise.
+"""Ranked essences I-V: one ranked series for each modifier an essence guarantees.
 
-Essences: Horror, Delirium, Hysteria, Insanity, Desolation and Deafening Essence of Zeal (its belt modifier, trap and
-mine throwing speed, is essence-only). Every modifier an essence guarantees (one per item class) gets its own series:
-one tier per rank, built from the essence's modifier (the best tier, owner rule: "on met que les meilleurs tiers").
+Essences: Horror, Delirium, Hysteria, Insanity, Desolation and every Deafening essence (Zeal first, whose belt modifier,
+trap and mine throwing speed, is essence-only; the other nineteen since January 2, owner: "toutes les essences les plus
+évoluées"). New essences go at the end of ESSENCES, so the rows already written keep their place in the datpatch. Every
+modifier an essence guarantees (one per item class) gets its own series: one tier per rank, built from the essence's
+modifier (the best tier, owner rule: "on met que les meilleurs tiers"). A series whose usual Id is already a ranked
+affix's (a Deafening essence modifier that is also the top of a ranked family) is named ..._Essence<Series>1.
 
 Values, per rank r (1..5), with the wave-2 rules:
   - a flag stat (single-stat description without a number) keeps its stock value;
@@ -29,6 +32,26 @@ ESSENCES = [  # key, stock item id, icon (Art/2DItems/Currency/<icon>.dds)
     ("EssenceOfInsanity", "Metadata/Items/Currency/CurrencyEssenceInsanity1", "Essence/Insanity1"),
     ("EssenceOfDesolation", "Metadata/Items/Currency/CurrencyEssenceFaridun1", "Essence/EssenceofDesolation"),
     ("EssenceOfZeal", "Metadata/Items/Currency/CurrencyEssenceZeal4", "Essence/Zeal7"),
+    # The other Deafening essences (January 2), in the game's Essence stash tab order.
+    ("EssenceOfGreed", "Metadata/Items/Currency/CurrencyEssenceGreed7", "Essence/Greed7"),
+    ("EssenceOfContempt", "Metadata/Items/Currency/CurrencyEssenceContempt7", "Essence/Contempt7"),
+    ("EssenceOfHatred", "Metadata/Items/Currency/CurrencyEssenceHatred7", "Essence/Hatred7"),
+    ("EssenceOfWoe", "Metadata/Items/Currency/CurrencyEssenceWoe7", "Essence/Woe7"),
+    ("EssenceOfFear", "Metadata/Items/Currency/CurrencyEssenceFear6", "Essence/Fear7"),
+    ("EssenceOfAnger", "Metadata/Items/Currency/CurrencyEssenceAnger6", "Essence/Anger7"),
+    ("EssenceOfTorment", "Metadata/Items/Currency/CurrencyEssenceTorment6", "Essence/Torment7"),
+    ("EssenceOfSorrow", "Metadata/Items/Currency/CurrencyEssenceSorrow6", "Essence/Sorrow7"),
+    ("EssenceOfRage", "Metadata/Items/Currency/CurrencyEssenceRage5", "Essence/Rage7"),
+    ("EssenceOfSuffering", "Metadata/Items/Currency/CurrencyEssenceSuffering5", "Essence/Suffering7"),
+    ("EssenceOfWrath", "Metadata/Items/Currency/CurrencyEssenceWrath5", "Essence/Wrath7"),
+    ("EssenceOfDoubt", "Metadata/Items/Currency/CurrencyEssenceDoubt5", "Essence/Doubt7"),
+    ("EssenceOfLoathing", "Metadata/Items/Currency/CurrencyEssenceLoathing4", "Essence/Loathing7"),
+    ("EssenceOfAnguish", "Metadata/Items/Currency/CurrencyEssenceAnguish4", "Essence/Anguish7"),
+    ("EssenceOfSpite", "Metadata/Items/Currency/CurrencyEssenceSpite4", "Essence/Spite7"),
+    ("EssenceOfScorn", "Metadata/Items/Currency/CurrencyEssenceScorn3", "Essence/Scorn7"),
+    ("EssenceOfEnvy", "Metadata/Items/Currency/CurrencyEssenceEnvy3", "Essence/Envy7"),
+    ("EssenceOfMisery", "Metadata/Items/Currency/CurrencyEssenceMisery3", "Essence/Misery7"),
+    ("EssenceOfDread", "Metadata/Items/Currency/CurrencyEssenceDread3", "Essence/Dread7"),
 ]
 # Item class -> Essences column, as the server's EssenceCrafting reads them.
 COLUMNS = {
@@ -64,6 +87,12 @@ CAPS = {
     "self_critical_strike_multiplier_-%_per_endurance_charge": 25,
     "essence_buff_elemental_damage_taken_+%": 15,
     "essence_display_elemental_damage_taken_while_not_moving_+%": 15,
+    # Deafening essences (January 2): chances to avoid.
+    "base_avoid_shock_%": 100,
+    "base_avoid_freeze_%": 100,
+    "base_avoid_ignite_%": 100,
+    "avoid_all_elemental_status_%": 100,
+    "base_avoid_stun_%": 100,
 }
 STEPS = 19
 
@@ -100,6 +129,11 @@ for table in patch["tables"].values():
         if "HASH16" in row.get("fields", {}):
             used.add(row["fields"]["HASH16"])
 used |= set(previous.values())
+# Ids and ModType names that ranked affixes (not a previous run's essence rows) already use, retired tier Ids included.
+taken_ids = {t["id"] for f in ranked["families"] for rank in f["ranks"] for t in rank}
+taken_ids |= {old for f in ranked["families"] for old, _ in f.get("retired", [])}
+taken_ids |= {r["fields"].get("Id") for r in patch["tables"]["Mods"]["append"] if not r["key"].startswith("cb3_")}
+taken_types = {r["fields"].get("Name") for r in patch["tables"]["ModType"]["append"] if not r["key"].startswith("cb_mt3_")}
 rng = random.Random(20270102)
 free = [h for h in range(1, 65535) if h not in used]
 rng.shuffle(free)
@@ -164,12 +198,15 @@ for key, stock, icon in ESSENCES:
         ranks, prev = [], [None] * len(base)
         for rank in range(1, 6):
             type_key = f"cb_mt3_{top['Id']}_{rank}"
-            type_appends.append({"key": type_key, "cloneFromRow": mt,
-                                 "fields": {"Name": f"CustomBalance{top['Id']}{SERIES[rank - 1]}"}})  # unique: two essence mods can share a ModType
+            type_name = f"CustomBalance{top['Id']}{SERIES[rank - 1]}"  # unique: two essence mods can share a ModType
+            assert type_name not in taken_types, type_name
+            type_appends.append({"key": type_key, "cloneFromRow": mt, "fields": {"Name": type_name}})
             ranges = [value(k, s, rank, prev[i]) for i, (k, s) in enumerate(zip(keys, base))]
             prev = ranges
             mod_id = f"CustomBalance{top['Id']}_{SERIES[rank - 1]}1"
-            assert mod_id not in by_id, mod_id
+            if mod_id in taken_ids:
+                mod_id = f"CustomBalance{top['Id']}_Essence{SERIES[rank - 1]}1"
+            assert mod_id not in by_id and mod_id not in taken_ids, mod_id
             h = previous.get(mod_id) or free.pop()
             name = name_of(top["Name"] or bit_names[stock], rank)
             fields = {"Id": mod_id, "Name": name, "HASH16": h, "Level": top["Level"], "SpawnWeight_TagsKeys": [],

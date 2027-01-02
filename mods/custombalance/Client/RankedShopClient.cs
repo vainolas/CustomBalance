@@ -73,6 +73,8 @@ internal sealed class RankedShopClient(IClientContext context, Func<bool> enable
 
     private const string WindowKey = "shop";
     private int tab;
+    /// <summary>Each tab's page (only the Essences tab has more than one).</summary>
+    private readonly int[] pages = new int[RankedShopLayout.Tabs];
     private IUiControlInteractions? gripInput;
     private RankedShopLayout.Geometry? geometry;
     private int family = -1;
@@ -250,6 +252,8 @@ internal sealed class RankedShopClient(IClientContext context, Func<bool> enable
             int cell = i;
             panel.Require<IButton>("qty" + i).Clicked += () => Pick(() => quantity = cell);
         }
+        panel.Require<IButton>("page_prev").Clicked += () => TurnPage(-1);
+        panel.Require<IButton>("page_next").Clicked += () => TurnPage(1);
         AttachGrip(panel, screenHeight);
         Render();
         RequestState();
@@ -263,8 +267,8 @@ internal sealed class RankedShopClient(IClientContext context, Func<bool> enable
         Render();
     }
 
-    /// <summary>The families of a tab, in shop order: Currency (the ranked orbs), Essences, Synthesis (the two ranked
-    /// synthesis orbs and the Orb of Imprinting).</summary>
+    /// <summary>The families of a tab: Currency (the ranked orbs), Essences (in <see cref="EssenceOrder"/>), Synthesis
+    /// (the two ranked synthesis orbs and the Orb of Imprinting).</summary>
     private static int[] TabFamilies(int index)
     {
         int orbs = CurrencyCrafting.Families.Length, synthesis = CurrencyCrafting.SynthesisOrbFamilies.Length + 1;
@@ -274,7 +278,38 @@ internal sealed class RankedShopClient(IClientContext context, Func<bool> enable
             1 => (orbs + synthesis, RankedShop.Families.Length - orbs - synthesis),
             _ => (orbs, synthesis),
         };
-        return Enumerable.Range(start, Math.Min(count, RankedShopLayout.Rows)).ToArray();
+        if (index != 1) return Enumerable.Range(start, count).ToArray();
+        // The essence families follow CurrencyCrafting.EssenceFamilies from the first essence's place.
+        int Order(int i) => Array.IndexOf(EssenceOrder, CurrencyCrafting.EssenceFamilies[i].Key) is int at and >= 0 ? at : int.MaxValue;
+        return essenceTab ??= [.. Enumerable.Range(0, count).OrderBy(Order).ThenBy(i => i).Select(i => start + i)];
+    }
+
+    private static int[]? essenceTab;
+
+    /// <summary>The Essences tab's order (owner, January 2: every Deafening essence): the game's Essence stash tab, read
+    /// top to bottom (client.db EssenceStashTabLayout: its left block, then its right block, the corruption-only essences
+    /// last); Desolation, not in that tab, after them.</summary>
+    private static readonly string[] EssenceOrder =
+    [
+        "EssenceOfGreed", "EssenceOfContempt", "EssenceOfHatred", "EssenceOfWoe", "EssenceOfFear", "EssenceOfAnger",
+        "EssenceOfTorment", "EssenceOfSorrow", "EssenceOfRage", "EssenceOfSuffering", "EssenceOfWrath", "EssenceOfDoubt",
+        "EssenceOfLoathing", "EssenceOfZeal", "EssenceOfAnguish", "EssenceOfSpite", "EssenceOfScorn", "EssenceOfEnvy",
+        "EssenceOfMisery", "EssenceOfDread", "EssenceOfInsanity", "EssenceOfHorror", "EssenceOfDelirium", "EssenceOfHysteria",
+    ];
+
+    private static int PageCount(int index) => Math.Max(1, (TabFamilies(index).Length + RankedShopLayout.Rows - 1) / RankedShopLayout.Rows);
+
+    /// <summary>The families shown in the grid: the current tab's page.</summary>
+    private int[] PageFamilies() =>
+        [.. TabFamilies(tab).Skip(Math.Min(pages[tab], PageCount(tab) - 1) * RankedShopLayout.Rows).Take(RankedShopLayout.Rows)];
+
+    private void TurnPage(int step)
+    {
+        int page = Math.Clamp(pages[tab] + step, 0, PageCount(tab) - 1);
+        if (busy || page == pages[tab]) return;
+        pages[tab] = page;
+        HideTip();
+        Render();
     }
 
     /// <summary>Places every control for a window width: the layout's places from <see cref="RankedShopLayout.Compute"/>,
@@ -296,7 +331,8 @@ internal sealed class RankedShopClient(IClientContext context, Func<bool> enable
         {
             if (panel.Find<IUiControl>(id) is not { } control) continue;
             Place(control, box.X, box.Y, box.Width, box.Height);
-            if (id.StartsWith("tab", StringComparison.Ordinal) || id.StartsWith("qty", StringComparison.Ordinal))
+            if (id.StartsWith("tab", StringComparison.Ordinal) || id.StartsWith("qty", StringComparison.Ordinal) ||
+                id is "page_prev" or "page_next")
             {
                 Place(panel.Find<IUiControl>(id + "_selected"), box.X, box.Y, box.Width, box.Height);
                 Place(panel.Find<IUiControl>(id + "_dimmed"), box.X, box.Y, box.Width, box.Height);
@@ -401,7 +437,7 @@ internal sealed class RankedShopClient(IClientContext context, Func<bool> enable
     /// <summary>The shop item shown in a cell of the current tab: its family and rank number, or null.</summary>
     private (int Family, int Rank)? CellItem(int row, int column)
     {
-        var families = TabFamilies(tab);
+        var families = PageFamilies();
         if (row >= families.Length) return null;
         var shop = RankedShop.Families[families[row]];
         return shop.Ranked || column == 0 ? (families[row], column + 1) : null;
@@ -457,7 +493,7 @@ internal sealed class RankedShopClient(IClientContext context, Func<bool> enable
     private void UpdateIcons()
     {
         if (window is not { IsOpen: true } panel) return;
-        var families = TabFamilies(tab);
+        var families = PageFamilies();
         for (int row = 0; row < RankedShopLayout.Rows; row++)
             CbUiControls.SetText(panel, "rowname" + row, row < families.Length ? RowName(RankedShop.Families[families[row]].Name) : "");
         for (int r = 0; r < RankedShopLayout.Rows; r++)
@@ -638,7 +674,7 @@ internal sealed class RankedShopClient(IClientContext context, Func<bool> enable
     private void PlaceSelection(IUiWindow panel)
     {
         if (panel.Find<IUiControl>(RankedShopLayout.SelectionId) is not { } frame || geometry is not { } g) return;
-        int row = Array.IndexOf(TabFamilies(tab), family);
+        int row = Array.IndexOf(PageFamilies(), family);
         if (row < 0 || rank < 0)
         {
             frame.Visible = false;
@@ -721,6 +757,14 @@ internal sealed class RankedShopClient(IClientContext context, Func<bool> enable
         for (int i = 0; i < RankedShop.Quantities.Length; i++)
             CbUiControls.SetRow(panel, "qty" + i, true, "x" + RankedShop.Quantities[i].ToString(CultureInfo.InvariantCulture), "",
                 busy ? CbUiControls.RowState.Disabled : quantity == i ? CbUiControls.RowState.Selected : CbUiControls.RowState.Normal);
+        // The page arrows, shown only for a tab with more than one page.
+        int pageCount = PageCount(tab), page = Math.Min(pages[tab], pageCount - 1);
+        bool paged = pageCount > 1;
+        CbUiControls.SetRow(panel, "page_prev", paged, "<", "",
+            busy || page == 0 ? CbUiControls.RowState.Disabled : CbUiControls.RowState.Normal);
+        CbUiControls.SetRow(panel, "page_next", paged, ">", "",
+            busy || page == pageCount - 1 ? CbUiControls.RowState.Disabled : CbUiControls.RowState.Normal);
+        CbUiControls.SetText(panel, "page_label", paged ? FormattableString.Invariant($"{page + 1} / {pageCount}") : "");
 
         CbUiControls.SetText(panel, "subtitle", "Paid in Divine Orbs: inventory first, then stash.");
         bool chosen = family >= 0 && rank >= 0;
