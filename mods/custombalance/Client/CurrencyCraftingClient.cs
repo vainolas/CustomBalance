@@ -10,10 +10,13 @@ internal static class CurrencyCraftingClient
     internal static void Register(IClientContext context)
     {
         var files = context.Game.Files;
-        foreach (var family in CurrencyCrafting.Families)
-        for (int rank = 1; rank <= CurrencyCrafting.RankNames.Length; rank++)
+        var variants = CurrencyCrafting.Families.SelectMany(family => Enumerable.Range(1, CurrencyCrafting.RankNames.Length)
+                .Select(rank => CurrencyCrafting.VariantId(family, rank)))
+            .Concat(CurrencyCrafting.EssenceFamilies.SelectMany(family => Enumerable.Range(1, CurrencyCrafting.RankNames.Length)
+                .Select(rank => CurrencyCrafting.EssenceVariantId(family, rank))));
+        foreach (string variant in variants)
         {
-            string path = CurrencyCrafting.VariantId(family, rank) + ".it";
+            string path = variant + ".it";
             if (files.Exists(path)) continue;
             context.TrackDisposable(files.RegisterVirtualTextFile(
                 path,

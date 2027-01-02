@@ -31,6 +31,11 @@ internal static class CurrencyIcons
         foreach (var family in CurrencyCrafting.Families)
             RegisterRanks(context, $"Art/2DItems/Currency/{family.IconFile ?? family.StockId}.dds",
                 rank => CurrencyCrafting.VariantId(family, rank)[CurrencyCrafting.CurrencyPath.Length..], fallback: false, tint: 0);
+        // Ranked essences (January 2): the stock essence art with the rank halo; served without the numeral if the art
+        // cannot be drawn, since their datpatch rows point at these files only.
+        foreach (var family in CurrencyCrafting.EssenceFamilies)
+            RegisterRanks(context, $"Art/2DItems/Currency/{family.IconFile}.dds",
+                rank => CurrencyCrafting.EssenceVariantId(family, rank)[CurrencyCrafting.CurrencyPath.Length..], fallback: true, tint: 0);
         // Ranked synthesis orbs (December 29): Synthesis art that is no inventory item's icon (the Synthesiser for
         // Synthesis, the Synthesis pet's light for Recollection; the medallion and stabiliser first used were unreadable). Their datpatch rows point at these files
         // only, so an icon that cannot be drawn is served without its numeral rather than left missing. That art is a

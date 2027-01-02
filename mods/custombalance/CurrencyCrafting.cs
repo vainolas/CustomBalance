@@ -35,6 +35,24 @@ static class CurrencyCrafting
 
     internal static string VariantId(CurrencyFamily family, int rank) => $"{CurrencyPath}CustomBalance{family.Key}{rank}";
 
+    /// <summary>Ranked essences I–V (owner, January 2): an essence's reforge with the rank's affix pool, like a ranked Chaos
+    /// Orb, plus the essence's guaranteed modifier for the item class at that rank (its own ranked series, one tier a rank,
+    /// built from the essence's best tier: tools/generate-ranked-essences.py). Sold only by the Custom Balance Shop, never
+    /// dropped. <paramref name="IconFile"/> is the stock art under <c>Art/2DItems/Currency/</c>; <paramref name="Visuals"/>
+    /// are the ranks' ItemVisualIdentity HASH16 values in the client datpatch.</summary>
+    internal sealed record EssenceFamily(string Key, string StockId, string Name, string IconFile, ushort[] Visuals);
+    internal static readonly EssenceFamily[] EssenceFamilies =
+    [
+        new("EssenceOfHorror", "CurrencyEssenceHorror1", "Essence of Horror", "Essence/Horror1", [60049, 60071, 60073, 60074, 60075]),
+        new("EssenceOfDelirium", "CurrencyEssenceDelirium1", "Essence of Delirium", "Essence/Madness1", [60076, 60077, 60078, 60079, 60080]),
+        new("EssenceOfHysteria", "CurrencyEssenceHysteria1", "Essence of Hysteria", "Essence/Terror1", [60081, 60083, 60084, 60086, 60088]),
+        new("EssenceOfInsanity", "CurrencyEssenceInsanity1", "Essence of Insanity", "Essence/Insanity1", [60089, 60091, 60092, 60093, 60095]),
+        new("EssenceOfDesolation", "CurrencyEssenceFaridun1", "Essence of Desolation", "Essence/EssenceofDesolation", [60096, 60097, 60099, 60100, 60101]),
+        new("EssenceOfZeal", "CurrencyEssenceZeal4", "Deafening Essence of Zeal", "Essence/Zeal7", [60102, 60104, 60105, 60106, 60107]),
+    ];
+
+    internal static string EssenceVariantId(EssenceFamily family, int rank) => $"{CurrencyPath}CustomBalance{family.Key}{rank}";
+
     /// <summary>Ranked synthesis orbs (December 29), shared by the server (SynthesisOrbs), the shop and the client icons:
     /// the Id is <c>Metadata/Items/Currency/{Key}{rank}</c>, <paramref name="Prices"/> are ranks I–V in Divine Orbs (they
     /// set the drop weights; the shop sells at the same price), <paramref name="StockIcon"/> is the plain orb's art.</summary>
@@ -564,7 +582,9 @@ static class CurrencyCrafting
             families.Add(new(series, [.. KeptWeights]));
             tierOffset += family.Tiers.Length;
         }
-        var generatedMembers = LoadGeneratedFamilies(mod, catalog, families, retired);
+        var essenceTops = new Dictionary<string, int>(StringComparer.Ordinal);
+        var essenceSlots = new Dictionary<string, IReadOnlyDictionary<string, string>>(StringComparer.Ordinal);
+        var generatedMembers = LoadGeneratedFamilies(mod, catalog, families, retired, essenceTops, essenceSlots);
         mod.Log($"Currency Crafting: {retired.Count} retired tiers (eight-tier families before December 29) load as the tier above them.");
         var rankedMods = families.SelectMany(family => family.Series).SelectMany(mods => mods).ToArray();
         var rankedTiers = new Dictionary<string, int>(StringComparer.Ordinal);
@@ -607,6 +627,34 @@ static class CurrencyCrafting
                 });
             }
         }
+        // Ranked essences: registered like the orbs, but never in a drop pool (owner: shop only).
+        var essenceVariants = new Dictionary<uint, (EssenceFamily Family, int Rank)>();
+        foreach (var family in EssenceFamilies)
+        {
+            if (catalog.Find(CurrencyPath + family.StockId) is not { } stock || !essenceSlots.ContainsKey(family.Key))
+            {
+                mod.Log($"Currency Crafting: no ranked {family.Name} (missing stock essence or ranked-affixes.json entry).");
+                continue;
+            }
+            for (int rank = 1; rank <= RankNames.Length; rank++)
+            {
+                string id = EssenceVariantId(family, rank);
+                uint hash = ItemCatalog.ComputeHash32(id);
+                if (catalog.ByHash(hash) is not null || variants.ContainsKey(hash) || !essenceVariants.TryAdd(hash, (family, rank)))
+                    throw new InvalidOperationException($"Currency identifier already in use: {id}.");
+                ushort visual = family.Visuals[rank - 1];
+                ItemCatalog.RegisterVisualOverlay(mod.Manifest.Id, id[CurrencyPath.Length..], visual);
+                ItemCatalog.RegisterOverlay(mod.Manifest.Id, stock with
+                {
+                    Row = -1,
+                    Id = id,
+                    Hash = hash,
+                    Name = $"{family.Name} {RankNames[rank - 1]}",
+                    VisualIdentity = visual,
+                    DropLevel = 1,
+                });
+            }
+        }
         // Retired Ids first: for a HASH16 the last overlay wins, so the hash still names the kept tier.
         foreach (var alias in retired)
             ModCatalog.RegisterOverlay(mod.Manifest.Id, alias);
@@ -617,6 +665,19 @@ static class CurrencyCrafting
             DropWeights().Select(drop => new DropPoolEntry(DropPoolCategory.Currency, drop.Id, drop.Weight)));
         GameEvents.ItemCurrencyEffect.Add(mod.Manifest.Id, (player, currency) =>
         {
+            if (essenceVariants.TryGetValue(currency.Hash, out var essence))
+                return (target, random) =>
+                {
+                    if (target.ItemLevel < MinimumItemLevel)
+                    {
+                        _ = Program.Send(player, InstanceChat.ChatLine(
+                            $"{essence.Family.Name} {RankNames[essence.Rank - 1]}: the item level is too low " +
+                            $"({target.ItemLevel}; minimum {MinimumItemLevel})."), "0x0017 ranked essence refused: item level");
+                        return null;
+                    }
+                    return RankedEssence(player, essence.Rank, target, random, families, generatedMembers, essenceTops,
+                        essenceSlots[essence.Family.Key]);
+                };
             if (!variants.TryGetValue(currency.Hash, out var variant)) return null;
 
             var mods = Game.ItemsFor(player).Mods;
@@ -669,6 +730,39 @@ static class CurrencyCrafting
                 return offered ? result : null;
             };
         });
+    }
+
+    /// <summary>A ranked essence, after the stock essence (core EssenceCrafting): a normal or rare item of a class the
+    /// essence has a modifier for becomes rare with that modifier's rank-N tier and the rest from the rank's pool (Elevated
+    /// series included, as the ranked Chaos Orb). The stock refusals are kept: corrupted or mirrored items, a fractured
+    /// modifier of the same family or three fractured ones on that side, meta-crafted items. Refused (nothing consumed)
+    /// when the item offers no ranked family.</summary>
+    static Item? RankedEssence(Player player, int rank, Item target, Random random, List<RankedFamily> families,
+        Dictionary<string, int> generatedMembers, Dictionary<string, int> essenceTops, IReadOnlyDictionary<string, string> slots)
+    {
+        var catalog = Game.ItemsFor(player);
+        var mods = catalog.Mods;
+        var rolls = Game.RollsFor(player);
+        if (target.Rarity is not (ItemRarity.Normal or ItemRarity.Rare) || !rolls.Modifiable(target) ||
+            catalog.ByHash(target.TypeHash) is not { } type || !slots.TryGetValue(type.Class, out var stockMod) ||
+            !essenceTops.TryGetValue(stockMod, out int index) ||
+            mods.ByHash(families[index].Series[rank - 1][0].Hash) is not { } forced || forced.Domain != type.ModDomain ||
+            forced.GenerationType is not (ItemRolls.Prefix or ItemRolls.Suffix)) return null;
+        var fractured = target.FracturedIndexes();
+        var fixedMods = target.Mods.Where((m, i) => fractured.Contains(i)).Select(m => mods.ByHash(m.Hash)).OfType<ModCatalog.Mod>().ToList();
+        if (fixedMods.Any(m => m.Hash == forced.Hash || m.Families.Intersect(forced.Families).Any()) ||
+            fixedMods.Count(m => m.GenerationType == forced.GenerationType) >= 3) return null;
+        if (target.Mods.Where(m => m.Section == ModSection.Explicit).Any(m => mods.ByHash(m.Hash)?.Stats.Any(s =>
+            s.Id is Stat.ItemGenerationCannotChangePrefixes or Stat.ItemGenerationCannotChangeSuffixes or
+                Stat.ItemGenerationCannotRollAttackAffixes or Stat.ItemGenerationCannotRollCasterAffixes) == true)) return null;
+        bool offered = false;
+        var result = ItemRolls.WithAffixFilter(pool =>
+        {
+            var adjusted = AdjustPool(pool, mods, rank, target.ItemLevel, families, generatedMembers, elevated: true);
+            offered |= adjusted.Length > 0;
+            return adjusted;
+        }, () => ItemRolls.ClearForesee(rolls.Roll(target, ItemRarity.Rare, random, guaranteed: forced) with { Identified = true }));
+        return offered ? result : null;
     }
 
     /// <summary>The ranked Veiled orbs, after the stock ones (core VeiledOrbs): rare items of a class that can have veiled
@@ -779,7 +873,7 @@ static class CurrencyCrafting
     /// <summary>Adds the generated families (tools/generate-ranked-affixes.py in the repository): every multi-tier base affix family
     /// without a hand-made series, with values and HASH16 matching the client datpatch. Returns stock Id to family index.</summary>
     static Dictionary<string, int> LoadGeneratedFamilies(IModContext mod, ItemCatalog catalog, List<RankedFamily> families,
-        List<ModCatalog.Mod> retired)
+        List<ModCatalog.Mod> retired, Dictionary<string, int> essenceTops, Dictionary<string, IReadOnlyDictionary<string, string>> essenceSlots)
     {
         var members = new Dictionary<string, int>(StringComparer.Ordinal);
         string path = System.IO.Path.Combine(mod.Folder, "ranked-affixes.json");
@@ -799,6 +893,9 @@ static class CurrencyCrafting
             int level = family.TryGetProperty("level", out var lv) ? lv.GetInt32() : template.Level;
             bool unveiled = family.TryGetProperty("unveiled", out var uv) && uv.ValueKind == System.Text.Json.JsonValueKind.True;
             bool elevated = family.TryGetProperty("elevated", out var ev) && ev.ValueKind == System.Text.Json.JsonValueKind.True;
+            // An essence family is reached only through its ranked essence: never a pool member (some of Zeal's
+            // modifiers are also natural affixes of another family).
+            bool essence = family.TryGetProperty("essence", out var es) && es.ValueKind == System.Text.Json.JsonValueKind.True;
             bool grants = template.GrantedEffectLevels.Count > 0;
             // "Grants Level 22 Hatred", "Supported by Level 20 Faster Attacks": every tier holds one gem level
             // (tools/fix-ranked-levels.py) and grants that level's rows, not the stock level.
@@ -841,11 +938,18 @@ static class CurrencyCrafting
             families.Add(new(series, [.. family.GetProperty("weights").EnumerateArray().Select(w => w.GetInt32())],
                 unveiled ? [.. memberIds.Select(catalog.Mods.ById).OfType<ModCatalog.Mod>()] : null,
                 elevated ? memberIds.ToHashSet(StringComparer.Ordinal) : null, Offered: !Unoffered.Contains(top)));
-            if (!unveiled && !elevated)
+            if (essence)
+                essenceTops[top] = index;
+            else if (!unveiled && !elevated)
                 foreach (string member in memberIds)
                     members[member] = index;
             loaded++;
         }
+        // Ranked essences: item class -> the stock modifier the essence guarantees (its family's stockTop).
+        if (document.RootElement.TryGetProperty("essences", out var essences))
+            foreach (var essence in essences.EnumerateArray())
+                essenceSlots[essence.GetProperty("key").GetString()!] = essence.GetProperty("slots").EnumerateObject()
+                    .ToDictionary(slot => slot.Name, slot => slot.Value.GetString()!, StringComparer.Ordinal);
         GrantTemplates = grantTemplates;
         mod.Log($"Currency Crafting: {loaded} generated affix families.");
         return members;

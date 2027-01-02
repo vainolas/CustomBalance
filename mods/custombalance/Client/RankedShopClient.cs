@@ -367,9 +367,11 @@ internal sealed class RankedShopClient(IClientContext context, Func<bool> enable
         panel.Require<IButton>("buy").Enabled = !busy && blocker is null;
     }
 
-    /// <summary>The chip name: "Orb of Alteration" → "Alteration", "Chaos Orb" → "Chaos".</summary>
+    /// <summary>The chip name: "Orb of Alteration" → "Alteration", "Chaos Orb" → "Chaos", "Essence of Horror" → "Horror
+    /// Essence", "Deafening Essence of Zeal" → "Zeal Essence".</summary>
     private static string ShortName(string name) =>
-        name.StartsWith("Orb of ", StringComparison.Ordinal) ? name[7..]
+        name.IndexOf("Essence of ", StringComparison.Ordinal) is int at and >= 0 ? name[(at + 11)..] + " Essence"
+        : name.StartsWith("Orb of ", StringComparison.Ordinal) ? name[7..]
         : name.EndsWith(" Orb", StringComparison.Ordinal) ? name[..^4] : name;
 
     private static string SeriesName(int rank) => rank switch
