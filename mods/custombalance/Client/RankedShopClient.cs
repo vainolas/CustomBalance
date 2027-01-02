@@ -165,7 +165,6 @@ internal sealed class RankedShopClient(IClientContext context, Func<bool> enable
 
     private void Tick(float elapsed)
     {
-        if (alignFrames > 0 && window is { IsOpen: true }) AlignIcons();
         // Follow the Currency Exchange window: hide the launcher (and panel) the moment it closes, show it on reopening.
         if (exchangeOpen && enabled() && (titleCheckIn -= elapsed) <= 0)
         {
@@ -326,7 +325,7 @@ internal sealed class RankedShopClient(IClientContext context, Func<bool> enable
                 Place(panel.Find<IUiControl>(id + "_h2"), box.X + 9, box.Y + 11, 10, 2);
             }
         }
-        SizeIcons(g.Cell);
+        RebindTextures();
         PlaceSelection(panel);
     }
 
@@ -364,20 +363,17 @@ internal sealed class RankedShopClient(IClientContext context, Func<bool> enable
         }
     }
 
-    // ---- Icons (January 2, second design): the layout holds a fixed frame per cell; each gets one picture and one count
-    // label, created once when the window opens and never destroyed while it is open. The SDK item grid was dropped:
+    // ---- Icons (January 2, third design): each grid slot of the layout holds a picture and an owned count, placed by
+    // Arrange like every other control and never destroyed while the window is open. The SDK item grid was dropped:
     // rebuilding it while resizing crashed the game (ACCESS_VIOLATION at exe RVA 0x1836E68, a size or position call on
-    // a destroyed control), and its stock hit buttons hid the icons.
+    // a destroyed control), and its stock hit buttons hid the icons. Pictures created at runtime were dropped too: they
+    // started about their frame's centre and kept the size they had when their art was set.
 
     private const int Cells = RankedShopLayout.Rows * RankedShopLayout.Columns;
-    private readonly IUiControl?[] cellFrames = new IUiControl?[Cells];
     private readonly IPicture?[] pictures = new IPicture?[Cells];
     private readonly IUiControl?[] counts = new IUiControl?[Cells];
     private readonly string?[] textures = new string?[Cells];
-    private readonly (float X, float Y)[] picturePositions = new (float X, float Y)[Cells];
-    private readonly (float X, float Y)[] countPositions = new (float X, float Y)[Cells];
     private readonly System.Collections.Generic.List<IDisposable> iconInputs = [];
-    private int alignFrames;
 
     /// <summary>The shop item shown in a cell of the current tab: its family and rank number, or null.</summary>
     private (int Family, int Rank)? CellItem(int row, int column)
@@ -395,11 +391,11 @@ internal sealed class RankedShopClient(IClientContext context, Func<bool> enable
             {
                 int i = r * RankedShopLayout.Columns + c, row = r, column = c;
                 if (panel.Find<IUiControl>(RankedShopLayout.CellId(r, c)) is not { } cell) continue;
-                cellFrames[i] = cell;
+                pictures[i] = panel.Find<IPicture>(RankedShopLayout.PictureId(r, c));
+                counts[i] = panel.Find<IUiControl>(RankedShopLayout.CountId(r, c));
+                if (pictures[i] is null) context.Logger.Warn($"Custom Balance shop: icon {r},{c} has no picture.");
                 try
                 {
-                    pictures[i] = context.Game.Ui.CreatePicture(cell, null, $"shop_icon_pic_{r}_{c}");
-                    counts[i] = context.Game.Ui.CreateLabel(cell, "", $"shop_icon_qty_{r}_{c}");
                     var input = context.Game.Ui.AttachInteractions(cell, true);
                     input.Clicked += _ =>
                     {
@@ -425,60 +421,18 @@ internal sealed class RankedShopClient(IClientContext context, Func<bool> enable
             catch (Exception) { }
         }
         iconInputs.Clear();
-        Array.Clear(cellFrames);
         Array.Clear(pictures);
         Array.Clear(counts);
         Array.Clear(textures);
-        alignFrames = 0;
     }
 
-    /// <summary>Sizes the pictures and labels for a cell size. A control created at runtime inside a layout frame does not
-    /// start at the frame's corner (January 2: about its centre), so it starts at the centre guess and
-    /// <see cref="AlignIcons"/> corrects it over the next frames from the rects the game's layout pass refreshed.</summary>
-    private void SizeIcons(int cell)
+    /// <summary>Sets each shown picture's art again after a resize: a picture draws its art at the size it had when the
+    /// art was set (January 2, in game: the icons kept their first size while the window shrank).</summary>
+    private void RebindTextures()
     {
         for (int i = 0; i < Cells; i++)
-        {
-            if (pictures[i] is { } picture)
-            {
-                picture.SetSize(cell, cell);
-                picturePositions[i] = (-cell / 2f, -cell / 2f);
-                picture.SetPosition(picturePositions[i].X, picturePositions[i].Y);
-            }
-            if (counts[i] is { } count)
-            {
-                count.SetSize(cell - 6, 20);
-                countPositions[i] = (-cell / 2f + 4, -cell / 2f + 2);
-                count.SetPosition(countPositions[i].X, countPositions[i].Y);
-            }
-        }
-        alignFrames = 12;
+            if (pictures[i] is { } picture && textures[i] is { } path) picture.SetTexture(path);
     }
-
-    /// <summary>Moves each picture and count label by the gap between where it is and its cell's corner.</summary>
-    private void AlignIcons()
-    {
-        alignFrames--;
-        for (int i = 0; i < Cells; i++)
-        {
-            if (cellFrames[i] is not { } cell) continue;
-            var target = cell.Rect;
-            if (target.Width <= 0) continue;
-            if (pictures[i] is { Visible: true } picture && Gap(picture.Rect, target.X, target.Y) is var (dx, dy))
-            {
-                picturePositions[i] = (picturePositions[i].X + dx, picturePositions[i].Y + dy);
-                picture.SetPosition(picturePositions[i].X, picturePositions[i].Y);
-            }
-            if (counts[i] is { } count && Gap(count.Rect, target.X + 4, target.Y + 2) is var (cx, cy))
-            {
-                countPositions[i] = (countPositions[i].X + cx, countPositions[i].Y + cy);
-                count.SetPosition(countPositions[i].X, countPositions[i].Y);
-            }
-        }
-    }
-
-    private static (float X, float Y)? Gap(UiRect actual, float x, float y) =>
-        actual.Width > 0 && (Math.Abs(x - actual.X) > 0.5f || Math.Abs(y - actual.Y) > 0.5f) ? (x - actual.X, y - actual.Y) : null;
 
     /// <summary>Shows the current tab's items: art, owned count; empty cells hidden.</summary>
     private void UpdateIcons()
@@ -486,7 +440,7 @@ internal sealed class RankedShopClient(IClientContext context, Func<bool> enable
         if (window is not { IsOpen: true } panel) return;
         var families = TabFamilies(tab);
         for (int row = 0; row < RankedShopLayout.Rows; row++)
-            CbUiControls.SetText(panel, "rowname" + row, row < families.Length ? ShortName(RankedShop.Families[families[row]].Name) : "");
+            CbUiControls.SetText(panel, "rowname" + row, row < families.Length ? RowName(RankedShop.Families[families[row]].Name) : "");
         for (int r = 0; r < RankedShopLayout.Rows; r++)
             for (int c = 0; c < RankedShopLayout.Columns; c++)
             {
@@ -506,11 +460,7 @@ internal sealed class RankedShopClient(IClientContext context, Func<bool> enable
                     if (counts[i] is { } count) count.Text = held > 0 ? held.ToString("N0", CultureInfo.InvariantCulture) : "";
                 }
                 else if (counts[i] is { } count) count.Text = "";
-                if (picture.Visible != visible)
-                {
-                    picture.Visible = visible;
-                    alignFrames = Math.Max(alignFrames, 6);
-                }
+                if (picture.Visible != visible) picture.Visible = visible;
             }
     }
 
@@ -623,14 +573,14 @@ internal sealed class RankedShopClient(IClientContext context, Func<bool> enable
             CbUiControls.SetRow(panel, "qty" + i, true, "x" + RankedShop.Quantities[i].ToString(CultureInfo.InvariantCulture), "",
                 busy ? CbUiControls.RowState.Disabled : quantity == i ? CbUiControls.RowState.Selected : CbUiControls.RowState.Normal);
 
-        CbUiControls.SetText(panel, "subtitle", "Paid in Divine Orbs from the inventory, then the stash. Hover an icon for details.");
+        CbUiControls.SetText(panel, "subtitle", "Paid in Divine Orbs: inventory first, then stash.");
         bool chosen = family >= 0 && rank >= 0;
         CbUiControls.SetText(panel, "detail_title", chosen
             ? $"{families[family].NameAt(rank + 1)}  x{RankedShop.Quantities[quantity]}" : "Choose an item above");
         if (chosen)
             CbUiControls.SetText(panel, "cost", FormattableString.Invariant($"Price: {Price:N0} Divine Orbs ({Each} each)"),
                 divines >= Price ? CbUi.Positive : CbUi.Negative);
-        else CbUiControls.SetText(panel, "cost", "Click an icon to choose it.", CbUi.Muted);
+        else CbUiControls.SetText(panel, "cost", "Hover an icon for details, click it to choose it.", CbUi.Muted);
 
         CbUiControls.SetText(panel, "bal0_value", divines.ToString("N0", CultureInfo.InvariantCulture),
             chosen && divines < Price ? CbUi.Negative : CbUi.Text);
@@ -653,6 +603,11 @@ internal sealed class RankedShopClient(IClientContext context, Func<bool> enable
         name.IndexOf("Essence of ", StringComparison.Ordinal) is int at and >= 0 ? name[(at + 11)..] + " Essence"
         : name.StartsWith("Orb of ", StringComparison.Ordinal) ? name[7..]
         : name.EndsWith(" Orb", StringComparison.Ordinal) ? name[..^4] : name;
+
+    /// <summary>A grid row's name: the chip name without " Essence" (the Essences tab says it; "Desolation Essence" took
+    /// two lines at the narrowest window).</summary>
+    private static string RowName(string name) => ShortName(name) is var shortName && shortName.EndsWith(" Essence", StringComparison.Ordinal)
+        ? shortName[..^8] : shortName;
 
     private static string SeriesName(int rank) => rank switch
     {

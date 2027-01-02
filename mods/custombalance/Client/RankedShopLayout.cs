@@ -4,10 +4,10 @@ using System.Text;
 
 /// <summary>
 /// Custom Balance shop panel (January 2 redesign, owner): category tabs (Currency, Essences, Synthesis), a grid of item
-/// icons with one row per currency and one column per rank I–V (a layout slot per icon; the client adds the pictures,
-/// <see cref="RankedShopClient"/>), quantity chips, the chosen item and price, the balance tiles and Buy.
+/// icons with one row per currency and one column per rank I–V (a layout slot per icon with its picture and owned count;
+/// <see cref="RankedShopClient"/> sets the art), quantity chips, the chosen item and price, the balance tiles and Buy.
 /// The window resizes freely from its bottom-right grip: <see cref="Compute"/> gives every control's place for a window
-/// width, the icons take the room and the fonts stay. Every control placed by <see cref="Compute"/> sits at 0, 0 in the
+/// width, the icons take the room and the fonts stay. The narrowest window still fits the title on one line. Every control placed by <see cref="Compute"/> sits at 0, 0 in the
 /// layout and is moved at runtime, so the result does not depend on whether the game adds a control's new location to
 /// its layout location or replaces it.
 /// </summary>
@@ -21,7 +21,7 @@ internal static class RankedShopLayout
     internal const int Tabs = 3;
     internal const int Tiles = 2;
     internal const int Gap = 6;
-    internal const int MinWidth = 480;
+    internal const int MinWidth = 540;
     internal const int MaxWidth = 1200;
     internal const int DefaultWidth = 560;
     private const int Pad = CbUi.Padding;
@@ -31,6 +31,9 @@ internal static class RankedShopLayout
     internal static readonly string[] TabNames = ["Currency", "Essences", "Synthesis"];
 
     internal static string CellId(int row, int column) => $"icon_{row}_{column}";
+    internal static string PictureId(int row, int column) => CellId(row, column) + "_pic";
+    internal static string CountId(int row, int column) => CellId(row, column) + "_qty";
+    private const int CountHeight = 22;
 
     internal readonly record struct Box(int X, int Y, int Width, int Height);
 
@@ -56,7 +59,13 @@ internal static class RankedShopLayout
         int gridHeight = Rows * cell + (Rows - 1) * Gap;
         for (int r = 0; r < Rows; r++)
             for (int c = 0; c < Columns; c++)
-                boxes[CellId(r, c)] = new(gridX + c * (cell + Gap), gridY + r * (cell + Gap), cell, cell);
+            {
+                // The slot first, then its picture and count: a slot's move carries its children, which are placed after.
+                int x = gridX + c * (cell + Gap), top = gridY + r * (cell + Gap);
+                boxes[CellId(r, c)] = new(x, top, cell, cell);
+                boxes[PictureId(r, c)] = new(x, top, cell, cell);
+                boxes[CountId(r, c)] = new(x + 4, top + 2, cell - 6, CountHeight);
+            }
         for (int r = 0; r < Rows; r++) boxes["rowname" + r] = new(Pad, gridY + r * (cell + Gap), NameWidth - 12, cell);
         y += gridHeight + 16;
 
@@ -87,9 +96,12 @@ internal static class RankedShopLayout
         boxes["window_stone"] = new(1, 1, width - 2, height - 2);
         boxes["window_tint"] = new(1, 1, width - 2, height - 2);
         boxes[CbUi.DragBarId] = new(1, 1, width - Pad - 41 - 12, 122);
-        boxes["title_shadow"] = new(Pad + 62, 32, inner - 120, 46);
-        boxes["title"] = new(Pad + 60, 30, inner - 120, 46);
-        boxes["title_bold"] = new(Pad + 61, 30, inner - 120, 46);
+        // The title is centred between margins that clear the close button: about 400 units wide at the narrowest window
+        // (January 2, in game: "Custom Balance Shop" needs about 395 and wrapped at 480).
+        int titleX = Pad + 44, titleWidth = width - 2 * titleX;
+        boxes["title_shadow"] = new(titleX + 2, 32, titleWidth, 46);
+        boxes["title"] = new(titleX, 30, titleWidth, 46);
+        boxes["title_bold"] = new(titleX + 1, 30, titleWidth, 46);
         boxes["subtitle"] = new(Pad + 20, 78, inner - 40, 40);
         boxes["close"] = new(width - Pad - 41, 32, 41, 41);
         boxes["title_rule"] = new(Pad + 40, 124, inner - 80, 1);
@@ -129,7 +141,8 @@ internal static class RankedShopLayout
             end
 
             """);
-        // One dark slot per icon; RankedShopClient adds the picture and the count into it.
+        // One dark slot per icon with its picture and owned count. Both are in the layout and placed like every other
+        // control: a picture created at runtime starts about its frame's centre and kept its first size (January 2).
         for (int r = 0; r < Rows; r++)
             for (int c = 0; c < Columns; c++)
                 content.Append($$"""
@@ -139,7 +152,14 @@ internal static class RankedShopLayout
                         size = {{g.Cell}}, {{g.Cell}};
                         mouse_enabled = true;
                         background_colour = argb( 120, 8, 8, 10 );
-                    end
+                        begin Picture
+                            id = {{PictureId(r, c)}};
+                            location = 0, 0;
+                            size = {{g.Cell}}, {{g.Cell}};
+                            mouse_enabled = false;
+                            visible = false;
+                        end
+                    {{CbUi.Indent(CbUi.Label(CountId(r, c), 0, 0, g.Cell - 6, CountHeight, CbUi.SmallFont, CbUi.Text, "TopLeft"))}}end
 
                     """);
         for (int r = 0; r < Rows; r++)

@@ -378,7 +378,7 @@ internal static class CbUi
 
         """;
 
-    private static string Indent(string block)
+    internal static string Indent(string block)
     {
         var lines = block.Replace("\r\n", "\n").TrimEnd('\n').Split('\n');
         var result = new StringBuilder();
