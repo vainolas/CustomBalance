@@ -215,6 +215,7 @@ internal sealed class RankedShopClient(IClientContext context, Func<bool> enable
         CbUiEscape.Track(panel);
         panel.Closed += () => window = null;
         if (title is { } t) panel.MoveTo(t.X + t.Width / 2 - panel.Rect.Width / 2, t.Y + t.Height);
+        CbUiWindow.Attach(context, panel, "shop");
         panel.Require<IButton>("close").Clicked += panel.Close;
         panel.Require<IButton>("buy").Clicked += Buy;
         for (int i = 0; i < RankedShop.Families.Length; i++)
