@@ -83,6 +83,7 @@ public sealed class CustomBalanceClient : IClientMod
         LootCleanupClient.Register(context, () => settings.Enabled("lootCleanup", "lootCleanup"));
         MapChiselPreview.Register(context);
         BalanceTooltips.Register(context, () => settings.Enabled("gems", "penanceBrand"));
+        EssenceTooltips.Register(context);
         context.TrackDisposable(context.Game.Tooltips.RegisterItemTooltipAugmenter(tooltip =>
         {
             string item = tooltip.Item.MetadataPath;
