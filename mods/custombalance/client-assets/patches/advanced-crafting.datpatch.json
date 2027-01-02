@@ -322767,8 +322767,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_MovementVelocityEssence7_1",
-            "Stat1Min": 49,
-            "Stat1Max": 49
+            "Stat1Min": 55,
+            "Stat1Max": 55
           }
         },
         {
@@ -322782,8 +322782,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_MovementVelocityEssence7_2",
-            "Stat1Min": 68,
-            "Stat1Max": 68
+            "Stat1Min": 76,
+            "Stat1Max": 76
           }
         },
         {
@@ -322797,8 +322797,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_MovementVelocityEssence7_3",
-            "Stat1Min": 88,
-            "Stat1Max": 88
+            "Stat1Min": 98,
+            "Stat1Max": 98
           }
         },
         {
@@ -322812,8 +322812,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_MovementVelocityEssence7_4",
-            "Stat1Min": 108,
-            "Stat1Max": 108
+            "Stat1Min": 119,
+            "Stat1Max": 119
           }
         },
         {
@@ -322827,8 +322827,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_MovementVelocityEssence7_5",
-            "Stat1Min": 128,
-            "Stat1Max": 128
+            "Stat1Min": 140,
+            "Stat1Max": 140
           }
         },
         {
@@ -322842,8 +322842,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_IncreasedAttackSpeedEssenceGloves7_1",
-            "Stat1Min": 26,
-            "Stat1Max": 27
+            "Stat1Min": 22,
+            "Stat1Max": 25
           }
         },
         {
@@ -322857,8 +322857,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_IncreasedAttackSpeedEssenceGloves7_2",
-            "Stat1Min": 36,
-            "Stat1Max": 38
+            "Stat1Min": 31,
+            "Stat1Max": 35
           }
         },
         {
@@ -322872,8 +322872,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_IncreasedAttackSpeedEssenceGloves7_3",
-            "Stat1Min": 47,
-            "Stat1Max": 50
+            "Stat1Min": 39,
+            "Stat1Max": 45
           }
         },
         {
@@ -322887,8 +322887,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_IncreasedAttackSpeedEssenceGloves7_4",
-            "Stat1Min": 57,
-            "Stat1Max": 61
+            "Stat1Min": 48,
+            "Stat1Max": 54
           }
         },
         {
@@ -322902,8 +322902,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_IncreasedAttackSpeedEssenceGloves7_5",
-            "Stat1Min": 68,
-            "Stat1Max": 72
+            "Stat1Min": 56,
+            "Stat1Max": 64
           }
         },
         {
@@ -322917,8 +322917,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LocalIncreasedAttackSpeedEssenceRanged7_1",
-            "Stat1Min": 26,
-            "Stat1Max": 27
+            "Stat1Min": 41,
+            "Stat1Max": 43
           }
         },
         {
@@ -322932,8 +322932,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LocalIncreasedAttackSpeedEssenceRanged7_2",
-            "Stat1Min": 36,
-            "Stat1Max": 38
+            "Stat1Min": 57,
+            "Stat1Max": 59
           }
         },
         {
@@ -322947,8 +322947,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LocalIncreasedAttackSpeedEssenceRanged7_3",
-            "Stat1Min": 47,
-            "Stat1Max": 50
+            "Stat1Min": 73,
+            "Stat1Max": 75
           }
         },
         {
@@ -322962,8 +322962,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LocalIncreasedAttackSpeedEssenceRanged7_4",
-            "Stat1Min": 57,
-            "Stat1Max": 61
+            "Stat1Min": 88,
+            "Stat1Max": 92
           }
         },
         {
@@ -322977,8 +322977,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LocalIncreasedAttackSpeedEssenceRanged7_5",
-            "Stat1Min": 68,
-            "Stat1Max": 72
+            "Stat1Min": 104,
+            "Stat1Max": 108
           }
         },
         {
@@ -322992,8 +322992,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LocalIncreasedAttackSpeedEssence7_1",
-            "Stat1Min": 42,
-            "Stat1Max": 45
+            "Stat1Min": 41,
+            "Stat1Max": 43
           }
         },
         {
@@ -323007,8 +323007,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LocalIncreasedAttackSpeedEssence7_2",
-            "Stat1Min": 60,
-            "Stat1Max": 64
+            "Stat1Min": 57,
+            "Stat1Max": 59
           }
         },
         {
@@ -323022,8 +323022,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LocalIncreasedAttackSpeedEssence7_3",
-            "Stat1Min": 77,
-            "Stat1Max": 83
+            "Stat1Min": 73,
+            "Stat1Max": 75
           }
         },
         {
@@ -323037,8 +323037,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LocalIncreasedAttackSpeedEssence7_4",
-            "Stat1Min": 95,
-            "Stat1Max": 101
+            "Stat1Min": 88,
+            "Stat1Max": 92
           }
         },
         {
@@ -323052,8 +323052,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LocalIncreasedAttackSpeedEssence7_5",
-            "Stat1Min": 112,
-            "Stat1Max": 120
+            "Stat1Min": 104,
+            "Stat1Max": 108
           }
         },
         {
@@ -323142,8 +323142,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_IncreasedCastSpeed4_1",
-            "Stat1Min": 26,
-            "Stat1Max": 30
+            "Stat1Min": 69,
+            "Stat1Max": 77
           }
         },
         {
@@ -323157,8 +323157,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_IncreasedCastSpeed4_2",
-            "Stat1Min": 36,
-            "Stat1Max": 43
+            "Stat1Min": 96,
+            "Stat1Max": 107
           }
         },
         {
@@ -323172,8 +323172,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_IncreasedCastSpeed4_3",
-            "Stat1Min": 47,
-            "Stat1Max": 55
+            "Stat1Min": 123,
+            "Stat1Max": 137
           }
         },
         {
@@ -323187,8 +323187,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_IncreasedCastSpeed4_4",
-            "Stat1Min": 57,
-            "Stat1Max": 68
+            "Stat1Min": 149,
+            "Stat1Max": 166
           }
         },
         {
@@ -323202,8 +323202,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_IncreasedCastSpeed4_5",
-            "Stat1Min": 68,
-            "Stat1Max": 80
+            "Stat1Min": 176,
+            "Stat1Max": 196
           }
         },
         {
@@ -323217,8 +323217,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_IncreasedCastSpeedRing4_1",
-            "Stat1Min": 23,
-            "Stat1Max": 24
+            "Stat1Min": 69,
+            "Stat1Max": 77
           }
         },
         {
@@ -323232,8 +323232,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_IncreasedCastSpeedRing4_2",
-            "Stat1Min": 32,
-            "Stat1Max": 34
+            "Stat1Min": 96,
+            "Stat1Max": 107
           }
         },
         {
@@ -323247,8 +323247,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_IncreasedCastSpeedRing4_3",
-            "Stat1Min": 41,
-            "Stat1Max": 44
+            "Stat1Min": 123,
+            "Stat1Max": 137
           }
         },
         {
@@ -323262,8 +323262,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_IncreasedCastSpeedRing4_4",
-            "Stat1Min": 51,
-            "Stat1Max": 54
+            "Stat1Min": 149,
+            "Stat1Max": 166
           }
         },
         {
@@ -323277,8 +323277,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_IncreasedCastSpeedRing4_5",
-            "Stat1Min": 60,
-            "Stat1Max": 64
+            "Stat1Min": 176,
+            "Stat1Max": 196
           }
         },
         {
@@ -323292,8 +323292,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_StunRecoveryEssence7_1",
-            "Stat1Min": 44,
-            "Stat1Max": 52
+            "Stat1Min": 43,
+            "Stat1Max": 44
           }
         },
         {
@@ -323307,8 +323307,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_StunRecoveryEssence7_2",
-            "Stat1Min": 62,
-            "Stat1Max": 73
+            "Stat1Min": 59,
+            "Stat1Max": 60
           }
         },
         {
@@ -323322,8 +323322,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_StunRecoveryEssence7_3",
-            "Stat1Min": 80,
-            "Stat1Max": 94
+            "Stat1Min": 75,
+            "Stat1Max": 76
           }
         },
         {
@@ -323337,8 +323337,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_StunRecoveryEssence7_4",
-            "Stat1Min": 98,
-            "Stat1Max": 115
+            "Stat1Min": 91,
+            "Stat1Max": 92
           }
         },
         {
@@ -323352,8 +323352,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_StunRecoveryEssence7_5",
-            "Stat1Min": 116,
-            "Stat1Max": 136
+            "Stat1Min": 107,
+            "Stat1Max": 108
           }
         },
         {
@@ -323367,8 +323367,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_IncreasedAttackSpeedEssenceQuiver7____1",
-            "Stat1Min": 20,
-            "Stat1Max": 23
+            "Stat1Min": 22,
+            "Stat1Max": 25
           }
         },
         {
@@ -323382,8 +323382,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_IncreasedAttackSpeedEssenceQuiver7____2",
-            "Stat1Min": 28,
-            "Stat1Max": 32
+            "Stat1Min": 31,
+            "Stat1Max": 35
           }
         },
         {
@@ -323397,8 +323397,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_IncreasedAttackSpeedEssenceQuiver7____3",
-            "Stat1Min": 36,
-            "Stat1Max": 41
+            "Stat1Min": 39,
+            "Stat1Max": 45
           }
         },
         {
@@ -323412,8 +323412,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_IncreasedAttackSpeedEssenceQuiver7____4",
-            "Stat1Min": 44,
-            "Stat1Max": 51
+            "Stat1Min": 48,
+            "Stat1Max": 54
           }
         },
         {
@@ -323427,8 +323427,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_IncreasedAttackSpeedEssenceQuiver7____5",
-            "Stat1Min": 52,
-            "Stat1Max": 60
+            "Stat1Min": 56,
+            "Stat1Max": 64
           }
         },
         {
@@ -323442,8 +323442,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_IncreasedLifeEssenceBootsGloves1_1",
-            "Stat1Min": 138,
-            "Stat1Max": 159
+            "Stat1Min": 295,
+            "Stat1Max": 309
           }
         },
         {
@@ -323457,8 +323457,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_IncreasedLifeEssenceBootsGloves1_2",
-            "Stat1Min": 194,
-            "Stat1Max": 224
+            "Stat1Min": 415,
+            "Stat1Max": 429
           }
         },
         {
@@ -323472,8 +323472,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_IncreasedLifeEssenceBootsGloves1_3",
-            "Stat1Min": 251,
-            "Stat1Max": 290
+            "Stat1Min": 535,
+            "Stat1Max": 549
           }
         },
         {
@@ -323487,8 +323487,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_IncreasedLifeEssenceBootsGloves1_4",
-            "Stat1Min": 307,
-            "Stat1Max": 355
+            "Stat1Min": 655,
+            "Stat1Max": 669
           }
         },
         {
@@ -323502,8 +323502,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_IncreasedLifeEssenceBootsGloves1_5",
-            "Stat1Min": 364,
-            "Stat1Max": 420
+            "Stat1Min": 775,
+            "Stat1Max": 789
           }
         },
         {
@@ -323517,8 +323517,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_IncreasedLife11_1",
-            "Stat1Min": 243,
-            "Stat1Max": 264
+            "Stat1Min": 295,
+            "Stat1Max": 309
           }
         },
         {
@@ -323532,8 +323532,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_IncreasedLife11_2",
-            "Stat1Min": 342,
-            "Stat1Max": 372
+            "Stat1Min": 415,
+            "Stat1Max": 429
           }
         },
         {
@@ -323547,8 +323547,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_IncreasedLife11_3",
-            "Stat1Min": 441,
-            "Stat1Max": 480
+            "Stat1Min": 535,
+            "Stat1Max": 549
           }
         },
         {
@@ -323562,8 +323562,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_IncreasedLife11_4",
-            "Stat1Min": 541,
-            "Stat1Max": 588
+            "Stat1Min": 655,
+            "Stat1Max": 669
           }
         },
         {
@@ -323577,8 +323577,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_IncreasedLife11_5",
-            "Stat1Min": 640,
-            "Stat1Max": 696
+            "Stat1Min": 775,
+            "Stat1Max": 789
           }
         },
         {
@@ -323592,8 +323592,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LifeLeechPermyriadLocalSuffixEssence7_1",
-            "Stat1Min": 621,
-            "Stat1Max": 667
+            "Stat1Min": 553,
+            "Stat1Max": 711
           }
         },
         {
@@ -323607,8 +323607,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LifeLeechPermyriadLocalSuffixEssence7_2",
-            "Stat1Min": 876,
-            "Stat1Max": 940
+            "Stat1Min": 765,
+            "Stat1Max": 983
           }
         },
         {
@@ -323622,8 +323622,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LifeLeechPermyriadLocalSuffixEssence7_3",
-            "Stat1Min": 1131,
-            "Stat1Max": 1213
+            "Stat1Min": 976,
+            "Stat1Max": 1255
           }
         },
         {
@@ -323637,8 +323637,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LifeLeechPermyriadLocalSuffixEssence7_4",
-            "Stat1Min": 1385,
-            "Stat1Max": 1487
+            "Stat1Min": 1188,
+            "Stat1Max": 1528
           }
         },
         {
@@ -323652,8 +323652,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LifeLeechPermyriadLocalSuffixEssence7_5",
-            "Stat1Min": 1640,
-            "Stat1Max": 1760
+            "Stat1Min": 1400,
+            "Stat1Max": 1800
           }
         },
         {
@@ -323667,8 +323667,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_BeltFlaskLifeRecoveryRateEssence7_1",
-            "Stat1Min": 49,
-            "Stat1Max": 53
+            "Stat1Min": 55,
+            "Stat1Max": 63
           }
         },
         {
@@ -323682,8 +323682,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_BeltFlaskLifeRecoveryRateEssence7_2",
-            "Stat1Min": 68,
-            "Stat1Max": 75
+            "Stat1Min": 76,
+            "Stat1Max": 87
           }
         },
         {
@@ -323697,8 +323697,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_BeltFlaskLifeRecoveryRateEssence7_3",
-            "Stat1Min": 88,
-            "Stat1Max": 97
+            "Stat1Min": 98,
+            "Stat1Max": 112
           }
         },
         {
@@ -323712,8 +323712,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_BeltFlaskLifeRecoveryRateEssence7_4",
-            "Stat1Min": 108,
-            "Stat1Max": 118
+            "Stat1Min": 119,
+            "Stat1Max": 136
           }
         },
         {
@@ -323727,8 +323727,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_BeltFlaskLifeRecoveryRateEssence7_5",
-            "Stat1Min": 128,
-            "Stat1Max": 140
+            "Stat1Min": 140,
+            "Stat1Max": 160
           }
         },
         {
@@ -323742,8 +323742,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LifeRegeneration7_1",
-            "Stat1Min": 4375,
-            "Stat1Max": 5821
+            "Stat1Min": 14257,
+            "Stat1Max": 14784
           }
         },
         {
@@ -323757,8 +323757,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LifeRegeneration7_2",
-            "Stat1Min": 6167,
-            "Stat1Max": 8205
+            "Stat1Min": 18481,
+            "Stat1Max": 19008
           }
         },
         {
@@ -323772,8 +323772,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LifeRegeneration7_3",
-            "Stat1Min": 7959,
-            "Stat1Max": 10590
+            "Stat1Min": 22705,
+            "Stat1Max": 23232
           }
         },
         {
@@ -323787,8 +323787,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LifeRegeneration7_4",
-            "Stat1Min": 9752,
-            "Stat1Max": 12975
+            "Stat1Min": 26929,
+            "Stat1Max": 27456
           }
         },
         {
@@ -323802,8 +323802,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LifeRegeneration7_5",
-            "Stat1Min": 11544,
-            "Stat1Max": 15360
+            "Stat1Min": 31153,
+            "Stat1Max": 31680
           }
         },
         {
@@ -323817,8 +323817,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_IncreasedLife9_1",
-            "Stat1Min": 197,
-            "Stat1Max": 218
+            "Stat1Min": 295,
+            "Stat1Max": 309
           }
         },
         {
@@ -323832,8 +323832,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_IncreasedLife9_2",
-            "Stat1Min": 278,
-            "Stat1Max": 308
+            "Stat1Min": 415,
+            "Stat1Max": 429
           }
         },
         {
@@ -323847,8 +323847,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_IncreasedLife9_3",
-            "Stat1Min": 359,
-            "Stat1Max": 397
+            "Stat1Min": 535,
+            "Stat1Max": 549
           }
         },
         {
@@ -323862,8 +323862,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_IncreasedLife9_4",
-            "Stat1Min": 439,
-            "Stat1Max": 487
+            "Stat1Min": 655,
+            "Stat1Max": 669
           }
         },
         {
@@ -323877,8 +323877,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_IncreasedLife9_5",
-            "Stat1Min": 520,
-            "Stat1Max": 576
+            "Stat1Min": 775,
+            "Stat1Max": 789
           }
         },
         {
@@ -323892,8 +323892,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LifeLeechPermyriadSuffixEssence7_1",
-            "Stat1Min": 167,
-            "Stat1Max": 197
+            "Stat1Min": 158,
+            "Stat1Max": 190
           }
         },
         {
@@ -323907,8 +323907,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LifeLeechPermyriadSuffixEssence7_2",
-            "Stat1Min": 235,
-            "Stat1Max": 278
+            "Stat1Min": 218,
+            "Stat1Max": 262
           }
         },
         {
@@ -323922,8 +323922,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LifeLeechPermyriadSuffixEssence7_3",
-            "Stat1Min": 303,
-            "Stat1Max": 359
+            "Stat1Min": 279,
+            "Stat1Max": 335
           }
         },
         {
@@ -323937,8 +323937,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LifeLeechPermyriadSuffixEssence7_4",
-            "Stat1Min": 372,
-            "Stat1Max": 439
+            "Stat1Min": 339,
+            "Stat1Max": 407
           }
         },
         {
@@ -323952,8 +323952,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LifeLeechPermyriadSuffixEssence7_5",
-            "Stat1Min": 440,
-            "Stat1Max": 520
+            "Stat1Min": 400,
+            "Stat1Max": 480
           }
         },
         {
@@ -324052,10 +324052,10 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_AddedPhysicalDamageEssenceGlovesQuiver7_1",
-            "Stat1Min": 9,
-            "Stat1Max": 11,
-            "Stat2Min": 15,
-            "Stat2Max": 17
+            "Stat1Min": 27,
+            "Stat1Max": 36,
+            "Stat2Min": 54,
+            "Stat2Max": 62
           }
         },
         {
@@ -324069,10 +324069,10 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_AddedPhysicalDamageEssenceGlovesQuiver7_2",
-            "Stat1Min": 13,
-            "Stat1Max": 15,
-            "Stat2Min": 21,
-            "Stat2Max": 24
+            "Stat1Min": 37,
+            "Stat1Max": 50,
+            "Stat2Min": 74,
+            "Stat2Max": 85
           }
         },
         {
@@ -324086,10 +324086,10 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_AddedPhysicalDamageEssenceGlovesQuiver7_3",
-            "Stat1Min": 17,
-            "Stat1Max": 19,
-            "Stat2Min": 28,
-            "Stat2Max": 30
+            "Stat1Min": 47,
+            "Stat1Max": 64,
+            "Stat2Min": 95,
+            "Stat2Max": 109
           }
         },
         {
@@ -324103,10 +324103,10 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_AddedPhysicalDamageEssenceGlovesQuiver7_4",
-            "Stat1Min": 20,
-            "Stat1Max": 24,
-            "Stat2Min": 34,
-            "Stat2Max": 37
+            "Stat1Min": 58,
+            "Stat1Max": 78,
+            "Stat2Min": 115,
+            "Stat2Max": 132
           }
         },
         {
@@ -324120,10 +324120,10 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_AddedPhysicalDamageEssenceGlovesQuiver7_5",
-            "Stat1Min": 24,
-            "Stat1Max": 28,
-            "Stat2Min": 40,
-            "Stat2Max": 44
+            "Stat1Min": 68,
+            "Stat1Max": 92,
+            "Stat2Min": 136,
+            "Stat2Max": 156
           }
         },
         {
@@ -324137,10 +324137,10 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LocalAddedPhysicalDamageTwoHandEssenceNew7___1",
-            "Stat1Min": 47,
-            "Stat1Max": 64,
-            "Stat2Min": 99,
-            "Stat2Max": 114
+            "Stat1Min": 54,
+            "Stat1Max": 74,
+            "Stat2Min": 114,
+            "Stat2Max": 133
           }
         },
         {
@@ -324154,10 +324154,10 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LocalAddedPhysicalDamageTwoHandEssenceNew7___2",
-            "Stat1Min": 66,
-            "Stat1Max": 90,
-            "Stat2Min": 139,
-            "Stat2Max": 160
+            "Stat1Min": 74,
+            "Stat1Max": 103,
+            "Stat2Min": 157,
+            "Stat2Max": 184
           }
         },
         {
@@ -324171,10 +324171,10 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LocalAddedPhysicalDamageTwoHandEssenceNew7___3",
-            "Stat1Min": 85,
-            "Stat1Max": 116,
-            "Stat2Min": 179,
-            "Stat2Max": 207
+            "Stat1Min": 95,
+            "Stat1Max": 131,
+            "Stat2Min": 201,
+            "Stat2Max": 234
           }
         },
         {
@@ -324188,10 +324188,10 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LocalAddedPhysicalDamageTwoHandEssenceNew7___4",
-            "Stat1Min": 105,
-            "Stat1Max": 142,
-            "Stat2Min": 220,
-            "Stat2Max": 253
+            "Stat1Min": 115,
+            "Stat1Max": 160,
+            "Stat2Min": 244,
+            "Stat2Max": 285
           }
         },
         {
@@ -324205,10 +324205,10 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LocalAddedPhysicalDamageTwoHandEssenceNew7___5",
-            "Stat1Min": 124,
-            "Stat1Max": 168,
-            "Stat2Min": 260,
-            "Stat2Max": 300
+            "Stat1Min": 136,
+            "Stat1Max": 188,
+            "Stat2Min": 288,
+            "Stat2Max": 336
           }
         },
         {
@@ -324222,10 +324222,10 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LocalAddedPhysicalDamageEssenceNew7_1",
-            "Stat1Min": 30,
-            "Stat1Max": 39,
-            "Stat2Min": 61,
-            "Stat2Max": 71
+            "Stat1Min": 35,
+            "Stat1Max": 46,
+            "Stat2Min": 71,
+            "Stat2Max": 82
           }
         },
         {
@@ -324239,10 +324239,10 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LocalAddedPhysicalDamageEssenceNew7_2",
-            "Stat1Min": 43,
-            "Stat1Max": 56,
-            "Stat2Min": 85,
-            "Stat2Max": 100
+            "Stat1Min": 48,
+            "Stat1Max": 63,
+            "Stat2Min": 98,
+            "Stat2Max": 114
           }
         },
         {
@@ -324256,10 +324256,10 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LocalAddedPhysicalDamageEssenceNew7_3",
-            "Stat1Min": 55,
-            "Stat1Max": 72,
-            "Stat2Min": 110,
-            "Stat2Max": 130
+            "Stat1Min": 61,
+            "Stat1Max": 81,
+            "Stat2Min": 126,
+            "Stat2Max": 145
           }
         },
         {
@@ -324273,10 +324273,10 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LocalAddedPhysicalDamageEssenceNew7_4",
-            "Stat1Min": 68,
-            "Stat1Max": 88,
-            "Stat2Min": 135,
-            "Stat2Max": 159
+            "Stat1Min": 75,
+            "Stat1Max": 98,
+            "Stat2Min": 153,
+            "Stat2Max": 177
           }
         },
         {
@@ -324290,10 +324290,10 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LocalAddedPhysicalDamageEssenceNew7_5",
-            "Stat1Min": 80,
-            "Stat1Max": 104,
-            "Stat2Min": 160,
-            "Stat2Max": 188
+            "Stat1Min": 88,
+            "Stat1Max": 116,
+            "Stat2Min": 180,
+            "Stat2Max": 208
           }
         },
         {
@@ -324307,10 +324307,10 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_AddedPhysicalDamageEssenceAmulet7_1",
-            "Stat1Min": 24,
-            "Stat1Max": 27,
-            "Stat2Min": 41,
-            "Stat2Max": 45
+            "Stat1Min": 27,
+            "Stat1Max": 36,
+            "Stat2Min": 54,
+            "Stat2Max": 62
           }
         },
         {
@@ -324324,10 +324324,10 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_AddedPhysicalDamageEssenceAmulet7_2",
-            "Stat1Min": 34,
-            "Stat1Max": 38,
-            "Stat2Min": 58,
-            "Stat2Max": 64
+            "Stat1Min": 37,
+            "Stat1Max": 50,
+            "Stat2Min": 74,
+            "Stat2Max": 85
           }
         },
         {
@@ -324341,10 +324341,10 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_AddedPhysicalDamageEssenceAmulet7_3",
-            "Stat1Min": 44,
-            "Stat1Max": 50,
-            "Stat2Min": 74,
-            "Stat2Max": 83
+            "Stat1Min": 47,
+            "Stat1Max": 64,
+            "Stat2Min": 95,
+            "Stat2Max": 109
           }
         },
         {
@@ -324358,10 +324358,10 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_AddedPhysicalDamageEssenceAmulet7_4",
-            "Stat1Min": 54,
-            "Stat1Max": 61,
-            "Stat2Min": 91,
-            "Stat2Max": 101
+            "Stat1Min": 58,
+            "Stat1Max": 78,
+            "Stat2Min": 115,
+            "Stat2Max": 132
           }
         },
         {
@@ -324375,10 +324375,10 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_AddedPhysicalDamageEssenceAmulet7_5",
-            "Stat1Min": 64,
-            "Stat1Max": 72,
-            "Stat2Min": 108,
-            "Stat2Max": 120
+            "Stat1Min": 68,
+            "Stat1Max": 92,
+            "Stat2Min": 136,
+            "Stat2Max": 156
           }
         },
         {
@@ -324392,10 +324392,10 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_AddedPhysicalDamageEssenceRing7_1",
-            "Stat1Min": 15,
-            "Stat1Max": 17,
-            "Stat2Min": 24,
-            "Stat2Max": 26
+            "Stat1Min": 27,
+            "Stat1Max": 36,
+            "Stat2Min": 54,
+            "Stat2Max": 62
           }
         },
         {
@@ -324409,10 +324409,10 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_AddedPhysicalDamageEssenceRing7_2",
-            "Stat1Min": 21,
-            "Stat1Max": 24,
-            "Stat2Min": 34,
-            "Stat2Max": 36
+            "Stat1Min": 37,
+            "Stat1Max": 50,
+            "Stat2Min": 74,
+            "Stat2Max": 85
           }
         },
         {
@@ -324426,10 +324426,10 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_AddedPhysicalDamageEssenceRing7_3",
-            "Stat1Min": 28,
-            "Stat1Max": 30,
-            "Stat2Min": 44,
-            "Stat2Max": 47
+            "Stat1Min": 47,
+            "Stat1Max": 64,
+            "Stat2Min": 95,
+            "Stat2Max": 109
           }
         },
         {
@@ -324443,10 +324443,10 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_AddedPhysicalDamageEssenceRing7_4",
-            "Stat1Min": 34,
-            "Stat1Max": 37,
-            "Stat2Min": 54,
-            "Stat2Max": 57
+            "Stat1Min": 58,
+            "Stat1Max": 78,
+            "Stat2Min": 115,
+            "Stat2Max": 132
           }
         },
         {
@@ -324460,10 +324460,10 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_AddedPhysicalDamageEssenceRing7_5",
-            "Stat1Min": 40,
-            "Stat1Max": 44,
-            "Stat2Min": 64,
-            "Stat2Max": 68
+            "Stat1Min": 68,
+            "Stat1Max": 92,
+            "Stat2Min": 136,
+            "Stat2Max": 156
           }
         },
         {
@@ -324478,7 +324478,7 @@
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_ColdResist8_1",
             "Stat1Min": 70,
-            "Stat1Max": 73
+            "Stat1Max": 72
           }
         },
         {
@@ -324492,8 +324492,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_ColdResist8_2",
-            "Stat1Min": 98,
-            "Stat1Max": 103
+            "Stat1Min": 94,
+            "Stat1Max": 96
           }
         },
         {
@@ -324507,8 +324507,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_ColdResist8_3",
-            "Stat1Min": 127,
-            "Stat1Max": 132
+            "Stat1Min": 118,
+            "Stat1Max": 120
           }
         },
         {
@@ -324522,8 +324522,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_ColdResist8_4",
-            "Stat1Min": 155,
-            "Stat1Max": 162
+            "Stat1Min": 142,
+            "Stat1Max": 144
           }
         },
         {
@@ -324537,8 +324537,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_ColdResist8_5",
-            "Stat1Min": 184,
-            "Stat1Max": 192
+            "Stat1Min": 166,
+            "Stat1Max": 168
           }
         },
         {
@@ -324552,10 +324552,10 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LocalAddedColdDamageTwoHandEssence7_1",
-            "Stat1Min": 203,
-            "Stat1Max": 279,
-            "Stat2Min": 409,
-            "Stat2Max": 474
+            "Stat1Min": 235,
+            "Stat1Max": 322,
+            "Stat2Min": 474,
+            "Stat2Max": 550
           }
         },
         {
@@ -324569,10 +324569,10 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LocalAddedColdDamageTwoHandEssence7_2",
-            "Stat1Min": 286,
-            "Stat1Max": 393,
-            "Stat2Min": 577,
-            "Stat2Max": 669
+            "Stat1Min": 326,
+            "Stat1Max": 446,
+            "Stat2Min": 655,
+            "Stat2Max": 760
           }
         },
         {
@@ -324586,10 +324586,10 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LocalAddedColdDamageTwoHandEssence7_3",
-            "Stat1Min": 370,
-            "Stat1Max": 507,
-            "Stat2Min": 745,
-            "Stat2Max": 863
+            "Stat1Min": 416,
+            "Stat1Max": 569,
+            "Stat2Min": 837,
+            "Stat2Max": 971
           }
         },
         {
@@ -324603,10 +324603,10 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LocalAddedColdDamageTwoHandEssence7_4",
-            "Stat1Min": 453,
-            "Stat1Max": 622,
-            "Stat2Min": 912,
-            "Stat2Max": 1058
+            "Stat1Min": 506,
+            "Stat1Max": 693,
+            "Stat2Min": 1018,
+            "Stat2Max": 1181
           }
         },
         {
@@ -324620,10 +324620,10 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LocalAddedColdDamageTwoHandEssence7_5",
-            "Stat1Min": 536,
-            "Stat1Max": 736,
-            "Stat2Min": 1080,
-            "Stat2Max": 1252
+            "Stat1Min": 596,
+            "Stat1Max": 816,
+            "Stat2Min": 1200,
+            "Stat2Max": 1392
           }
         },
         {
@@ -324637,10 +324637,10 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LocalAddedColdDamageEssence7_1",
-            "Stat1Min": 111,
-            "Stat1Max": 152,
-            "Stat2Min": 223,
-            "Stat2Max": 258
+            "Stat1Min": 128,
+            "Stat1Max": 175,
+            "Stat2Min": 257,
+            "Stat2Max": 299
           }
         },
         {
@@ -324654,10 +324654,10 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LocalAddedColdDamageEssence7_2",
-            "Stat1Min": 156,
-            "Stat1Max": 214,
-            "Stat2Min": 314,
-            "Stat2Max": 363
+            "Stat1Min": 177,
+            "Stat1Max": 242,
+            "Stat2Min": 356,
+            "Stat2Max": 413
           }
         },
         {
@@ -324671,10 +324671,10 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LocalAddedColdDamageEssence7_3",
-            "Stat1Min": 201,
-            "Stat1Max": 276,
-            "Stat2Min": 405,
-            "Stat2Max": 469
+            "Stat1Min": 226,
+            "Stat1Max": 310,
+            "Stat2Min": 455,
+            "Stat2Max": 527
           }
         },
         {
@@ -324688,10 +324688,10 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LocalAddedColdDamageEssence7_4",
-            "Stat1Min": 247,
-            "Stat1Max": 338,
-            "Stat2Min": 497,
-            "Stat2Max": 574
+            "Stat1Min": 275,
+            "Stat1Max": 377,
+            "Stat2Min": 553,
+            "Stat2Max": 642
           }
         },
         {
@@ -324705,10 +324705,10 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LocalAddedColdDamageEssence7_5",
-            "Stat1Min": 292,
-            "Stat1Max": 400,
-            "Stat2Min": 588,
-            "Stat2Max": 680
+            "Stat1Min": 324,
+            "Stat1Max": 444,
+            "Stat2Min": 652,
+            "Stat2Max": 756
           }
         },
         {
@@ -324722,8 +324722,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_ColdDamagePercentEssence7_1",
-            "Stat1Min": 47,
-            "Stat1Max": 52
+            "Stat1Min": 36,
+            "Stat1Max": 41
           }
         },
         {
@@ -324737,8 +324737,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_ColdDamagePercentEssence7_2",
-            "Stat1Min": 66,
-            "Stat1Max": 73
+            "Stat1Min": 50,
+            "Stat1Max": 57
           }
         },
         {
@@ -324752,8 +324752,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_ColdDamagePercentEssence7_3",
-            "Stat1Min": 85,
-            "Stat1Max": 94
+            "Stat1Min": 64,
+            "Stat1Max": 73
           }
         },
         {
@@ -324767,8 +324767,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_ColdDamagePercentEssence7_4",
-            "Stat1Min": 105,
-            "Stat1Max": 115
+            "Stat1Min": 78,
+            "Stat1Max": 88
           }
         },
         {
@@ -324782,8 +324782,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_ColdDamagePercentEssence7_5",
-            "Stat1Min": 124,
-            "Stat1Max": 136
+            "Stat1Min": 92,
+            "Stat1Max": 104
           }
         },
         {
@@ -324797,8 +324797,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LocalIncreasedEnergyShieldEssenceHelm7_1",
-            "Stat1Min": 79,
-            "Stat1Max": 88
+            "Stat1Min": 144,
+            "Stat1Max": 158
           }
         },
         {
@@ -324812,8 +324812,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LocalIncreasedEnergyShieldEssenceHelm7_2",
-            "Stat1Min": 111,
-            "Stat1Max": 124
+            "Stat1Min": 199,
+            "Stat1Max": 218
           }
         },
         {
@@ -324827,8 +324827,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LocalIncreasedEnergyShieldEssenceHelm7_3",
-            "Stat1Min": 143,
-            "Stat1Max": 160
+            "Stat1Min": 254,
+            "Stat1Max": 279
           }
         },
         {
@@ -324842,8 +324842,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LocalIncreasedEnergyShieldEssenceHelm7_4",
-            "Stat1Min": 176,
-            "Stat1Max": 196
+            "Stat1Min": 309,
+            "Stat1Max": 339
           }
         },
         {
@@ -324857,8 +324857,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LocalIncreasedEnergyShieldEssenceHelm7_5",
-            "Stat1Min": 208,
-            "Stat1Max": 232
+            "Stat1Min": 364,
+            "Stat1Max": 400
           }
         },
         {
@@ -324872,8 +324872,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LocalIncreasedEnergyShieldEssenceChest7___1",
-            "Stat1Min": 133,
-            "Stat1Max": 144
+            "Stat1Min": 144,
+            "Stat1Max": 158
           }
         },
         {
@@ -324887,8 +324887,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LocalIncreasedEnergyShieldEssenceChest7___2",
-            "Stat1Min": 188,
-            "Stat1Max": 203
+            "Stat1Min": 199,
+            "Stat1Max": 218
           }
         },
         {
@@ -324902,8 +324902,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LocalIncreasedEnergyShieldEssenceChest7___3",
-            "Stat1Min": 243,
-            "Stat1Max": 262
+            "Stat1Min": 254,
+            "Stat1Max": 279
           }
         },
         {
@@ -324917,8 +324917,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LocalIncreasedEnergyShieldEssenceChest7___4",
-            "Stat1Min": 297,
-            "Stat1Max": 321
+            "Stat1Min": 309,
+            "Stat1Max": 339
           }
         },
         {
@@ -324932,8 +324932,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LocalIncreasedEnergyShieldEssenceChest7___5",
-            "Stat1Min": 352,
-            "Stat1Max": 380
+            "Stat1Min": 364,
+            "Stat1Max": 400
           }
         },
         {
@@ -324947,8 +324947,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LocalIncreasedEnergyShieldEssenceBootsGloves7_1",
-            "Stat1Min": 58,
-            "Stat1Max": 68
+            "Stat1Min": 144,
+            "Stat1Max": 158
           }
         },
         {
@@ -324962,8 +324962,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LocalIncreasedEnergyShieldEssenceBootsGloves7_2",
-            "Stat1Min": 81,
-            "Stat1Max": 96
+            "Stat1Min": 199,
+            "Stat1Max": 218
           }
         },
         {
@@ -324977,8 +324977,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LocalIncreasedEnergyShieldEssenceBootsGloves7_3",
-            "Stat1Min": 105,
-            "Stat1Max": 124
+            "Stat1Min": 254,
+            "Stat1Max": 279
           }
         },
         {
@@ -324992,8 +324992,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LocalIncreasedEnergyShieldEssenceBootsGloves7_4",
-            "Stat1Min": 128,
-            "Stat1Max": 152
+            "Stat1Min": 309,
+            "Stat1Max": 339
           }
         },
         {
@@ -325007,8 +325007,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LocalIncreasedEnergyShieldEssenceBootsGloves7_5",
-            "Stat1Min": 152,
-            "Stat1Max": 180
+            "Stat1Min": 364,
+            "Stat1Max": 400
           }
         },
         {
@@ -325022,8 +325022,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_SpellDamageOnTwoHandWeaponEssence7_1",
-            "Stat1Min": 220,
-            "Stat1Max": 250
+            "Stat1Min": 276,
+            "Stat1Max": 316
           }
         },
         {
@@ -325037,8 +325037,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_SpellDamageOnTwoHandWeaponEssence7_2",
-            "Stat1Min": 310,
-            "Stat1Max": 353
+            "Stat1Min": 382,
+            "Stat1Max": 437
           }
         },
         {
@@ -325052,8 +325052,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_SpellDamageOnTwoHandWeaponEssence7_3",
-            "Stat1Min": 400,
-            "Stat1Max": 455
+            "Stat1Min": 488,
+            "Stat1Max": 558
           }
         },
         {
@@ -325067,8 +325067,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_SpellDamageOnTwoHandWeaponEssence7_4",
-            "Stat1Min": 490,
-            "Stat1Max": 558
+            "Stat1Min": 594,
+            "Stat1Max": 679
           }
         },
         {
@@ -325082,8 +325082,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_SpellDamageOnTwoHandWeaponEssence7_5",
-            "Stat1Min": 580,
-            "Stat1Max": 660
+            "Stat1Min": 700,
+            "Stat1Max": 800
           }
         },
         {
@@ -325097,8 +325097,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_SpellDamageOnWeaponEssence7_1",
-            "Stat1Min": 126,
-            "Stat1Max": 142
+            "Stat1Min": 158,
+            "Stat1Max": 172
           }
         },
         {
@@ -325112,8 +325112,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_SpellDamageOnWeaponEssence7_2",
-            "Stat1Min": 177,
-            "Stat1Max": 201
+            "Stat1Min": 218,
+            "Stat1Max": 238
           }
         },
         {
@@ -325127,8 +325127,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_SpellDamageOnWeaponEssence7_3",
-            "Stat1Min": 229,
-            "Stat1Max": 259
+            "Stat1Min": 279,
+            "Stat1Max": 304
           }
         },
         {
@@ -325142,8 +325142,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_SpellDamageOnWeaponEssence7_4",
-            "Stat1Min": 280,
-            "Stat1Max": 318
+            "Stat1Min": 339,
+            "Stat1Max": 370
           }
         },
         {
@@ -325157,8 +325157,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_SpellDamageOnWeaponEssence7_5",
-            "Stat1Min": 332,
-            "Stat1Max": 376
+            "Stat1Min": 400,
+            "Stat1Max": 436
           }
         },
         {
@@ -325172,8 +325172,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_IncreasedEnergyShield10_1",
-            "Stat1Min": 58,
-            "Stat1Max": 65
+            "Stat1Min": 76,
+            "Stat1Max": 81
           }
         },
         {
@@ -325187,8 +325187,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_IncreasedEnergyShield10_2",
-            "Stat1Min": 81,
-            "Stat1Max": 92
+            "Stat1Min": 105,
+            "Stat1Max": 111
           }
         },
         {
@@ -325202,8 +325202,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_IncreasedEnergyShield10_3",
-            "Stat1Min": 105,
-            "Stat1Max": 119
+            "Stat1Min": 134,
+            "Stat1Max": 142
           }
         },
         {
@@ -325217,8 +325217,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_IncreasedEnergyShield10_4",
-            "Stat1Min": 128,
-            "Stat1Max": 145
+            "Stat1Min": 163,
+            "Stat1Max": 173
           }
         },
         {
@@ -325232,8 +325232,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_IncreasedEnergyShield10_5",
-            "Stat1Min": 152,
-            "Stat1Max": 172
+            "Stat1Min": 192,
+            "Stat1Max": 204
           }
         },
         {
@@ -325247,8 +325247,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_IncreasedEnergyShieldPercentEssence7__1",
-            "Stat1Min": 27,
-            "Stat1Max": 29
+            "Stat1Min": 32,
+            "Stat1Max": 35
           }
         },
         {
@@ -325262,8 +325262,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_IncreasedEnergyShieldPercentEssence7__2",
-            "Stat1Min": 38,
-            "Stat1Max": 41
+            "Stat1Min": 44,
+            "Stat1Max": 48
           }
         },
         {
@@ -325277,8 +325277,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_IncreasedEnergyShieldPercentEssence7__3",
-            "Stat1Min": 50,
-            "Stat1Max": 52
+            "Stat1Min": 56,
+            "Stat1Max": 61
           }
         },
         {
@@ -325292,8 +325292,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_IncreasedEnergyShieldPercentEssence7__4",
-            "Stat1Min": 61,
-            "Stat1Max": 64
+            "Stat1Min": 68,
+            "Stat1Max": 75
           }
         },
         {
@@ -325307,8 +325307,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_IncreasedEnergyShieldPercentEssence7__5",
-            "Stat1Min": 72,
-            "Stat1Max": 76
+            "Stat1Min": 80,
+            "Stat1Max": 88
           }
         },
         {
@@ -325322,8 +325322,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_IncreasedEnergyShield11_1",
-            "Stat1Min": 67,
-            "Stat1Max": 71
+            "Stat1Min": 76,
+            "Stat1Max": 81
           }
         },
         {
@@ -325337,8 +325337,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_IncreasedEnergyShield11_2",
-            "Stat1Min": 94,
-            "Stat1Max": 100
+            "Stat1Min": 105,
+            "Stat1Max": 111
           }
         },
         {
@@ -325352,8 +325352,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_IncreasedEnergyShield11_3",
-            "Stat1Min": 121,
-            "Stat1Max": 130
+            "Stat1Min": 134,
+            "Stat1Max": 142
           }
         },
         {
@@ -325367,8 +325367,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_IncreasedEnergyShield11_4",
-            "Stat1Min": 149,
-            "Stat1Max": 159
+            "Stat1Min": 163,
+            "Stat1Max": 173
           }
         },
         {
@@ -325382,8 +325382,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_IncreasedEnergyShield11_5",
-            "Stat1Min": 176,
-            "Stat1Max": 188
+            "Stat1Min": 192,
+            "Stat1Max": 204
           }
         },
         {
@@ -325397,8 +325397,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LocalIncreasedEnergyShieldEssenceShield7_1",
-            "Stat1Min": 114,
-            "Stat1Max": 129
+            "Stat1Min": 144,
+            "Stat1Max": 158
           }
         },
         {
@@ -325412,8 +325412,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LocalIncreasedEnergyShieldEssenceShield7_2",
-            "Stat1Min": 160,
-            "Stat1Max": 182
+            "Stat1Min": 199,
+            "Stat1Max": 218
           }
         },
         {
@@ -325427,8 +325427,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LocalIncreasedEnergyShieldEssenceShield7_3",
-            "Stat1Min": 207,
-            "Stat1Max": 234
+            "Stat1Min": 254,
+            "Stat1Max": 279
           }
         },
         {
@@ -325442,8 +325442,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LocalIncreasedEnergyShieldEssenceShield7_4",
-            "Stat1Min": 253,
-            "Stat1Max": 287
+            "Stat1Min": 309,
+            "Stat1Max": 339
           }
         },
         {
@@ -325457,8 +325457,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LocalIncreasedEnergyShieldEssenceShield7_5",
-            "Stat1Min": 300,
-            "Stat1Max": 340
+            "Stat1Min": 364,
+            "Stat1Max": 400
           }
         },
         {
@@ -325472,8 +325472,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_DamageWithBowSkills6__1",
-            "Stat1Min": 65,
-            "Stat1Max": 76
+            "Stat1Min": 68,
+            "Stat1Max": 79
           }
         },
         {
@@ -325487,8 +325487,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_DamageWithBowSkills6__2",
-            "Stat1Min": 92,
-            "Stat1Max": 107
+            "Stat1Min": 94,
+            "Stat1Max": 109
           }
         },
         {
@@ -325502,8 +325502,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_DamageWithBowSkills6__3",
-            "Stat1Min": 119,
-            "Stat1Max": 138
+            "Stat1Min": 120,
+            "Stat1Max": 139
           }
         },
         {
@@ -325517,8 +325517,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_DamageWithBowSkills6__4",
-            "Stat1Min": 145,
-            "Stat1Max": 169
+            "Stat1Min": 146,
+            "Stat1Max": 170
           }
         },
         {
@@ -325622,8 +325622,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_MinionLifeEssence7_1",
-            "Stat1Min": 42,
-            "Stat1Max": 45
+            "Stat1Min": 58,
+            "Stat1Max": 63
           }
         },
         {
@@ -325637,8 +325637,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_MinionLifeEssence7_2",
-            "Stat1Min": 60,
-            "Stat1Max": 64
+            "Stat1Min": 81,
+            "Stat1Max": 87
           }
         },
         {
@@ -325652,8 +325652,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_MinionLifeEssence7_3",
-            "Stat1Min": 77,
-            "Stat1Max": 83
+            "Stat1Min": 103,
+            "Stat1Max": 112
           }
         },
         {
@@ -325667,8 +325667,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_MinionLifeEssence7_4",
-            "Stat1Min": 95,
-            "Stat1Max": 101
+            "Stat1Min": 126,
+            "Stat1Max": 136
           }
         },
         {
@@ -325682,8 +325682,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_MinionLifeEssence7_5",
-            "Stat1Min": 112,
-            "Stat1Max": 120
+            "Stat1Min": 148,
+            "Stat1Max": 160
           }
         },
         {
@@ -325772,8 +325772,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_MinionDamageOnWeaponEssence7_1",
-            "Stat1Min": 126,
-            "Stat1Max": 142
+            "Stat1Min": 158,
+            "Stat1Max": 172
           }
         },
         {
@@ -325787,8 +325787,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_MinionDamageOnWeaponEssence7_2",
-            "Stat1Min": 177,
-            "Stat1Max": 201
+            "Stat1Min": 218,
+            "Stat1Max": 238
           }
         },
         {
@@ -325802,8 +325802,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_MinionDamageOnWeaponEssence7_3",
-            "Stat1Min": 229,
-            "Stat1Max": 259
+            "Stat1Min": 279,
+            "Stat1Max": 304
           }
         },
         {
@@ -325817,8 +325817,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_MinionDamageOnWeaponEssence7_4",
-            "Stat1Min": 280,
-            "Stat1Max": 318
+            "Stat1Min": 339,
+            "Stat1Max": 370
           }
         },
         {
@@ -325832,8 +325832,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_MinionDamageOnWeaponEssence7_5",
-            "Stat1Min": 332,
-            "Stat1Max": 376
+            "Stat1Min": 400,
+            "Stat1Max": 436
           }
         },
         {
@@ -325847,8 +325847,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_MinionRunSpeedEssence7_1",
-            "Stat1Min": 42,
-            "Stat1Max": 45
+            "Stat1Min": 41,
+            "Stat1Max": 47
           }
         },
         {
@@ -325862,8 +325862,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_MinionRunSpeedEssence7_2",
-            "Stat1Min": 60,
-            "Stat1Max": 64
+            "Stat1Min": 57,
+            "Stat1Max": 66
           }
         },
         {
@@ -325877,8 +325877,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_MinionRunSpeedEssence7_3",
-            "Stat1Min": 77,
-            "Stat1Max": 83
+            "Stat1Min": 73,
+            "Stat1Max": 84
           }
         },
         {
@@ -325892,8 +325892,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_MinionRunSpeedEssence7_4",
-            "Stat1Min": 95,
-            "Stat1Max": 101
+            "Stat1Min": 88,
+            "Stat1Max": 102
           }
         },
         {
@@ -325907,7 +325907,7 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_MinionRunSpeedEssence7_5",
-            "Stat1Min": 112,
+            "Stat1Min": 104,
             "Stat1Max": 120
           }
         },
@@ -325923,7 +325923,7 @@
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_FireResist8_1",
             "Stat1Min": 70,
-            "Stat1Max": 73
+            "Stat1Max": 72
           }
         },
         {
@@ -325937,8 +325937,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_FireResist8_2",
-            "Stat1Min": 98,
-            "Stat1Max": 103
+            "Stat1Min": 94,
+            "Stat1Max": 96
           }
         },
         {
@@ -325952,8 +325952,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_FireResist8_3",
-            "Stat1Min": 127,
-            "Stat1Max": 132
+            "Stat1Min": 118,
+            "Stat1Max": 120
           }
         },
         {
@@ -325967,8 +325967,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_FireResist8_4",
-            "Stat1Min": 155,
-            "Stat1Max": 162
+            "Stat1Min": 142,
+            "Stat1Max": 144
           }
         },
         {
@@ -325982,8 +325982,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_FireResist8_5",
-            "Stat1Min": 184,
-            "Stat1Max": 192
+            "Stat1Min": 166,
+            "Stat1Max": 168
           }
         },
         {
@@ -325997,10 +325997,10 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LocalAddedFireDamageTwoHandEssence7_1",
-            "Stat1Min": 226,
-            "Stat1Max": 308,
-            "Stat2Min": 458,
-            "Stat2Max": 532
+            "Stat1Min": 261,
+            "Stat1Max": 355,
+            "Stat2Min": 529,
+            "Stat2Max": 616
           }
         },
         {
@@ -326014,10 +326014,10 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LocalAddedFireDamageTwoHandEssence7_2",
-            "Stat1Min": 318,
-            "Stat1Max": 434,
-            "Stat2Min": 645,
-            "Stat2Max": 750
+            "Stat1Min": 360,
+            "Stat1Max": 492,
+            "Stat2Min": 732,
+            "Stat2Max": 852
           }
         },
         {
@@ -326031,10 +326031,10 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LocalAddedFireDamageTwoHandEssence7_3",
-            "Stat1Min": 411,
-            "Stat1Max": 560,
-            "Stat2Min": 833,
-            "Stat2Max": 968
+            "Stat1Min": 460,
+            "Stat1Max": 628,
+            "Stat2Min": 935,
+            "Stat2Max": 1088
           }
         },
         {
@@ -326048,10 +326048,10 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LocalAddedFireDamageTwoHandEssence7_4",
-            "Stat1Min": 503,
-            "Stat1Max": 686,
-            "Stat2Min": 1020,
-            "Stat2Max": 1186
+            "Stat1Min": 560,
+            "Stat1Max": 764,
+            "Stat2Min": 1137,
+            "Stat2Max": 1324
           }
         },
         {
@@ -326065,10 +326065,10 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LocalAddedFireDamageTwoHandEssence7_5",
-            "Stat1Min": 596,
-            "Stat1Max": 812,
-            "Stat2Min": 1208,
-            "Stat2Max": 1404
+            "Stat1Min": 660,
+            "Stat1Max": 900,
+            "Stat2Min": 1340,
+            "Stat2Max": 1560
           }
         },
         {
@@ -326082,10 +326082,10 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LocalAddedFireDamageEssence7_1",
-            "Stat1Min": 121,
-            "Stat1Max": 165,
-            "Stat2Min": 246,
-            "Stat2Max": 286
+            "Stat1Min": 161,
+            "Stat1Max": 221,
+            "Stat2Min": 327,
+            "Stat2Max": 382
           }
         },
         {
@@ -326099,10 +326099,10 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LocalAddedFireDamageEssence7_2",
-            "Stat1Min": 171,
-            "Stat1Max": 233,
-            "Stat2Min": 346,
-            "Stat2Max": 404
+            "Stat1Min": 223,
+            "Stat1Max": 306,
+            "Stat2Min": 452,
+            "Stat2Max": 529
           }
         },
         {
@@ -326116,10 +326116,10 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LocalAddedFireDamageEssence7_3",
-            "Stat1Min": 221,
-            "Stat1Max": 301,
-            "Stat2Min": 447,
-            "Stat2Max": 521
+            "Stat1Min": 285,
+            "Stat1Max": 391,
+            "Stat2Min": 577,
+            "Stat2Max": 675
           }
         },
         {
@@ -326133,10 +326133,10 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LocalAddedFireDamageEssence7_4",
-            "Stat1Min": 270,
-            "Stat1Max": 368,
-            "Stat2Min": 547,
-            "Stat2Max": 639
+            "Stat1Min": 346,
+            "Stat1Max": 475,
+            "Stat2Min": 703,
+            "Stat2Max": 822
           }
         },
         {
@@ -326150,10 +326150,10 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LocalAddedFireDamageEssence7_5",
-            "Stat1Min": 320,
-            "Stat1Max": 436,
-            "Stat2Min": 648,
-            "Stat2Max": 756
+            "Stat1Min": 408,
+            "Stat1Max": 560,
+            "Stat2Min": 828,
+            "Stat2Max": 968
           }
         },
         {
@@ -326167,8 +326167,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_FireDamagePercentEssence7_1",
-            "Stat1Min": 47,
-            "Stat1Max": 52
+            "Stat1Min": 36,
+            "Stat1Max": 41
           }
         },
         {
@@ -326182,8 +326182,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_FireDamagePercentEssence7_2",
-            "Stat1Min": 66,
-            "Stat1Max": 73
+            "Stat1Min": 50,
+            "Stat1Max": 57
           }
         },
         {
@@ -326197,8 +326197,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_FireDamagePercentEssence7_3",
-            "Stat1Min": 85,
-            "Stat1Max": 94
+            "Stat1Min": 64,
+            "Stat1Max": 73
           }
         },
         {
@@ -326212,8 +326212,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_FireDamagePercentEssence7_4",
-            "Stat1Min": 105,
-            "Stat1Max": 115
+            "Stat1Min": 78,
+            "Stat1Max": 88
           }
         },
         {
@@ -326227,8 +326227,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_FireDamagePercentEssence7_5",
-            "Stat1Min": 124,
-            "Stat1Max": 136
+            "Stat1Min": 92,
+            "Stat1Max": 104
           }
         },
         {
@@ -326392,10 +326392,10 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_AddedLightningDamage6_1",
-            "Stat1Min": 2,
-            "Stat1Max": 5,
-            "Stat2Min": 61,
-            "Stat2Max": 65
+            "Stat1Min": 12,
+            "Stat1Max": 17,
+            "Stat2Min": 196,
+            "Stat2Max": 221
           }
         },
         {
@@ -326409,10 +326409,10 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_AddedLightningDamage6_2",
-            "Stat1Min": 3,
-            "Stat1Max": 6,
-            "Stat2Min": 85,
-            "Stat2Max": 92
+            "Stat1Min": 12,
+            "Stat1Max": 24,
+            "Stat2Min": 271,
+            "Stat2Max": 306
           }
         },
         {
@@ -326426,10 +326426,10 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_AddedLightningDamage6_3",
-            "Stat1Min": 4,
-            "Stat1Max": 7,
-            "Stat2Min": 110,
-            "Stat2Max": 119
+            "Stat1Min": 14,
+            "Stat1Max": 31,
+            "Stat2Min": 346,
+            "Stat2Max": 391
           }
         },
         {
@@ -326443,10 +326443,10 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_AddedLightningDamage6_4",
-            "Stat1Min": 5,
-            "Stat1Max": 8,
-            "Stat2Min": 135,
-            "Stat2Max": 145
+            "Stat1Min": 17,
+            "Stat1Max": 37,
+            "Stat2Min": 421,
+            "Stat2Max": 475
           }
         },
         {
@@ -326460,10 +326460,10 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_AddedLightningDamage6_5",
-            "Stat1Min": 6,
-            "Stat1Max": 9,
-            "Stat2Min": 160,
-            "Stat2Max": 172
+            "Stat1Min": 20,
+            "Stat1Max": 44,
+            "Stat2Min": 496,
+            "Stat2Max": 560
           }
         },
         {
@@ -326477,10 +326477,10 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_SpellAddedLightningDamageTwoHand9__1",
-            "Stat1Min": 17,
-            "Stat1Max": 47,
-            "Stat2Min": 614,
-            "Stat2Max": 650
+            "Stat1Min": 32,
+            "Stat1Max": 49,
+            "Stat2Min": 640,
+            "Stat2Max": 678
           }
         },
         {
@@ -326494,10 +326494,10 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_SpellAddedLightningDamageTwoHand9__2",
-            "Stat1Min": 24,
-            "Stat1Max": 66,
-            "Stat2Min": 865,
-            "Stat2Max": 917
+            "Stat1Min": 32,
+            "Stat1Max": 68,
+            "Stat2Min": 885,
+            "Stat2Max": 937
           }
         },
         {
@@ -326511,10 +326511,10 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_SpellAddedLightningDamageTwoHand9__3",
-            "Stat1Min": 30,
-            "Stat1Max": 85,
-            "Stat2Min": 1117,
-            "Stat2Max": 1183
+            "Stat1Min": 32,
+            "Stat1Max": 86,
+            "Stat2Min": 1130,
+            "Stat2Max": 1197
           }
         },
         {
@@ -326530,8 +326530,8 @@
             "ModTypeKey": "$ref:ModType:cb_mt3_SpellAddedLightningDamageTwoHand9__4",
             "Stat1Min": 37,
             "Stat1Max": 105,
-            "Stat2Min": 1368,
-            "Stat2Max": 1450
+            "Stat2Min": 1375,
+            "Stat2Max": 1456
           }
         },
         {
@@ -326562,10 +326562,10 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_SpellAddedLightningDamage9_1",
-            "Stat1Min": 8,
-            "Stat1Max": 27,
-            "Stat2Min": 327,
-            "Stat2Max": 344
+            "Stat1Min": 19,
+            "Stat1Max": 28,
+            "Stat2Min": 341,
+            "Stat2Max": 359
           }
         },
         {
@@ -326579,10 +326579,10 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_SpellAddedLightningDamage9_2",
-            "Stat1Min": 11,
-            "Stat1Max": 38,
-            "Stat2Min": 462,
-            "Stat2Max": 485
+            "Stat1Min": 19,
+            "Stat1Max": 39,
+            "Stat2Min": 472,
+            "Stat2Max": 496
           }
         },
         {
@@ -326596,10 +326596,10 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_SpellAddedLightningDamage9_3",
-            "Stat1Min": 14,
+            "Stat1Min": 19,
             "Stat1Max": 50,
-            "Stat2Min": 596,
-            "Stat2Max": 626
+            "Stat2Min": 603,
+            "Stat2Max": 633
           }
         },
         {
@@ -326613,10 +326613,10 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_SpellAddedLightningDamage9_4",
-            "Stat1Min": 17,
+            "Stat1Min": 19,
             "Stat1Max": 61,
-            "Stat2Min": 730,
-            "Stat2Max": 767
+            "Stat2Min": 733,
+            "Stat2Max": 771
           }
         },
         {
@@ -326647,10 +326647,10 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_AddedLightningDamageEssence7_1",
-            "Stat1Min": 6,
-            "Stat1Max": 12,
-            "Stat2Min": 108,
-            "Stat2Max": 115
+            "Stat1Min": 12,
+            "Stat1Max": 17,
+            "Stat2Min": 196,
+            "Stat2Max": 221
           }
         },
         {
@@ -326664,10 +326664,10 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_AddedLightningDamageEssence7_2",
-            "Stat1Min": 9,
-            "Stat1Max": 17,
-            "Stat2Min": 152,
-            "Stat2Max": 162
+            "Stat1Min": 12,
+            "Stat1Max": 24,
+            "Stat2Min": 271,
+            "Stat2Max": 306
           }
         },
         {
@@ -326681,10 +326681,10 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_AddedLightningDamageEssence7_3",
-            "Stat1Min": 11,
-            "Stat1Max": 22,
-            "Stat2Min": 196,
-            "Stat2Max": 210
+            "Stat1Min": 14,
+            "Stat1Max": 31,
+            "Stat2Min": 346,
+            "Stat2Max": 391
           }
         },
         {
@@ -326698,10 +326698,10 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_AddedLightningDamageEssence7_4",
-            "Stat1Min": 14,
-            "Stat1Max": 27,
-            "Stat2Min": 240,
-            "Stat2Max": 257
+            "Stat1Min": 17,
+            "Stat1Max": 37,
+            "Stat2Min": 421,
+            "Stat2Max": 475
           }
         },
         {
@@ -326715,10 +326715,10 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_AddedLightningDamageEssence7_5",
-            "Stat1Min": 16,
-            "Stat1Max": 32,
-            "Stat2Min": 284,
-            "Stat2Max": 304
+            "Stat1Min": 20,
+            "Stat1Max": 44,
+            "Stat2Min": 496,
+            "Stat2Max": 560
           }
         },
         {
@@ -326732,10 +326732,10 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_AddedLightningDamageQuiverEssence10___1",
-            "Stat1Min": 9,
-            "Stat1Max": 20,
-            "Stat2Min": 206,
-            "Stat2Max": 235
+            "Stat1Min": 12,
+            "Stat1Max": 17,
+            "Stat2Min": 196,
+            "Stat2Max": 221
           }
         },
         {
@@ -326749,10 +326749,10 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_AddedLightningDamageQuiverEssence10___2",
-            "Stat1Min": 13,
-            "Stat1Max": 28,
-            "Stat2Min": 291,
-            "Stat2Max": 331
+            "Stat1Min": 12,
+            "Stat1Max": 24,
+            "Stat2Min": 271,
+            "Stat2Max": 306
           }
         },
         {
@@ -326766,10 +326766,10 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_AddedLightningDamageQuiverEssence10___3",
-            "Stat1Min": 17,
-            "Stat1Max": 36,
-            "Stat2Min": 375,
-            "Stat2Max": 427
+            "Stat1Min": 14,
+            "Stat1Max": 31,
+            "Stat2Min": 346,
+            "Stat2Max": 391
           }
         },
         {
@@ -326783,10 +326783,10 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_AddedLightningDamageQuiverEssence10___4",
-            "Stat1Min": 20,
-            "Stat1Max": 44,
-            "Stat2Min": 460,
-            "Stat2Max": 524
+            "Stat1Min": 17,
+            "Stat1Max": 37,
+            "Stat2Min": 421,
+            "Stat2Max": 475
           }
         },
         {
@@ -326800,10 +326800,10 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_AddedLightningDamageQuiverEssence10___5",
-            "Stat1Min": 24,
-            "Stat1Max": 52,
-            "Stat2Min": 544,
-            "Stat2Max": 620
+            "Stat1Min": 20,
+            "Stat1Max": 44,
+            "Stat2Min": 496,
+            "Stat2Max": 560
           }
         },
         {
@@ -326817,8 +326817,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_DexterityEssence7_1",
-            "Stat1Min": 77,
-            "Stat1Max": 88
+            "Stat1Min": 88,
+            "Stat1Max": 95
           }
         },
         {
@@ -326832,8 +326832,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_DexterityEssence7_2",
-            "Stat1Min": 109,
-            "Stat1Max": 124
+            "Stat1Min": 122,
+            "Stat1Max": 131
           }
         },
         {
@@ -326847,8 +326847,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_DexterityEssence7_3",
-            "Stat1Min": 141,
-            "Stat1Max": 160
+            "Stat1Min": 156,
+            "Stat1Max": 167
           }
         },
         {
@@ -326862,8 +326862,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_DexterityEssence7_4",
-            "Stat1Min": 172,
-            "Stat1Max": 196
+            "Stat1Min": 190,
+            "Stat1Max": 204
           }
         },
         {
@@ -326877,8 +326877,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_DexterityEssence7_5",
-            "Stat1Min": 204,
-            "Stat1Max": 232
+            "Stat1Min": 224,
+            "Stat1Max": 240
           }
         },
         {
@@ -327043,7 +327043,7 @@
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_StrengthEssence7__1",
             "Stat1Min": 77,
-            "Stat1Max": 88
+            "Stat1Max": 79
           }
         },
         {
@@ -327057,8 +327057,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_StrengthEssence7__2",
-            "Stat1Min": 109,
-            "Stat1Max": 124
+            "Stat1Min": 101,
+            "Stat1Max": 103
           }
         },
         {
@@ -327072,8 +327072,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_StrengthEssence7__3",
-            "Stat1Min": 141,
-            "Stat1Max": 160
+            "Stat1Min": 125,
+            "Stat1Max": 127
           }
         },
         {
@@ -327087,8 +327087,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_StrengthEssence7__4",
-            "Stat1Min": 172,
-            "Stat1Max": 196
+            "Stat1Min": 149,
+            "Stat1Max": 151
           }
         },
         {
@@ -327102,8 +327102,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_StrengthEssence7__5",
-            "Stat1Min": 204,
-            "Stat1Max": 232
+            "Stat1Min": 173,
+            "Stat1Max": 175
           }
         },
         {
@@ -327427,10 +327427,10 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_AddedColdDamage6_1",
-            "Stat1Min": 15,
-            "Stat1Max": 20,
-            "Stat2Min": 30,
-            "Stat2Max": 36
+            "Stat1Min": 52,
+            "Stat1Max": 71,
+            "Stat2Min": 106,
+            "Stat2Max": 123
           }
         },
         {
@@ -327444,10 +327444,10 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_AddedColdDamage6_2",
-            "Stat1Min": 21,
-            "Stat1Max": 28,
-            "Stat2Min": 43,
-            "Stat2Max": 51
+            "Stat1Min": 72,
+            "Stat1Max": 98,
+            "Stat2Min": 146,
+            "Stat2Max": 170
           }
         },
         {
@@ -327461,10 +327461,10 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_AddedColdDamage6_3",
-            "Stat1Min": 28,
-            "Stat1Max": 36,
-            "Stat2Min": 55,
-            "Stat2Max": 66
+            "Stat1Min": 92,
+            "Stat1Max": 126,
+            "Stat2Min": 187,
+            "Stat2Max": 218
           }
         },
         {
@@ -327478,10 +327478,10 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_AddedColdDamage6_4",
-            "Stat1Min": 34,
-            "Stat1Max": 44,
-            "Stat2Min": 68,
-            "Stat2Max": 81
+            "Stat1Min": 112,
+            "Stat1Max": 153,
+            "Stat2Min": 227,
+            "Stat2Max": 265
           }
         },
         {
@@ -327495,10 +327495,10 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_AddedColdDamage6_5",
-            "Stat1Min": 40,
-            "Stat1Max": 52,
-            "Stat2Min": 80,
-            "Stat2Max": 96
+            "Stat1Min": 132,
+            "Stat1Max": 180,
+            "Stat2Min": 268,
+            "Stat2Max": 312
           }
         },
         {
@@ -327512,10 +327512,10 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_SpellAddedColdDamageTwoHand9_1",
-            "Stat1Min": 146,
-            "Stat1Max": 196,
-            "Stat2Min": 288,
-            "Stat2Max": 338
+            "Stat1Min": 152,
+            "Stat1Max": 204,
+            "Stat2Min": 300,
+            "Stat2Max": 352
           }
         },
         {
@@ -327529,10 +327529,10 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_SpellAddedColdDamageTwoHand9_2",
-            "Stat1Min": 205,
-            "Stat1Max": 276,
-            "Stat2Min": 406,
-            "Stat2Max": 477
+            "Stat1Min": 210,
+            "Stat1Max": 282,
+            "Stat2Min": 415,
+            "Stat2Max": 487
           }
         },
         {
@@ -327546,10 +327546,10 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_SpellAddedColdDamageTwoHand9_3",
-            "Stat1Min": 265,
-            "Stat1Max": 356,
-            "Stat2Min": 524,
-            "Stat2Max": 615
+            "Stat1Min": 268,
+            "Stat1Max": 360,
+            "Stat2Min": 530,
+            "Stat2Max": 622
           }
         },
         {
@@ -327563,10 +327563,10 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_SpellAddedColdDamageTwoHand9_4",
-            "Stat1Min": 324,
-            "Stat1Max": 436,
-            "Stat2Min": 642,
-            "Stat2Max": 754
+            "Stat1Min": 326,
+            "Stat1Max": 438,
+            "Stat2Min": 645,
+            "Stat2Max": 757
           }
         },
         {
@@ -327597,10 +327597,10 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_SpellAddedColdDamage9_1",
-            "Stat1Min": 79,
-            "Stat1Max": 105,
-            "Stat2Min": 156,
-            "Stat2Max": 179
+            "Stat1Min": 82,
+            "Stat1Max": 109,
+            "Stat2Min": 163,
+            "Stat2Max": 186
           }
         },
         {
@@ -327614,10 +327614,10 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_SpellAddedColdDamage9_2",
-            "Stat1Min": 111,
-            "Stat1Max": 147,
-            "Stat2Min": 220,
-            "Stat2Max": 252
+            "Stat1Min": 114,
+            "Stat1Max": 151,
+            "Stat2Min": 225,
+            "Stat2Max": 258
           }
         },
         {
@@ -327631,10 +327631,10 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_SpellAddedColdDamage9_3",
-            "Stat1Min": 143,
-            "Stat1Max": 190,
-            "Stat2Min": 284,
-            "Stat2Max": 325
+            "Stat1Min": 145,
+            "Stat1Max": 192,
+            "Stat2Min": 287,
+            "Stat2Max": 329
           }
         },
         {
@@ -327648,10 +327648,10 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_SpellAddedColdDamage9_4",
-            "Stat1Min": 176,
-            "Stat1Max": 233,
-            "Stat2Min": 348,
-            "Stat2Max": 399
+            "Stat1Min": 177,
+            "Stat1Max": 234,
+            "Stat2Min": 350,
+            "Stat2Max": 401
           }
         },
         {
@@ -327682,10 +327682,10 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_AddedColdDamageEssence7_1",
-            "Stat1Min": 30,
-            "Stat1Max": 36,
-            "Stat2Min": 58,
-            "Stat2Max": 67
+            "Stat1Min": 52,
+            "Stat1Max": 71,
+            "Stat2Min": 106,
+            "Stat2Max": 123
           }
         },
         {
@@ -327699,10 +327699,10 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_AddedColdDamageEssence7_2",
-            "Stat1Min": 43,
-            "Stat1Max": 51,
-            "Stat2Min": 81,
-            "Stat2Max": 94
+            "Stat1Min": 72,
+            "Stat1Max": 98,
+            "Stat2Min": 146,
+            "Stat2Max": 170
           }
         },
         {
@@ -327716,10 +327716,10 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_AddedColdDamageEssence7_3",
-            "Stat1Min": 55,
-            "Stat1Max": 66,
-            "Stat2Min": 105,
-            "Stat2Max": 121
+            "Stat1Min": 92,
+            "Stat1Max": 126,
+            "Stat2Min": 187,
+            "Stat2Max": 218
           }
         },
         {
@@ -327733,10 +327733,10 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_AddedColdDamageEssence7_4",
-            "Stat1Min": 68,
-            "Stat1Max": 81,
-            "Stat2Min": 128,
-            "Stat2Max": 149
+            "Stat1Min": 112,
+            "Stat1Max": 153,
+            "Stat2Min": 227,
+            "Stat2Max": 265
           }
         },
         {
@@ -327750,10 +327750,10 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_AddedColdDamageEssence7_5",
-            "Stat1Min": 80,
-            "Stat1Max": 96,
-            "Stat2Min": 152,
-            "Stat2Max": 176
+            "Stat1Min": 132,
+            "Stat1Max": 180,
+            "Stat2Min": 268,
+            "Stat2Max": 312
           }
         },
         {
@@ -327767,10 +327767,10 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_AddedColdDamageQuiverEssence10_1",
-            "Stat1Min": 55,
-            "Stat1Max": 76,
-            "Stat2Min": 112,
-            "Stat2Max": 130
+            "Stat1Min": 52,
+            "Stat1Max": 71,
+            "Stat2Min": 106,
+            "Stat2Max": 123
           }
         },
         {
@@ -327784,10 +327784,10 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_AddedColdDamageQuiverEssence10_2",
-            "Stat1Min": 77,
-            "Stat1Max": 107,
-            "Stat2Min": 158,
-            "Stat2Max": 184
+            "Stat1Min": 72,
+            "Stat1Max": 98,
+            "Stat2Min": 146,
+            "Stat2Max": 170
           }
         },
         {
@@ -327801,10 +327801,10 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_AddedColdDamageQuiverEssence10_3",
-            "Stat1Min": 99,
-            "Stat1Max": 138,
-            "Stat2Min": 204,
-            "Stat2Max": 237
+            "Stat1Min": 92,
+            "Stat1Max": 126,
+            "Stat2Min": 187,
+            "Stat2Max": 218
           }
         },
         {
@@ -327818,10 +327818,10 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_AddedColdDamageQuiverEssence10_4",
-            "Stat1Min": 122,
-            "Stat1Max": 169,
-            "Stat2Min": 250,
-            "Stat2Max": 291
+            "Stat1Min": 112,
+            "Stat1Max": 153,
+            "Stat2Min": 227,
+            "Stat2Max": 265
           }
         },
         {
@@ -327835,10 +327835,10 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_AddedColdDamageQuiverEssence10_5",
-            "Stat1Min": 144,
-            "Stat1Max": 200,
-            "Stat2Min": 296,
-            "Stat2Max": 344
+            "Stat1Min": 132,
+            "Stat1Max": 180,
+            "Stat2Min": 268,
+            "Stat2Max": 312
           }
         },
         {
@@ -327853,7 +327853,7 @@
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LightningResist8_1",
             "Stat1Min": 70,
-            "Stat1Max": 73
+            "Stat1Max": 72
           }
         },
         {
@@ -327867,8 +327867,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LightningResist8_2",
-            "Stat1Min": 98,
-            "Stat1Max": 103
+            "Stat1Min": 94,
+            "Stat1Max": 96
           }
         },
         {
@@ -327882,8 +327882,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LightningResist8_3",
-            "Stat1Min": 127,
-            "Stat1Max": 132
+            "Stat1Min": 118,
+            "Stat1Max": 120
           }
         },
         {
@@ -327897,8 +327897,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LightningResist8_4",
-            "Stat1Min": 155,
-            "Stat1Max": 162
+            "Stat1Min": 142,
+            "Stat1Max": 144
           }
         },
         {
@@ -327912,8 +327912,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LightningResist8_5",
-            "Stat1Min": 184,
-            "Stat1Max": 192
+            "Stat1Min": 166,
+            "Stat1Max": 168
           }
         },
         {
@@ -327927,10 +327927,10 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LocalAddedLightningDamageTwoHandEssence7_1",
-            "Stat1Min": 38,
-            "Stat1Max": 52,
-            "Stat2Min": 749,
-            "Stat2Max": 872
+            "Stat1Min": 44,
+            "Stat1Max": 60,
+            "Stat2Min": 867,
+            "Stat2Max": 1008
           }
         },
         {
@@ -327944,10 +327944,10 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LocalAddedLightningDamageTwoHandEssence7_2",
-            "Stat1Min": 53,
-            "Stat1Max": 73,
-            "Stat2Min": 1056,
-            "Stat2Max": 1229
+            "Stat1Min": 61,
+            "Stat1Max": 83,
+            "Stat2Min": 1199,
+            "Stat2Max": 1394
           }
         },
         {
@@ -327961,10 +327961,10 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LocalAddedLightningDamageTwoHandEssence7_3",
-            "Stat1Min": 69,
-            "Stat1Max": 94,
-            "Stat2Min": 1362,
-            "Stat2Max": 1586
+            "Stat1Min": 78,
+            "Stat1Max": 106,
+            "Stat2Min": 1532,
+            "Stat2Max": 1780
           }
         },
         {
@@ -327978,10 +327978,10 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LocalAddedLightningDamageTwoHandEssence7_4",
-            "Stat1Min": 84,
-            "Stat1Max": 115,
-            "Stat2Min": 1669,
-            "Stat2Max": 1943
+            "Stat1Min": 95,
+            "Stat1Max": 129,
+            "Stat2Min": 1864,
+            "Stat2Max": 2166
           }
         },
         {
@@ -327995,10 +327995,10 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LocalAddedLightningDamageTwoHandEssence7_5",
-            "Stat1Min": 100,
-            "Stat1Max": 136,
-            "Stat2Min": 1976,
-            "Stat2Max": 2300
+            "Stat1Min": 112,
+            "Stat1Max": 152,
+            "Stat2Min": 2196,
+            "Stat2Max": 2552
           }
         },
         {
@@ -328012,10 +328012,10 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LocalAddedLightningDamageEssence7__1",
-            "Stat1Min": 20,
-            "Stat1Max": 29,
-            "Stat2Min": 403,
-            "Stat2Max": 470
+            "Stat1Min": 24,
+            "Stat1Max": 33,
+            "Stat2Min": 468,
+            "Stat2Max": 543
           }
         },
         {
@@ -328029,10 +328029,10 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LocalAddedLightningDamageEssence7__2",
-            "Stat1Min": 28,
-            "Stat1Max": 41,
-            "Stat2Min": 568,
-            "Stat2Max": 662
+            "Stat1Min": 33,
+            "Stat1Max": 46,
+            "Stat2Min": 647,
+            "Stat2Max": 752
           }
         },
         {
@@ -328046,10 +328046,10 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LocalAddedLightningDamageEssence7__3",
-            "Stat1Min": 36,
-            "Stat1Max": 52,
-            "Stat2Min": 734,
-            "Stat2Max": 855
+            "Stat1Min": 42,
+            "Stat1Max": 59,
+            "Stat2Min": 826,
+            "Stat2Max": 960
           }
         },
         {
@@ -328063,10 +328063,10 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LocalAddedLightningDamageEssence7__4",
-            "Stat1Min": 44,
-            "Stat1Max": 64,
-            "Stat2Min": 899,
-            "Stat2Max": 1047
+            "Stat1Min": 51,
+            "Stat1Max": 71,
+            "Stat2Min": 1005,
+            "Stat2Max": 1168
           }
         },
         {
@@ -328080,10 +328080,10 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LocalAddedLightningDamageEssence7__5",
-            "Stat1Min": 52,
-            "Stat1Max": 76,
-            "Stat2Min": 1064,
-            "Stat2Max": 1240
+            "Stat1Min": 60,
+            "Stat1Max": 84,
+            "Stat2Min": 1184,
+            "Stat2Max": 1376
           }
         },
         {
@@ -328097,8 +328097,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LightningDamagePercentEssence7_1",
-            "Stat1Min": 47,
-            "Stat1Max": 52
+            "Stat1Min": 36,
+            "Stat1Max": 41
           }
         },
         {
@@ -328112,8 +328112,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LightningDamagePercentEssence7_2",
-            "Stat1Min": 66,
-            "Stat1Max": 73
+            "Stat1Min": 50,
+            "Stat1Max": 57
           }
         },
         {
@@ -328127,8 +328127,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LightningDamagePercentEssence7_3",
-            "Stat1Min": 85,
-            "Stat1Max": 94
+            "Stat1Min": 64,
+            "Stat1Max": 73
           }
         },
         {
@@ -328142,8 +328142,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LightningDamagePercentEssence7_4",
-            "Stat1Min": 105,
-            "Stat1Max": 115
+            "Stat1Min": 78,
+            "Stat1Max": 88
           }
         },
         {
@@ -328157,8 +328157,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LightningDamagePercentEssence7_5",
-            "Stat1Min": 124,
-            "Stat1Max": 136
+            "Stat1Min": 92,
+            "Stat1Max": 104
           }
         },
         {
@@ -328172,8 +328172,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LocalIncreasedEvasionRatingEssenceHelm7_1",
-            "Stat1Min": 244,
-            "Stat1Max": 273
+            "Stat1Min": 633,
+            "Stat1Max": 790
           }
         },
         {
@@ -328187,8 +328187,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LocalIncreasedEvasionRatingEssenceHelm7_2",
-            "Stat1Min": 344,
-            "Stat1Max": 385
+            "Stat1Min": 876,
+            "Stat1Max": 1092
           }
         },
         {
@@ -328202,8 +328202,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LocalIncreasedEvasionRatingEssenceHelm7_3",
-            "Stat1Min": 444,
-            "Stat1Max": 496
+            "Stat1Min": 1119,
+            "Stat1Max": 1395
           }
         },
         {
@@ -328217,8 +328217,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LocalIncreasedEvasionRatingEssenceHelm7_4",
-            "Stat1Min": 544,
-            "Stat1Max": 608
+            "Stat1Min": 1361,
+            "Stat1Max": 1697
           }
         },
         {
@@ -328232,8 +328232,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LocalIncreasedEvasionRatingEssenceHelm7_5",
-            "Stat1Min": 644,
-            "Stat1Max": 720
+            "Stat1Min": 1604,
+            "Stat1Max": 2000
           }
         },
         {
@@ -328247,8 +328247,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LocalIncreasedEvasionRatingEssence7_1",
-            "Stat1Min": 591,
-            "Stat1Max": 720
+            "Stat1Min": 633,
+            "Stat1Max": 790
           }
         },
         {
@@ -328262,8 +328262,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LocalIncreasedEvasionRatingEssence7_2",
-            "Stat1Min": 833,
-            "Stat1Max": 1015
+            "Stat1Min": 876,
+            "Stat1Max": 1092
           }
         },
         {
@@ -328277,8 +328277,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LocalIncreasedEvasionRatingEssence7_3",
-            "Stat1Min": 1076,
-            "Stat1Max": 1310
+            "Stat1Min": 1119,
+            "Stat1Max": 1395
           }
         },
         {
@@ -328292,8 +328292,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LocalIncreasedEvasionRatingEssence7_4",
-            "Stat1Min": 1318,
-            "Stat1Max": 1605
+            "Stat1Min": 1361,
+            "Stat1Max": 1697
           }
         },
         {
@@ -328307,8 +328307,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LocalIncreasedEvasionRatingEssence7_5",
-            "Stat1Min": 1560,
-            "Stat1Max": 1900
+            "Stat1Min": 1604,
+            "Stat1Max": 2000
           }
         },
         {
@@ -328322,8 +328322,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LocalIncreasedEvasionRatingEssenceGlovesBoots7_1",
-            "Stat1Min": 183,
-            "Stat1Max": 205
+            "Stat1Min": 633,
+            "Stat1Max": 790
           }
         },
         {
@@ -328337,8 +328337,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LocalIncreasedEvasionRatingEssenceGlovesBoots7_2",
-            "Stat1Min": 259,
-            "Stat1Max": 288
+            "Stat1Min": 876,
+            "Stat1Max": 1092
           }
         },
         {
@@ -328352,8 +328352,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LocalIncreasedEvasionRatingEssenceGlovesBoots7_3",
-            "Stat1Min": 334,
-            "Stat1Max": 372
+            "Stat1Min": 1119,
+            "Stat1Max": 1395
           }
         },
         {
@@ -328367,8 +328367,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LocalIncreasedEvasionRatingEssenceGlovesBoots7_4",
-            "Stat1Min": 409,
-            "Stat1Max": 456
+            "Stat1Min": 1361,
+            "Stat1Max": 1697
           }
         },
         {
@@ -328382,8 +328382,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LocalIncreasedEvasionRatingEssenceGlovesBoots7_5",
-            "Stat1Min": 484,
-            "Stat1Max": 540
+            "Stat1Min": 1604,
+            "Stat1Max": 2000
           }
         },
         {
@@ -328397,8 +328397,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LocalIncreasedAccuracyNew6_1",
-            "Stat1Min": 947,
-            "Stat1Max": 1182
+            "Stat1Min": 987,
+            "Stat1Max": 1232
           }
         },
         {
@@ -328412,8 +328412,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LocalIncreasedAccuracyNew6_2",
-            "Stat1Min": 1336,
-            "Stat1Max": 1667
+            "Stat1Min": 1365,
+            "Stat1Max": 1704
           }
         },
         {
@@ -328427,8 +328427,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LocalIncreasedAccuracyNew6_3",
-            "Stat1Min": 1724,
-            "Stat1Max": 2151
+            "Stat1Min": 1744,
+            "Stat1Max": 2176
           }
         },
         {
@@ -328442,8 +328442,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LocalIncreasedAccuracyNew6_4",
-            "Stat1Min": 2112,
-            "Stat1Max": 2636
+            "Stat1Min": 2122,
+            "Stat1Max": 2648
           }
         },
         {
@@ -328472,8 +328472,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_IncreasedEvasionRatingEssence7_1",
-            "Stat1Min": 229,
-            "Stat1Max": 273
+            "Stat1Min": 239,
+            "Stat1Max": 269
           }
         },
         {
@@ -328487,8 +328487,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_IncreasedEvasionRatingEssence7_2",
-            "Stat1Min": 323,
-            "Stat1Max": 385
+            "Stat1Min": 330,
+            "Stat1Max": 371
           }
         },
         {
@@ -328502,8 +328502,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_IncreasedEvasionRatingEssence7_3",
-            "Stat1Min": 416,
-            "Stat1Max": 496
+            "Stat1Min": 421,
+            "Stat1Max": 474
           }
         },
         {
@@ -328517,8 +328517,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_IncreasedEvasionRatingEssence7_4",
-            "Stat1Min": 510,
-            "Stat1Max": 608
+            "Stat1Min": 513,
+            "Stat1Max": 577
           }
         },
         {
@@ -328533,7 +328533,7 @@
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_IncreasedEvasionRatingEssence7_5",
             "Stat1Min": 604,
-            "Stat1Max": 720
+            "Stat1Max": 680
           }
         },
         {
@@ -328547,8 +328547,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_IncreasedEvasionRatingPercentEssence7_1",
-            "Stat1Min": 49,
-            "Stat1Max": 50
+            "Stat1Min": 52,
+            "Stat1Max": 57
           }
         },
         {
@@ -328562,8 +328562,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_IncreasedEvasionRatingPercentEssence7_2",
-            "Stat1Min": 68,
-            "Stat1Max": 71
+            "Stat1Min": 72,
+            "Stat1Max": 79
           }
         },
         {
@@ -328577,8 +328577,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_IncreasedEvasionRatingPercentEssence7_3",
-            "Stat1Min": 88,
-            "Stat1Max": 91
+            "Stat1Min": 92,
+            "Stat1Max": 100
           }
         },
         {
@@ -328592,8 +328592,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_IncreasedEvasionRatingPercentEssence7_4",
-            "Stat1Min": 108,
-            "Stat1Max": 112
+            "Stat1Min": 112,
+            "Stat1Max": 122
           }
         },
         {
@@ -328607,8 +328607,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_IncreasedEvasionRatingPercentEssence7_5",
-            "Stat1Min": 128,
-            "Stat1Max": 132
+            "Stat1Min": 132,
+            "Stat1Max": 144
           }
         },
         {
@@ -328622,8 +328622,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LocalIncreasedEvasionRatingEssenceShield7_____1",
-            "Stat1Min": 456,
-            "Stat1Max": 568
+            "Stat1Min": 633,
+            "Stat1Max": 790
           }
         },
         {
@@ -328637,8 +328637,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LocalIncreasedEvasionRatingEssenceShield7_____2",
-            "Stat1Min": 643,
-            "Stat1Max": 801
+            "Stat1Min": 876,
+            "Stat1Max": 1092
           }
         },
         {
@@ -328652,8 +328652,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LocalIncreasedEvasionRatingEssenceShield7_____3",
-            "Stat1Min": 830,
-            "Stat1Max": 1034
+            "Stat1Min": 1119,
+            "Stat1Max": 1395
           }
         },
         {
@@ -328667,8 +328667,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LocalIncreasedEvasionRatingEssenceShield7_____4",
-            "Stat1Min": 1017,
-            "Stat1Max": 1267
+            "Stat1Min": 1361,
+            "Stat1Max": 1697
           }
         },
         {
@@ -328682,8 +328682,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LocalIncreasedEvasionRatingEssenceShield7_____5",
-            "Stat1Min": 1204,
-            "Stat1Max": 1500
+            "Stat1Min": 1604,
+            "Stat1Max": 2000
           }
         },
         {
@@ -328697,8 +328697,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_IncreasedAccuracyNew6_1",
-            "Stat1Min": 729,
-            "Stat1Max": 909
+            "Stat1Min": 760,
+            "Stat1Max": 948
           }
         },
         {
@@ -328712,8 +328712,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_IncreasedAccuracyNew6_2",
-            "Stat1Min": 1028,
-            "Stat1Max": 1282
+            "Stat1Min": 1051,
+            "Stat1Max": 1311
           }
         },
         {
@@ -328727,8 +328727,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_IncreasedAccuracyNew6_3",
-            "Stat1Min": 1327,
-            "Stat1Max": 1655
+            "Stat1Min": 1342,
+            "Stat1Max": 1674
           }
         },
         {
@@ -328742,8 +328742,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_IncreasedAccuracyNew6_4",
-            "Stat1Min": 1625,
-            "Stat1Max": 2027
+            "Stat1Min": 1633,
+            "Stat1Max": 2037
           }
         },
         {
@@ -328997,8 +328997,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LocalCriticalStrikeChance6_1",
-            "Stat1Min": 53,
-            "Stat1Max": 58
+            "Stat1Min": 55,
+            "Stat1Max": 60
           }
         },
         {
@@ -329012,8 +329012,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LocalCriticalStrikeChance6_2",
-            "Stat1Min": 75,
-            "Stat1Max": 81
+            "Stat1Min": 76,
+            "Stat1Max": 83
           }
         },
         {
@@ -329027,8 +329027,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LocalCriticalStrikeChance6_3",
-            "Stat1Min": 97,
-            "Stat1Max": 105
+            "Stat1Min": 98,
+            "Stat1Max": 106
           }
         },
         {
@@ -329042,8 +329042,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LocalCriticalStrikeChance6_4",
-            "Stat1Min": 118,
-            "Stat1Max": 128
+            "Stat1Min": 119,
+            "Stat1Max": 129
           }
         },
         {
@@ -329072,8 +329072,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_StunDurationEssence7_1",
-            "Stat1Min": 55,
-            "Stat1Max": 59
+            "Stat1Min": 49,
+            "Stat1Max": 55
           }
         },
         {
@@ -329087,8 +329087,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_StunDurationEssence7_2",
-            "Stat1Min": 77,
-            "Stat1Max": 83
+            "Stat1Min": 68,
+            "Stat1Max": 76
           }
         },
         {
@@ -329102,8 +329102,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_StunDurationEssence7_3",
-            "Stat1Min": 99,
-            "Stat1Max": 108
+            "Stat1Min": 86,
+            "Stat1Max": 98
           }
         },
         {
@@ -329117,8 +329117,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_StunDurationEssence7_4",
-            "Stat1Min": 122,
-            "Stat1Max": 132
+            "Stat1Min": 105,
+            "Stat1Max": 119
           }
         },
         {
@@ -329132,8 +329132,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_StunDurationEssence7_5",
-            "Stat1Min": 144,
-            "Stat1Max": 156
+            "Stat1Min": 124,
+            "Stat1Max": 140
           }
         },
         {
@@ -329147,8 +329147,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_CriticalStrikeChanceEssence7_1",
-            "Stat1Min": 59,
-            "Stat1Max": 64
+            "Stat1Min": 55,
+            "Stat1Max": 60
           }
         },
         {
@@ -329162,8 +329162,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_CriticalStrikeChanceEssence7_2",
-            "Stat1Min": 83,
-            "Stat1Max": 90
+            "Stat1Min": 76,
+            "Stat1Max": 83
           }
         },
         {
@@ -329177,8 +329177,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_CriticalStrikeChanceEssence7_3",
-            "Stat1Min": 108,
-            "Stat1Max": 116
+            "Stat1Min": 98,
+            "Stat1Max": 106
           }
         },
         {
@@ -329192,8 +329192,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_CriticalStrikeChanceEssence7_4",
-            "Stat1Min": 132,
-            "Stat1Max": 142
+            "Stat1Min": 119,
+            "Stat1Max": 129
           }
         },
         {
@@ -329207,8 +329207,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_CriticalStrikeChanceEssence7_5",
-            "Stat1Min": 156,
-            "Stat1Max": 168
+            "Stat1Min": 140,
+            "Stat1Max": 152
           }
         },
         {
@@ -329222,8 +329222,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LocalIncreasedBlockPercentage6_1",
-            "Stat1Min": 106,
-            "Stat1Max": 114
+            "Stat1Min": 120,
+            "Stat1Max": 128
           }
         },
         {
@@ -329237,8 +329237,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LocalIncreasedBlockPercentage6_2",
-            "Stat1Min": 150,
-            "Stat1Max": 160
+            "Stat1Min": 166,
+            "Stat1Max": 177
           }
         },
         {
@@ -329252,8 +329252,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LocalIncreasedBlockPercentage6_3",
-            "Stat1Min": 193,
-            "Stat1Max": 207
+            "Stat1Min": 212,
+            "Stat1Max": 226
           }
         },
         {
@@ -329267,8 +329267,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LocalIncreasedBlockPercentage6_4",
-            "Stat1Min": 237,
-            "Stat1Max": 253
+            "Stat1Min": 258,
+            "Stat1Max": 275
           }
         },
         {
@@ -329282,8 +329282,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LocalIncreasedBlockPercentage6_5",
-            "Stat1Min": 280,
-            "Stat1Max": 300
+            "Stat1Min": 304,
+            "Stat1Max": 324
           }
         },
         {
@@ -329447,10 +329447,10 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_AddedFireDamage6_1",
-            "Stat1Min": 17,
-            "Stat1Max": 23,
-            "Stat2Min": 35,
-            "Stat2Max": 41
+            "Stat1Min": 58,
+            "Stat1Max": 79,
+            "Stat2Min": 117,
+            "Stat2Max": 137
           }
         },
         {
@@ -329464,10 +329464,10 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_AddedFireDamage6_2",
-            "Stat1Min": 24,
-            "Stat1Max": 32,
-            "Stat2Min": 49,
-            "Stat2Max": 58
+            "Stat1Min": 81,
+            "Stat1Max": 109,
+            "Stat2Min": 162,
+            "Stat2Max": 190
           }
         },
         {
@@ -329481,10 +329481,10 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_AddedFireDamage6_3",
-            "Stat1Min": 30,
-            "Stat1Max": 41,
-            "Stat2Min": 63,
-            "Stat2Max": 74
+            "Stat1Min": 103,
+            "Stat1Max": 139,
+            "Stat2Min": 206,
+            "Stat2Max": 243
           }
         },
         {
@@ -329498,10 +329498,10 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_AddedFireDamage6_4",
-            "Stat1Min": 37,
-            "Stat1Max": 51,
-            "Stat2Min": 78,
-            "Stat2Max": 91
+            "Stat1Min": 126,
+            "Stat1Max": 170,
+            "Stat2Min": 251,
+            "Stat2Max": 295
           }
         },
         {
@@ -329515,10 +329515,10 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_AddedFireDamage6_5",
-            "Stat1Min": 44,
-            "Stat1Max": 60,
-            "Stat2Min": 92,
-            "Stat2Max": 108
+            "Stat1Min": 148,
+            "Stat1Max": 200,
+            "Stat2Min": 296,
+            "Stat2Max": 348
           }
         },
         {
@@ -329532,10 +329532,10 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_SpellAddedFireDamageTwoHand9_1",
-            "Stat1Min": 159,
-            "Stat1Max": 212,
-            "Stat2Min": 318,
-            "Stat2Max": 373
+            "Stat1Min": 166,
+            "Stat1Max": 221,
+            "Stat2Min": 332,
+            "Stat2Max": 389
           }
         },
         {
@@ -329549,10 +329549,10 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_SpellAddedFireDamageTwoHand9_2",
-            "Stat1Min": 224,
-            "Stat1Max": 299,
-            "Stat2Min": 449,
-            "Stat2Max": 526
+            "Stat1Min": 229,
+            "Stat1Max": 306,
+            "Stat2Min": 459,
+            "Stat2Max": 537
           }
         },
         {
@@ -329566,10 +329566,10 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_SpellAddedFireDamageTwoHand9_3",
-            "Stat1Min": 290,
-            "Stat1Max": 386,
-            "Stat2Min": 579,
-            "Stat2Max": 678
+            "Stat1Min": 293,
+            "Stat1Max": 391,
+            "Stat2Min": 586,
+            "Stat2Max": 686
           }
         },
         {
@@ -329583,10 +329583,10 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_SpellAddedFireDamageTwoHand9_4",
-            "Stat1Min": 355,
-            "Stat1Max": 473,
-            "Stat2Min": 710,
-            "Stat2Max": 831
+            "Stat1Min": 356,
+            "Stat1Max": 475,
+            "Stat2Min": 713,
+            "Stat2Max": 835
           }
         },
         {
@@ -329617,10 +329617,10 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_SpellAddedFireDamage9_1",
-            "Stat1Min": 94,
-            "Stat1Max": 127,
-            "Stat2Min": 188,
-            "Stat2Max": 221
+            "Stat1Min": 98,
+            "Stat1Max": 133,
+            "Stat2Min": 196,
+            "Stat2Max": 231
           }
         },
         {
@@ -329634,10 +329634,10 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_SpellAddedFireDamage9_2",
-            "Stat1Min": 132,
-            "Stat1Max": 179,
-            "Stat2Min": 265,
-            "Stat2Max": 312
+            "Stat1Min": 135,
+            "Stat1Max": 184,
+            "Stat2Min": 271,
+            "Stat2Max": 319
           }
         },
         {
@@ -329651,10 +329651,10 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_SpellAddedFireDamage9_3",
-            "Stat1Min": 171,
-            "Stat1Max": 232,
-            "Stat2Min": 342,
-            "Stat2Max": 403
+            "Stat1Min": 173,
+            "Stat1Max": 234,
+            "Stat2Min": 346,
+            "Stat2Max": 407
           }
         },
         {
@@ -329668,10 +329668,10 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_SpellAddedFireDamage9_4",
-            "Stat1Min": 209,
-            "Stat1Max": 284,
-            "Stat2Min": 419,
-            "Stat2Max": 493
+            "Stat1Min": 210,
+            "Stat1Max": 285,
+            "Stat2Min": 421,
+            "Stat2Max": 496
           }
         },
         {
@@ -329702,10 +329702,10 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_AddedFireDamageEssence7_1",
-            "Stat1Min": 35,
-            "Stat1Max": 41,
-            "Stat2Min": 65,
-            "Stat2Max": 73
+            "Stat1Min": 58,
+            "Stat1Max": 79,
+            "Stat2Min": 117,
+            "Stat2Max": 137
           }
         },
         {
@@ -329719,10 +329719,10 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_AddedFireDamageEssence7_2",
-            "Stat1Min": 49,
-            "Stat1Max": 58,
-            "Stat2Min": 92,
-            "Stat2Max": 103
+            "Stat1Min": 81,
+            "Stat1Max": 109,
+            "Stat2Min": 162,
+            "Stat2Max": 190
           }
         },
         {
@@ -329736,10 +329736,10 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_AddedFireDamageEssence7_3",
-            "Stat1Min": 63,
-            "Stat1Max": 74,
-            "Stat2Min": 119,
-            "Stat2Max": 132
+            "Stat1Min": 103,
+            "Stat1Max": 139,
+            "Stat2Min": 206,
+            "Stat2Max": 243
           }
         },
         {
@@ -329753,10 +329753,10 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_AddedFireDamageEssence7_4",
-            "Stat1Min": 78,
-            "Stat1Max": 91,
-            "Stat2Min": 145,
-            "Stat2Max": 162
+            "Stat1Min": 126,
+            "Stat1Max": 170,
+            "Stat2Min": 251,
+            "Stat2Max": 295
           }
         },
         {
@@ -329770,10 +329770,10 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_AddedFireDamageEssence7_5",
-            "Stat1Min": 92,
-            "Stat1Max": 108,
-            "Stat2Min": 172,
-            "Stat2Max": 192
+            "Stat1Min": 148,
+            "Stat1Max": 200,
+            "Stat2Min": 296,
+            "Stat2Max": 348
           }
         },
         {
@@ -329787,10 +329787,10 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_AddedFireDamageQuiverEssence10_1",
-            "Stat1Min": 62,
-            "Stat1Max": 83,
-            "Stat2Min": 123,
-            "Stat2Max": 146
+            "Stat1Min": 58,
+            "Stat1Max": 79,
+            "Stat2Min": 117,
+            "Stat2Max": 137
           }
         },
         {
@@ -329804,10 +329804,10 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_AddedFireDamageQuiverEssence10_2",
-            "Stat1Min": 88,
-            "Stat1Max": 118,
-            "Stat2Min": 173,
-            "Stat2Max": 205
+            "Stat1Min": 81,
+            "Stat1Max": 109,
+            "Stat2Min": 162,
+            "Stat2Max": 190
           }
         },
         {
@@ -329821,10 +329821,10 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_AddedFireDamageQuiverEssence10_3",
-            "Stat1Min": 113,
-            "Stat1Max": 152,
-            "Stat2Min": 223,
-            "Stat2Max": 265
+            "Stat1Min": 103,
+            "Stat1Max": 139,
+            "Stat2Min": 206,
+            "Stat2Max": 243
           }
         },
         {
@@ -329838,10 +329838,10 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_AddedFireDamageQuiverEssence10_4",
-            "Stat1Min": 139,
-            "Stat1Max": 186,
-            "Stat2Min": 274,
-            "Stat2Max": 324
+            "Stat1Min": 126,
+            "Stat1Max": 170,
+            "Stat2Min": 251,
+            "Stat2Max": 295
           }
         },
         {
@@ -329855,10 +329855,10 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_AddedFireDamageQuiverEssence10_5",
-            "Stat1Min": 164,
-            "Stat1Max": 220,
-            "Stat2Min": 324,
-            "Stat2Max": 384
+            "Stat1Min": 148,
+            "Stat1Max": 200,
+            "Stat2Min": 296,
+            "Stat2Max": 348
           }
         },
         {
@@ -329872,8 +329872,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_IntelligenceEssence7_1",
-            "Stat1Min": 77,
-            "Stat1Max": 88
+            "Stat1Min": 88,
+            "Stat1Max": 95
           }
         },
         {
@@ -329887,8 +329887,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_IntelligenceEssence7_2",
-            "Stat1Min": 109,
-            "Stat1Max": 124
+            "Stat1Min": 122,
+            "Stat1Max": 131
           }
         },
         {
@@ -329902,8 +329902,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_IntelligenceEssence7_3",
-            "Stat1Min": 141,
-            "Stat1Max": 160
+            "Stat1Min": 156,
+            "Stat1Max": 167
           }
         },
         {
@@ -329917,8 +329917,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_IntelligenceEssence7_4",
-            "Stat1Min": 172,
-            "Stat1Max": 196
+            "Stat1Min": 190,
+            "Stat1Max": 204
           }
         },
         {
@@ -329932,8 +329932,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_IntelligenceEssence7_5",
-            "Stat1Min": 204,
-            "Stat1Max": 232
+            "Stat1Min": 224,
+            "Stat1Max": 240
           }
         },
         {
@@ -330247,8 +330247,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_SpellCriticalStrikeChanceTwoHandEssence7_1",
-            "Stat1Min": 250,
-            "Stat1Max": 271
+            "Stat1Min": 213,
+            "Stat1Max": 259
           }
         },
         {
@@ -330262,8 +330262,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_SpellCriticalStrikeChanceTwoHandEssence7_2",
-            "Stat1Min": 353,
-            "Stat1Max": 382
+            "Stat1Min": 295,
+            "Stat1Max": 358
           }
         },
         {
@@ -330277,8 +330277,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_SpellCriticalStrikeChanceTwoHandEssence7_3",
-            "Stat1Min": 455,
-            "Stat1Max": 494
+            "Stat1Min": 377,
+            "Stat1Max": 458
           }
         },
         {
@@ -330292,8 +330292,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_SpellCriticalStrikeChanceTwoHandEssence7_4",
-            "Stat1Min": 558,
-            "Stat1Max": 605
+            "Stat1Min": 458,
+            "Stat1Max": 557
           }
         },
         {
@@ -330307,8 +330307,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_SpellCriticalStrikeChanceTwoHandEssence7_5",
-            "Stat1Min": 660,
-            "Stat1Max": 716
+            "Stat1Min": 540,
+            "Stat1Max": 656
           }
         },
         {
@@ -330322,8 +330322,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_SpellCriticalStrikeChanceEssence7_1",
-            "Stat1Min": 167,
-            "Stat1Max": 180
+            "Stat1Min": 213,
+            "Stat1Max": 259
           }
         },
         {
@@ -330337,8 +330337,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_SpellCriticalStrikeChanceEssence7_2",
-            "Stat1Min": 235,
-            "Stat1Max": 254
+            "Stat1Min": 295,
+            "Stat1Max": 358
           }
         },
         {
@@ -330352,8 +330352,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_SpellCriticalStrikeChanceEssence7_3",
-            "Stat1Min": 303,
-            "Stat1Max": 328
+            "Stat1Min": 377,
+            "Stat1Max": 458
           }
         },
         {
@@ -330367,8 +330367,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_SpellCriticalStrikeChanceEssence7_4",
-            "Stat1Min": 372,
-            "Stat1Max": 402
+            "Stat1Min": 458,
+            "Stat1Max": 557
           }
         },
         {
@@ -330382,8 +330382,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_SpellCriticalStrikeChanceEssence7_5",
-            "Stat1Min": 440,
-            "Stat1Max": 476
+            "Stat1Min": 540,
+            "Stat1Max": 656
           }
         },
         {
@@ -330397,8 +330397,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_StunThresholdReductionEssence7_1",
-            "Stat1Min": 24,
-            "Stat1Max": 26
+            "Stat1Min": 22,
+            "Stat1Max": 24
           }
         },
         {
@@ -330412,8 +330412,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_StunThresholdReductionEssence7_2",
-            "Stat1Min": 34,
-            "Stat1Max": 36
+            "Stat1Min": 31,
+            "Stat1Max": 33
           }
         },
         {
@@ -330427,8 +330427,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_StunThresholdReductionEssence7_3",
-            "Stat1Min": 44,
-            "Stat1Max": 47
+            "Stat1Min": 39,
+            "Stat1Max": 42
           }
         },
         {
@@ -330442,8 +330442,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_StunThresholdReductionEssence7_4",
-            "Stat1Min": 54,
-            "Stat1Max": 57
+            "Stat1Min": 48,
+            "Stat1Max": 51
           }
         },
         {
@@ -330457,8 +330457,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_StunThresholdReductionEssence7_5",
-            "Stat1Min": 64,
-            "Stat1Max": 68
+            "Stat1Min": 56,
+            "Stat1Max": 60
           }
         },
         {
@@ -330472,8 +330472,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_CriitcalMultiplierEssence7_1",
-            "Stat1Min": 53,
-            "Stat1Max": 62
+            "Stat1Min": 55,
+            "Stat1Max": 60
           }
         },
         {
@@ -330487,8 +330487,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_CriitcalMultiplierEssence7_2",
-            "Stat1Min": 75,
-            "Stat1Max": 88
+            "Stat1Min": 76,
+            "Stat1Max": 83
           }
         },
         {
@@ -330502,8 +330502,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_CriitcalMultiplierEssence7_3",
-            "Stat1Min": 97,
-            "Stat1Max": 113
+            "Stat1Min": 98,
+            "Stat1Max": 106
           }
         },
         {
@@ -330517,8 +330517,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_CriitcalMultiplierEssence7_4",
-            "Stat1Min": 118,
-            "Stat1Max": 139
+            "Stat1Min": 119,
+            "Stat1Max": 129
           }
         },
         {
@@ -330533,7 +330533,7 @@
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_CriitcalMultiplierEssence7_5",
             "Stat1Min": 140,
-            "Stat1Max": 164
+            "Stat1Max": 152
           }
         },
         {
@@ -330622,8 +330622,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_ChaosResist6_1",
-            "Stat1Min": 47,
-            "Stat1Max": 53
+            "Stat1Min": 50,
+            "Stat1Max": 51
           }
         },
         {
@@ -330638,7 +330638,7 @@
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_ChaosResist6_2",
             "Stat1Min": 66,
-            "Stat1Max": 75
+            "Stat1Max": 67
           }
         },
         {
@@ -330652,8 +330652,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_ChaosResist6_3",
-            "Stat1Min": 85,
-            "Stat1Max": 97
+            "Stat1Min": 82,
+            "Stat1Max": 83
           }
         },
         {
@@ -330667,8 +330667,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_ChaosResist6_4",
-            "Stat1Min": 105,
-            "Stat1Max": 118
+            "Stat1Min": 98,
+            "Stat1Max": 99
           }
         },
         {
@@ -330682,8 +330682,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_ChaosResist6_5",
-            "Stat1Min": 124,
-            "Stat1Max": 140
+            "Stat1Min": 114,
+            "Stat1Max": 115
           }
         },
         {
@@ -330697,10 +330697,10 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LocalAddedChaosDamageTwoHandEssence3_1",
-            "Stat1Min": 135,
-            "Stat1Max": 199,
-            "Stat2Min": 274,
-            "Stat2Max": 347
+            "Stat1Min": 153,
+            "Stat1Max": 226,
+            "Stat2Min": 284,
+            "Stat2Max": 424
           }
         },
         {
@@ -330714,10 +330714,10 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LocalAddedChaosDamageTwoHandEssence3_2",
-            "Stat1Min": 190,
-            "Stat1Max": 280,
-            "Stat2Min": 387,
-            "Stat2Max": 489
+            "Stat1Min": 209,
+            "Stat1Max": 318,
+            "Stat2Min": 391,
+            "Stat2Max": 598
           }
         },
         {
@@ -330731,10 +330731,10 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LocalAddedChaosDamageTwoHandEssence3_3",
-            "Stat1Min": 245,
-            "Stat1Max": 361,
-            "Stat2Min": 499,
-            "Stat2Max": 632
+            "Stat1Min": 270,
+            "Stat1Max": 411,
+            "Stat2Min": 505,
+            "Stat2Max": 772
           }
         },
         {
@@ -330748,10 +330748,10 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LocalAddedChaosDamageTwoHandEssence3_4",
-            "Stat1Min": 301,
-            "Stat1Max": 443,
-            "Stat2Min": 612,
-            "Stat2Max": 774
+            "Stat1Min": 331,
+            "Stat1Max": 503,
+            "Stat2Min": 618,
+            "Stat2Max": 946
           }
         },
         {
@@ -330765,10 +330765,10 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LocalAddedChaosDamageTwoHandEssence3_5",
-            "Stat1Min": 356,
-            "Stat1Max": 524,
-            "Stat2Min": 724,
-            "Stat2Max": 916
+            "Stat1Min": 392,
+            "Stat1Max": 596,
+            "Stat2Min": 732,
+            "Stat2Max": 1120
           }
         },
         {
@@ -330782,10 +330782,10 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LocalAddedChaosDamageEssence3_1",
-            "Stat1Min": 80,
-            "Stat1Max": 120,
-            "Stat2Min": 153,
-            "Stat2Max": 199
+            "Stat1Min": 91,
+            "Stat1Max": 132,
+            "Stat2Min": 164,
+            "Stat2Max": 243
           }
         },
         {
@@ -330799,10 +330799,10 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LocalAddedChaosDamageEssence3_2",
-            "Stat1Min": 113,
-            "Stat1Max": 169,
-            "Stat2Min": 216,
-            "Stat2Max": 280
+            "Stat1Min": 120,
+            "Stat1Max": 186,
+            "Stat2Min": 224,
+            "Stat2Max": 342
           }
         },
         {
@@ -330816,10 +330816,10 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LocalAddedChaosDamageEssence3_3",
-            "Stat1Min": 146,
-            "Stat1Max": 218,
-            "Stat2Min": 279,
-            "Stat2Max": 361
+            "Stat1Min": 154,
+            "Stat1Max": 240,
+            "Stat2Min": 290,
+            "Stat2Max": 441
           }
         },
         {
@@ -330833,10 +330833,10 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LocalAddedChaosDamageEssence3_4",
-            "Stat1Min": 179,
-            "Stat1Max": 267,
-            "Stat2Min": 341,
-            "Stat2Max": 443
+            "Stat1Min": 189,
+            "Stat1Max": 294,
+            "Stat2Min": 355,
+            "Stat2Max": 541
           }
         },
         {
@@ -330850,10 +330850,10 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LocalAddedChaosDamageEssence3_5",
-            "Stat1Min": 212,
-            "Stat1Max": 316,
-            "Stat2Min": 404,
-            "Stat2Max": 524
+            "Stat1Min": 224,
+            "Stat1Max": 348,
+            "Stat2Min": 420,
+            "Stat2Max": 640
           }
         },
         {
@@ -330942,10 +330942,10 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_QuiverAddedChaosEssence3___1",
-            "Stat1Min": 35,
-            "Stat1Max": 56,
-            "Stat2Min": 74,
-            "Stat2Max": 92
+            "Stat1Min": 43,
+            "Stat1Max": 65,
+            "Stat2Min": 87,
+            "Stat2Max": 109
           }
         },
         {
@@ -330959,10 +330959,10 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_QuiverAddedChaosEssence3___2",
-            "Stat1Min": 49,
-            "Stat1Max": 79,
-            "Stat2Min": 105,
-            "Stat2Max": 130
+            "Stat1Min": 59,
+            "Stat1Max": 90,
+            "Stat2Min": 120,
+            "Stat2Max": 151
           }
         },
         {
@@ -330976,10 +330976,10 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_QuiverAddedChaosEssence3___3",
-            "Stat1Min": 63,
-            "Stat1Max": 102,
-            "Stat2Min": 135,
-            "Stat2Max": 168
+            "Stat1Min": 75,
+            "Stat1Max": 114,
+            "Stat2Min": 153,
+            "Stat2Max": 192
           }
         },
         {
@@ -330993,10 +330993,10 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_QuiverAddedChaosEssence3___4",
-            "Stat1Min": 78,
-            "Stat1Max": 125,
-            "Stat2Min": 166,
-            "Stat2Max": 206
+            "Stat1Min": 92,
+            "Stat1Max": 139,
+            "Stat2Min": 187,
+            "Stat2Max": 234
           }
         },
         {
@@ -331010,10 +331010,10 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_QuiverAddedChaosEssence3___5",
-            "Stat1Min": 92,
-            "Stat1Max": 148,
-            "Stat2Min": 196,
-            "Stat2Max": 244
+            "Stat1Min": 108,
+            "Stat1Max": 164,
+            "Stat2Min": 220,
+            "Stat2Max": 276
           }
         },
         {
@@ -331027,8 +331027,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_IncreasedManaEssence7_1",
-            "Stat1Min": 105,
-            "Stat1Max": 117
+            "Stat1Min": 117,
+            "Stat1Max": 123
           }
         },
         {
@@ -331042,8 +331042,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_IncreasedManaEssence7_2",
-            "Stat1Min": 147,
-            "Stat1Max": 165
+            "Stat1Min": 162,
+            "Stat1Max": 170
           }
         },
         {
@@ -331057,8 +331057,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_IncreasedManaEssence7_3",
-            "Stat1Min": 190,
-            "Stat1Max": 212
+            "Stat1Min": 206,
+            "Stat1Max": 218
           }
         },
         {
@@ -331072,8 +331072,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_IncreasedManaEssence7_4",
-            "Stat1Min": 233,
-            "Stat1Max": 260
+            "Stat1Min": 251,
+            "Stat1Max": 265
           }
         },
         {
@@ -331087,8 +331087,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_IncreasedManaEssence7_5",
-            "Stat1Min": 276,
-            "Stat1Max": 308
+            "Stat1Min": 296,
+            "Stat1Max": 312
           }
         },
         {
@@ -331102,8 +331102,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_IncreasedCastSpeedTwoHand7_1",
-            "Stat1Min": 67,
-            "Stat1Max": 74
+            "Stat1Min": 69,
+            "Stat1Max": 77
           }
         },
         {
@@ -331117,8 +331117,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_IncreasedCastSpeedTwoHand7_2",
-            "Stat1Min": 94,
-            "Stat1Max": 105
+            "Stat1Min": 96,
+            "Stat1Max": 107
           }
         },
         {
@@ -331132,8 +331132,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_IncreasedCastSpeedTwoHand7_3",
-            "Stat1Min": 121,
-            "Stat1Max": 135
+            "Stat1Min": 123,
+            "Stat1Max": 137
           }
         },
         {
@@ -331177,8 +331177,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_IncreasedCastSpeed7_1",
-            "Stat1Min": 44,
-            "Stat1Max": 49
+            "Stat1Min": 69,
+            "Stat1Max": 77
           }
         },
         {
@@ -331192,8 +331192,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_IncreasedCastSpeed7_2",
-            "Stat1Min": 62,
-            "Stat1Max": 68
+            "Stat1Min": 96,
+            "Stat1Max": 107
           }
         },
         {
@@ -331207,8 +331207,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_IncreasedCastSpeed7_3",
-            "Stat1Min": 80,
-            "Stat1Max": 88
+            "Stat1Min": 123,
+            "Stat1Max": 137
           }
         },
         {
@@ -331222,8 +331222,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_IncreasedCastSpeed7_4",
-            "Stat1Min": 98,
-            "Stat1Max": 108
+            "Stat1Min": 149,
+            "Stat1Max": 166
           }
         },
         {
@@ -331237,8 +331237,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_IncreasedCastSpeed7_5",
-            "Stat1Min": 116,
-            "Stat1Max": 128
+            "Stat1Min": 176,
+            "Stat1Max": 196
           }
         },
         {
@@ -331252,8 +331252,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_BeltFlaskManaRecoveryRateEssence3_1",
-            "Stat1Min": 32,
-            "Stat1Max": 38
+            "Stat1Min": 55,
+            "Stat1Max": 63
           }
         },
         {
@@ -331267,8 +331267,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_BeltFlaskManaRecoveryRateEssence3_2",
-            "Stat1Min": 45,
-            "Stat1Max": 53
+            "Stat1Min": 76,
+            "Stat1Max": 87
           }
         },
         {
@@ -331282,8 +331282,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_BeltFlaskManaRecoveryRateEssence3_3",
-            "Stat1Min": 58,
-            "Stat1Max": 69
+            "Stat1Min": 98,
+            "Stat1Max": 112
           }
         },
         {
@@ -331297,8 +331297,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_BeltFlaskManaRecoveryRateEssence3_4",
-            "Stat1Min": 71,
-            "Stat1Max": 84
+            "Stat1Min": 119,
+            "Stat1Max": 136
           }
         },
         {
@@ -331312,8 +331312,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_BeltFlaskManaRecoveryRateEssence3_5",
-            "Stat1Min": 84,
-            "Stat1Max": 100
+            "Stat1Min": 140,
+            "Stat1Max": 160
           }
         },
         {
@@ -331327,8 +331327,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_ManaRegenerationEssence7__1",
-            "Stat1Min": 106,
-            "Stat1Max": 115
+            "Stat1Min": 136,
+            "Stat1Max": 166
           }
         },
         {
@@ -331342,8 +331342,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_ManaRegenerationEssence7__2",
-            "Stat1Min": 150,
-            "Stat1Max": 162
+            "Stat1Min": 188,
+            "Stat1Max": 229
           }
         },
         {
@@ -331357,8 +331357,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_ManaRegenerationEssence7__3",
-            "Stat1Min": 193,
-            "Stat1Max": 210
+            "Stat1Min": 240,
+            "Stat1Max": 293
           }
         },
         {
@@ -331372,8 +331372,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_ManaRegenerationEssence7__4",
-            "Stat1Min": 237,
-            "Stat1Max": 257
+            "Stat1Min": 292,
+            "Stat1Max": 356
           }
         },
         {
@@ -331387,8 +331387,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_ManaRegenerationEssence7__5",
-            "Stat1Min": 280,
-            "Stat1Max": 304
+            "Stat1Min": 344,
+            "Stat1Max": 420
           }
         },
         {
@@ -331402,8 +331402,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_ManaLeechPermyriadSuffixEssence7_1",
-            "Stat1Min": 136,
-            "Stat1Max": 152
+            "Stat1Min": 95,
+            "Stat1Max": 126
           }
         },
         {
@@ -331417,8 +331417,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_ManaLeechPermyriadSuffixEssence7_2",
-            "Stat1Min": 192,
-            "Stat1Max": 214
+            "Stat1Min": 131,
+            "Stat1Max": 175
           }
         },
         {
@@ -331432,8 +331432,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_ManaLeechPermyriadSuffixEssence7_3",
-            "Stat1Min": 248,
-            "Stat1Max": 276
+            "Stat1Min": 167,
+            "Stat1Max": 223
           }
         },
         {
@@ -331447,8 +331447,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_ManaLeechPermyriadSuffixEssence7_4",
-            "Stat1Min": 304,
-            "Stat1Max": 338
+            "Stat1Min": 204,
+            "Stat1Max": 272
           }
         },
         {
@@ -331462,8 +331462,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_ManaLeechPermyriadSuffixEssence7_5",
-            "Stat1Min": 360,
-            "Stat1Max": 400
+            "Stat1Min": 240,
+            "Stat1Max": 320
           }
         },
         {
@@ -331477,8 +331477,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LocalIncreasedPhysicalDamageReductionRatingEssenceHelm7__1",
-            "Stat1Min": 244,
-            "Stat1Max": 273
+            "Stat1Min": 676,
+            "Stat1Max": 700
           }
         },
         {
@@ -331492,8 +331492,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LocalIncreasedPhysicalDamageReductionRatingEssenceHelm7__2",
-            "Stat1Min": 344,
-            "Stat1Max": 385
+            "Stat1Min": 876,
+            "Stat1Max": 900
           }
         },
         {
@@ -331507,8 +331507,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LocalIncreasedPhysicalDamageReductionRatingEssenceHelm7__3",
-            "Stat1Min": 444,
-            "Stat1Max": 496
+            "Stat1Min": 1076,
+            "Stat1Max": 1100
           }
         },
         {
@@ -331522,8 +331522,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LocalIncreasedPhysicalDamageReductionRatingEssenceHelm7__4",
-            "Stat1Min": 544,
-            "Stat1Max": 608
+            "Stat1Min": 1276,
+            "Stat1Max": 1300
           }
         },
         {
@@ -331537,8 +331537,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LocalIncreasedPhysicalDamageReductionRatingEssenceHelm7__5",
-            "Stat1Min": 644,
-            "Stat1Max": 720
+            "Stat1Min": 1476,
+            "Stat1Max": 1500
           }
         },
         {
@@ -331552,8 +331552,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LocalIncreasedPhysicalDamageReductionRatingEssence7_1",
-            "Stat1Min": 591,
-            "Stat1Max": 720
+            "Stat1Min": 676,
+            "Stat1Max": 700
           }
         },
         {
@@ -331567,8 +331567,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LocalIncreasedPhysicalDamageReductionRatingEssence7_2",
-            "Stat1Min": 833,
-            "Stat1Max": 1015
+            "Stat1Min": 876,
+            "Stat1Max": 900
           }
         },
         {
@@ -331583,7 +331583,7 @@
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LocalIncreasedPhysicalDamageReductionRatingEssence7_3",
             "Stat1Min": 1076,
-            "Stat1Max": 1310
+            "Stat1Max": 1100
           }
         },
         {
@@ -331597,8 +331597,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LocalIncreasedPhysicalDamageReductionRatingEssence7_4",
-            "Stat1Min": 1318,
-            "Stat1Max": 1605
+            "Stat1Min": 1276,
+            "Stat1Max": 1300
           }
         },
         {
@@ -331612,8 +331612,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LocalIncreasedPhysicalDamageReductionRatingEssence7_5",
-            "Stat1Min": 1560,
-            "Stat1Max": 1900
+            "Stat1Min": 1476,
+            "Stat1Max": 1500
           }
         },
         {
@@ -331627,8 +331627,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LocalIncreasedPhysicalDamageReductionRatingEssenceBootsGloves7_1",
-            "Stat1Min": 183,
-            "Stat1Max": 205
+            "Stat1Min": 676,
+            "Stat1Max": 700
           }
         },
         {
@@ -331642,8 +331642,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LocalIncreasedPhysicalDamageReductionRatingEssenceBootsGloves7_2",
-            "Stat1Min": 259,
-            "Stat1Max": 288
+            "Stat1Min": 876,
+            "Stat1Max": 900
           }
         },
         {
@@ -331657,8 +331657,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LocalIncreasedPhysicalDamageReductionRatingEssenceBootsGloves7_3",
-            "Stat1Min": 334,
-            "Stat1Max": 372
+            "Stat1Min": 1076,
+            "Stat1Max": 1100
           }
         },
         {
@@ -331672,8 +331672,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LocalIncreasedPhysicalDamageReductionRatingEssenceBootsGloves7_4",
-            "Stat1Min": 409,
-            "Stat1Max": 456
+            "Stat1Min": 1276,
+            "Stat1Max": 1300
           }
         },
         {
@@ -331687,8 +331687,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LocalIncreasedPhysicalDamageReductionRatingEssenceBootsGloves7_5",
-            "Stat1Min": 484,
-            "Stat1Max": 540
+            "Stat1Min": 1476,
+            "Stat1Max": 1500
           }
         },
         {
@@ -331732,8 +331732,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LocalIncreaseSocketedBowGemLevel2_3",
-            "Stat1Min": 5,
-            "Stat1Max": 5
+            "Stat1Min": 6,
+            "Stat1Max": 6
           }
         },
         {
@@ -331747,8 +331747,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LocalIncreaseSocketedBowGemLevel2_4",
-            "Stat1Min": 6,
-            "Stat1Max": 6
+            "Stat1Min": 7,
+            "Stat1Max": 7
           }
         },
         {
@@ -331762,8 +331762,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LocalIncreaseSocketedBowGemLevel2_5",
-            "Stat1Min": 7,
-            "Stat1Max": 7
+            "Stat1Min": 8,
+            "Stat1Max": 8
           }
         },
         {
@@ -331777,8 +331777,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_ProjectileSpeedEssence6_1",
-            "Stat1Min": 71,
-            "Stat1Max": 79
+            "Stat1Min": 66,
+            "Stat1Max": 73
           }
         },
         {
@@ -331792,8 +331792,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_ProjectileSpeedEssence6_2",
-            "Stat1Min": 100,
-            "Stat1Max": 111
+            "Stat1Min": 92,
+            "Stat1Max": 100
           }
         },
         {
@@ -331807,8 +331807,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_ProjectileSpeedEssence6_3",
-            "Stat1Min": 130,
-            "Stat1Max": 143
+            "Stat1Min": 117,
+            "Stat1Max": 128
           }
         },
         {
@@ -331822,8 +331822,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_ProjectileSpeedEssence6_4",
-            "Stat1Min": 159,
-            "Stat1Max": 176
+            "Stat1Min": 143,
+            "Stat1Max": 156
           }
         },
         {
@@ -331837,8 +331837,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_ProjectileSpeedEssence6_5",
-            "Stat1Min": 188,
-            "Stat1Max": 208
+            "Stat1Min": 168,
+            "Stat1Max": 184
           }
         },
         {
@@ -332002,8 +332002,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_IncreasedPhysicalDamageReductionRatingEssence7_1",
-            "Stat1Min": 729,
-            "Stat1Max": 788
+            "Stat1Min": 728,
+            "Stat1Max": 853
           }
         },
         {
@@ -332017,8 +332017,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_IncreasedPhysicalDamageReductionRatingEssence7_2",
-            "Stat1Min": 1028,
-            "Stat1Max": 1111
+            "Stat1Min": 1007,
+            "Stat1Max": 1180
           }
         },
         {
@@ -332032,8 +332032,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_IncreasedPhysicalDamageReductionRatingEssence7_3",
-            "Stat1Min": 1327,
-            "Stat1Max": 1434
+            "Stat1Min": 1286,
+            "Stat1Max": 1506
           }
         },
         {
@@ -332047,8 +332047,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_IncreasedPhysicalDamageReductionRatingEssence7_4",
-            "Stat1Min": 1625,
-            "Stat1Max": 1757
+            "Stat1Min": 1565,
+            "Stat1Max": 1833
           }
         },
         {
@@ -332062,8 +332062,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_IncreasedPhysicalDamageReductionRatingEssence7_5",
-            "Stat1Min": 1924,
-            "Stat1Max": 2080
+            "Stat1Min": 1844,
+            "Stat1Max": 2160
           }
         },
         {
@@ -332077,8 +332077,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_IncreasedPhysicalDamageReductionRatingPercentEssence7_1",
-            "Stat1Min": 49,
-            "Stat1Max": 50
+            "Stat1Min": 52,
+            "Stat1Max": 57
           }
         },
         {
@@ -332092,8 +332092,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_IncreasedPhysicalDamageReductionRatingPercentEssence7_2",
-            "Stat1Min": 68,
-            "Stat1Max": 71
+            "Stat1Min": 72,
+            "Stat1Max": 79
           }
         },
         {
@@ -332107,8 +332107,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_IncreasedPhysicalDamageReductionRatingPercentEssence7_3",
-            "Stat1Min": 88,
-            "Stat1Max": 91
+            "Stat1Min": 92,
+            "Stat1Max": 100
           }
         },
         {
@@ -332122,8 +332122,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_IncreasedPhysicalDamageReductionRatingPercentEssence7_4",
-            "Stat1Min": 108,
-            "Stat1Max": 112
+            "Stat1Min": 112,
+            "Stat1Max": 122
           }
         },
         {
@@ -332137,8 +332137,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_IncreasedPhysicalDamageReductionRatingPercentEssence7_5",
-            "Stat1Min": 128,
-            "Stat1Max": 132
+            "Stat1Min": 132,
+            "Stat1Max": 144
           }
         },
         {
@@ -332227,8 +332227,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LocalIncreasedPhysicalDamageReductionRatingEssenceShield7_____1",
-            "Stat1Min": 456,
-            "Stat1Max": 568
+            "Stat1Min": 676,
+            "Stat1Max": 700
           }
         },
         {
@@ -332242,8 +332242,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LocalIncreasedPhysicalDamageReductionRatingEssenceShield7_____2",
-            "Stat1Min": 643,
-            "Stat1Max": 801
+            "Stat1Min": 876,
+            "Stat1Max": 900
           }
         },
         {
@@ -332257,8 +332257,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LocalIncreasedPhysicalDamageReductionRatingEssenceShield7_____3",
-            "Stat1Min": 830,
-            "Stat1Max": 1034
+            "Stat1Min": 1076,
+            "Stat1Max": 1100
           }
         },
         {
@@ -332272,8 +332272,8 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LocalIncreasedPhysicalDamageReductionRatingEssenceShield7_____4",
-            "Stat1Min": 1017,
-            "Stat1Max": 1267
+            "Stat1Min": 1276,
+            "Stat1Max": 1300
           }
         },
         {
@@ -332287,7 +332287,7 @@
             "SpawnWeight_TagsKeys": [],
             "SpawnWeight_Values": [],
             "ModTypeKey": "$ref:ModType:cb_mt3_LocalIncreasedPhysicalDamageReductionRatingEssenceShield7_____5",
-            "Stat1Min": 1204,
+            "Stat1Min": 1476,
             "Stat1Max": 1500
           }
         }

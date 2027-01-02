@@ -172,15 +172,16 @@ for e in ranked["essences"]:
         groups.setdefault(mod, []).append(cls)
     per_rank = []
     for rank in range(5):
-        lines = []
+        texts = {}  # one line per wording: classes whose modifiers read the same share it (the ranked orbs' values)
         for mod, classes in groups.items():
             ranges = [tuple(r) for r in series[mod]["ranks"][rank][0]["ranges"]]
             worded = words(mod, ranges)
             if not worded:
                 missing.append(f"{e['key']} {mod} rank {rank + 1}")
                 continue
-            lines.append(f"{label(classes)}: {'; '.join(worded)}")
-        per_rank.append(lines)
+            texts.setdefault("; ".join(worded), []).extend(classes)
+        order = list(e["slots"])
+        per_rank.append([f"{label(sorted(classes, key=order.index))}: {text}" for text, classes in texts.items()])
     entries.append((e["key"], per_rank))
 
 def cs(s):

@@ -7,22 +7,28 @@ modifier an essence guarantees (one per item class) gets its own series: one tie
 modifier (the best tier, owner rule: "on met que les meilleurs tiers"). A series whose usual Id is already a ranked
 affix's (a Deafening essence modifier that is also the top of a ranked family) is named ..._Essence<Series>1.
 
-Values, per rank r (1..5), with the wave-2 rules:
-  - a flag stat (single-stat description without a number) keeps its stock value;
-  - a stat whose base is at most 5, and the count stats in PLUS_RANK, gain +r (I = base + 1 .. V = base + 5);
-  - any other stat is scaled by m = 1.05 + 2.95 * (4r - 1) / 19 (the wave-2 rank top: x1.52, x2.14, x2.76, x3.38, x4.00),
-    each rank strictly above the one before;
-  - CAPS bound a few stats so no rank makes a defence total or a chance exceed 100 %.
+Values, per rank r (1..5):
+  - a modifier the ranked orbs also roll takes the best tier (T1) of rank r of that orb family, so an essence gives what
+    the best orb roll of its rank gives (owner, January 2: "la même puissance que nos currency"). The family is the
+    one holding the essence's stock modifier, else the one with the same stats that the orbs roll on one of the
+    essence's item classes (hand-made families from CurrencyCrafting.cs, generated ones from ranked-affixes.json). A
+    family whose rank I is not above the essence's stock value is not the same effect (Spite's reflect: 151-200 where
+    the orbs' rank I gives 72-74): that modifier keeps the rules below;
+  - otherwise the wave-2 rules: a flag stat (single-stat description without a number) keeps its stock value; a stat
+    whose base is at most 5, and the count stats in PLUS_RANK, gain +r (I = base + 1 .. V = base + 5); any other stat is
+    scaled by m = 1.05 + 2.95 * (4r - 1) / 19 (the wave-2 rank top: x1.52, x2.14, x2.76, x3.38, x4.00), each rank
+    strictly above the one before; CAPS bound a few stats so no rank makes a defence total or a chance exceed 100 %.
 
-usage: generate-ranked-essences.py <client.db> <installed Mods.datc64> <ranked-affixes.json> <advanced-crafting.datpatch.json>
-       <stat_descriptions.txt> <out dir>
+usage: generate-ranked-essences.py <client.db> <installed Mods.datc64> <ranked-affixes.json> <CurrencyCrafting.cs>
+       <advanced-crafting.datpatch.json> <stat_descriptions.txt> <out dir>
 Outputs: ranked-affixes.json (existing families + the essence families + an "essences" table),
 gen-essences.datpatch.json (ModType and Mods appends) and report-essences.json.
 A previous run's ids and HASH16 values in ranked-affixes.json are kept.
 """
 import json, random, re, sqlite3, struct, sys
+from collections import defaultdict
 
-client_db, installed_mods, ranked_json, datpatch_json, stat_descriptions, out_dir = sys.argv[1:7]
+client_db, installed_mods, ranked_json, currency_cs, datpatch_json, stat_descriptions, out_dir = sys.argv[1:8]
 SERIES = ["Transcendent", "Ascendant", "Exalted", "Mythic", "Eternal"]
 RANK_ADJ = ["", "Ascended", "Exalted", "Mythic", "Eternal"]
 ESSENCES = [  # key, stock item id, icon (Art/2DItems/Currency/<icon>.dds)
@@ -178,6 +184,70 @@ def name_of(base, rank):
         return f"of {lead}{base[3:]} - {SERIES[rank - 1]}"
     return f"{lead}{base} - {SERIES[rank - 1]}"
 
+# The ranked orbs' families, each with its stat Ids, its stock members and the ranges of its T1 at every rank.
+# Hand-made (CurrencyCrafting.AffixFamilies): eight tiers, T1 the last; each rank above I adds (max - min + 1) * 8 to a
+# stat, -16 to a negative one (CreateRankedMod). Generated (ranked-affixes.json): each rank lists its tiers T4 .. T1.
+tag_names = {r: i for r, i in c.execute("select _row, Id from Tags")}
+class_ids = {r: i for r, i in c.execute("select _row, Id from ItemClasses")}
+type_tags = {t: json.loads(tags) for t, tags in c.execute("select type, tags from item_types where tags is not null")}
+class_tags = defaultdict(list)  # item class -> the tags of each of its bases, as the server reads them
+for bid, cls, tags, domain in c.execute("select Id, ItemClassesKey, TagsKeys, ModDomain from BaseItemTypes"):
+    if cls is not None and domain == 1:
+        class_tags[class_ids[cls]].append(set(type_tags.get(bid, [])) | {tag_names[k] for k in json.loads(tags or "[]")})
+
+def spawn_weight(m, tags):  # the first of the modifier's spawn tags that the item has decides
+    for k, w in zip(json.loads(m["SpawnWeight_TagsKeys"] or "[]"), json.loads(m["SpawnWeight_Values"] or "[]")):
+        if tag_names[k] in tags:
+            return w
+    return 0
+
+orb_families = []
+source = open(currency_cs, encoding="utf-8-sig").read()
+source = source[source.index("static readonly AffixFamily[] AffixFamilies ="):source.index("KeptTiers = [1, 3, 5, 7]")]
+for fam in re.finditer(r'new\("(\w+)", "(\w+)",\s*\[(.*?)\]\),', source, re.S):
+    tiers = [[(int(t.group(1)), int(t.group(2)))] + [(int(a), int(b)) for a, b in re.findall(r"\((-?\d+), (-?\d+)\)", t.group(3))]
+             for t in re.finditer(r'new\("\w+", \d+, "[^"]*", (-?\d+), (-?\d+), \d+((?:, \(-?\d+, -?\d+\))*)\)', fam.group(3))]
+    assert len(tiers) == 8, fam.group(1)
+    prefix = fam.group(1)
+    t1 = [[(lo + step * (rank - 1), hi + step * (rank - 1))
+           for lo, hi, step in ((lo, hi, 0 if lo == hi == 0 else -16 if lo < 0 else (hi - lo + 1) * 8) for lo, hi in tiers[7])]
+          for rank in range(1, 6)]
+    orb_families.append({"name": fam.group(2), "stats": stat_keys(by_id[fam.group(2)]), "t1": t1,
+                         "members": {i for i in by_id if i.startswith(prefix) and i[len(prefix):].rstrip("_").isdigit()}})
+assert len(orb_families) == 28, len(orb_families)
+for f in ranked["families"]:
+    if f.get("unveiled") or f.get("elevated") or f.get("influence") is not None:
+        continue
+    ref = next((i for i in [f["stockTop"], *f["members"]] if i in by_id), None)
+    if ref is not None:
+        orb_families.append({"name": f["stockTop"], "stats": stat_keys(by_id[ref]), "members": set(f["members"]),
+                             "t1": [[tuple(r) for r in rank[-1]["ranges"]] for rank in f["ranks"]]})
+
+def orb_family(top, classes):
+    """The orb family that rolls this essence modifier: the one holding it, else the one with its stats that the orbs
+    roll on the most of the essence's item classes. None when there is none, or when that family's rank I does not beat
+    the essence's own value (then it is another effect)."""
+    keys = stat_keys(top)
+    held = [f for f in orb_families if top["Id"] in f["members"]]
+    if not held:
+        counts = [(sum(any(spawn_weight(by_id[m], tags) > 0 for m in f["members"] if m in by_id for tags in class_tags[cls])
+                       for cls in classes), f) for f in orb_families if f["stats"] == keys]
+        best = max((n for n, _ in counts), default=0)
+        held = [f for n, f in counts if n == best > 0]
+    if not held:
+        return None
+    assert len(held) == 1 and held[0]["stats"] == keys, (top["Id"], [f["name"] for f in held])
+    stock = [(top[f"Stat{i}Min"], top[f"Stat{i}Max"]) for i in range(1, len(keys) + 1)]
+    if any(max(abs(a), abs(b)) >= max(map(abs, held[0]["t1"][0][i])) for i, (a, b) in enumerate(stock) if (a, b) != (0, 0)):
+        return None
+    return held[0]
+
+classes_of = defaultdict(set)  # essence modifier -> the item classes it goes on
+for key, stock, icon in ESSENCES:
+    for cls, col in COLUMNS.items():
+        if essence_rows[bit_rows[stock]].get(col) is not None:
+            classes_of[by_row[essence_rows[bit_rows[stock]][col]]["Id"]].add(cls)
+
 families, mod_appends, type_appends, essences, report = [], [], [], [], []
 done = set()
 for key, stock, icon in ESSENCES:
@@ -195,13 +265,14 @@ for key, stock, icon in ESSENCES:
         keys = stat_keys(top)
         base = [(top[f"Stat{i}Min"], top[f"Stat{i}Max"]) for i in range(1, len(keys) + 1)]
         mt = top["ModTypeKey"]
+        orb = orb_family(top, sorted(classes_of[top["Id"]]))
         ranks, prev = [], [None] * len(base)
         for rank in range(1, 6):
             type_key = f"cb_mt3_{top['Id']}_{rank}"
             type_name = f"CustomBalance{top['Id']}{SERIES[rank - 1]}"  # unique: two essence mods can share a ModType
             assert type_name not in taken_types, type_name
             type_appends.append({"key": type_key, "cloneFromRow": mt, "fields": {"Name": type_name}})
-            ranges = [value(k, s, rank, prev[i]) for i, (k, s) in enumerate(zip(keys, base))]
+            ranges = orb["t1"][rank - 1] if orb else [value(k, s, rank, prev[i]) for i, (k, s) in enumerate(zip(keys, base))]
             prev = ranges
             mod_id = f"CustomBalance{top['Id']}_{SERIES[rank - 1]}1"
             if mod_id in taken_ids:
@@ -217,7 +288,7 @@ for key, stock, icon in ESSENCES:
             ranks.append([{"id": mod_id, "hash": h, "name": name, "ranges": [list(r) for r in ranges]}])
         families.append({"stockTop": top["Id"], "level": top["Level"], "influence": None, "unveiled": False, "elevated": False,
                          "essence": True, "members": [top["Id"]], "weights": [1], "ranks": ranks})
-        report.append({"essence": key, "mod": top["Id"], "stats": keys, "base": base,
+        report.append({"essence": key, "mod": top["Id"], "stats": keys, "base": base, "orbFamily": orb and orb["name"],
                        "ranks": [r[0]["ranges"] for r in ranks]})
     essences.append({"key": key, "stockId": stock, "name": bit_names[stock], "icon": icon, "slots": slots})
 
