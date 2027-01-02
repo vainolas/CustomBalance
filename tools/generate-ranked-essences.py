@@ -47,6 +47,10 @@ PLUS_RANK = {
 }
 # Counts that stay at their stock value (one support of each kind).
 KEEP = {"local_right_ring_slot_shockwave_support_added_cooldown_count", "local_left_ring_slot_support_anticipation_rapid_fire_count"}
+# Modifiers whose ranked copy would do nothing: LocalExile summons an item's minions only for the stock modifier Id
+# (LocalExile issue #2895), so Insanity's weapon modifier (Spectral Spirits) gets no slot and the ranked essence is
+# refused on weapons. Its series is still written, so the rows after it keep their place in the datpatch.
+NO_SLOT = {"SpiritMinionEssence1"}
 # Largest magnitude a stat may reach.
 CAPS = {
     "%_of_your_and_your_minions_damage_cannot_be_reflected": 100,
@@ -149,7 +153,8 @@ for key, stock, icon in ESSENCES:
         if e.get(col) is None:
             continue
         top = by_row[e[col]]
-        slots[cls] = top["Id"]
+        if top["Id"] not in NO_SLOT:
+            slots[cls] = top["Id"]
         if top["Id"] in done:
             continue
         done.add(top["Id"])
