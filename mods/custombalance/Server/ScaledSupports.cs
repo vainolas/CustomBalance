@@ -10,7 +10,7 @@ using GameServer.Core.Protocol.Instance;
 /// multiplier. Level stats are left to the gem level.
 /// A modifier that grants a gem at the level one of its stats shows ("Grants Level 22 Hatred", "Supported by Level 20
 /// Faster Attacks") grants the level of its rows, whatever the item shows: <see cref="GrantLevelStat"/> finds that stat, the
-/// ranked copies hold one level per rank and grant that level's rows, and ranked synthesis keeps the stock level.
+/// ranked copies hold one level per tier and grant that level's rows, and ranked synthesis keeps the stock level.
 /// Item-granted skills are indexed when the Game module loads, before this mod registers its ranked affixes, so the index
 /// is rebuilt once they are in the catalog (without it a ranked "Grants Level X" affix grants nothing).
 /// </summary>
