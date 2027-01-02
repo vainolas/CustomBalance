@@ -11,7 +11,7 @@ Install **Custom Balance** from Waypoint (**Mods → Browse**, or from this fold
 ClientExtender through Waypoint for the client-side features: tooltips, the ranked crafting panels, the Legendary Implicits
 bench panel, the Craft Item window and the client table rows of the ranked orbs. The server effects work without it.
 
-Every Custom Balance window can be moved: drag it by its title. It stays on screen and opens where you left it next time. Double-click the title to put it back in its usual place.
+Every Custom Balance window can be moved: drag it by its title. It stays on screen and opens where you left it next time. Double-click the title to put it back in its usual place. Drag the gold corner at its bottom right to make it wider or narrower; it opens at that size next time.
 
 If you already use standalone versions of these changes, disable the overlapping Breach, Anarchy, Risk, special chisel,
 tooltip and loot weight mods before enabling their Custom Balance counterparts.

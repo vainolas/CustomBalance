@@ -71,7 +71,10 @@ internal sealed class LegendaryBenchClient(IClientContext context, Func<bool> en
         benchSignature = BenchSignature();
         CbUiEscape.Track(panel);
         panel.Closed += () => window = null;
+        var sizing = CbUiResize.Restore(context, panel, "legendary",
+            width => LegendaryBenchLayout.Build(LegendaryCrafting.BenchPrice, width), LegendaryBenchLayout.Widths);
         CbUiWindow.Attach(context, panel, "legendary");
+        sizing.Attach();
         panel.Require<IButton>("close").Clicked += panel.Close;
         panel.Require<IButton>("apply").Clicked += Apply;
         for (int i = 0; i < rowEffect.Length; i++)

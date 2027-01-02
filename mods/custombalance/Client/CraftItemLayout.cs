@@ -3,18 +3,21 @@ using System.Text;
 // Craft Item panel (December 19): a minimal in-game Craft of Exile in the Custom Balance look. Left: rare or
 // unique mode, the base (or unique) search and list, the item level and the influences. Right: the affix source (base
 // tiers or ranks I-V), prefix or suffix, the affix search and list, and the item being made. Footer: status, Clear and
-// Create.
-internal static class CraftItemLayout
+// Create. The window resizes from its corner (CbUiResize): the layout is built for a window width.
+internal sealed class CraftItemLayout
 {
     internal const string RootId = "custombalance_craft";
     internal const int Rows = CraftItem.PageSize;
-    internal const int Width = 2100;
+    /// <summary>The window's widths. Wider, the base list, the affix list and the preview share the extra width; narrower,
+    /// the base list and the preview give it back (the affix column's fixed chips need its default width).</summary>
+    internal static readonly CbUi.Widths Widths = new(1900, 2100, 2800);
     private const int X = CbUi.Padding;
-    private const int LeftWidth = 540;
-    private const int RightX = X + LeftWidth + 36;
-    private const int RightWidth = 880;
-    private const int PreviewX = RightX + RightWidth + 36;
-    private const int PreviewWidth = Width - CbUi.Padding - PreviewX;
+    private int Width { get; }
+    private int LeftWidth { get; }
+    private int RightX => X + LeftWidth + 36;
+    private int RightWidth { get; }
+    private int PreviewX => RightX + RightWidth + 36;
+    private int PreviewWidth => Width - CbUi.Padding - PreviewX;
     internal const int ArtSize = 170;
     internal const int PreviewLines = CraftItem.PreviewImplicits + CraftItem.PreviewExplicits + 1;
     /// <summary>Room for a line that wraps once.</summary>
@@ -60,7 +63,21 @@ internal static class CraftItemLayout
         return result.ToString();
     }
 
-    internal static string Build()
+    private CraftItemLayout(int width)
+    {
+        // Extra width: 3/10 to the base list, half to the affix list, the rest to the preview.
+        int extra = width - Widths.Default;
+        Width = width;
+        LeftWidth = 540 + (extra >= 0 ? extra * 3 / 10 : extra / 2);
+        RightWidth = 880 + (extra >= 0 ? extra / 2 : 0);
+    }
+
+    /// <summary>The layout the game loads: the window at its default width.</summary>
+    internal static string Build() => Build(Widths.Default);
+
+    internal static string Build(int width) => new CraftItemLayout(width).Text();
+
+    private string Text()
     {
         var c = new StringBuilder();
         int top = CbUi.ModernContentTop;
@@ -236,6 +253,6 @@ internal static class CraftItemLayout
         c.Append(CbUi.Button("create", X + inner - buttonWidth, y, buttonWidth, "Create"));
         y += CbUi.ButtonHeight + CbUi.Padding;
 
-        return CbUi.ModernWindow(RootId, Width, y, "Craft Item", c.ToString());
+        return CbUi.ModernWindow(RootId, Width, y, "Craft Item", c.ToString(), resizable: true);
     }
 }

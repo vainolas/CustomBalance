@@ -23,15 +23,20 @@ internal sealed class CraftItemClient(IClientContext context, Func<bool> enabled
     // A preview line longer than this goes onto two lines (cut at a space) instead of running over the next one.
     private const int PreviewLineChars = 46;
 
-    /// <summary>A preview line, on two lines when it is long (cut at the last space that fits).</summary>
-    private static IEnumerable<string> Wrap(string text)
+    /// <summary>A preview line, on two lines when it is longer than <paramref name="max"/> (cut at the last space that
+    /// fits).</summary>
+    private static IEnumerable<string> Wrap(string text, int max)
     {
-        if (text.Length <= PreviewLineChars) { yield return text; yield break; }
-        int cut = text.LastIndexOf(' ', PreviewLineChars);
-        if (cut <= PreviewLineChars / 2) cut = PreviewLineChars;
+        if (text.Length <= max) { yield return text; yield break; }
+        int cut = text.LastIndexOf(' ', max);
+        if (cut <= max / 2) cut = max;
         yield return text[..cut].TrimEnd();
-        yield return Fit(text[cut..].TrimStart(), PreviewLineChars);
+        yield return Fit(text[cut..].TrimStart(), max);
     }
+
+    /// <summary>A text limit above for a label of the resized window: the limits fit the window's default width, so a
+    /// label twice as wide holds twice as many characters.</summary>
+    private int Chars(int chars, string label) => Math.Max(8, (int)(chars * (sizing?.Ratio(label) ?? 1)));
 
     private static string Fit(string text, int max)
     {
@@ -42,6 +47,7 @@ internal sealed class CraftItemClient(IClientContext context, Func<bool> enabled
     private static CraftItemClient? instance;
 
     private IUiWindow? window;
+    private CbUiResize? sizing;
     private bool open;
     private bool unique;
     /// <summary>The editor holds an imported item: its lines can be deleted, and neither mode tab is lit.</summary>
@@ -109,9 +115,14 @@ internal sealed class CraftItemClient(IClientContext context, Func<bool> enabled
         window = panel;
         CbUiEscape.Track(panel);
         panel.Closed += () => window = null;
+        var resize = CbUiResize.Restore(context, panel, "craft-item", CraftItemLayout.Build, CraftItemLayout.Widths);
+        sizing = resize;
         if (context.Game.Ui.GetRootControl() is { } root)
             panel.MoveTo(root.Rect.X + root.Rect.Width / 2 - panel.Rect.Width / 2, root.Rect.Y + Math.Max(0, root.Rect.Height / 2 - panel.Rect.Height / 2));
         CbUiWindow.Attach(context, panel, "craft-item");
+        resize.Attach();
+        // The lists and the preview come cut for their labels' widths: after a resize the server sends them again.
+        resize.Resized += () => context.Game.Chat.SendLine(CraftItem.Command + " state");
         panel.Require<IButton>("close").Clicked += panel.Close;
         panel.Require<IButton>("mode0").Clicked += () => Send("mode rare");
         panel.Require<IButton>("mode1").Clicked += () => Send("mode unique");
@@ -306,7 +317,7 @@ internal sealed class CraftItemClient(IClientContext context, Func<bool> enabled
                 if (i < entries.Length && entries[i].Split(CraftItem.FieldSep) is [var key, var label, var tag, var on])
                 {
                     keys[i] = key;
-                    CbUiControls.SetRow(panel, id, true, Fit(label, mods ? AffixListChars : LeftListChars), tag,
+                    CbUiControls.SetRow(panel, id, true, Fit(label, Chars(mods ? AffixListChars : LeftListChars, id + "_name")), tag,
                         on == "1" ? CbUiControls.RowState.Selected : CbUiControls.RowState.Normal);
                 }
                 else
@@ -444,7 +455,7 @@ internal sealed class CraftItemClient(IClientContext context, Func<bool> enabled
             if (shown && imported) CbUiControls.SetRow(panel, "udel" + i, true, "X", "");
             else CbUiControls.SetRow(panel, "udel" + i, false);
             if (shown) CbUiControls.SetText(panel, editable ? "urow" + i + "_name" : "urow" + i + "_full",
-                Fit(uniqueRows[i][0], editable ? EditableNameChars : FullNameChars));
+                Fit(uniqueRows[i][0], Chars(editable ? EditableNameChars : FullNameChars, "urow" + i + (editable ? "_name" : "_full"))));
             if (editable)
             {
                 CbUiControls.SetText(panel, "urow" + i + "_range", uniqueRows[i][1]);
@@ -484,12 +495,12 @@ internal sealed class CraftItemClient(IClientContext context, Func<bool> enabled
         CbUiControls.SetText(panel, "preview_name", name, colour);
         CbUiControls.SetText(panel, "preview_base", name == baseName ? "" : baseName, colour);
         CbUiControls.SetText(panel, "preview_ilvl", $"Item Level: {level}");
-        int line = 0;
-        foreach (string text in implicits.SelectMany(Wrap))
+        int line = 0, chars = Chars(PreviewLineChars, "preview_line0");
+        foreach (string text in implicits.SelectMany(entry => Wrap(entry, chars)))
             if (line < CraftItemLayout.PreviewLines) CbUiControls.SetText(panel, "preview_line" + line++, text, CbUi.Magic);
         if (implicits.Length > 0 && explicits.Length > 0 && line < CraftItemLayout.PreviewLines)
             CbUiControls.SetText(panel, "preview_line" + line++, "-  -  -  -  -  -  -  -", CbUi.Muted);
-        foreach (string text in explicits.SelectMany(Wrap))
+        foreach (string text in explicits.SelectMany(entry => Wrap(entry, chars)))
             if (line < CraftItemLayout.PreviewLines)
                 CbUiControls.SetText(panel, "preview_line" + line++, text, CbUi.Magic);
         while (line < CraftItemLayout.PreviewLines) CbUiControls.SetText(panel, "preview_line" + line++, "");
