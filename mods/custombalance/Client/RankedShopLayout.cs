@@ -18,7 +18,8 @@ internal static class RankedShopLayout
     internal const string SelectionId = "shop_selection";
     internal const string GripId = "shop_resize_grip";
     internal const string TipId = "shop_tip";
-    internal const int TipLines = 4;
+    /// <summary>Description, rank line, up to 11 essence class lines, price, owned.</summary>
+    internal const int TipLines = 16;
     internal const int Columns = 5;
     internal const int Rows = 8;
     internal const int Tabs = 3;

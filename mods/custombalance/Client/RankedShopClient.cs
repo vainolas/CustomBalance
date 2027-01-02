@@ -506,7 +506,7 @@ internal sealed class RankedShopClient(IClientContext context, Func<bool> enable
         }
     }
 
-    /// <summary>Shows the hovered icon's details over the window, under its row (above it in the lower half of the grid).</summary>
+    /// <summary>Shows the hovered icon's details over the window, beside its row.</summary>
     private void ShowTip(int row, int column)
     {
         if (window is not { IsOpen: true } panel || geometry is not { } g || CellItem(row, column) is not var (f, rankNumber)) return;
@@ -517,6 +517,11 @@ internal sealed class RankedShopClient(IClientContext context, Func<bool> enable
         if (shop.Multipliers is { } multipliers)
             lines.Add((FormattableString.Invariant($"Synthesis implicits x{multipliers[rankNumber - 1]} (item level 84+)"), CbUi.Magic));
         else if (shop.Ranked) lines.Add(($"Rolls {SeriesName(rankNumber - 1)} modifiers (item level 84+)", CbUi.Magic));
+        // A ranked essence: the modifier its rank puts on each item type, with its values (owner, January 2).
+        string itemId = shop.Id(rankNumber);
+        if (Array.Find(CurrencyCrafting.EssenceFamilies, e => CurrencyCrafting.EssenceVariantId(e, rankNumber) == itemId) is { } essence
+            && EssenceTooltips.Lines(essence.Key, rankNumber) is { } essenceLines)
+            foreach (string line in essenceLines.Take(RankedShopLayout.TipLines - 4)) lines.Add((line, CbUi.Text));
         lines.Add((FormattableString.Invariant($"Price: {RankedShop.ShopPrice(shop, rankNumber):N0} Divine Orbs each"), CbUi.Gold));
         lines.Add((FormattableString.Invariant($"In your inventory and stash: {owned[RankedShop.Slot(f, rankNumber)]:N0}"), CbUi.Muted));
 
@@ -542,7 +547,12 @@ internal sealed class RankedShopClient(IClientContext context, Func<bool> enable
         height += 8;
         var cellBox = g.Boxes[RankedShopLayout.CellId(row, column)];
         int x = Math.Clamp(cellBox.X + cellBox.Width / 2 - width / 2, CbUi.Padding, g.Width - CbUi.Padding - width);
-        int y = row < RankedShopLayout.Rows / 2 ? cellBox.Y + cellBox.Height + 8 : cellBox.Y - height - 8;
+        // Under the row in the grid's upper half, above it in the lower half; the other side when that one has no room,
+        // and always inside the window (an essence's tip is tall).
+        int below = cellBox.Y + cellBox.Height + 8, above = cellBox.Y - height - 8;
+        bool belowFits = below + height <= g.Height - 8, aboveFits = above >= 8;
+        int y = (row < RankedShopLayout.Rows / 2 ? belowFits || !aboveFits : !aboveFits && belowFits) ? below : above;
+        y = Math.Clamp(y, 8, Math.Max(8, g.Height - 8 - height));
         var o = panel.Rect;
         tip.Visible = true;
         PlaceAt(o, tip, x, y, width, height);
