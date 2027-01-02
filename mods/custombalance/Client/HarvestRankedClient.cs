@@ -194,6 +194,7 @@ internal sealed class HarvestRankedClient(IClientContext context, Func<bool> ena
         panel.Closed += () => window = null;
         // Over the station's recipe list, leaving its item slot (right of the title) in view.
         if (title is { } t) panel.MoveTo(t.X + t.Width / 2 - panel.Rect.Width + 280, t.Y + t.Height);
+        CbUiWindow.Attach(context, panel, "harvest");
         panel.Require<IButton>("close").Clicked += panel.Close;
         panel.Require<IButton>("craft").Clicked += Craft;
         for (int i = 0; i < HarvestRanked.ModeNames.Length; i++)

@@ -146,6 +146,12 @@ internal static class CbUi
                     mouse_enabled = false;
                     background_colour = argb( 70, 14, 9, 5 );
                 end
+                begin Frame
+                    id = {{DragBarId}};
+                    location = 1, 1;
+                    size = {{width - Padding - 41 - 12}}, 122;
+                    mouse_enabled = true;
+                end
             {{Indent(Label("title_shadow", Padding + 62, 32, inner - 120, 46, TitleFont, Outline, "MiddleCentre", title))}}{{Indent(Label("title", Padding + 60, 30, inner - 120, 46, TitleFont, TitleOrange, "MiddleCentre", title))}}{{Indent(Label("title_bold", Padding + 61, 30, inner - 120, 46, TitleFont, TitleOrange, "MiddleCentre", title))}}{{Indent(Label("subtitle", Padding + 20, 78, inner - 40, 40, SmallFont, Muted, "MiddleCentre"))}}    begin BasicButton
                     id = close;
                     location = {{width - Padding - 41}}, 32;
@@ -159,6 +165,10 @@ internal static class CbUi
     }
 
     internal const int ModernContentTop = 138;
+
+    /// <summary>Transparent header area that drags the window (<see cref="CbUiWindow"/>). It stops short of the close
+    /// button and covers only the title and subtitle, which take no mouse input.</summary>
+    internal const string DragBarId = "cb_drag_bar";
 
     /// <summary>One-pixel bronze rule.</summary>
     internal static string Rule(string id, int x, int y, int width) => $$"""
