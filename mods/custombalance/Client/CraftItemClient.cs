@@ -111,6 +111,7 @@ internal sealed class CraftItemClient(IClientContext context, Func<bool> enabled
         panel.Closed += () => window = null;
         if (context.Game.Ui.GetRootControl() is { } root)
             panel.MoveTo(root.Rect.X + root.Rect.Width / 2 - panel.Rect.Width / 2, root.Rect.Y + Math.Max(0, root.Rect.Height / 2 - panel.Rect.Height / 2));
+        CbUiWindow.Attach(context, panel, "craft-item");
         panel.Require<IButton>("close").Clicked += panel.Close;
         panel.Require<IButton>("mode0").Clicked += () => Send("mode rare");
         panel.Require<IButton>("mode1").Clicked += () => Send("mode unique");
