@@ -52,6 +52,8 @@ public sealed class CustomBalance : IMod
         if (settings.RestoredFlaskSuffixes) RestoredFlaskSuffixes.Register(mod);
         if (settings.SynthesisOrbs) SynthesisOrbs.Register(mod);
         if (settings.SynthesisedDrops) SynthesisedDrops.Register(mod);
+        // After every added affix: scaled socketed-gem affixes apply their rolls, and item-granted skills are indexed again.
+        ScaledSupports.Register(mod);
         if (settings.PetPickup) PetPickup.Register(mod, settings.JunkCurrencies, settings.JunkScarabs);
         // Last of the map-opening changes: it steers the box weights every other change set.
         if (settings.Scarabs && settings.MapChisels) ChiselStrongboxes.Register(mod);
