@@ -583,7 +583,9 @@ internal sealed class RankedShopClient(IClientContext context, Func<bool> enable
 
     /// <summary>The height of a tip label holding <paramref name="line"/> in <paramref name="width"/> units: its lines
     /// when wrapped at word breaks (words measured in the label's font, about 11 units a character when the host cannot
-    /// measure), times the line pitch. The first measure is logged.</summary>
+    /// measure), times the line pitch. The first measure is logged. The game wraps a little before the measured width, so
+    /// the line is counted against a narrower room: one line too many leaves a gap, one too few overlaps the next line
+    /// (owner test 9: "Amulet: (24-28)% Chance to Block Spell Damage" wrapped to two lines and overlapped).</summary>
     private int TipLineHeight(IUiControl? label, string line, int width)
     {
         if (linePitch <= 0)
@@ -595,7 +597,7 @@ internal sealed class RankedShopClient(IClientContext context, Func<bool> enable
             context.Logger.Info(FormattableString.Invariant(
                 $"Custom Balance shop: tip text measures 'Ag' {one.Width}x{one.Height}, space {spaceWidth}, pitch {linePitch}."));
         }
-        float room = width - 8, x = 0;
+        float room = (width - 16) * 0.94f, x = 0;
         int count = 1;
         foreach (string word in line.Split(' ', StringSplitOptions.RemoveEmptyEntries))
         {
