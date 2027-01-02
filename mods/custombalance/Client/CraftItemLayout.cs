@@ -20,10 +20,14 @@ internal static class CraftItemLayout
     /// <summary>Room for a line that wraps once.</summary>
     private const int PreviewLineHeight = 42;
     private const int Gap = 10;
-    private const int RowH = 60;
+    // Three lines of the small font: a long hybrid affix stays inside its row.
+    private const int RowH = 70;
     private const int RowStep = RowH + 10;
+    // The left list's name column is narrow: its rows are taller, so three lines of the small font fit.
+    private const int LeftRowH = 86;
+    private const int LeftRowStep = LeftRowH + 8;
 
-    /// <summary>A list row with a two-line small name and a short tag; the same child ids as CbUi.ListRow.</summary>
+    /// <summary>A list row with a three-line small name and a short tag; the same child ids as CbUi.ListRow.</summary>
     private static string Row(string id, int x, int y, int width, int height, int tagWidth) => $$"""
         begin BasicButton
             id = {{id}};
@@ -75,8 +79,8 @@ internal static class CraftItemLayout
         c.Append(CbUi.SearchBox("base_search", X, y, LeftWidth));
         y += CbUi.InputHeight + 22;
         for (int i = 0; i < Rows; i++)
-            c.Append(Row("base" + i, X, y + i * RowStep, LeftWidth, RowH, 170));
-        y += Rows * RowStep + 4;
+            c.Append(Row("base" + i, X, y + i * LeftRowStep, LeftWidth, LeftRowH, 130));
+        y += Rows * LeftRowStep + 4;
         c.Append(CbUi.Chip("base_prev", X, y, 90, 34));
         c.Append(CbUi.Label("base_page", X + 100, y, LeftWidth - 200, 34, CbUi.SmallFont, CbUi.Muted, "MiddleCentre"));
         c.Append(CbUi.Chip("base_next", X + LeftWidth - 90, y, 90, 34));
@@ -153,7 +157,7 @@ internal static class CraftItemLayout
             uy += 38 + 16;
             c.Append(CbUi.Caption("uniq_heading", RightX, uy, RightWidth, "MODIFIERS: TYPE VALUES AND PRESS ENTER, OR USE MIN / MAX"));
             uy += 26;
-            const int rowHeight = 64;
+            const int rowHeight = 84;
             for (int i = 0; i < CraftItem.UniqueRows; i++)
             {
                 int ry = uy + i * (rowHeight + 8);
@@ -170,15 +174,15 @@ internal static class CraftItemLayout
                     """);
                 // A line with values to set leaves room for its controls; a fixed line spans the row (_full). An imported
                 // item's line ends with a delete chip (udel).
-                const int deleteWidth = 44;
-                c.Append(CbUi.Label("urow" + i + "_name", RightX + 16, ry, RightWidth - 16 - 130 - 230 - 64 - 64 - 56 - deleteWidth - 8, rowHeight, CbUi.SmallFont, CbUi.Magic));
+                const int deleteWidth = 44, valueWidth = 150;
+                c.Append(CbUi.Label("urow" + i + "_name", RightX + 16, ry, RightWidth - 16 - 130 - valueWidth - 64 - 64 - 56 - deleteWidth - 8, rowHeight, CbUi.SmallFont, CbUi.Magic));
                 c.Append(CbUi.Label("urow" + i + "_full", RightX + 16, ry, RightWidth - 32 - deleteWidth - 8, rowHeight, CbUi.SmallFont, CbUi.Magic));
-                c.Append(CbUi.Chip("udel" + i, RightX + RightWidth - 10 - deleteWidth, ry + 13, deleteWidth, 38));
-                int rx = RightX + RightWidth - 10 - deleteWidth - 8 - 64 - 8 - 64 - 8 - 230 - 8 - 130;
+                c.Append(CbUi.Chip("udel" + i, RightX + RightWidth - 10 - deleteWidth, ry + 23, deleteWidth, 38));
+                int rx = RightX + RightWidth - 10 - deleteWidth - 8 - 64 - 8 - 64 - 8 - valueWidth - 8 - 130;
                 c.Append(CbUi.Label("urow" + i + "_range", rx, ry, 130, rowHeight, CbUi.TagFont, CbUi.Muted, "MiddleRight"));
-                c.Append(CbUi.SearchBox("uval" + i, rx + 138, ry + 10, 230));
-                c.Append(CbUi.Chip("umin" + i, rx + 138 + 238, ry + 13, 64, 38));
-                c.Append(CbUi.Chip("umax" + i, rx + 138 + 238 + 72, ry + 13, 64, 38));
+                c.Append(CbUi.SearchBox("uval" + i, rx + 138, ry + 25, valueWidth));
+                c.Append(CbUi.Chip("umin" + i, rx + 138 + valueWidth + 8, ry + 23, 64, 38));
+                c.Append(CbUi.Chip("umax" + i, rx + 138 + valueWidth + 8 + 72, ry + 23, 64, 38));
             }
         }
 
