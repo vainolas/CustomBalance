@@ -233,6 +233,8 @@ internal sealed class RankedShopClient(IClientContext context, Func<bool> enable
         Arrange(panel, width, rebuildGrid: true);
         if (title is { } t) panel.MoveTo(t.X + t.Width / 2 - panel.Rect.Width / 2, t.Y + t.Height);
         CbUiWindow.Attach(context, panel, WindowKey);
+        // Placed again from the window's final corner (the default place and the saved one moved it).
+        Arrange(panel, width, rebuildGrid: false);
         panel.Require<IButton>("close").Clicked += panel.Close;
         panel.Require<IButton>("buy").Clicked += Buy;
         for (int i = 0; i < RankedShopLayout.Tabs; i++)
@@ -279,37 +281,57 @@ internal sealed class RankedShopClient(IClientContext context, Func<bool> enable
     }
 
     /// <summary>Places every control for a window width: the layout's places from <see cref="RankedShopLayout.Compute"/>,
-    /// the chips' and tiles' inner parts, the grid (rebuilt when its cell size changed) and the selection frame.</summary>
+    /// the chips' and tiles' inner parts, the grid (rebuilt when its cell size changed) and the selection frame.
+    /// Controls are placed with <see cref="IUiControl.MoveTo"/> from the window's top-left corner: SetPosition is
+    /// relative to an origin the game picks from the parent's size (January 2, in game: every control landed lower
+    /// right), and MoveTo measures it. Resizing the window moves that origin, so every control is placed again.</summary>
     private void Arrange(IUiWindow panel, int width, bool rebuildGrid)
     {
         var g = RankedShopLayout.Compute(width);
         geometry = g;
+        var corner = panel.Rect;
         panel.SetSize(g.Width, g.Height);
+        if (corner.Width > 0) panel.MoveTo(corner.X, corner.Y);
+        var o = panel.Rect;
+        void Place(IUiControl? control, float x, float y, float w, float h)
+        {
+            if (control is null) return;
+            control.SetSize(w, h);
+            // MoveTo measures only a visible control: a hidden one (a chip's selected overlay) is shown for the move;
+            // nothing is drawn between these steps.
+            bool visible = control.Visible;
+            if (!visible) control.Visible = true;
+            control.MoveTo(o.X + x, o.Y + y);
+            if (!visible) control.Visible = false;
+        }
         foreach (var (id, box) in g.Boxes)
         {
             if (panel.Find<IUiControl>(id) is not { } control) continue;
-            if (!SizeOnly.Contains(id)) control.SetPosition(box.X, box.Y);
-            control.SetSize(box.Width, box.Height);
+            Place(control, box.X, box.Y, box.Width, box.Height);
             if (id.StartsWith("tab", StringComparison.Ordinal) || id.StartsWith("qty", StringComparison.Ordinal))
             {
-                panel.Find<IUiControl>(id + "_selected")?.SetSize(box.Width, box.Height);
-                panel.Find<IUiControl>(id + "_dimmed")?.SetSize(box.Width, box.Height);
-                panel.Find<IUiControl>(id + "_name")?.SetSize(box.Width - 8, box.Height);
-                panel.Find<IUiControl>(id + "_bar")?.SetSize(box.Width, 3);
+                Place(panel.Find<IUiControl>(id + "_selected"), box.X, box.Y, box.Width, box.Height);
+                Place(panel.Find<IUiControl>(id + "_dimmed"), box.X, box.Y, box.Width, box.Height);
+                Place(panel.Find<IUiControl>(id + "_name"), box.X + 4, box.Y, box.Width - 8, box.Height);
+                Place(panel.Find<IUiControl>(id + "_bar"), box.X, box.Y + box.Height - 3, box.Width, 3);
             }
             else if (id.StartsWith("bal", StringComparison.Ordinal))
             {
-                panel.Find<IUiControl>(id + "_value")?.SetSize(box.Width - 8, box.Height / 2);
-                panel.Find<IUiControl>(id + "_name")?.SetSize(box.Width - 8, box.Height / 2 - 4);
+                Place(panel.Find<IUiControl>(id + "_value"), box.X + 4, box.Y + 4, box.Width - 8, box.Height / 2);
+                Place(panel.Find<IUiControl>(id + "_name"), box.X + 4, box.Y + box.Height / 2, box.Width - 8, box.Height / 2 - 4);
+            }
+            else if (id == RankedShopLayout.GripId)
+            {
+                Place(panel.Find<IUiControl>(id + "_v"), box.X + 17, box.Y + 3, 2, 16);
+                Place(panel.Find<IUiControl>(id + "_h"), box.X + 3, box.Y + 17, 16, 2);
+                Place(panel.Find<IUiControl>(id + "_v2"), box.X + 11, box.Y + 9, 2, 10);
+                Place(panel.Find<IUiControl>(id + "_h2"), box.X + 9, box.Y + 11, 10, 2);
             }
         }
         if (rebuildGrid || grid is null || Math.Abs(grid.CellSize - g.Cell) >= 1) BuildGrid(panel);
+        grid?.MoveTo(o.X + g.GridX, o.Y + g.GridY);
         PlaceSelection(panel);
     }
-
-    /// <summary>Controls of the window frame that keep their layout location and only change size.</summary>
-    private static readonly System.Collections.Generic.HashSet<string> SizeOnly =
-        ["window_stone", "window_tint", CbUi.DragBarId, "title_shadow", "title", "title_bold", "subtitle", "title_rule"];
 
     /// <summary>Dragging the grip resizes the window: wider or taller, the aspect ratio follows the content.</summary>
     private void AttachGrip(IUiWindow panel, float screenHeight)
@@ -328,7 +350,8 @@ internal sealed class RankedShopClient(IClientContext context, Func<bool> enable
                 if (window is not { IsOpen: true } open || start.Height <= 0) return;
                 float dx = pointer.X - start.X, dy = (pointer.Y - start.Y) * start.Width / start.Height;
                 int width = RankedShopLayout.FitWidth(start.Width + (int)Math.Round(Math.Max(dx, dy)), screenHeight);
-                if (width != geometry?.Width) Arrange(open, width, rebuildGrid: false);
+                // Every step places about a hundred controls: follow the pointer in 4-unit steps.
+                if (Math.Abs(width - (geometry?.Width ?? width)) >= 4) Arrange(open, width, rebuildGrid: false);
             };
             input.DragEnded += _ =>
             {
@@ -350,13 +373,13 @@ internal sealed class RankedShopClient(IClientContext context, Func<bool> enable
         if (geometry is not { } g || panel.Find<IUiControl>(RankedShopLayout.GridHostId) is not { } host) return;
         try
         {
+            // No grid tooltips: the grid's hit buttons are stock buttons whose brown skin hid the icons (January 2, in
+            // game); Decorate hides them and handles the click and the tooltip on each icon itself.
             grid = context.Game.Ui.CreateItemGrid(host, new UiItemGridOptions(RankedShopLayout.Columns, RankedShopLayout.Rows,
-                g.Cell, RankedShopLayout.Gap, null!, true), "shop_grid");
-            grid.CellClicked += cell =>
-            {
-                if (cell.Item?.Tag is ValueTuple<int, int> picked)
-                    Pick(() => (family, rank) = (picked.Item1, picked.Item2 - 1));
-            };
+                g.Cell, RankedShopLayout.Gap, null!, false), "shop_grid");
+            for (int c = 0; c < RankedShopLayout.Columns; c++)
+                for (int r = 0; r < RankedShopLayout.Rows; r++)
+                    if (grid.Find<IUiControl>($"cell_btn_{c}_{r}") is { } empty) empty.Visible = false;
             FillGrid();
         }
         catch (Exception error)
@@ -368,6 +391,7 @@ internal sealed class RankedShopClient(IClientContext context, Func<bool> enable
 
     private void DisposeGrid()
     {
+        DisposeIconInputs();
         try { grid?.Dispose(); }
         catch (Exception error) { context.Logger.Warn($"Custom Balance shop: grid cleanup failed ({error.Message})."); }
         grid = null;
@@ -383,22 +407,61 @@ internal sealed class RankedShopClient(IClientContext context, Func<bool> enable
         for (int row = 0; row < RankedShopLayout.Rows; row++)
             CbUiControls.SetText(panel, "rowname" + row, row < families.Length ? ShortName(RankedShop.Families[families[row]].Name) : "");
         if (grid is not { } g) return;
+        DisposeIconInputs();
         g.Clear();
         Array.Fill(shown, -1);
         for (int row = 0; row < families.Length; row++)
         {
             var shop = RankedShop.Families[families[row]];
             for (int r = 1; r <= (shop.Ranked ? CurrencyCrafting.RankNames.Length : 1); r++)
-                g.PlaceItem(Item(families[row], row, r));
+            {
+                var item = Item(families[row], row, r);
+                if (!g.PlaceItem(item)) continue;
+                shown[RankedShop.Slot(families[row], r)] = owned[RankedShop.Slot(families[row], r)];
+                Decorate(g, item, families[row], r);
+            }
         }
         PlaceSelection(panel);
+    }
+
+    private readonly System.Collections.Generic.List<IDisposable> iconInputs = [];
+
+    /// <summary>Hides the grid's stock hit button over an icon and puts the click and the tooltip on the icon's cell.</summary>
+    private void Decorate(IUiItemGrid g, UiGridItem item, int familyIndex, int rankNumber)
+    {
+        if (g.Find<IUiControl>("item_hit_" + item.ItemId) is { } hit) hit.Visible = false;
+        if (g.Find<IUiControl>("item_" + item.ItemId) is not { } cell) return;
+        try
+        {
+            var input = context.Game.Ui.AttachInteractions(cell, true);
+            input.Clicked += _ => Pick(() => (family, rank) = (familyIndex, rankNumber - 1));
+            iconInputs.Add(input);
+            iconInputs.Add(context.Game.Tooltips.AttachTooltip(cell, () =>
+            {
+                var current = Item(familyIndex, Math.Max(0, Array.IndexOf(TabFamilies(tab), familyIndex)), rankNumber);
+                return TooltipContent.FromLines(current.Title ?? "", current.TooltipLines ?? [], ItemRarity.Normal);
+            }));
+        }
+        catch (Exception error)
+        {
+            context.Logger.Warn($"Custom Balance shop: icon input failed ({error.Message}).");
+        }
+    }
+
+    private void DisposeIconInputs()
+    {
+        foreach (var input in iconInputs)
+        {
+            try { input.Dispose(); }
+            catch (Exception) { }
+        }
+        iconInputs.Clear();
     }
 
     private UiGridItem Item(int familyIndex, int row, int rankNumber)
     {
         var shop = RankedShop.Families[familyIndex];
         int slot = RankedShop.Slot(familyIndex, rankNumber);
-        shown[slot] = owned[slot];
         var lines = new System.Collections.Generic.List<TooltipLine>();
         if (shop.Description.Length > 0) lines.Add(new TooltipLine(shop.Description, CbUi.Text, false, 0));
         if (shop.Multipliers is { } multipliers)
@@ -428,7 +491,9 @@ internal sealed class RankedShopClient(IClientContext context, Func<bool> enable
             for (int r = 1; r <= (shop.Ranked ? CurrencyCrafting.RankNames.Length : 1); r++)
             {
                 int slot = RankedShop.Slot(families[row], r);
-                if (shown[slot] != owned[slot]) g.UpdateItem(Item(families[row], row, r));
+                if (shown[slot] == owned[slot]) continue;
+                g.UpdateItem(Item(families[row], row, r));
+                shown[slot] = owned[slot];
             }
         }
     }
@@ -444,9 +509,10 @@ internal sealed class RankedShopClient(IClientContext context, Func<bool> enable
             return;
         }
         int step = g.Cell + RankedShopLayout.Gap, edge = RankedShopLayout.Gap - 1;
-        frame.SetPosition(g.GridX + rank * step - edge, g.GridY + row * step - edge);
-        frame.SetSize(g.Cell + 2 * edge, g.Cell + 2 * edge);
+        var o = panel.Rect;
         frame.Visible = true;
+        frame.SetSize(g.Cell + 2 * edge, g.Cell + 2 * edge);
+        frame.MoveTo(o.X + g.GridX + rank * step - edge, o.Y + g.GridY + row * step - edge);
     }
 
     private bool Receive(string sender, string text)
