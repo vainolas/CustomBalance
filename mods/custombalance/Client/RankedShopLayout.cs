@@ -6,6 +6,7 @@ using System.Text;
 /// Custom Balance shop panel (January 2 redesign, owner): category tabs (Currency, Essences, Synthesis), a grid of item
 /// icons with one row per currency and one column per rank I–V (a layout slot per icon with its picture and owned count;
 /// <see cref="RankedShopClient"/> sets the art), quantity chips, the chosen item and price, the balance tiles and Buy.
+/// A tab with more currencies than <see cref="Rows"/> turns pages with the arrows left of the rank headings.
 /// The window resizes freely from its bottom-right grip: <see cref="Compute"/> gives every control's place for a window
 /// width. The icons shrink with a narrow window and stop at their own size (owner, January 2): past it the columns
 /// spread and the chips, tiles and buttons keep widening. The fonts stay; the narrowest window still fits the title. Every control placed by <see cref="Compute"/> sits at 0, 0 in the
@@ -32,6 +33,9 @@ internal static class RankedShopLayout
     private const int NameWidth = 190;
     private const int ChipGap = 8;
     private const int BuyWidth = 200;
+    /// <summary>The page arrows' size, left of the rank headings (a tab with more than <see cref="Rows"/> currencies).</summary>
+    private const int PagerButton = 40;
+    private const int PagerHeight = 30;
     internal static readonly string[] TabNames = ["Currency", "Essences", "Synthesis"];
 
     internal static string CellId(int row, int column) => $"icon_{row}_{column}";
@@ -75,8 +79,13 @@ internal static class RankedShopLayout
         y += 40 + 16;
 
         int gridX = Pad + NameWidth + (area - (Columns - 1) * columnStep - cell) / 2;
-        for (int c = 0; c < Columns; c++) boxes["rankhead" + c] = new(gridX + c * columnStep, y, cell, 24);
-        y += 28;
+        // The page arrows and the page number sit above the row names, beside the rank headings.
+        int pagerWidth = NameWidth - 12;
+        boxes["page_prev"] = new(Pad, y, PagerButton, PagerHeight);
+        boxes["page_label"] = new(Pad + PagerButton + 4, y, pagerWidth - 2 * (PagerButton + 4), PagerHeight);
+        boxes["page_next"] = new(Pad + pagerWidth - PagerButton, y, PagerButton, PagerHeight);
+        for (int c = 0; c < Columns; c++) boxes["rankhead" + c] = new(gridX + c * columnStep, y + (PagerHeight - 24) / 2, cell, 24);
+        y += PagerHeight + 6;
         int gridY = y;
         int gridHeight = Rows * cell + (Rows - 1) * Gap;
         for (int r = 0; r < Rows; r++)
@@ -154,6 +163,9 @@ internal static class RankedShopLayout
         for (int c = 0; c < Columns; c++)
             content.Append(CbUi.Label("rankhead" + c, 0, 0, g.Cell, 24, CbUi.HeadingFont, HarvestRankedLayout.RankColours[c],
                 "MiddleCentre", CurrencyCrafting.RankNames[c]));
+        content.Append(CbUi.Chip("page_prev", 0, 0, PagerButton, PagerHeight));
+        content.Append(CbUi.Label("page_label", 0, 0, Size("page_label").Width, PagerHeight, CbUi.SmallFont, CbUi.Muted, "MiddleCentre"));
+        content.Append(CbUi.Chip("page_next", 0, 0, PagerButton, PagerHeight));
         // The selected icon's gold frame, behind the grid (it shows in the gap around the cell).
         content.Append($$"""
             begin Frame

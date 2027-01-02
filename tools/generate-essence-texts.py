@@ -137,7 +137,9 @@ def words(mod_id, ranges):
         used |= {x for x in idx if x >= 0}
         mins = [ranges[x][0] if x >= 0 else 0 for x in idx]
         maxes = [ranges[x][1] if x >= 0 else 0 for x in idx]
-        variant = next((v for v in variants if matches(v[0], maxes)), variants[0] if variants else None)
+        # No variant for a stat at 0 ("0% chance to Avoid being Chilled" beside Suffering's Freeze): the game shows no line.
+        fallback = variants[0] if variants and any(maxes) else None
+        variant = next((v for v in variants if matches(v[0], maxes)), fallback)
         if variant is None:
             continue
         out += [l.strip() for l in fill(variant[1], variant[2], mins, maxes).split("\n") if l.strip()]
@@ -148,18 +150,17 @@ WEAPONS = {"Bow", "Wand", "Staff", "Warstaff", "Two Hand Sword", "Two Hand Axe",
 RANGED = {"Bow", "Wand"}
 TWO_HANDED = {"Bow", "Staff", "Warstaff", "Two Hand Sword", "Two Hand Axe", "Two Hand Mace"}
 
+GROUPS = [  # largest first: the first one the classes hold names them, then the other classes
+    ("Weapon", WEAPONS), ("Melee Weapon", WEAPONS - RANGED), ("One Handed Weapon", WEAPONS - TWO_HANDED),
+    ("One Handed Melee Weapon", WEAPONS - TWO_HANDED - RANGED), ("Two Handed Weapon", TWO_HANDED),
+    ("Two Handed Melee Weapon", TWO_HANDED - RANGED), ("Ranged Weapon", RANGED),
+]
+
 def label(classes):
     s = set(classes)
-    if s == WEAPONS:
-        return "Weapon"
-    if s == RANGED:
-        return "Ranged Weapon"
-    if s == WEAPONS - RANGED:
-        return "Melee Weapon"
-    if s == TWO_HANDED:
-        return "Two Handed Weapon"
-    if s == WEAPONS - TWO_HANDED:
-        return "One Handed Weapon"
+    for name, group in GROUPS:
+        if group <= s:
+            return ", ".join([name] + [c for c in classes if c not in group])
     return ", ".join(classes)
 
 ranked = json.load(open(ranked_json, encoding="utf-8"))

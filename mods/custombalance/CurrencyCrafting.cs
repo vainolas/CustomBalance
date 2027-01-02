@@ -49,6 +49,27 @@ static class CurrencyCrafting
         new("EssenceOfInsanity", "CurrencyEssenceInsanity1", "Essence of Insanity", "Essence/Insanity1", [60089, 60091, 60092, 60093, 60095]),
         new("EssenceOfDesolation", "CurrencyEssenceFaridun1", "Essence of Desolation", "Essence/EssenceofDesolation", [60096, 60097, 60099, 60100, 60101]),
         new("EssenceOfZeal", "CurrencyEssenceZeal4", "Deafening Essence of Zeal", "Essence/Zeal7", [60102, 60104, 60105, 60106, 60107]),
+        // The other Deafening essences (owner, January 2: every most evolved essence), appended so the shop slots above
+        // keep their numbers.
+        new("EssenceOfGreed", "CurrencyEssenceGreed7", "Deafening Essence of Greed", "Essence/Greed7", [60108, 60109, 60111, 60113, 60116]),
+        new("EssenceOfContempt", "CurrencyEssenceContempt7", "Deafening Essence of Contempt", "Essence/Contempt7", [60117, 60118, 60119, 60120, 60121]),
+        new("EssenceOfHatred", "CurrencyEssenceHatred7", "Deafening Essence of Hatred", "Essence/Hatred7", [60122, 60123, 60124, 60125, 60126]),
+        new("EssenceOfWoe", "CurrencyEssenceWoe7", "Deafening Essence of Woe", "Essence/Woe7", [60127, 60129, 60131, 60134, 60135]),
+        new("EssenceOfFear", "CurrencyEssenceFear6", "Deafening Essence of Fear", "Essence/Fear7", [60136, 60137, 60140, 60141, 60143]),
+        new("EssenceOfAnger", "CurrencyEssenceAnger6", "Deafening Essence of Anger", "Essence/Anger7", [60144, 60146, 60147, 60148, 60149]),
+        new("EssenceOfTorment", "CurrencyEssenceTorment6", "Deafening Essence of Torment", "Essence/Torment7", [60150, 60151, 60152, 60153, 60154]),
+        new("EssenceOfSorrow", "CurrencyEssenceSorrow6", "Deafening Essence of Sorrow", "Essence/Sorrow7", [60156, 60157, 60158, 60159, 60160]),
+        new("EssenceOfRage", "CurrencyEssenceRage5", "Deafening Essence of Rage", "Essence/Rage7", [60161, 60162, 60163, 60164, 60167]),
+        new("EssenceOfSuffering", "CurrencyEssenceSuffering5", "Deafening Essence of Suffering", "Essence/Suffering7", [60168, 60169, 60170, 60171, 60172]),
+        new("EssenceOfWrath", "CurrencyEssenceWrath5", "Deafening Essence of Wrath", "Essence/Wrath7", [60173, 60174, 60175, 60176, 60177]),
+        new("EssenceOfDoubt", "CurrencyEssenceDoubt5", "Deafening Essence of Doubt", "Essence/Doubt7", [60179, 60180, 60181, 60182, 60183]),
+        new("EssenceOfLoathing", "CurrencyEssenceLoathing4", "Deafening Essence of Loathing", "Essence/Loathing7", [60184, 60185, 60186, 60187, 60188]),
+        new("EssenceOfAnguish", "CurrencyEssenceAnguish4", "Deafening Essence of Anguish", "Essence/Anguish7", [60189, 60191, 60192, 60193, 60194]),
+        new("EssenceOfSpite", "CurrencyEssenceSpite4", "Deafening Essence of Spite", "Essence/Spite7", [60195, 60197, 60198, 60199, 60200]),
+        new("EssenceOfScorn", "CurrencyEssenceScorn3", "Deafening Essence of Scorn", "Essence/Scorn7", [60201, 60202, 60204, 60205, 60206]),
+        new("EssenceOfEnvy", "CurrencyEssenceEnvy3", "Deafening Essence of Envy", "Essence/Envy7", [60207, 60208, 60209, 60210, 60211]),
+        new("EssenceOfMisery", "CurrencyEssenceMisery3", "Deafening Essence of Misery", "Essence/Misery7", [60212, 60214, 60215, 60218, 60220]),
+        new("EssenceOfDread", "CurrencyEssenceDread3", "Deafening Essence of Dread", "Essence/Dread7", [60221, 60223, 60224, 60225, 60226]),
     ];
 
     internal static string EssenceVariantId(EssenceFamily family, int rank) => $"{CurrencyPath}CustomBalance{family.Key}{rank}";
