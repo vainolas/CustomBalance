@@ -25,6 +25,10 @@ internal static class RankedShop
     /// <see cref="ShopMarkup"/> times the value.</summary>
     internal static readonly int[] RankPrices = [15, 25, 40, 60, 100];
 
+    /// <summary>Ranked essences I–V (January 2, shop only, never dropped): a ranked Chaos Orb of the same rank plus a chosen
+    /// guaranteed modifier, so its price with a fifth more, rounded.</summary>
+    internal static readonly int[] EssenceRankPrices = [18, 30, 48, 72, 120];
+
     /// <summary>Shop price = farm value × this. Owner, December 29: buying and farming must cost the same (×2 was too
     /// expensive), so it is 1.</summary>
     internal const int ShopMarkup = 1;
@@ -58,6 +62,7 @@ internal static class RankedShop
         ["VeiledExaltedOrb"] = "Removes one random modifier of a rare item and adds a ranked Jun (veiled) modifier.",
         ["CustomBalanceSynthesisOrb"] = "Rerolls the number of synthesis implicits (1, 2 or 3) and all of them.",
         ["CustomBalanceRecollectionOrb"] = "Replaces one random synthesis implicit with a new one; the others stay.",
+        ["Essence"] = "Reforges a normal or rare item as rare with ranked modifiers of the chosen rank, and its {0} modifier at that rank.",
     };
 
     /// <summary>The ranked orbs, then the ranked synthesis orbs (owner, December 29: in this panel), then the Orb of
@@ -72,6 +77,10 @@ internal static class RankedShop
         new ShopFamily(CurrencyCrafting.ImprintOrbName, CurrencyCrafting.ImprintOrbId,
             [.. Enumerable.Repeat(CurrencyCrafting.ImprintOrbPrice, CurrencyCrafting.RankNames.Length)],
             "Creates an Imprint of a Synthesised item; using the Imprint restores the item to that state.", Ranked: false),
+        // Ranked essences last, so the slots of the currencies above keep their numbers.
+        .. CurrencyCrafting.EssenceFamilies.Select(family => new ShopFamily(family.Name,
+            $"{CurrencyCrafting.CurrencyPath}CustomBalance{family.Key}", EssenceRankPrices,
+            string.Format(Descriptions["Essence"], family.Name.Replace("Deafening ", "")))),
     ];
 
     internal static int Slots => Families.Length * CurrencyCrafting.RankNames.Length;
